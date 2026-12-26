@@ -1,0 +1,26 @@
+# AGENTS.md
+
+## Purpose
+
+- 이 저장소는 코딩 에이전트 하네스(`OpenCode`, `Pi`, `Copilot Fusion`, `Factory Droid` 등) 비교·정량 벤치마크 조사 기록과, 향후 직접 구현할 **Rust 기반 경량 코딩 에이전트 하네스**의 아키텍처 계약을 관리합니다.
+- 현재는 **문서 기획·리서치 단계**이며, 이후 `Cargo.toml` 기반 Rust 워크스페이스로 단계적 구현을 진행합니다.
+
+## Hard Invariants
+
+- **언어 및 표기:** 모든 설명 문서는 한국어로 간결하게 작성하며, 산문에서 bare ASCII `~`를 사용하지 않습니다(범위는 `–`, 근사치는 `약`, 홈 경로는 백틱 `` `~/...` `` 사용).
+- **약관 및 인증 준수 (Sanctioned Paths Only):** 소비자 구독 OAuth Client ID 도용·스푸핑·토큰 파일 임의 추출·비인가 프록시 우회를 절대 구현하거나 문서에서 권장하지 않습니다. 공식 허용된 인증 경로(표준 API Key, 공식 허용 PKCE OAuth, 공식 CLI/SDK의 문서화된 IPC/ACP 인터페이스)만 사용합니다.
+- **시크릿 보호:** `.env*`, API 키, OAuth 토큰, 로컬 인증 경로의 실제 값은 코드·문서·로그·테스트 어디에도 기록하지 않습니다.
+
+## Doc Ownership
+
+- `README.md`: 프로젝트 목적(고민의 출발점 요약), 핵심 결론, 문서 인덱스, 최상위 구조, 검증 명령만 유지합니다.
+- `docs/README.md`: `docs/` 하위 문서의 카테고리별 1줄 색인만 유지합니다.
+- `docs/architecture.md`: 직접 구현할 Rust 4계층 에이전트 하네스 구조, 모듈 경계, 5종 구독 합법 연동 계약, 마일스톤을 관리합니다.
+- `docs/research/`: 하네스 전환 검토 동기, 2026년 정량 벤치마크 조사, 약관 경계선 및 트레이드오프 분석 기록을 보관합니다.
+
+## Verification
+
+- Fast Check (문서 무결성·링크·비대화 감사):
+  `python3 ~/.agents/skills/doc-gardening/scripts/audit_docs.py . --strict`
+- Full Check:
+  `git diff --check && python3 ~/.agents/skills/doc-gardening/scripts/audit_docs.py . --strict`

@@ -1,0 +1,41 @@
+# Agent Harness Lab
+
+기존 커스텀 `OpenCode` 하네스에서 `Pi` 또는 타 하네스로 전환할지 냉정하게 검토한 기술 조사 기록과, 에이전트 원리 체화를 위해 밑바닥부터 직접 설계하는 **Rust 기반 코딩 에이전트 하네스** 기획 저장소입니다.
+
+## 고민의 출발점과 핵심 결론
+
+1. **전환 검토 결론:** 현재 구축한 커스텀 `OpenCode` 하네스(5종 구독 피크 라우터, 프롬프트 캐시 적중률 93.53%, `bwrap` Worktree 격리, 이종 모델 교차 검수, 2분할 TUI)는 순정 `OpenCode`의 비효율을 이미 대부분 해결한 상태이므로, 주력 하네스를 `Pi`로 전면 교체하는 것은 매몰 비용 대비 순손실입니다.
+2. **정량 벤치마크의 교훈:** 순정 `Pi`의 초저비용은 4툴 미니멀 상태에서만 유지되며, 서브에이전트·LSP·다중 도구를 무겁게 얹은 `Oh My Pi`는 비용과 속도가 `OpenCode` 수준으로 회귀합니다. 진짜 해결률을 가른 부품은 하네스 브랜드가 아니라 **`Hashline` 편집기, 영속 PTY, `Script Mode(PTC)`, Root 캐시 고정 `Cascade`/`Critique`** 4가지입니다.
+3. **자체 Rust 하네스 방향:** 일상 주력 생산성은 현재 `OpenCode` 체제를 유지하되, 학습과 극한 최적화를 위해 **Rust(`tokio`)로 코어 루프와 4대 핵심 부품을 밑바닥부터 직접 구현**하고 5종 구독은 약관 준수(ToS-compliant) 경로로만 이원화해 연결합니다.
+
+## 문서 인덱스
+
+전체 색인은 [docs/README.md](docs/README.md)에서 관리합니다.
+
+- **아키텍처 & 구현 로드맵**
+  - [Rust 4계층 하네스 설계 및 합법 구독 연동 계약](docs/architecture.md)
+- **심층 리서치 기록 (2026-12-26)**
+  - [01. 고민의 배경과 현재 커스텀 OpenCode 하네스 손익 진단](docs/research/01-motivation-and-current-harness.md)
+  - [02. 2026 코딩 에이전트 하네스 생태계 및 통제 정량 벤치마크](docs/research/02-ecosystem-and-benchmarks-2026.md)
+  - [03. 언어 런타임(TS vs Rust), 5종 구독 약관 경계선 및 agy IPC 분석](docs/research/03-subscription-tos-and-agy-ipc.md)
+
+## 최상위 구조
+
+```text
+.
+├── AGENTS.md          # 저장소 불변식, 문서 소유권, 검증 게이트
+├── README.md          # 프로젝트 개요, 결론 요약, 문서 진입점
+└── docs/
+    ├── README.md      # 문서 카테고리 인덱스
+    ├── architecture.md# Rust 자체 하네스 4계층 설계도 및 마일스톤
+    └── research/      # 하네스 비교·정량 벤치마크·약관 조사 노트 3편
+```
+
+## 검증 명령
+
+현재는 문서 기획·설계 단계이므로 마크다운 상대 링크, 앵커, 문서 위생 감사를 기본 검증 게이트로 실행합니다.
+
+```bash
+git diff --check
+python3 ~/.agents/skills/doc-gardening/scripts/audit_docs.py . --strict
+```

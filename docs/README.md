@@ -1,0 +1,11 @@
+# Documentation Index
+
+## Architecture & Contracts
+
+- [architecture.md](architecture.md): 직접 구현할 Rust 4계층 코딩 에이전트 하네스 아키텍처, 4대 고점 부품, 5종 구독 약관 준수 연동 구조 및 4단계 마일스톤.
+
+## Research & Decision Records (`research/`)
+
+- [01-motivation-and-current-harness.md](research/01-motivation-and-current-harness.md): `OpenCode`에서 `Pi`로의 전환을 고민한 이유, 현재 커스텀 하네스 자산 분석 및 전환 손익 계산.
+- [02-ecosystem-and-benchmarks-2026.md](research/02-ecosystem-and-benchmarks-2026.md): `Agent = Model + Harness` 개념 정의, 2026년 BYOK·상용 하네스 지형도 및 5대 통제 정량 벤치마크(반증 포함).
+- [03-subscription-tos-and-agy-ipc.md](research/03-subscription-tos-and-agy-ipc.md): TypeScript vs Rust 런타임 병목 진실, 5종 구독 합법 연동 경계선, 공식 `agy` `stream-json` IPC의 한계와 해법.
