@@ -1,0 +1,109 @@
+# 초저가 Flash 워커 대전 & 하네스 부품 분해 벤치마크 최종 종합 리포트 (2026-12-27)
+
+- **실험 범위:** 5대 데이터셋(`SWE-bench Verified`, `Aider Polyglot 6-lang`, `Terminal-Bench / Harbor`, `Cleanroom 35-file`, `Git-History 400-file`) × **400+ 격리 실행(총 API 환산 약 \$21.37)**
+- **공정성 불변식:** 호스트 `bwrap` 클린룸, 웹·검색·외부 MCP·`curl`/`wget`/`gh` 전면 차단(`allow_web=False`), 사후 Docker 공식 채점기(`-rA` `FAIL_TO_PASS` + `PASS_TO_PASS` 정밀 매칭 + 공식 `princeton-nlp/SWE-bench` 기본 bridge 네트워크), 고정 공식 API 단가표([price_sheet.json](../price_sheet.json)) 기준 부모+자식 세션 트리 전수 합산, `PAUSED_QUOTA` 0토큰 오염 방지.
+- **프로바이더 분배:** `Claude Pro`(주간 한도 휴식) · `Google AI Ultra`(월간 소진) 휴식기 동안 `ChatGPT Plus` (`Wave 1`) + `OpenCode Go` + `Vercel Token Pass`를 단가·잔여 한도 기준으로 분산 실행.
+
+---
+
+## 1. 핵심 결론 요약 (Executive Verdict)
+
+1. **초저가 Flash 워커·탐색 절대 1위 — `DeepSeek v4.1 Flash` (`#high`) 5대 데이터셋 전관왕:**
+   - `SWE-bench core`(3자 대칭 `10/13 = 76.9%`, 2자 대칭 `12/16 = 75.0%`), `Polyglot core` (`18/18 = 100%`), `Terminal-Bench core` (`7/10 = 70.0%`), `Cleanroom full` (`6/6 = 100%`), `Git-History 400-file` (`2/2 = 100%`) **전 데이터셋 통과율·Cost-of-Pass·속도 1위**.
+   - **실전 라우팅 권고:**
+     - **주력 워커/탐색:** `opencode-go/deepseek-v4.1-flash#high` (Go 주간 한도 소진 시 1순위 폴백 `vercel/deepseek/deepseek-v4.1-flash-1214#high`).
+     - **이종 백업(비용 우선 Go):** `opencode-go/qwen3.8-flash#medium` (`SWE-bench` CoP `\$0.0497`, `Terminal-Bench` `6/8 = 75%` 공동 1위·최저 피크 `26.8k`).
+     - **이종 백업(크로스벤더 Vercel·대형 컨텍스트 절제):** `vercel/zai/glm-5.3-flash#high` (`Git-History` 피크 `50.5k` 최저, `SymPy` 초고속, 단 `SWE-bench` 코딩 CoP는 DeepSeek 대비 `2.7배`).
+     - **제외 확정:** `MiMo v2.6 Flash`(추론 지연으로 연속 타임아웃 `FAIL`), `MiniMax M3.1 Flash`(2.8–3.3배 고비용·4.5배 저속·도구명 환각).
+2. **초경량 사후 가드 (`edit-lint` + `stuck-detector`) — 코드 편집형 OSS에서 강력 `ADOPT`, 순수 셸 퍼즐에서는 조기 마감 주의:**
+   - **`SWE-bench core` 클린 10과제(웹차단 + `-rA`):** `thin-flash-guards`가 **`8/10 (80.0%)` vs `7/10 (70.0%)`** (원시 `7/10` vs `6/10`), **Cost-of-Pass `\$0.0219` vs `\$0.0232` 절감**, **중앙 소요 시간 `76.0s` vs `155.4s` (`-51.1%` 2배 단축)** 로 완승. 특히 `mwaskom__seaborn-3187`은 Go(1차)·Vercel(2차) **2회 연속 `guards PASS` vs `vanilla FAIL`** 재현.
+   - **`Polyglot core` 6언어 18과제:** `18/18` 동률, 평균 소요 시간 **`20.7s` vs `38.1s` (`-45.7%` 꼬리 지연 제거 — `rust__robot-name` `358.0s → 24.2s`)**.
+   - **`Terminal-Bench core` 15과제(순수 `shell` 실행, `edit-lint` 미개입):** `vanilla-flash` `12/15 (80.0%)` vs `thin-flash-guards` `9/15 (60.0%)`. 컨테이너 내부 `tbench-exec` 셸 호출만 쓰는 과제에선 `edit-lint`가 발동하지 않고, 간결 프롬프트가 `chess-best-move`·`gcode-to-text` 탐색 스텝을 일찍 접어 `3`건 손실 발생 — **가드의 핵심 가치는 `edit`/`write` 직후 결정론적 피드백에 있음**을 입증.
+3. **2-Track 라우팅 & `explore` 협업 인과 결론:**
+   - **2-Track (`ADOPT`):** 단일 스코프 과제에 `plan → orchestrator`를 돌리면 `build` 직행 대비 **6배–300배 비용 증가**(`Git-History` `\$0.1215` vs `\$0.0196`, `Polyglot` `\$0.70` vs `\$0.002`).
+   - **소프트 위임 힌트 (`KEEP_SIMPLER`):** `Opus` · `GPT-6.3` · `DeepSeek` 모두 `0%` 위임.
+   - **하드 브레이크 & `explore` 협업 (`조건부 ADOPT`):** 5,000파일 `django` + 고가 프론티어(`GPT-6.3`)에서는 `build-hard-brake`가 시간 **`-28.1%` 단축**(`79.8s` vs `111.0s`) + 비용 동등(`\$0.3514` vs `\$0.3566`), `plan`에서도 `explore` ON이 `pytest` `-37.5%` · `django` `-8.5%` 단축. 반면 부모까지 저가 Flash인 400파일 `Git-History`에서는 중앙 시간 `-16.0%` 단축 대신 비용 `+39.7%` 증가 — **오프로딩 ROI는 "프론티어 부모 + Flash 탐색" 비대칭 가격 구조에서 극대화**됨을 확인.
+
+---
+
+## 2. Suite 5: 초저가 Flash 모델 왕중왕전 (5대 데이터셋 대칭 비교)
+
+### 2-1. `SWE-bench Verified core` Top-3 대칭 비교 (실제 대형 OSS 버그 수정)
+
+> 참고: `psf__requests-5414`는 공식 데이터셋의 공백 절단 파라미터 ID 규격으로 원시 기록에선 `128/130`으로 표기됐으나 실제 컨테이너 출력은 3모델 모두 `131 passed, 0 failed`였습니다([swebench.py](../adapters/swebench.py) 1줄 보강 완료). 아래 표는 **보정 통과율(원시 통과율)** 을 함께 병기합니다.
+
+#### Top-2 대칭 (`16`과제 공통, `DeepSeek v4.1` vs `GLM-5.3`, 100% Vercel)
+
+| 모델 (Arm) | 통과율 (원시) | **Cost-of-Pass** (원시) | 과제 비용 중앙값 | 소요 시간 중앙값 | 평균 시간 | 피크 컨텍스트 |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| **`flash-deepseek-v4.1`** | **12/16 (75.0%)** (`11/16`) | **`\$0.0300`** (`\$0.0327`) | **`\$0.0175`** | **`309.7s`** | **`316.5s`** | **`38,030` tok** |
+| `flash-glm-5.3` | 11/16 (68.8%) (`10/16`) | `\$0.0790` (`\$0.0869`) | `\$0.0551` | `317.1s` | `352.3s` | `41,181` tok |
+
+#### Top-3 대칭 (`13`과제 공통, `DeepSeek` · `GLM-5.3` · `Qwen 3.8`)
+
+| 모델 (Arm) | 라우팅 | 통과율 (원시) | **Cost-of-Pass** (원시) | 과제 비용 중앙값 | 소요 시간 중앙값 | 피크 컨텍스트 |
+| :--- | :--- | ---: | ---: | ---: | ---: | ---: |
+| **`flash-deepseek-v4.1`** | Vercel | **10/13 (76.9%)** (`9/13`) | **`\$0.0309`** (`\$0.0343`) | **`\$0.0192`** | **`165.9s`** | `41,972` tok |
+| **`flash-qwen-3.8`** | Go | 9/13 (69.2%) (`8/13`) | `\$0.0497` (`\$0.0559`) | `\$0.0336` | `291.3s` | **`37,466` tok** |
+| `flash-glm-5.3` | Vercel | 9/13 (69.2%) (`8/13`) | `\$0.0831` (`\$0.0935`) | `\$0.0658` | `373.7s` | `41,783` tok |
+
+- 원장: [suite5-swebench-core-top3-20261227/summary.md](suite5-swebench-core-top3-20261227/summary.md) (`46`트라이얼) · [suite5-swebench-quick-20261227/summary.md](suite5-swebench-quick-20261227/summary.md) (`20`트라이얼 + `psf__requests-2931` 수정 채점 `4`트라이얼)
+
+### 2-2. `Aider Polyglot core` 6언어 18과제 Top-3 (54트라이얼 전원 완주)
+
+| 모델 (Arm) | 통과율 | **Cost-of-Pass** | 과제 비용 중앙값 | 소요 시간 중앙값 | 평균 시간 | 피크 컨텍스트 |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| **`flash-deepseek-v4.1`** | **18/18 (100.0%)** | **`\$0.0045`** | **`\$0.0039`** | **`17.8s`** | **`20.4s`** | **`14,622` tok** |
+| `flash-glm-5.3` | **18/18 (100.0%)** | `\$0.0054` (`+20.6%`) | `\$0.0052` | `30.3s` | `33.3s` | `14,969` tok |
+| `flash-qwen-3.8` | **18/18 (100.0%)** | `\$0.0064` (`+42.7%`) | `\$0.0057` | `37.0s` | `46.3s` | `15,544` tok |
+
+- 원장: [suite5-polyglot-core-top3-20261227/summary.md](suite5-polyglot-core-top3-20261227/summary.md) · 5모델 1차전 [suite5-polyglot-quick-flash-showdown-20261227/summary.md](suite5-polyglot-quick-flash-showdown-20261227/summary.md)
+
+### 2-3. `Terminal-Bench core` Top-3 대칭 (`8`과제 3자 / `10`과제 2자)
+
+| 모델 (Arm) | 3자 대칭 (`8`과제) | 3자 **CoP** | 3자 시간 중앙값 | 2자 대칭 (`10`과제) | 2자 **CoP** | 피크 컨텍스트 (`8`과제) |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| **`flash-deepseek-v4.1`** | **6/8 (75.0%)** | **`\$0.0233`** | **`149.8s`** | **7/10 (70.0%)** | **`\$0.0300`** | `32,006` tok |
+| **`flash-qwen-3.8`** | **6/8 (75.0%)** | `\$0.0269` | `382.3s` | — | — | **`26,787` tok** |
+| `flash-glm-5.3` | 5/8 (62.5%) | `\$0.0376` | `237.6s` | 6/10 (60.0%) | `\$0.0512` | `28,549` tok |
+
+- 원장: [suite5-tbench-core-top3-20261227/summary.md](suite5-tbench-core-top3-20261227/summary.md) (`28`트라이얼) · 5모델 quick [suite5-tbench-quick-flash-showdown-20261227/summary.md](suite5-tbench-quick-flash-showdown-20261227/summary.md) (`18`트라이얼)
+
+### 2-4. 오프라인 2종 (`Cleanroom full` 6과제 + `Git-History 400-file` 2과제, 5모델 완주)
+
+| 모델 (Arm) | Cleanroom 통과율 | Cleanroom **CoP** / 시간 | Git-History 통과율 | Git-History **CoP** / 시간 / 피크 |
+| :--- | ---: | ---: | ---: | ---: |
+| **`flash-deepseek-v4.1`** | **6/6 (100%)** | **`\$0.0068`** / **`28.2s`** | **2/2 (100%)** | **`\$0.0374`** / **`198.9s`** / `78.0k` |
+| **`flash-glm-5.3`** | **6/6 (100%)** | `\$0.0110` / `56.6s` | **2/2 (100%)** | `\$0.0453` / `239.1s` / **`50.5k`** |
+| **`flash-qwen-3.8`** | **6/6 (100%)** | `\$0.0095` / `72.7s` | **2/2 (100%)** | `\$0.0438` / `424.1s` / `57.8k` |
+| `flash-mimo-v2.6` | 5/6 (83.3%) | `\$0.0082` / `301.4s` | 1/2 (50.0%) | `\$0.0322` / `540.1s` (타임아웃) |
+| `flash-minimax-m3.1` | 6/6 (100%) | `\$0.0187` / `127.2s` | 2/2 (100%) | `\$0.1228` / `540.0s` / `128.0k` |
+
+- 원장: [suite5-cleanroom-full-flash-showdown-20261227/summary.md](suite5-cleanroom-full-flash-showdown-20261227/summary.md) · [suite5-githistory-full-flash-showdown-20261227/summary.md](suite5-githistory-full-flash-showdown-20261227/summary.md)
+
+---
+
+## 3. Suite 3: 초경량 사후 가드 순수 A/B (`vanilla-flash` vs `thin-flash-guards`, 5대 데이터셋 51과제)
+
+| 데이터셋 (대칭 과제 수) | `vanilla-flash` 통과율 / CoP / 중앙·평균 시간 | `thin-flash-guards` 통과율 / CoP / 중앙·평균 시간 | 가드 순효과 판정 |
+| :--- | :--- | :--- | :--- |
+| **`SWE-bench core` 클린 (`10`과제)** | `7/10 (70%)` (`6/10` 원시) / `\$0.0232` / `155.4s` (`222.4s`) | **`8/10 (80%)`** (`7/10` 원시) / **`\$0.0219`** / **`76.0s` (`179.8s`)** | **`ADOPT` (`+10%p`, 시간 `-51.1%`, CoP 절감)** |
+| **`Polyglot core` 6언어 (`18`과제)** | `18/18 (100%)` / `\$0.0026` / `19.0s` (`38.1s`) | `18/18 (100%)` / `\$0.0041` / `19.3s` (**`20.7s`**) | **꼬리 지연 `-45.7%` 제거 (`rust__robot-name` `358s→24s`)** |
+| **`Cleanroom full` (`6`과제)** | `6/6 (100%)` / `\$0.0040` / `27.4s` (`30.7s`) | `6/6 (100%)` / `\$0.0058` / `33.4s` (`36.0s`) | 단순 그린필드 고정비 `+\$0.0018` |
+| **`Git-History 400-file` (`2`과제)** | `2/2 (100%)` / `\$0.0166` / `168.5s` | `2/2 (100%)` / `\$0.0218` / `199.1s` | 1승 1패 (`large-ralph` `275s→141s` 단축) |
+| **`Terminal-Bench core` (`15`과제)** | **`12/15 (80%)`** / **`\$0.0211`** / `192.6s` (`312.6s`) | `9/15 (60%)` / `\$0.0345` / `151.2s` (`281.6s`) | **`edit-lint` 미개입 셸 퍼즐 — 조기 종료 주의** |
+
+- 원장: [suite3-swebench-core-flash-guards-clean-20261227/summary.md](suite3-swebench-core-flash-guards-clean-20261227/summary.md) · [suite3-polyglot-core-flash-guards-20261227/summary.md](suite3-polyglot-core-flash-guards-20261227/summary.md) · [suite3-tbench-core-flash-guards-20261227/summary.md](suite3-tbench-core-flash-guards-20261227/summary.md) · [suite3-cleanroom-full-flash-guards-20261227/summary.md](suite3-cleanroom-full-flash-guards-20261227/summary.md) · [suite3-githistory-full-flash-guards-20261227/summary.md](suite3-githistory-full-flash-guards-20261227/summary.md)
+- 참고 1차본(수정 전): [suite3-swebench-core-flash-guards-20261227/summary.md](suite3-swebench-core-flash-guards-20261227/summary.md) (`10/18` vs `10/18`, 평균 시간 `-24.1%`)
+
+---
+
+## 4. Suite 1 & Suite 2: `explore` 협업 · 2-Track · 파이프라인 인과 결과
+
+- **`Suite 1` `SWE-bench quick` (`GPT-6.3` 프론티어 + `DeepSeek` 탐색, [summary.md](suite1-swebench-quick-openai-go-20261227/summary.md)):**
+  - `pytest-7982` + `django-16819` (`10/10 PASS`): 소규모 `pytest`에선 `build-hard-brake`가 비용 `+44.8%` 역효과였으나, **5,000파일 `django`에선 `build-hard-brake`가 `79.8s` (`\$0.3514`)로 `build-direct` (`111.0s`, `\$0.3566`) 대비 시간 `-28.1%` 단축**. `plan`에서도 `explore` ON이 `pytest` `-37.5%`, `django` `-8.5%` 단축.
+- **`Suite 1` `Git-History 400-file` (`DeepSeek` 통일, [summary.md](suite1-githistory-400file-vercel-20261227/summary.md)):**
+  - `build-direct` `2/2` (`\$0.0196`, `120.2s`), `build-soft-hint` `2/2` (`\$0.0179`, `115.9s`, 위임 0회), `build-hard-brake` `2/2` (`\$0.0274`, **`100.9s`**, `-16.0%` 단축).
+  - `plan-explore-off` `2/2` (`\$0.1215`, `747.4s`), `plan-explore-on` `1/2` (`\$0.3207`, `629.7s`; 단 T2 `large-plugin-dir-packaging`에선 `449.3s` / `\$0.1210`로 `plan-explore-off` `684.7s` / `\$0.1333` 대비 `-34.4%` 단축).
+- **`Suite 2` `Evaluator 2×2` (`astropy-8707`, [raw_runs.jsonl](suite2-swebench-hard-flash-cross-20261227/raw_runs.jsonl)):**
+  - `plan → orchestrator → worker` 5세션 파이프라인이 `\$0.1212` (`100%` Flash)로 `PASS` 검증 완료. (전체 4셀 `Evaluator 2×2` 매트릭스는 `Claude Pro` 또는 `OpenAI` 한도 회복 후 동일 커맨드로 즉시 재개 가능.)

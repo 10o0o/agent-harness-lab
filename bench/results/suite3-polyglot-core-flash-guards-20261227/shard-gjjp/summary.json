@@ -1,0 +1,171 @@
+{
+  "baseline_arm": "vanilla-flash",
+  "arms": {
+    "vanilla-flash": {
+      "scheduled_runs": 12,
+      "quota_censored_runs": 0,
+      "runs": 12,
+      "passed": 12,
+      "pass_rate_pct": 100.0,
+      "regressions": 0,
+      "total_cost_usd": 0.025628,
+      "cost_of_pass_usd": 0.002136,
+      "run_cost_usd": {
+        "median": 0.0023,
+        "q25": 0.0018,
+        "q75": 0.0024,
+        "iqr": 0.0006,
+        "p90": 0.0024,
+        "mean": 0.0021
+      },
+      "wall_clock_sec": {
+        "median": 14.4135,
+        "q25": 12.5058,
+        "q75": 19.5425,
+        "iqr": 7.0367,
+        "p90": 23.9918,
+        "mean": 17.0626
+      },
+      "total_tokens": {
+        "median": 39033.5,
+        "q25": 36301.0,
+        "q75": 41767.5,
+        "iqr": 5466.5,
+        "p90": 65005.5,
+        "mean": 42856.6667
+      },
+      "offloaded_token_share_pct": {
+        "median": 100.0,
+        "q25": 100.0,
+        "q75": 100.0,
+        "iqr": 0.0,
+        "p90": 100.0,
+        "mean": 100.0
+      },
+      "parent_max_context_tokens": {
+        "median": 8942.0,
+        "q25": 8346.0,
+        "q75": 10368.75,
+        "iqr": 2022.75,
+        "p90": 10543.8,
+        "mean": 9448.3333
+      },
+      "cache_hit_pct": {
+        "median": 76.46,
+        "q25": 75.345,
+        "q75": 78.5275,
+        "iqr": 3.1825,
+        "p90": 82.003,
+        "mean": 76.7758
+      },
+      "total_tree_steps": {
+        "median": 5.0,
+        "q25": 4.0,
+        "q75": 5.0,
+        "iqr": 1.0,
+        "p90": 5.9,
+        "mean": 4.9167
+      }
+    },
+    "thin-flash-guards": {
+      "scheduled_runs": 12,
+      "quota_censored_runs": 0,
+      "runs": 12,
+      "passed": 12,
+      "pass_rate_pct": 100.0,
+      "regressions": 0,
+      "total_cost_usd": 0.04795,
+      "cost_of_pass_usd": 0.003996,
+      "run_cost_usd": {
+        "median": 0.0041,
+        "q25": 0.0035,
+        "q75": 0.0046,
+        "iqr": 0.0011,
+        "p90": 0.005,
+        "mean": 0.004
+      },
+      "wall_clock_sec": {
+        "median": 17.435,
+        "q25": 15.272,
+        "q75": 20.0927,
+        "iqr": 4.8207,
+        "p90": 25.5529,
+        "mean": 18.371
+      },
+      "total_tokens": {
+        "median": 69844.5,
+        "q25": 56784.0,
+        "q75": 85379.25,
+        "iqr": 28595.25,
+        "p90": 97520.4,
+        "mean": 73342.8333
+      },
+      "offloaded_token_share_pct": {
+        "median": 100.0,
+        "q25": 100.0,
+        "q75": 100.0,
+        "iqr": 0.0,
+        "p90": 100.0,
+        "mean": 100.0
+      },
+      "parent_max_context_tokens": {
+        "median": 14847.0,
+        "q25": 14076.0,
+        "q75": 15452.25,
+        "iqr": 1376.25,
+        "p90": 16619.4,
+        "mean": 14842.0833
+      },
+      "cache_hit_pct": {
+        "median": 73.035,
+        "q25": 66.03,
+        "q75": 76.725,
+        "iqr": 10.695,
+        "p90": 80.778,
+        "mean": 71.0483
+      },
+      "total_tree_steps": {
+        "median": 5.0,
+        "q25": 4.0,
+        "q75": 6.0,
+        "iqr": 2.0,
+        "p90": 6.9,
+        "mean": 5.25
+      }
+    }
+  },
+  "comparisons": {
+    "thin-flash-guards_vs_vanilla-flash": {
+      "cost_saving_pct": {
+        "paired_tasks": 12,
+        "saving_pct_point": -87.1,
+        "ci95_low": -126.44,
+        "ci95_high": -53.78
+      },
+      "wall_clock_saving_pct": {
+        "paired_tasks": 12,
+        "saving_pct_point": -7.67,
+        "ci95_low": -28.82,
+        "ci95_high": 7.84
+      },
+      "parent_context_reduction_pct": {
+        "paired_tasks": 12,
+        "saving_pct_point": -57.09,
+        "ci95_low": -66.89,
+        "ci95_high": -47.41
+      }
+    }
+  },
+  "occam_verdicts": {
+    "thin-flash-guards_vs_vanilla-flash": {
+      "verdict": "KEEP_SIMPLER",
+      "reason": "복잡도 대비 실익 미충족 (해결률 차이 +0.0%p, Cost-of-Pass 절감 -87.1%)",
+      "pass_rate_delta_pp": 0.0,
+      "cop_saving_pct": -87.08
+    }
+  },
+  "evaluator_2x2": null,
+  "total_runs": 24,
+  "valid_runs": 24,
+  "quota_censored_runs": 0
+}

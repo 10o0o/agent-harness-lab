@@ -1,0 +1,171 @@
+{
+  "baseline_arm": "vanilla-flash",
+  "arms": {
+    "vanilla-flash": {
+      "scheduled_runs": 5,
+      "quota_censored_runs": 0,
+      "runs": 5,
+      "passed": 2,
+      "pass_rate_pct": 40.0,
+      "regressions": 3,
+      "total_cost_usd": 0.106425,
+      "cost_of_pass_usd": 0.053213,
+      "run_cost_usd": {
+        "median": 0.0263,
+        "q25": 0.01,
+        "q75": 0.0299,
+        "iqr": 0.0199,
+        "p90": 0.0338,
+        "mean": 0.0213
+      },
+      "wall_clock_sec": {
+        "median": 253.294,
+        "q25": 44.207,
+        "q75": 300.073,
+        "iqr": 255.866,
+        "p90": 394.1344,
+        "mean": 215.3294
+      },
+      "total_tokens": {
+        "median": 555950.0,
+        "q25": 228164.0,
+        "q75": 827626.0,
+        "iqr": 599462.0,
+        "p90": 924190.0,
+        "mean": 538255.0
+      },
+      "offloaded_token_share_pct": {
+        "median": 100.0,
+        "q25": 100.0,
+        "q75": 100.0,
+        "iqr": 0.0,
+        "p90": 100.0,
+        "mean": 100.0
+      },
+      "parent_max_context_tokens": {
+        "median": 49501.0,
+        "q25": 25450.0,
+        "q75": 59350.0,
+        "iqr": 33900.0,
+        "p90": 60547.6,
+        "mean": 41424.2
+      },
+      "cache_hit_pct": {
+        "median": 93.39,
+        "q25": 92.35,
+        "q75": 96.13,
+        "iqr": 3.78,
+        "p90": 96.34,
+        "mean": 94.094
+      },
+      "total_tree_steps": {
+        "median": 15.0,
+        "q25": 12.0,
+        "q75": 26.0,
+        "iqr": 14.0,
+        "p90": 26.6,
+        "mean": 17.8
+      }
+    },
+    "thin-flash-guards": {
+      "scheduled_runs": 5,
+      "quota_censored_runs": 0,
+      "runs": 5,
+      "passed": 3,
+      "pass_rate_pct": 60.0,
+      "regressions": 2,
+      "total_cost_usd": 0.115046,
+      "cost_of_pass_usd": 0.038349,
+      "run_cost_usd": {
+        "median": 0.024,
+        "q25": 0.02,
+        "q75": 0.0294,
+        "iqr": 0.0094,
+        "p90": 0.0338,
+        "mean": 0.023
+      },
+      "wall_clock_sec": {
+        "median": 96.911,
+        "q25": 91.094,
+        "q75": 303.508,
+        "iqr": 212.414,
+        "p90": 481.4662,
+        "mean": 223.443
+      },
+      "total_tokens": {
+        "median": 608404.0,
+        "q25": 526531.0,
+        "q75": 669468.0,
+        "iqr": 142937.0,
+        "p90": 1197138.0,
+        "mean": 694501.2
+      },
+      "offloaded_token_share_pct": {
+        "median": 100.0,
+        "q25": 100.0,
+        "q75": 100.0,
+        "iqr": 0.0,
+        "p90": 100.0,
+        "mean": 100.0
+      },
+      "parent_max_context_tokens": {
+        "median": 56939.0,
+        "q25": 45981.0,
+        "q75": 60448.0,
+        "iqr": 14467.0,
+        "p90": 61087.0,
+        "mean": 48218.2
+      },
+      "cache_hit_pct": {
+        "median": 93.31,
+        "q25": 92.4,
+        "q75": 93.64,
+        "iqr": 1.24,
+        "p90": 95.824,
+        "mean": 93.616
+      },
+      "total_tree_steps": {
+        "median": 17.0,
+        "q25": 16.0,
+        "q75": 17.0,
+        "iqr": 1.0,
+        "p90": 29.6,
+        "mean": 19.2
+      }
+    }
+  },
+  "comparisons": {
+    "thin-flash-guards_vs_vanilla-flash": {
+      "cost_saving_pct": {
+        "paired_tasks": 5,
+        "saving_pct_point": -8.1,
+        "ci95_low": -44.67,
+        "ci95_high": 4.9
+      },
+      "wall_clock_saving_pct": {
+        "paired_tasks": 5,
+        "saving_pct_point": -3.77,
+        "ci95_low": -45.33,
+        "ci95_high": 51.2
+      },
+      "parent_context_reduction_pct": {
+        "paired_tasks": 5,
+        "saving_pct_point": -16.4,
+        "ci95_low": -47.0,
+        "ci95_high": -2.87
+      }
+    }
+  },
+  "occam_verdicts": {
+    "thin-flash-guards_vs_vanilla-flash": {
+      "verdict": "ADOPT",
+      "reason": "해결률 상승 (40.0% → 60.0%, +20.0%p)",
+      "pass_rate_delta_pp": 20.0,
+      "cop_saving_pct": 27.93
+    }
+  },
+  "evaluator_2x2": null,
+  "total_runs": 10,
+  "valid_runs": 10,
+  "quota_censored_runs": 0
+}
