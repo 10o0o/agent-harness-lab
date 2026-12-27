@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Unit tests for the 4-Arm Harness Benchmark suite (`ledger`, `fixtures`, `analyze`)."""
+"""Core cleanroom & SQLite ledger unit tests (migrated from legacy harness benchmark suite)."""
 
 from __future__ import annotations
 
@@ -14,10 +14,11 @@ BENCH_DIR = Path(__file__).resolve().parents[1]
 if str(BENCH_DIR) not in sys.path:
     sys.path.insert(0, str(BENCH_DIR))
 
-from analyze import paired_bootstrap_saving_ci, summarize_results
-from fixtures import TASKS, build_cleanroom_repo
-from ledger import collect_tree_ledger, load_price_sheet
-from runner import judge_cleanroom_repo
+from adapters.cleanroom import CleanroomAdapter
+from core.ledger import collect_tree_ledger, load_price_sheet
+from core.models import SnapshotArtifact
+from core.verdict import paired_bootstrap_saving_ci, summarize_results
+from fixtures import TASKS
 
 
 class BenchmarkSuiteUnitTests(unittest.TestCase):
@@ -56,22 +57,18 @@ class BenchmarkSuiteUnitTests(unittest.TestCase):
                 );
                 """
             )
-            # Root orchestrator on claude-agent/sonnet: 10k uncached in, 20k cache write, 40k cache read, 2k out
             conn.execute(
                 "INSERT INTO session_v2 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                 ("ses_root", None, "orchestrator", "claude-agent/sonnet", 10_000, 2_000, 0, 40_000, 20_000, 1000),
             )
-            # Child explore on deepseek-v4.1-flash: 50k in, 100k cache read, 3k out
             conn.execute(
                 "INSERT INTO session_v2 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                 ("ses_exp", "ses_root", "explore", "opencode-go/deepseek-v4.1-flash", 50_000, 3_000, 1_000, 100_000, 0, 1010),
             )
-            # Grandchild/child worker on deepseek-v4.1-flash: 80k in, 200k cache read, 5k out
             conn.execute(
                 "INSERT INTO session_v2 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                 ("ses_wrk", "ses_root", "worker", "opencode-go/deepseek-v4.1-flash", 80_000, 5_000, 2_000, 200_000, 0, 1020),
             )
-            # Unrelated session that MUST NOT be included
             conn.execute(
                 "INSERT INTO session_v2 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                 ("ses_other", None, "build", "claude-agent/opus", 999_999, 999_999, 0, 0, 0, 1030),
@@ -83,12 +80,17 @@ class BenchmarkSuiteUnitTests(unittest.TestCase):
                     "ses_root",
                     "assistant",
                     1005,
-                    json.dumps({"model": {"providerID": "claude-agent", "id": "sonnet"}, "tokens": {"input": 5000, "cache": {"read": 22000, "write": 4000}}}),
+                    json.dumps(
+                        {
+                            "model": {"providerID": "claude-agent", "id": "sonnet"},
+                            "tokens": {"input": 5000, "cache": {"read": 22000, "write": 4000}},
+                        }
+                    ),
                 ),
             )
             conn.execute(
                 "INSERT INTO session_part VALUES (?, ?, ?, ?, ?)",
-                ("prt_1", "msg_1", "ses_root", "tool", json.dumps({"tool": "subagent"})),
+                ("prt_1", "msg_1", "ses_root", "tool", json.dumps({"name": "subagent"})),
             )
             conn.commit()
             conn.close()
@@ -98,24 +100,31 @@ class BenchmarkSuiteUnitTests(unittest.TestCase):
             self.assertEqual(ledger["child_session_count"], 2)
             self.assertEqual(ledger["parent_max_context_tokens"], 31_000)
             self.assertGreater(ledger["offloaded_token_share_pct"], 80.0)
-            # Root cost: (10k*2 + 2k*10 + 40k*0.1 + 20k*2.5)/1e6 = (20000+20000+4000+50000)/1e6 = $0.094
             self.assertAlmostEqual(ledger["frontier_cost_usd"], 0.094, places=5)
             self.assertLess(ledger["flash_cost_usd"], 0.03)
             self.assertEqual(ledger["tool_counts"], {"subagent": 1})
 
     def test_all_six_cleanroom_tasks_pass_baseline_and_fail_hidden_oracle_initially(self) -> None:
+        adapter = CleanroomAdapter()
+        tasks = adapter.load_tasks("full")
+        self.assertEqual(len(tasks), len(TASKS))
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            repo = root / "repo"
-            build_cleanroom_repo(repo)
-            self.assertEqual(len(TASKS), 6)
-            for task in TASKS:
-                res = judge_cleanroom_repo(repo, task, root)
-                self.assertTrue(res["baseline_passed"], f"Baseline failed for {task.task_id}")
-                self.assertFalse(res["oracle_passed"], f"Hidden oracle passed prematurely for {task.task_id}")
-                self.assertFalse(res["passed"])
+            ws = adapter.prepare_workspace(tasks[0], root / "run", root / "home")
+            snap = SnapshotArtifact(
+                label="initial",
+                repo_dir=ws.repo_dir,
+                commit_sha=ws.base_commit,
+                patch_diff="",
+                changed_files=(),
+            )
+            for task in tasks:
+                verdict = adapter.score_patch_or_workspace(task, snap, root)
+                self.assertTrue(verdict.baseline_passed, f"Baseline failed for {task.task_id}")
+                self.assertFalse(verdict.oracle_passed, f"Hidden oracle passed prematurely for {task.task_id}")
+                self.assertFalse(verdict.passed)
 
-    def test_cost_of_pass_and_paired_bootstrap_ci(self) -> None:
+    def test_cost_of_pass_paired_bootstrap_and_quota_censoring(self) -> None:
         records = []
         for idx, tid in enumerate(("t1", "t2", "t3", "t4")):
             records.append(
@@ -161,7 +170,6 @@ class BenchmarkSuiteUnitTests(unittest.TestCase):
         self.assertAlmostEqual(ci["saving_pct_point"], 70.0)
         self.assertAlmostEqual(ci["ci95_low"], 70.0)
 
-        # Verify quota-censored records are separated and do not skew medians or pass rates
         records.append(
             {
                 "task_id": "t4",

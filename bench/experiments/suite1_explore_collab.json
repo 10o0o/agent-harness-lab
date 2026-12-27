@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "name": "suite1_explore_collab",
+  "title": "Suite 1: explore 협업 인과 검증 (plan 2군 + build 3군)",
+  "description": "Stage 1(plan) 및 단일 프론티어(build)에서 explore 서브에이전트 협업·소프트 힌트·하드 브레이크 효과를 단일 변인으로 분리 검증한다.",
+  "recommended_dataset": "swebench",
+  "recommended_preset": "core",
+  "baseline_arm": "build-direct",
+  "arms": [
+    {
+      "name": "plan-explore-off",
+      "description": "Stage 1(plan) 직접 탐색 전용 (explore 금지·브레이크 해제) → Stage 2 동일",
+      "execution_mode": "pipeline",
+      "agent": "orchestrator",
+      "model_ref": "@frontier_orchestrator",
+      "overrides": {
+        "mode": "harness",
+        "brake_agents": [],
+        "allow_explore": false,
+        "plan_review": "off",
+        "final_review": "off"
+      }
+    },
+    {
+      "name": "plan-explore-on",
+      "description": "Stage 1(plan) 하드 브레이크 + 저가 explore(Flash) 협업 (현재 하네스 기본) → Stage 2 동일",
+      "execution_mode": "pipeline",
+      "agent": "orchestrator",
+      "model_ref": "@frontier_orchestrator",
+      "overrides": {
+        "mode": "harness",
+        "brake_agents": ["plan", "orchestrator"],
+        "allow_explore": true,
+        "plan_review": "off",
+        "final_review": "off"
+      }
+    },
+    {
+      "name": "build-direct",
+      "description": "단일 프론티어 build 단독 (explore 금지·힌트 없음, 기준선)",
+      "execution_mode": "single",
+      "agent": "build",
+      "model_ref": "@frontier_build",
+      "is_baseline": true,
+      "overrides": {
+        "mode": "harness",
+        "brake_agents": [],
+        "allow_explore": false,
+        "delegation_hint": false
+      }
+    },
+    {
+      "name": "build-soft-hint",
+      "description": "단일 프론티어 build + explore 허용 + 소프트 위임 힌트 (현재 build 기본)",
+      "execution_mode": "single",
+      "agent": "build",
+      "model_ref": "@frontier_build",
+      "overrides": {
+        "mode": "harness",
+        "brake_agents": [],
+        "allow_explore": true,
+        "delegation_hint": true
+      }
+    },
+    {
+      "name": "build-hard-brake",
+      "description": "단일 프론티어 build + explore 허용 + 하드 브레이크 확대 실험군",
+      "execution_mode": "single",
+      "agent": "build",
+      "model_ref": "@frontier_build",
+      "overrides": {
+        "mode": "harness",
+        "brake_agents": ["build"],
+        "allow_explore": true,
+        "delegation_hint": true
+      }
+    }
+  ]
+}

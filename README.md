@@ -19,8 +19,8 @@
   - [02. 2026 코딩 에이전트 하네스 생태계 및 통제 정량 벤치마크](docs/research/02-ecosystem-and-benchmarks-2026.md)
   - [03. 언어 런타임(TS vs Rust), 5종 구독 약관 경계선 및 agy IPC 분석](docs/research/03-subscription-tos-and-agy-ipc.md)
   - [04. Thin Harness 대수술 전후 4군 통제 벤치마크 및 2트랙 분업 검증 (30회 실측)](docs/research/04-thin-harness-30-run-benchmark.md)
-- **격리 벤치마크 스위트**
-  - [4군 클린룸 `bwrap` 실험기 및 원장 (`bench/`)](bench/README.md)
+- **재사용형 A/B 벤치마크 프레임워크**
+  - [다중 데이터셋(SWE-bench · Polyglot · Terminal-Bench) · 부품 분해 `bench/ab.py` 및 원장 (`bench/`)](bench/README.md)
 
 ## 최상위 구조
 
@@ -28,7 +28,7 @@
 .
 ├── AGENTS.md          # 저장소 불변식, 문서 소유권, 검증 게이트
 ├── README.md          # 프로젝트 개요, 결론 요약, 문서 진입점
-├── bench/             # 4군 클린룸 bwrap 벤치마크 러너, 단가표, 30회 실측 원장
+├── bench/             # 재사용형 A/B 벤치마크 엔진(ab.py), 5종 어댑터, 4대 스위트, 원장
 └── docs/
     ├── README.md      # 문서 카테고리 인덱스
     ├── architecture.md# Rust 자체 하네스 4계층 설계도 및 마일스톤
@@ -42,5 +42,6 @@
 ```bash
 git diff --check
 python3 ~/.gemini/config/skills/doc-gardening/scripts/audit_docs.py . --strict
-python3 bench/tests/test_bench.py
+python3 -m unittest discover -s bench/tests -p 'test_*.py'
+python3 bench/ab.py doctor
 ```

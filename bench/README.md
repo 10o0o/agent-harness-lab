@@ -1,40 +1,55 @@
-# 4군 통제 A/B 벤치마크 스위트 (`bench/`)
+# 재사용형 다중 데이터셋 · 부품 분해 A/B 벤치마크 프레임워크 (`bench/`)
 
-`OpenCode` 하네스의 **이종 모델 단가 가중 분업(`Thin-Harness`)** 이 순정 단일 프론티어 에이전트(`Vanilla-Frontier`), 순정 저가 단독 에이전트(`Vanilla-Flash`), 그리고 Phase 1–5 대수술 이전의 중량 하네스(`Heavy-Harness`) 대비 **API 환산 달러 비용(`RunCost $` · `Cost-of-Pass $`), 종단간 속도(`Wall-Clock Seconds`), 부모 세션 컨텍스트 위생(`Parent Max Context Peak`)** 을 실제로 개선하는지 검증하는 격리 실험기입니다.
+`OpenCode` 하네스 전체와 개별 부품(`explore` 협업, 설계·구현 `evaluator`, `edit-lint`·`stuck-detector`, `worker-strong` 승격, 로컬 미커밋 `WORKTREE` vs `HEAD`)의 실효성을 코드 수정 없이 **명령 한 줄과 선언형 JSON 스위트**로 검증하는 격리 벤치마크 프레임워크입니다.
 
-## 1. 실험 비교군 (4 Experimental Arms)
+## 1. 아키텍처 (Host-Harness / Container-Runtime Split)
 
-| 비교군 | 진입 에이전트 · 루트 모델 | 격리 `$HOME` 구성 | 검증 질문 |
-| :--- | :--- | :--- | :--- |
-| `vanilla-frontier` | `build` · `claude-agent/sonnet#medium` | 보안 가드(`opencode-safety-guard`)와 시크릿 차단 정책만 남긴 순정 단일 에이전트 | 비싼 프론티어 모델 하나에 통째로 맡기는 기본 방식 대비 비용·속도 차이 |
-| `vanilla-flash` | `build` · `opencode-go/deepseek-v4.1-flash#high` | 위와 동일한 순정 단일 에이전트 + 저가 Flash 모델 단독 실행 | 저가 모델 단독 실행의 다중 모듈·경계 조건 통과율 상한(Quality Ceiling) |
-| `heavy-harness` | `orchestrator` · `claude-agent/sonnet#medium` | 대수술 직전 `dotfiles@2445b54` (`21`개 Python 게이트 모듈 + 자식 프로세스 가드 + 승인 원장) | 자체 경찰 코드·상태 기계 비대화(Harness Tax)가 유발한 시간·토큰 오버헤드 정량화 |
-| `thin-harness` | `orchestrator` · `claude-agent/sonnet#medium` | 완성형 `dotfiles` (`6`모듈 Thin Gate + `0ms` 인프로세스 Node ESM 가드 + 병렬 Worktree + `edit-lint`/`stuck-detector` + 조건부 1회 `evaluator`) | 프론티어급 통과율을 유지하면서 `Cost-of-Pass($)`와 시간을 낮추는 Pareto 우위 입증 |
+- **호스트 `bwrap` 클린룸 (`core/`):** `dotfiles` 원본을 전혀 건드리지 않고 매 Trial의 격리 `$HOME`에만 단일 변인 오버라이드(`overrides.py`)를 적용해 에이전트 루프, 병렬 Git Worktree, 다단계 파이프라인(`plan` → 선택 `plan-eval` → `orchestrator`), `pre_final_review` / `post_final_review` 2시점 스냅샷(`snapshots.py`), SQLite `session_v2` 세션 트리 단가 정산(`ledger.py`)을 구동합니다.
+- **컨테이너 런타임 (`adapters/`):** LLM 인증 정보를 컨테이너에 마운트하지 않고, 과제별 빌드·테스트 실행과 숨김 패치 채점(`Judge`)만 Docker 컨테이너에서 격리 수행합니다. `tbench`와 `polyglot` 6개 언어 테스트 실행은 호스트 `docker.sock`을 노출하지 않는 Trial 전용 Unix 소켓 브리지(`SocketCommandBridge`)로 안전하게 중계합니다.
+- **모델 프로파일 스왑 (`profiles.json`) & `PAUSED_QUOTA`:** 실험 스위트(비교 변인)와 모델 배정(`canonical` · `no-claude` · `openai-go`)을 분리했습니다. 루트 또는 자식 서브에이전트 세션에서 업스트림 쿼터 소진이 감지되면 `0`토큰 실패를 원장에 오염시키지 않고 즉시 `PAUSED_QUOTA`(종료 코드 `2`) 체크포인트로 안전 종료합니다.
+- **오컴 판정기 (`core/verdict.py`):** 기준선 대비 **해결률 상승** 또는 **동급 이상 해결률 + `Cost-of-Pass($)` `15%` 이상 절감(대응 부트스트랩 95% CI 하한 `> 0%`)** 을 충족할 때만 `ADOPT`, 그 외는 `KEEP_SIMPLER`로 자동 판정합니다.
 
-## 2. 층화 과제 세트 (35파일 클린룸 모노레포 × 3계층 6과제)
+## 2. 플러그형 데이터셋 어댑터 5종 (`bench/adapters/`)
 
-모든 과제는 `git` 이력이 없는 35파일 엔터프라이즈 픽스처(`commerce_hub/` 8개 서브패키지 + `graph_cms/` + `configs/` + `docs/`)에서 시작하며, 에이전트가 종료된 뒤 외부 채점기만 주입하는 **숨김 Oracle 테스트(`oracle_tests.py`)** 와 원본 스모크 회귀 테스트로 채점합니다.
+모든 어댑터는 시드 고정 층화 샘플링(`--preset quick | core | full`)을 지원합니다.
 
-- **Tier 1 (`search-fix`, 미지 위치 탐색 + 외과적 버그 수정 2종):** `t1-kst-settlement-rollover`, `t1-webhook-idempotency-canonical` — 파일명을 알려주지 않고 증상만 제시해 프론티어 직접 수색 vs 저가 `explore` 위임 비용을 대조합니다.
-- **Tier 2 (`parallel-feature`, 직교 3모듈 동시 구현 2종):** `t2-three-module-compliance-pack`, `t2-three-module-ops-pack` — 파일 경계가 완전히 분리된 3개 모듈 슬라이스를 통해 직렬 단일 루프 vs 병렬 Git Worktree 위임의 시간·컨텍스트 차이를 측정합니다.
-- **Tier 3 (`subtle-contract`, 고위험 계약·경계 조건 2종):** `t3-dag-rollup-1hop-and-occ`, `t3-outbox-lease-fencing-dlq` — 2-hop 참조 태그 누수, 음수 CSV 금액 변형, 좀비 워커 펜싱 토큰 덮어쓰기, `408`/`429` 재시도 분리 등 저가 단독 모델이 놓치기 쉬운 경계 계약을 검증합니다.
+| 어댑터 | 런타임 | 데이터 소스 | `quick` / `core` / `full` | 검증 초점 |
+| :--- | :--- | :--- | :--- | :--- |
+| `swebench` | Docker | `princeton-nlp/SWE-bench_Verified` (HF 자동 캐시 + 공식 `sweb.eval.x86_64` 컨테이너 채점) | `4` / `18` / `500` | 실제 대형 OSS 탐색(`explore`), 멀티 파일 버그 수정, 리뷰 구제율 |
+| `polyglot` | Docker | `Aider-AI/polyglot-benchmark` (`cpp`, `go`, `java`, `javascript`, `python`, `rust` 6개 국어 전체) | `6` / `18` / `225` | 6개 언어 난이도 변별, 사후 가드(`edit-lint`), `worker-strong` 승격 |
+| `tbench` | Docker | `Terminal-Bench / Harbor` (`task.toml` + `instruction.md` 및 레거시 `task.yaml` 지원, `tbench-exec` 소켓 브리지) | `4` / `15` / 전체 | 컨테이너 OS·빌드·디버깅 종단간 실전 수행력 |
+| `git_history` | Offline | `dotfiles` 400+ 파일 실제 커밋 스냅샷 (`GIT_HISTORY_MANIFEST`로 임의 로컬 저장소 확장 가능) | `1` / `2` / 전체 | Docker 없이 오프라인 대형 저장소 탐색·다중 파일 리팩터링 회귀 |
+| `cleanroom` | Offline | 내장 35파일 3계층 모노레포 (`fixtures.py` + 숨김 `oracle_tests.py`) | `3` / `6` / `6` | 1초 내 오프라인 스모크 및 단위 계약 회귀 |
 
-## 3. 실험 통제 및 비용 원장 (`Threats to Validity` 방어)
+## 3. 4대 직교 실험 스위트 (`bench/experiments/`)
 
-1. **클린룸 `bwrap` 격리:** 호스트 `~/workspace`, `~/.config`, `~/.local/share/dotfiles`, `~/.claude` 이력·메모리를 모두 `--tmpfs`로 마스킹해 정답이나 호스트 설정 누출을 원천 차단합니다.
-2. **시간대·순서 편향 통제:** `opencode-peak-router`의 시간대별 프로바이더 스왑을 비활성화해 모델을 결정론적으로 고정하고, 과제 블록마다 비교군 실행 순서를 순환 배치(Latin-Square Interleaving)합니다. 또한 호스트에서는 **한 번에 1개 Trial만 단독 실행**해 Trial 내부 병렬 Worktree 가속이 외부 동시 실행 경쟁에 왜곡되지 않게 합니다.
-3. **부모+자식 세션 트리 전수 단가 환산:** `price_sheet.json`(`2026-12-27` 공식 API 종량제 단가 고정)을 기준으로 OpenCode SQLite `session_v2`의 `parent_id` 트리를 루트부터 재귀 순회하여 각 자식 세션(`explore`, `worker`, `worker-strong`, `evaluator`)을 실제 관측 모델 단가로 개별 정산합니다.
+| 스위트 | 비교군 (Arms) | 핵심 검증 질문 |
+| :--- | :--- | :--- |
+| `suite1_explore_collab` | `plan-explore-off`, `plan-explore-on`, `build-direct`, `build-soft-hint`, `build-hard-brake` | `plan`과 `build` 양쪽에서 `explore` 협업·소프트 힌트·하드 브레이크의 실제 비용·정확도 효과 |
+| `suite2_evaluator_2x2` | `run-plan-eval-off`, `run-plan-eval-on` (2런 → 스냅샷 분해 4셀 `[0,0]`·`[0,1]`·`[1,0]`·`[1,1]`) | 설계 리뷰와 구현 리뷰 각각의 실패 구제 건수(`Rescued`), 오탐 개입(`Regressed`), 한계 비용(`\$`) |
+| `suite3_worker_and_guards` | `vanilla-flash`, `thin-flash-guards`, `orchestrator-flash-only`, `orchestrator-with-escalation` | 저가 Flash 단독 대비 초경량 사후 가드, 병렬 Worktree, `worker-strong` 승격 래더의 순수 기여도 |
+| `suite4_e2e_leaderboard` | `vanilla-frontier`, `vanilla-flash`, `thin-harness-2track` | 3대 공개 벤치마크 최종 E2E 통과율 및 `Cost-of-Pass(\$)` 리더보드 |
 
-## 4. 재현 명령
+## 4. 자주 쓰는 실행 명령
 
 ```bash
-# 단위 테스트 및 4군 클린룸 Dry-Run 검증
-python3 bench/tests/test_bench.py
-python3 bench/runner.py --dry-run
+# 0. 환경·Docker·격리 $HOME·어댑터 5종 사전 점검 (LLM 토큰 소비 0)
+python3 bench/ab.py doctor --check-docker
+python3 bench/ab.py list
 
-# 전체 4군 × 6과제 통제 실행 (중단 시 동일 --out-dir로 자동 이어받기 지원)
-python3 bench/runner.py --reps 1 --out-dir bench/results/controlled-4arm-20261227
+# 1. 커밋 전 로컬 수정본(WORKTREE) vs 현재 HEAD 즉시 비교
+python3 bench/ab.py quick-diff --dataset cleanroom --preset quick --model-profile openai-go --dry-run
+python3 bench/ab.py quick-diff --dataset cleanroom --preset quick --model-profile openai-go
 
-# 다중 반복 확장 실행 (예: 3회 반복 = 72회)
-python3 bench/runner.py --reps 3 --out-dir bench/results/controlled-4arm-3reps
+# 2. 4대 스위트 × 3대 공개 벤치 실행 (중단·PAUSED_QUOTA 시 동일 명령으로 자동 이어받기)
+python3 bench/ab.py run --suite suite1_explore_collab --dataset swebench --preset quick --model-profile openai-go --max-cost-usd 5.0
+python3 bench/ab.py run --suite suite2_evaluator_2x2 --dataset polyglot --preset quick --model-profile openai-go
+python3 bench/ab.py run --suite suite3_worker_and_guards --dataset tbench --preset quick --model-profile openai-go
+python3 bench/ab.py run --suite suite4_e2e_leaderboard --dataset swebench --preset core --model-profile canonical
+
+# 3. 기존 및 신규 raw_runs.jsonl에서 오컴 판정 + 2×2 리포트 재생성
+python3 bench/ab.py report bench/results/controlled-4arm-20261227/raw_runs.jsonl
+
+# 4. 단위 및 계약 테스트 실행
+python3 -m unittest discover -s bench/tests -p 'test_*.py'
 ```

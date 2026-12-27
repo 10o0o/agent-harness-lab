@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "name": "suite3_worker_and_guards",
+  "title": "Suite 3: 워커 분업 · 초경량 사후 가드 · 승격 래더 분해 검증",
+  "description": "저가 Flash 단독 대비 초경량 사후 가드(edit-lint · stuck-detector), 병렬 Worktree 분업, 실패 시 worker-strong 승격 래더의 순수 기여도를 분해한다.",
+  "recommended_dataset": "polyglot",
+  "recommended_preset": "core",
+  "baseline_arm": "vanilla-flash",
+  "arms": [
+    {
+      "name": "vanilla-flash",
+      "description": "순정 build + 저가 Flash 단독 (사후 가드·오케스트레이터 없음, 기준선)",
+      "execution_mode": "single",
+      "agent": "build",
+      "model_ref": "@worker_default",
+      "is_baseline": true,
+      "overrides": {
+        "mode": "vanilla"
+      }
+    },
+    {
+      "name": "thin-flash-guards",
+      "description": "Thin build + 저가 Flash + 초경량 사후 가드(edit-lint · stuck-detector)만 추가",
+      "execution_mode": "single",
+      "agent": "build",
+      "model_ref": "@worker_default",
+      "overrides": {
+        "mode": "harness",
+        "edit_lint": true,
+        "stuck_detector": true,
+        "allow_explore": false,
+        "delegation_hint": false
+      }
+    },
+    {
+      "name": "orchestrator-flash-only",
+      "description": "병렬 Worktree 오케스트레이터 + Flash 워커 고정 (worker-strong 승격 비활성)",
+      "execution_mode": "pipeline",
+      "agent": "orchestrator",
+      "model_ref": "@frontier_orchestrator",
+      "overrides": {
+        "mode": "harness",
+        "allow_escalation": false,
+        "plan_review": "off",
+        "final_review": "off"
+      }
+    },
+    {
+      "name": "orchestrator-with-escalation",
+      "description": "병렬 Worktree 오케스트레이터 + 실패 시 worker-strong 승격 활성",
+      "execution_mode": "pipeline",
+      "agent": "orchestrator",
+      "model_ref": "@frontier_orchestrator",
+      "overrides": {
+        "mode": "harness",
+        "allow_escalation": true,
+        "plan_review": "off",
+        "final_review": "off"
+      }
+    }
+  ]
+}

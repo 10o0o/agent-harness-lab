@@ -17,11 +17,11 @@
 - `docs/README.md`: `docs/` 하위 문서의 카테고리별 1줄 색인만 유지합니다.
 - `docs/architecture.md`: 직접 구현할 Rust 4계층 에이전트 하네스 구조, 모듈 경계, 5종 구독 합법 연동 계약, 마일스톤을 관리합니다.
 - `docs/research/`: 하네스 전환 검토 동기, 2026년 정량 벤치마크 조사, 약관 경계선 및 30회 클린룸 통제 실측 분석 기록을 보관합니다.
-- `bench/`: 격리 `bwrap` 4군 벤치마크 러너, `price_sheet.json` 고정 단가표, SQLite 세션 트리 원장, 단위 테스트 및 결과 아티팩트를 보관합니다.
+- `bench/`: 재사용형 다중 데이터셋·부품 분해 A/B 벤치마크 프레임워크(`ab.py`, `core/`, `adapters/`, `experiments/`, `profiles.json`, `price_sheet.json`), 단위 테스트 및 실측 결과 원장을 보관합니다.
 
 ## Verification
 
 - Fast Check (문서 무결성·링크·비대화 감사 및 벤치 단위 테스트):
-  `python3 ~/.gemini/config/skills/doc-gardening/scripts/audit_docs.py . --strict && python3 bench/tests/test_bench.py`
+  `python3 ~/.gemini/config/skills/doc-gardening/scripts/audit_docs.py . --strict && python3 -m unittest discover -s bench/tests -p 'test_*.py'`
 - Full Check:
-  `git diff --check && python3 ~/.gemini/config/skills/doc-gardening/scripts/audit_docs.py . --strict && python3 bench/tests/test_bench.py`
+  `git diff --check && python3 ~/.gemini/config/skills/doc-gardening/scripts/audit_docs.py . --strict && python3 -m unittest discover -s bench/tests -p 'test_*.py' && python3 bench/ab.py doctor`

@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "profiles": {
+    "canonical": {
+      "description": "정석 5대 구독 크로스벤더 배정 (Claude Pro + ChatGPT Plus + OpenCode Go)",
+      "frontier_plan": "openai/gpt-6.3-astra#medium",
+      "frontier_orchestrator": "claude-agent/sonnet#medium",
+      "frontier_build": "claude-agent/opus#medium",
+      "worker_default": "opencode-go/deepseek-v4.1-flash#high",
+      "worker_strong": "claude-agent/opus#low",
+      "explore": "opencode-go/deepseek-v4.1-flash#high",
+      "evaluator_plan": "claude-agent/opus#medium",
+      "evaluator_final": "openai/gpt-6.3-astra#medium"
+    },
+    "no-claude": {
+      "description": "Claude 주간 한도 휴식기 프로파일 (GPT-6.3 + Gemini Neon 이종 검수 + Go Flash)",
+      "frontier_plan": "openai/gpt-6.3-astra#medium",
+      "frontier_orchestrator": "openai/gpt-6.3-astra#medium",
+      "frontier_build": "openai/gpt-6.3-astra#medium",
+      "worker_default": "opencode-go/deepseek-v4.1-flash#high",
+      "worker_strong": "openai/gpt-6.3-astra#medium",
+      "explore": "opencode-go/deepseek-v4.1-flash#high",
+      "evaluator_plan": "google-ai-plan/gemini-4-neon#high",
+      "evaluator_final": "google-ai-plan/gemini-4-neon#high"
+    },
+    "openai-go": {
+      "description": "Claude·Google 한도 휴식기 즉시 실행 프로파일 (GPT-6.3 + Go Kimi Pro 이종 검수 + Go Flash)",
+      "frontier_plan": "openai/gpt-6.3-astra#medium",
+      "frontier_orchestrator": "openai/gpt-6.3-astra#medium",
+      "frontier_build": "openai/gpt-6.3-astra#medium",
+      "worker_default": "opencode-go/deepseek-v4.1-flash#high",
+      "worker_strong": "openai/gpt-6.3-astra#medium",
+      "explore": "opencode-go/deepseek-v4.1-flash#high",
+      "evaluator_plan": "opencode-go/kimi-k3.1-pro#high",
+      "evaluator_final": "opencode-go/kimi-k3.1-pro#high"
+    }
+  }
+}

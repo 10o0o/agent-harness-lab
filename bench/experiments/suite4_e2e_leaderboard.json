@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "name": "suite4_e2e_leaderboard",
+  "title": "Suite 4: 3대 공개 벤치마크 최종 E2E 리더보드",
+  "description": "순정 프론티어 · 순정 저가 Flash 대비 완성형 Thin Harness 2트랙 정책의 최종 해결률과 Cost-of-Pass($)를 비교한다.",
+  "recommended_dataset": "swebench",
+  "recommended_preset": "core",
+  "baseline_arm": "vanilla-frontier",
+  "arms": [
+    {
+      "name": "vanilla-frontier",
+      "description": "순정 단일 프론티어 build (기준선)",
+      "execution_mode": "single",
+      "agent": "build",
+      "model_ref": "@frontier_build",
+      "is_baseline": true,
+      "overrides": {
+        "mode": "vanilla"
+      }
+    },
+    {
+      "name": "vanilla-flash",
+      "description": "순정 단일 저가 Flash build (하한 비용선)",
+      "execution_mode": "single",
+      "agent": "build",
+      "model_ref": "@worker_default",
+      "overrides": {
+        "mode": "vanilla"
+      }
+    },
+    {
+      "name": "thin-harness-2track",
+      "description": "완성형 Thin Harness 2트랙 (Tier 1 일상 경량 build+가드, Tier 2/3 정식 plan→orchestrator 파이프라인)",
+      "execution_mode": "two_track",
+      "agent": "build",
+      "model_ref": "@worker_default",
+      "overrides": {
+        "mode": "harness",
+        "plan_review": "off",
+        "final_review": "policy"
+      }
+    }
+  ]
+}

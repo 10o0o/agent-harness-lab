@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "name": "suite2_evaluator_2x2",
+  "title": "Suite 2: Evaluator 설계×구현 리뷰 2×2 ROI 검증 (2런 → 4셀 스냅샷 분해)",
+  "description": "설계 리뷰(Stage 1.5) ON/OFF 2회 실행만으로 첫 finalize 직후(pre_final_review)와 최종 LANDED(post_final_review)를 모두 채점해 4칸 2×2 구제율·오탐률·한계 비용 행렬을 산출한다.",
+  "recommended_dataset": "swebench",
+  "recommended_preset": "core",
+  "baseline_arm": "run-plan-eval-off",
+  "arms": [
+    {
+      "name": "run-plan-eval-off",
+      "description": "설계 리뷰 OFF + 구현 최종 리뷰 ON (pre=[0,0] 무검수, post=[0,1] 구현 리뷰만)",
+      "execution_mode": "pipeline",
+      "agent": "orchestrator",
+      "model_ref": "@frontier_orchestrator",
+      "is_baseline": true,
+      "overrides": {
+        "mode": "harness",
+        "plan_review": "off",
+        "final_review": "on"
+      }
+    },
+    {
+      "name": "run-plan-eval-on",
+      "description": "설계 리뷰 ON(Stage 1.5 + 1회 수정) + 구현 최종 리뷰 ON (pre=[1,0] 설계 리뷰만, post=[1,1] 양쪽 리뷰)",
+      "execution_mode": "pipeline",
+      "agent": "orchestrator",
+      "model_ref": "@frontier_orchestrator",
+      "overrides": {
+        "mode": "harness",
+        "plan_review": "on",
+        "final_review": "on"
+      }
+    }
+  ]
+}
