@@ -27,12 +27,18 @@ DEFAULT_POLYGLOT_DIR = DATASETS_CACHE / "polyglot-benchmark"
 LANGUAGES = ("cpp", "go", "java", "javascript", "python", "rust")
 
 LANGUAGE_DOCKERFILES: dict[str, str] = {
-    "python": "FROM python:3.12-slim\nRUN pip install --no-cache-dir pytest\nWORKDIR /workspace\n",
-    "javascript": "FROM node:22-slim\nWORKDIR /workspace\n",
-    "go": "FROM golang:1.23-bookworm\nWORKDIR /workspace\n",
-    "rust": "FROM rust:1.83-bookworm\nWORKDIR /workspace\n",
-    "cpp": "FROM gcc:14-bookworm\nRUN apt-get update && apt-get install -y --no-install-recommends cmake ninja-build && rm -rf /var/lib/apt/lists/*\nWORKDIR /workspace\n",
-    "java": "FROM gradle:8.11-jdk21\nWORKDIR /workspace\n",
+    "python": "FROM python:3.12-slim\nRUN pip install --no-cache-dir pytest\nWORKDIR /work\n",
+    "javascript": (
+        "FROM node:22-slim\n"
+        "RUN mkdir -p /opt/js && cd /opt/js && npm init -y >/dev/null && "
+        "npm install --no-audit --no-fund @babel/core @exercism/babel-preset-javascript babel-jest core-js jest\n"
+        "ENV PATH=/opt/js/node_modules/.bin:$PATH NODE_PATH=/opt/js/node_modules\n"
+        "WORKDIR /work\n"
+    ),
+    "go": "FROM golang:1.23-bookworm\nWORKDIR /work\n",
+    "rust": "FROM rust:1.83-bookworm\nWORKDIR /work\n",
+    "cpp": "FROM gcc:14-bookworm\nRUN apt-get update && apt-get install -y --no-install-recommends cmake ninja-build && rm -rf /var/lib/apt/lists/*\nWORKDIR /work\n",
+    "java": "FROM gradle:8.11-jdk21\nWORKDIR /work\n",
 }
 
 
@@ -72,6 +78,25 @@ def _ensure_language_image(language: str) -> str:
     return tag
 
 
+def _enable_all_exercism_tests(language: str, workspace_dir: Path, test_files: list[str]) -> None:
+    """Match official Aider Polyglot behavior: un-skip xtest() in JS and @Disabled in Java."""
+    import re
+
+    for rel in test_files:
+        p = workspace_dir / rel
+        if not p.is_file():
+            continue
+        txt = p.read_text(encoding="utf-8")
+        if language == "javascript":
+            new_txt = re.sub(r"\bxtest\s*\(", "test(", txt)
+            if new_txt != txt:
+                p.write_text(new_txt, encoding="utf-8")
+        elif language == "java":
+            new_txt = re.sub(r"(?m)^\s*@Disabled(?:\([^)]*\))?\s*\n", "", txt)
+            if new_txt != txt:
+                p.write_text(new_txt, encoding="utf-8")
+
+
 def _language_test_shell(language: str, workspace_dir: Path) -> str:
     if language == "python":
         return "pytest -q"
@@ -80,33 +105,52 @@ def _language_test_shell(language: str, workspace_dir: Path) -> str:
     if language == "rust":
         return "cargo test -- --include-ignored"
     if language == "javascript":
-        pkg = workspace_dir / "package.json"
-        if pkg.is_file() and "jest" in pkg.read_text(encoding="utf-8"):
-            return "if [ -d node_modules ]; then npm test; else npm install --no-audit --no-fund && npm test; fi"
-        return "npm test"
+        return "if [ ! -e node_modules ]; then ln -s /opt/js/node_modules node_modules; fi && npx --no-install jest ./*"
     if language == "java":
-        return "./gradlew test --no-daemon" if (workspace_dir / "gradlew").is_file() else "gradle test --no-daemon"
+        return "gradle test --no-daemon"
     if language == "cpp":
-        return "cmake -B build -DEXERCISM_RUN_ALL_TESTS=1 && cmake --build build && ctest --test-dir build --output-on-failure"
+        return "cmake -B build -DEXERCISM_RUN_ALL_TESTS=1 -DCMAKE_POLICY_VERSION_MINIMUM=3.5 && cmake --build build"
     raise ValueError(f"Unsupported polyglot language: {language}")
 
 
-def _run_polyglot_container_test(language: str, work_dir: Path, *, allow_network: bool = False) -> tuple[int, str, str]:
+def _run_polyglot_container_test(
+    language: str,
+    slug: str,
+    work_dir: Path,
+    *,
+    allow_network: bool = False,
+) -> tuple[int, str, str]:
     image = _ensure_language_image(language)
     cmd_str = _language_test_shell(language, work_dir)
+    container_workdir = f"/work/{slug}"
+    cache_root = DATASETS_CACHE.parent / "lang-cache" / language
+    cache_root.mkdir(parents=True, exist_ok=True)
     docker_cmd = [
         "docker",
         "run",
         "--rm",
+        "--user",
+        f"{os.getuid()}:{os.getgid()}",
+        "-e",
+        "HOME=/tmp",
+        "-e",
+        "GRADLE_USER_HOME=/lang-cache/gradle",
+        "-e",
+        "CARGO_HOME=/lang-cache/cargo",
+        "-e",
+        "GOPATH=/lang-cache/go",
+        "-e",
+        "GOCACHE=/lang-cache/gocache",
         "-v",
-        f"{work_dir}:/workspace",
+        f"{cache_root}:/lang-cache",
+        "-v",
+        f"{work_dir}:{container_workdir}",
         "-w",
-        "/workspace",
+        container_workdir,
     ]
-    # JS/Java/Rust exercises may need dependency resolution unless cached; default offline for Python/Go/C++
-    if not allow_network and language in ("python", "go", "cpp"):
+    if not allow_network and language in ("python", "go", "cpp", "javascript"):
         docker_cmd += ["--network", "none"]
-    docker_cmd += [image, "bash", "-lc", cmd_str]
+    docker_cmd += [image, "bash", "-c", cmd_str]
     proc = subprocess.run(docker_cmd, text=True, capture_output=True, timeout=240, check=False)
     return proc.returncode, proc.stdout or "", proc.stderr or ""
 
@@ -235,14 +279,16 @@ class PolyglotAdapter:
             if p.exists():
                 p.unlink()
 
+        lang = str(task.metadata["language"])
+        slug = str(task.metadata["slug"])
+        _enable_all_exercism_tests(lang, repo_dir, list(task.metadata.get("test_files") or []))
         base_sha = init_git_repo(repo_dir, message=f"polyglot base {task.task_id}")
 
         # Expose scoped `polyglot-test` bridge so agent can run 6-lang Docker tests without docker.sock!
-        lang = str(task.metadata["language"])
         sock_path = run_root / "p.sock"
         bridge = SocketCommandBridge(
             sock_path,
-            lambda _argv: _run_polyglot_container_test(lang, repo_dir, allow_network=(lang in ("javascript", "java", "rust"))),
+            lambda _argv: _run_polyglot_container_test(lang, slug, repo_dir, allow_network=(lang in ("java", "rust"))),
         )
         write_bridge_shim(trial_home / ".local/bin/polyglot-test", bridge.sock_path)
 
@@ -270,24 +316,28 @@ class PolyglotAdapter:
             )
 
         lang = str(task.metadata["language"])
+        slug = str(task.metadata["slug"])
         src_dir = Path(task.metadata["source_dir"])
         scratch_parent.mkdir(parents=True, exist_ok=True)
         judge_dir = Path(tempfile.mkdtemp(prefix=f"judge-poly-{task.task_id}-", dir=str(scratch_parent)))
         try:
             scored_repo = judge_dir / "repo"
             shutil.copytree(snapshot.repo_dir, scored_repo, symlinks=True)
-            # Restore authentic test files from dataset source to prevent test tampering
-            for trel in task.metadata.get("test_files") or []:
+            # Restore authentic test files from dataset source and enable all assertions
+            test_files = list(task.metadata.get("test_files") or [])
+            for trel in test_files:
                 src_test = src_dir / str(trel)
                 if src_test.is_file():
                     dst_test = scored_repo / str(trel)
                     dst_test.parent.mkdir(parents=True, exist_ok=True)
                     shutil.copy2(src_test, dst_test)
+            _enable_all_exercism_tests(lang, scored_repo, test_files)
 
             rc, out, err = _run_polyglot_container_test(
                 lang,
+                slug,
                 scored_repo,
-                allow_network=(lang in ("javascript", "java", "rust")),
+                allow_network=(lang in ("java", "rust")),
             )
             passed = rc == 0
             tail = (out + "\n" + err).strip()[-1200:]
