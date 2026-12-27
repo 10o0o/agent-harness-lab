@@ -161,6 +161,33 @@ class BenchmarkSuiteUnitTests(unittest.TestCase):
         self.assertAlmostEqual(ci["saving_pct_point"], 70.0)
         self.assertAlmostEqual(ci["ci95_low"], 70.0)
 
+        # Verify quota-censored records are separated and do not skew medians or pass rates
+        records.append(
+            {
+                "task_id": "t4",
+                "tier": 1,
+                "arm": "thin-harness",
+                "returncode": 1,
+                "stdout_tail": '{"type":"error","error":{"type":"provider.quota"}}',
+                "duration_sec": 2.8,
+                "judge": {"passed": False, "baseline_passed": True},
+                "ledger": {
+                    "run_cost_usd": 0.0,
+                    "total_tokens": 0,
+                    "offloaded_token_share_pct": 0.0,
+                    "parent_max_context_tokens": 0,
+                    "cache_hit_pct": 0.0,
+                    "total_tree_steps": 1,
+                },
+            }
+        )
+        summary2 = summarize_results(records, arm_order=["vanilla-frontier", "thin-harness"])
+        self.assertEqual(summary2["quota_censored_runs"], 1)
+        self.assertEqual(summary2["arms"]["thin-harness"]["passed"], 4)
+        self.assertEqual(summary2["arms"]["thin-harness"]["runs"], 4)
+        self.assertEqual(summary2["arms"]["thin-harness"]["quota_censored_runs"], 1)
+        self.assertAlmostEqual(summary2["arms"]["thin-harness"]["cost_of_pass_usd"], 0.12)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -44,6 +44,16 @@ def median_iqr_p90(values: list[float]) -> dict[str, float]:
     }
 
 
+def is_quota_censored(record: dict[str, Any]) -> bool:
+    """Return True when the provider rejected the trial due to subscription quota exhaustion."""
+    stdout_tail = str(record.get("stdout_tail") or "")
+    if '"type":"provider.quota"' in stdout_tail or "hit your weekly limit" in stdout_tail:
+        return True
+    rc = record.get("returncode")
+    tot = int(record.get("ledger", {}).get("total_tokens", 0) or 0)
+    return bool(rc not in (0, None) and tot == 0)
+
+
 def paired_bootstrap_saving_ci(
     records: list[dict[str, Any]],
     baseline_arm: str,
@@ -53,9 +63,11 @@ def paired_bootstrap_saving_ci(
     n_boot: int = 5000,
     seed: int = 20261227,
 ) -> dict[str, Any]:
-    """Paired bootstrap 95% CI across shared tasks: (baseline - candidate) / baseline * 100 (%)."""
+    """Paired bootstrap 95% CI across shared tasks (excluding quota-censored trials)."""
     by_task_arm: dict[tuple[str, str], list[float]] = {}
     for r in records:
+        if is_quota_censored(r):
+            continue
         val = metric_fn(r)
         if val is not None:
             by_task_arm.setdefault((str(r["task_id"]), str(r["arm"])), []).append(float(val))
@@ -100,7 +112,11 @@ def summarize_results(records: list[dict[str, Any]], arm_order: list[str] | None
     arms_summary: dict[str, Any] = {}
 
     for arm in present_arms:
-        rows = [r for r in records if r.get("arm") == arm]
+        all_arm_rows = [r for r in records if r.get("arm") == arm]
+        if not all_arm_rows:
+            continue
+        censored_rows = [r for r in all_arm_rows if is_quota_censored(r)]
+        rows = [r for r in all_arm_rows if not is_quota_censored(r)]
         if not rows:
             continue
         passed = [r for r in rows if r.get("judge", {}).get("passed")]
@@ -133,6 +149,8 @@ def summarize_results(records: list[dict[str, Any]], arm_order: list[str] | None
             }
 
         arms_summary[arm] = {
+            "scheduled_runs": len(all_arm_rows),
+            "quota_censored_runs": len(censored_rows),
             "runs": len(rows),
             "passed": pass_count,
             "pass_rate_pct": round(pass_count / len(rows) * 100.0, 1),
@@ -170,29 +188,66 @@ def summarize_results(records: list[dict[str, Any]], arm_order: list[str] | None
             "wall_clock_saving_pct": paired_bootstrap_saving_ci(
                 records, "heavy-harness", "thin-harness", lambda r: r["duration_sec"]
             ),
+            "parent_context_reduction_pct": paired_bootstrap_saving_ci(
+                records, "heavy-harness", "thin-harness", lambda r: r["ledger"]["parent_max_context_tokens"]
+            ),
+        }
+    if "vanilla-opus" in arms_summary and "thin-opus-explore" in arms_summary:
+        comparisons["thin_opus_explore_vs_vanilla_opus"] = {
+            "cost_saving_pct": paired_bootstrap_saving_ci(
+                records, "vanilla-opus", "thin-opus-explore", lambda r: r["ledger"]["run_cost_usd"]
+            ),
+            "wall_clock_saving_pct": paired_bootstrap_saving_ci(
+                records, "vanilla-opus", "thin-opus-explore", lambda r: r["duration_sec"]
+            ),
+            "parent_context_reduction_pct": paired_bootstrap_saving_ci(
+                records, "vanilla-opus", "thin-opus-explore", lambda r: r["ledger"]["parent_max_context_tokens"]
+            ),
+        }
+    if "vanilla-opus" in arms_summary and "thin-flash-default" in arms_summary:
+        comparisons["thin_flash_default_vs_vanilla_opus"] = {
+            "cost_saving_pct": paired_bootstrap_saving_ci(
+                records, "vanilla-opus", "thin-flash-default", lambda r: r["ledger"]["run_cost_usd"]
+            ),
+            "wall_clock_saving_pct": paired_bootstrap_saving_ci(
+                records, "vanilla-opus", "thin-flash-default", lambda r: r["duration_sec"]
+            ),
         }
 
-    return {"arms": arms_summary, "comparisons": comparisons, "total_runs": len(records)}
+    valid_count = sum(1 for r in records if not is_quota_censored(r))
+    censored_count = len(records) - valid_count
+    return {
+        "arms": arms_summary,
+        "comparisons": comparisons,
+        "total_runs": len(records),
+        "valid_runs": valid_count,
+        "quota_censored_runs": censored_count,
+    }
 
 
 def render_markdown_report(summary: dict[str, Any], records: list[dict[str, Any]]) -> str:
+    valid_n = summary.get("valid_runs", summary["total_runs"])
+    cens_n = summary.get("quota_censored_runs", 0)
+    cens_note = f" (유효 완료 **{valid_n}회**, 구독 주간 쿼터 소진 중도 차단 **{cens_n}회** 분리 제외)" if cens_n else ""
     lines = [
         "# 4군 통제 A/B 벤치마크 실측 보고서 (Cost-of-Pass · 속도 · 컨텍스트 위생)",
         "",
-        f"- 총 실행 횟수: **{summary['total_runs']}회** (호스트 단일 Trial 순차 격리 실행, `bwrap` 클린룸 + 숨김 Oracle 채점)",
+        f"- 총 스케줄 실행 횟수: **{summary['total_runs']}회**{cens_note} (호스트 단일 Trial 순차 격리 실행, `bwrap` 클린룸 + 숨김 Oracle 채점)",
         "- 비용 기준: `bench/price_sheet.json` (`2026-12-27` 공식 API 종량제 환산 단가 고정, `session_v2` 부모+자식 트리 전체 합산)",
         "",
-        "## 1. 비교군 전체 집계 (중앙값 및 사분위수 범위 IQR)",
+        "## 1. 비교군 전체 집계 (유효 실행 기준 중앙값 및 사분위수 범위 IQR)",
         "",
-        "| 비교군 (Arm) | 숨김 Oracle 통과율 | 과제당 비용 중앙값 (IQR) | **Cost-of-Pass ($)** | 소요 시간 중앙값 (IQR) | 저가 오프로딩 비중 | 부모 피크 컨텍스트 | 캐시 적중률 |",
+        "| 비교군 (Arm) | 유효 통과율 (쿼터차단) | 과제당 비용 중앙값 (IQR) | **Cost-of-Pass ($)** | 소요 시간 중앙값 (IQR) | 저가 오프로딩 비중 | 부모 피크 컨텍스트 | 캐시 적중률 |",
         "| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
     ]
     for arm, st in summary["arms"].items():
         cop = f"${st['cost_of_pass_usd']:.4f}" if st["cost_of_pass_usd"] is not None else "N/A"
         rc = st["run_cost_usd"]
         wc = st["wall_clock_sec"]
+        q_c = st.get("quota_censored_runs", 0)
+        q_str = f" (+쿼터차단 {q_c})" if q_c else ""
         lines.append(
-            f"| `{arm}` | **{st['passed']}/{st['runs']} ({st['pass_rate_pct']}%)** | "
+            f"| `{arm}` | **{st['passed']}/{st['runs']} ({st['pass_rate_pct']}%)**{q_str} | "
             f"`${rc['median']:.4f}` (`±${rc['iqr']:.4f}`) | **{cop}** | "
             f"`{wc['median']:.1f}s` (`±{wc['iqr']:.1f}s`) | "
             f"`{st['offloaded_token_share_pct']['median']:.1f}%` | "
@@ -241,7 +296,10 @@ def render_markdown_report(summary: dict[str, Any], records: list[dict[str, Any]
     lines.append("| # | 과제 | 계층 | 비교군 | 통과 | 비용 ($) | 시간 (s) | 트리 세션(자식) | 오프로딩 (%) | 부모 피크 (tok) |")
     lines.append("| ---: | :--- | :---: | :--- | :---: | ---: | ---: | ---: | ---: | ---: |")
     for idx, r in enumerate(records, start=1):
-        passed_mark = "PASS" if r.get("judge", {}).get("passed") else "FAIL"
+        if is_quota_censored(r):
+            passed_mark = "QUOTA_LIMIT"
+        else:
+            passed_mark = "PASS" if r.get("judge", {}).get("passed") else "FAIL"
         lg = r["ledger"]
         lines.append(
             f"| {idx} | `{r['task_id']}` | T{r['tier']} | `{r['arm']}` | **{passed_mark}** | "
