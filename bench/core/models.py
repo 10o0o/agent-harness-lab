@@ -74,6 +74,7 @@ class ArmOverrides:
     allow_escalation: bool | None = None
     plan_review: str = "off"  # "off" | "on"
     final_review: str = "policy"  # "off" | "on" | "policy"
+    allow_web: bool = False  # Deny webfetch/websearch/research-scout/context7/curl/wget/gh by default
     opencode_patch: dict[str, Any] = field(default_factory=dict)
 
     @classmethod
@@ -92,6 +93,7 @@ class ArmOverrides:
             allow_escalation=d.get("allow_escalation"),
             plan_review=str(d.get("plan_review", "off")),
             final_review=str(d.get("final_review", "policy")),
+            allow_web=bool(d.get("allow_web", False)),
             opencode_patch=dict(d.get("opencode_patch") or {}),
         )
 

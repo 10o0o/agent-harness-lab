@@ -21,7 +21,12 @@ from adapters.base import SocketCommandBridge, init_git_repo, write_bridge_shim
 from adapters.cleanroom import CleanroomAdapter
 from adapters.git_history import GitHistoryAdapter
 from adapters.polyglot import LANGUAGES, PolyglotAdapter
-from adapters.swebench import SWEBenchAdapter, _build_container_test_command, swebench_docker_image
+from adapters.swebench import (
+    SWEBenchAdapter,
+    _build_container_test_command,
+    _grade_swebench_output,
+    swebench_docker_image,
+)
 from adapters.tbench import TerminalBenchAdapter
 from core.ledger import collect_tree_ledger, detect_quota_error, load_price_sheet, merge_stage_ledgers
 from core.models import ArmConfig, ArmOverrides, SnapshotArtifact, WorkspaceHandle, load_model_profiles
@@ -63,7 +68,7 @@ class OverridesAndIsolationTests(unittest.TestCase):
             prepare_isolated_home(arm, no_claude, home, DOTFILES_REPO, root / "staging")
 
             oc = json.loads((home / ".config/opencode/opencode.json").read_text(encoding="utf-8"))
-            self.assertNotIn("vercel", oc.get("providers", {}))
+            self.assertFalse(any("@slkiser/opencode-quota" in json.dumps(p) for p in oc.get("plugins", [])))
             self.assertEqual(oc["tool_output"]["max_lines"], 120)
             self.assertTrue(
                 any(
@@ -89,7 +94,18 @@ class OverridesAndIsolationTests(unittest.TestCase):
             gf = (home / ".config/opencode/scripts/gate_finish.py").read_text(encoding="utf-8")
             self.assertIn("first_finalize.json", gf)
 
-            # Vanilla mode strips everything except opencode-safety-guard
+            # Global cleanroom web/MCP/CLI isolation (default allow_web=False) applies to BOTH harness & vanilla!
+            self.assertEqual(oc.get("mcp"), {"servers": {}})
+            denied_build = {(p["action"], p["resource"], p["effect"]) for p in oc["agents"]["build"]["permissions"]}
+            self.assertIn(("webfetch", "*", "deny"), denied_build)
+            self.assertIn(("websearch", "*", "deny"), denied_build)
+            self.assertIn(("subagent", "research-scout", "deny"), denied_build)
+            self.assertIn(("subagent", "browser", "deny"), denied_build)
+            self.assertTrue((home / ".local/bin/curl").is_file())
+            self.assertTrue((home / ".local/bin/wget").is_file())
+            self.assertTrue((home / ".local/bin/gh").is_file())
+
+            # Vanilla mode strips everything except opencode-safety-guard AND still blocks web tools
             van_arm = ArmConfig(
                 name="van",
                 description="vanilla",
@@ -104,6 +120,8 @@ class OverridesAndIsolationTests(unittest.TestCase):
             self.assertEqual(len(voc["plugins"]), 1)
             self.assertIn("opencode-safety-guard", voc["plugins"][0])
             self.assertFalse((vhome / ".config/opencode/agents").exists())
+            self.assertTrue(any(p.get("resource") == "webfetch" and p.get("effect") == "deny" for p in voc["policies"]))
+            self.assertTrue((vhome / ".local/bin/curl").is_file())
 
 
 class LedgerSnapshotsAndVerdictTests(unittest.TestCase):
@@ -440,6 +458,22 @@ class AdaptersAndCliTests(unittest.TestCase):
         swe_src = (BENCH_DIR / "adapters/swebench.py").read_text(encoding="utf-8")
         self.assertIn("git checkout -- {quoted_tf}", swe_src)
 
+        # Official SWE-bench -rA grading ignores unrelated --network none failures outside FAIL_TO_PASS/PASS_TO_PASS
+        pytest_out = (
+            "PASSED test_requests.py::test_put_binary\n"
+            "PASSED test_requests.py::test_basic\n"
+            "FAILED test_requests.py::TestTimeout::test_connect_timeout\n"
+        )
+        ok_p, info_p = _grade_swebench_output(
+            "psf/requests", pytest_out, 1, ["test_requests.py::test_put_binary"], ["test_requests.py::test_basic"]
+        )
+        self.assertTrue(ok_p)
+        self.assertEqual(info_p["grade_mode"], "pytest_rA_exact")
+        ok_f, _ = _grade_swebench_output(
+            "psf/requests", pytest_out, 1, ["test_requests.py::test_missing"], ["test_requests.py::test_basic"]
+        )
+        self.assertFalse(ok_f)
+
         with tempfile.TemporaryDirectory() as tmp:
             jsonl = Path(tmp) / "swe.jsonl"
             rows = []
@@ -471,6 +505,52 @@ class AdaptersAndCliTests(unittest.TestCase):
             self.assertEqual(len(core), 18)
             full = ad.load_tasks("full")
             self.assertEqual(len(full), 30)
+
+    def test_swebench_judge_uses_default_bridge_network(self) -> None:
+        from unittest import mock
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            ad = SWEBenchAdapter(dataset_path=root / "unused.jsonl")
+            task = ad._row_to_task(
+                {
+                    "instance_id": "psf__requests-2931",
+                    "repo": "psf/requests",
+                    "base_commit": "0" * 40,
+                    "problem_statement": "Fix binary put",
+                    "patch": "diff --git a/requests/models.py b/requests/models.py\n",
+                    "test_patch": "diff --git a/test_requests.py b/test_requests.py\n",
+                    "FAIL_TO_PASS": json.dumps(["test_requests.py::TestRequests::test_binary_put"]),
+                    "PASS_TO_PASS": json.dumps([
+                        "test_requests.py::TestTimeout::test_connect_timeout",
+                        "test_requests.py::TestRequests::test_basic_auth[test-test-Basic",
+                    ]),
+                }
+            )
+            captured: list[list[str]] = []
+
+            def fake_run(cmd: list[str], **_kwargs: object) -> subprocess.CompletedProcess[str]:
+                captured.append(list(cmd))
+                out = (
+                    "PASSED test_requests.py::TestRequests::test_binary_put\n"
+                    "PASSED test_requests.py::TestTimeout::test_connect_timeout\n"
+                    "PASSED test_requests.py::TestRequests::test_basic_auth[test-test-Basic dGVzdDp0ZXN0]\n"
+                )
+                return subprocess.CompletedProcess(cmd, 1, stdout=out, stderr="")
+
+            with mock.patch("adapters.swebench.docker_info", return_value=(True, "29.7.2")), mock.patch(
+                "adapters.swebench.subprocess.run", side_effect=fake_run
+            ):
+                verdict = ad.score_patch_or_workspace(
+                    task,
+                    SnapshotArtifact("final", root, "0" * 40, "diff --git a/requests/models.py b/requests/models.py\n", ("requests/models.py",)),
+                    root,
+                )
+
+            self.assertTrue(verdict.passed)
+            self.assertEqual(len(captured), 1)
+            self.assertEqual(captured[0][:3], ["docker", "run", "--rm"])
+            self.assertNotIn("--network", captured[0])
 
     def test_polyglot_six_language_loader_strips_reference_solutions(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

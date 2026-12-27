@@ -167,8 +167,11 @@ class SocketCommandBridge:
                 except Exception as exc:
                     resp = {"rc": 1, "stdout": "", "stderr": f"bridge error: {exc}\n"}
                 payload = (json.dumps(resp, ensure_ascii=False) + "\n").encode("utf-8")
-                self.wfile.write(payload)
-                self.wfile.flush()
+                try:
+                    self.wfile.write(payload)
+                    self.wfile.flush()
+                except (BrokenPipeError, ConnectionResetError):
+                    pass
 
         class _Server(socketserver.ThreadingUnixStreamServer):
             allow_reuse_address = True

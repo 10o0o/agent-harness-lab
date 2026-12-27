@@ -109,15 +109,77 @@ def _reconcile_dotfiles(checkout: Path, target_home: Path) -> None:
         shutil.rmtree(payload_copy)
 
 
-def _write_agy_shim(home: Path) -> None:
+def _write_cleanroom_shims(home: Path, *, block_web_cli: bool = True) -> None:
     local_bin = home / ".local/bin"
     local_bin.mkdir(parents=True, exist_ok=True)
-    shim = local_bin / "agy"
-    shim.write_text(
-        "#!/usr/bin/env bash\necho 'benchmark cleanroom: agy unavailable' >&2\nexit 127\n",
-        encoding="utf-8",
-    )
-    shim.chmod(0o755)
+    blocked = ["agy"] + (["curl", "wget", "gh"] if block_web_cli else [])
+    for name in blocked:
+        shim = local_bin / name
+        shim.write_text(
+            f"#!/usr/bin/env bash\necho 'benchmark cleanroom: {name} disabled' >&2\nexit 127\n",
+            encoding="utf-8",
+        )
+        shim.chmod(0o755)
+
+
+def _harden_cleanroom_web_isolation(home: Path) -> None:
+    """Block all external web/PR/solution lookup channels across ALL 5 benchmark adapters (vanilla & harness)."""
+    config_dir = home / ".config/opencode"
+    oc_path = config_dir / "opencode.json"
+    if not oc_path.is_file():
+        return
+    oc = json.loads(oc_path.read_text(encoding="utf-8"))
+
+    # 1. Disable external MCP servers (context7, chrome-devtools, chrome-window, etc.)
+    if isinstance(oc.get("mcp"), dict):
+        oc["mcp"] = {"servers": {}}
+
+    # 2. Enforce tool.use deny policies (applies to vanilla mode too)
+    policies = list(oc.get("policies") or [])
+    for tool_pat in ("webfetch", "webfetch:*", "websearch", "websearch:*", "context7_*"):
+        pol = {"action": "tool.use", "resource": tool_pat, "effect": "deny"}
+        if pol not in policies:
+            policies.append(pol)
+    oc["policies"] = policies
+
+    # 3. Deny web tools and web subagents at top-level and on every configured agent
+    deny_rules = [
+        {"action": "webfetch", "resource": "*", "effect": "deny"},
+        {"action": "websearch", "resource": "*", "effect": "deny"},
+        {"action": "context7_*", "resource": "*", "effect": "deny"},
+        {"action": "chrome-devtools_*", "resource": "*", "effect": "deny"},
+        {"action": "chrome-window_*", "resource": "*", "effect": "deny"},
+        {"action": "subagent", "resource": "research-scout", "effect": "deny"},
+        {"action": "subagent", "resource": "browser", "effect": "deny"},
+    ]
+    top_perms = list(oc.get("permissions") or [])
+    for rule in deny_rules:
+        if rule not in top_perms:
+            top_perms.append(rule)
+    oc["permissions"] = top_perms
+
+    agents_cfg = oc.get("agents")
+    if isinstance(agents_cfg, dict):
+        for ag_cfg in agents_cfg.values():
+            if not isinstance(ag_cfg, dict):
+                continue
+            aperms = list(ag_cfg.get("permissions") or [])
+            for rule in deny_rules:
+                if rule not in aperms:
+                    aperms.append(rule)
+            ag_cfg["permissions"] = aperms
+    oc_path.write_text(json.dumps(oc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+    # 4. Deny research-scout & browser inside orchestrator.md frontmatter
+    orch_md = config_dir / "agents/orchestrator.md"
+    if orch_md.is_file():
+        raw = orch_md.read_text(encoding="utf-8")
+        for sub in ("research-scout", "browser"):
+            raw = raw.replace(
+                f"  - action: subagent\n    resource: {sub}\n    effect: allow",
+                f"  - action: subagent\n    resource: {sub}\n    effect: deny",
+            )
+        orch_md.write_text(raw, encoding="utf-8")
 
 
 def _pin_router_and_providers(home: Path) -> None:
@@ -132,9 +194,10 @@ def _pin_router_and_providers(home: Path) -> None:
     if oc_path.is_file():
         oc = json.loads(oc_path.read_text(encoding="utf-8"))
         oc["plugins"] = [p for p in oc.get("plugins", []) if "@slkiser/opencode-quota" not in json.dumps(p)]
-        providers = dict(oc.get("providers", {}))
-        providers.pop("vercel", None)
-        oc["providers"] = providers
+        if not (MAIN_OPENCODE_DATA / "vercel-token-pass.key").is_file():
+            providers = dict(oc.get("providers", {}))
+            providers.pop("vercel", None)
+            oc["providers"] = providers
         oc_path.write_text(json.dumps(oc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
@@ -147,7 +210,8 @@ def _strip_to_vanilla(home: Path) -> None:
         raise RuntimeError("opencode-safety-guard missing from reconciled config")
 
     providers = dict(full_cfg.get("providers", {}))
-    providers.pop("vercel", None)
+    if not (MAIN_OPENCODE_DATA / "vercel-token-pass.key").is_file():
+        providers.pop("vercel", None)
     vanilla_cfg = {
         "$schema": full_cfg.get("$schema", "https://opencode.ai/config.json"),
         "providers": providers,
@@ -332,16 +396,20 @@ def prepare_isolated_home(
 
     if arm.overrides.mode == "vanilla":
         _strip_to_vanilla(target_home)
+        if not arm.overrides.allow_web:
+            _harden_cleanroom_web_isolation(target_home)
         if arm.overrides.opencode_patch:
             oc_path = target_home / ".config/opencode/opencode.json"
             oc = _deep_merge(json.loads(oc_path.read_text(encoding="utf-8")), arm.overrides.opencode_patch)
             oc_path.write_text(json.dumps(oc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        _write_agy_shim(target_home)
+        _write_cleanroom_shims(target_home, block_web_cli=not arm.overrides.allow_web)
         return
 
     _pin_router_and_providers(target_home)
     _apply_profile_and_overrides(target_home, profile, arm.overrides)
-    _write_agy_shim(target_home)
+    if not arm.overrides.allow_web:
+        _harden_cleanroom_web_isolation(target_home)
+    _write_cleanroom_shims(target_home, block_web_cli=not arm.overrides.allow_web)
 
 
 def _hide_path(args: list[str], path: Path) -> None:
@@ -427,6 +495,12 @@ def build_bwrap_command_and_env(
         mount_cjson = trial_home / ".claude.json"
         mount_cjson.touch()
         args += ["--ro-bind", str(CLAUDE_JSON), str(mount_cjson)]
+    vercel_key = MAIN_OPENCODE_DATA / "vercel-token-pass.key"
+    if vercel_key.is_file():
+        mount_vkey = trial_home / ".local/share/opencode/vercel-token-pass.key"
+        mount_vkey.parent.mkdir(parents=True, exist_ok=True)
+        mount_vkey.touch()
+        args += ["--ro-bind", str(vercel_key), str(mount_vkey)]
 
     for src_p, dst_p, writable in (extra_binds or []):
         if src_p.exists():

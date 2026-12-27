@@ -33,6 +33,28 @@
       "explore": "opencode-go/deepseek-v4.1-flash#high",
       "evaluator_plan": "openai/gpt-6.2-sol#medium",
       "evaluator_final": "openai/gpt-6.2-sol#medium"
+    },
+    "flash-cross": {
+      "description": "프론티어 휴식기 초저가 크로스벤더 하네스 검증 (Vercel DeepSeek v4.1 설계/오케스트레이터 + Vercel GLM-5.3 이종 검수/승격 + Go DeepSeek 워커/탐색)",
+      "frontier_plan": "vercel/deepseek/deepseek-v4.1-flash-1214#high",
+      "frontier_orchestrator": "vercel/deepseek/deepseek-v4.1-flash-1214#high",
+      "frontier_build": "vercel/deepseek/deepseek-v4.1-flash-1214#high",
+      "worker_default": "opencode-go/deepseek-v4.1-flash#high",
+      "worker_strong": "vercel/zai/glm-5.3-flash#high",
+      "explore": "opencode-go/deepseek-v4.1-flash#high",
+      "evaluator_plan": "vercel/zai/glm-5.3-flash#high",
+      "evaluator_final": "vercel/zai/glm-5.3-flash#high"
+    },
+    "vercel-only": {
+      "description": "Vercel Token Pass 전용 크로스벤더 프로파일 (Go 주간 한도 소진 시: Vercel DeepSeek v4.1 실행/탐색 + Vercel GLM-5.3 이종 검수/승격)",
+      "frontier_plan": "vercel/deepseek/deepseek-v4.1-flash-1214#high",
+      "frontier_orchestrator": "vercel/deepseek/deepseek-v4.1-flash-1214#high",
+      "frontier_build": "vercel/deepseek/deepseek-v4.1-flash-1214#high",
+      "worker_default": "vercel/deepseek/deepseek-v4.1-flash-1214#high",
+      "worker_strong": "vercel/zai/glm-5.3-flash#high",
+      "explore": "vercel/deepseek/deepseek-v4.1-flash-1214#high",
+      "evaluator_plan": "vercel/zai/glm-5.3-flash#high",
+      "evaluator_final": "vercel/zai/glm-5.3-flash#high"
     }
   }
 }

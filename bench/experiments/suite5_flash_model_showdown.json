@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 1,
+  "name": "suite5_flash_model_showdown",
+  "title": "Suite 5: 초저가 Flash급 모델 5종 효율·통과율 왕중왕전 (Vercel Token Pass + OpenCode Go 분산)",
+  "description": "동일한 Thin Harness build(edit-lint · stuck-detector 활성, explore/힌트 비활성) 조건에서 초저가 Flash 5종을 비교한다. Token Pass 잔여량(93.4%) 분산을 위해 DeepSeek v4.1 Flash와 GLM-5.3 Flash는 Vercel Token Pass로, Token Pass 미지원 3종(Qwen 3.8, MiMo v2.6, MiniMax M3.1)은 OpenCode Go로 실행한다.",
+  "recommended_dataset": "polyglot",
+  "recommended_preset": "quick",
+  "baseline_arm": "flash-deepseek-v4.1",
+  "arms": [
+    {
+      "name": "flash-deepseek-v4.1",
+      "description": "DeepSeek v4.1 Flash #high via Vercel Token Pass (93.4% 잔여 분산; SWE-bench core는 Go 사용)",
+      "execution_mode": "single",
+      "agent": "build",
+      "model_ref": "vercel/deepseek/deepseek-v4.1-flash-1214#high",
+      "is_baseline": true,
+      "overrides": {
+        "mode": "harness",
+        "edit_lint": true,
+        "stuck_detector": true,
+        "allow_explore": false,
+        "delegation_hint": false
+      }
+    },
+    {
+      "name": "flash-glm-5.3",
+      "description": "GLM-5.3 Flash #high via Vercel Token Pass ($0.15/$0.50, Go와 동일가 · Token Pass 우선 분산)",
+      "execution_mode": "single",
+      "agent": "build",
+      "model_ref": "vercel/zai/glm-5.3-flash#high",
+      "overrides": {
+        "mode": "harness",
+        "edit_lint": true,
+        "stuck_detector": true,
+        "allow_explore": false,
+        "delegation_hint": false
+      }
+    },
+    {
+      "name": "flash-qwen-3.8",
+      "description": "Qwen 3.8 Flash #medium via OpenCode Go ($0.15/$0.47, cache $0.016)",
+      "execution_mode": "single",
+      "agent": "build",
+      "model_ref": "opencode-go/qwen3.8-flash#medium",
+      "overrides": {
+        "mode": "harness",
+        "edit_lint": true,
+        "stuck_detector": true,
+        "allow_explore": false,
+        "delegation_hint": false
+      }
+    },
+    {
+      "name": "flash-mimo-v2.6",
+      "description": "MiMo v2.6 Flash via OpenCode Go ($0.14/$0.28, cache $0.0028 — 출력 절반가)",
+      "execution_mode": "single",
+      "agent": "build",
+      "model_ref": "opencode-go/mimo-v2.6-flash",
+      "overrides": {
+        "mode": "harness",
+        "edit_lint": true,
+        "stuck_detector": true,
+        "allow_explore": false,
+        "delegation_hint": false
+      }
+    },
+    {
+      "name": "flash-minimax-m3.1",
+      "description": "MiniMax M3.1 Flash #high via OpenCode Go ($0.15/$0.60, cache $0.015)",
+      "execution_mode": "single",
+      "agent": "build",
+      "model_ref": "opencode-go/minimax-m3.1-flash#high",
+      "overrides": {
+        "mode": "harness",
+        "edit_lint": true,
+        "stuck_detector": true,
+        "allow_explore": false,
+        "delegation_hint": false
+      }
+    }
+  ]
+}

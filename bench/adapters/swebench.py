@@ -71,6 +71,50 @@ def _repo_verify_hint(repo: str) -> str:
     return "pytest <relevant_test_file>"
 
 
+def _grade_swebench_output(
+    repo: str,
+    stdout: str,
+    returncode: int,
+    fail_to_pass: list[str],
+    pass_to_pass: list[str],
+) -> tuple[bool, dict[str, Any]]:
+    """Grade container output using official SWE-bench FAIL_TO_PASS + PASS_TO_PASS matching.
+
+    Avoids false failures from unrelated network-dependent tests (e.g. `psf/requests` httpbin tests
+    under `--network none`) or skipped/flaky tests outside the instance's official grading set.
+    """
+    if returncode in (2, 3):  # MODEL_PATCH_APPLY_FAILED / TEST_PATCH_APPLY_FAILED
+        return False, {"grade_mode": "patch_apply_failed"}
+    if returncode == 0:
+        return True, {"grade_mode": "exit_zero"}
+
+    if repo not in ("django/django", "sympy/sympy") and fail_to_pass:
+        # Pytest `-rA` prints `PASSED <node_id>` (optionally followed by ` - ...`).
+        # Upstream SWE-bench's `parse_log_pytest` splits on whitespace (`line.split()[1]`), so
+        # parametrized IDs containing spaces (e.g. `psf/requests` `[test-test-Basic dGVzdDp0ZXN0]`)
+        # are stored truncated at the first space in `PASS_TO_PASS`. Record both forms.
+        passed_set: set[str] = set()
+        for line in stdout.splitlines():
+            s = line.strip()
+            if s.startswith("PASSED "):
+                rest = s[len("PASSED ") :].strip()
+                node = rest.split(" - ", 1)[0].strip()
+                passed_set.add(node)
+                if rest:
+                    passed_set.add(rest.split()[0])
+        if passed_set:
+            f2p_ok = [t for t in fail_to_pass if t in passed_set]
+            p2p_ok = [t for t in pass_to_pass if t in passed_set]
+            all_f2p = len(f2p_ok) == len(fail_to_pass)
+            all_p2p = len(p2p_ok) == len(pass_to_pass)
+            return bool(all_f2p and all_p2p), {
+                "grade_mode": "pytest_rA_exact",
+                "fail_to_pass_passed": len(f2p_ok),
+                "pass_to_pass_passed": len(p2p_ok),
+            }
+    return False, {"grade_mode": "nonzero_exit"}
+
+
 def _build_container_test_command(repo: str, fail_to_pass: list[str], pass_to_pass: list[str], test_patch: str) -> str:
     """Construct official test command executed inside SWE-bench container's `testbed` conda env."""
     if repo == "django/django":
@@ -359,13 +403,15 @@ class SWEBenchAdapter:
             )
             eval_script.chmod(0o755)
 
+            # Agent execution (`execute`) already ran fully web-isolated (`allow_web=False`).
+            # Post-hoc official SWE-bench Docker judging matches upstream harness default bridge
+            # networking so tests like `psf/requests` `TARPIT` (`10.255.255.1` ConnectTimeout)
+            # do not fail with `ENETUNREACH` under `--network none`.
             proc = subprocess.run(
                 [
                     "docker",
                     "run",
                     "--rm",
-                    "--network",
-                    "none",
                     "-v",
                     f"{jdir}:/eval:ro",
                     image,
@@ -378,7 +424,13 @@ class SWEBenchAdapter:
                 check=False,
             )
             combined = ((proc.stdout or "") + "\n" + (proc.stderr or "")).strip()
-            passed = proc.returncode == 0
+            passed, grade_info = _grade_swebench_output(
+                str(task.metadata["repo"]),
+                proc.stdout or "",
+                proc.returncode,
+                fail_to_pass,
+                pass_to_pass,
+            )
             return JudgeVerdict(
                 passed=passed,
                 baseline_passed=passed,
@@ -390,6 +442,7 @@ class SWEBenchAdapter:
                     "returncode": proc.returncode,
                     "fail_to_pass_count": len(fail_to_pass),
                     "pass_to_pass_count": len(pass_to_pass),
+                    **grade_info,
                 },
             )
 

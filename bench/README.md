@@ -29,6 +29,7 @@
 | `suite2_evaluator_2x2` | `run-plan-eval-off`, `run-plan-eval-on` (2런 → 스냅샷 분해 4셀 `[0,0]`·`[0,1]`·`[1,0]`·`[1,1]`) | 설계 리뷰와 구현 리뷰 각각의 실패 구제 건수(`Rescued`), 오탐 개입(`Regressed`), 한계 비용(`\$`) |
 | `suite3_worker_and_guards` | `vanilla-flash`, `thin-flash-guards`, `orchestrator-flash-only`, `orchestrator-with-escalation` | 저가 Flash 단독 대비 초경량 사후 가드, 병렬 Worktree, `worker-strong` 승격 래더의 순수 기여도 |
 | `suite4_e2e_leaderboard` | `vanilla-frontier`, `vanilla-flash`, `thin-harness-2track` | 3대 공개 벤치마크 최종 E2E 통과율 및 `Cost-of-Pass(\$)` 리더보드 |
+| `suite5_flash_model_showdown` | `flash-deepseek-v4.1`, `flash-glm-5.3`, `flash-qwen-3.8`, `flash-mimo-v2.6`, `flash-minimax-m3.1` | 초저가(`<= \$0.15/1M`) Flash 워커 5종 동등 하네스 효율·통과율 대전 ([종합 리포트](results/FLASH_AND_HARNESS_CAMPAIGN_20261227.md)) |
 
 ## 4. 자주 쓰는 실행 명령
 
