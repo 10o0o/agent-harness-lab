@@ -10,6 +10,7 @@ zero `.git` history leakage, `bwrap` host masking, withheld hidden reference tes
 
 from __future__ import annotations
 
+import argparse
 import io
 import json
 import os
@@ -259,39 +260,47 @@ def judge_historical_repo(agent_repo: Path, task: HistoricalLargeTask, scratch_p
         shutil.rmtree(judge_dir, ignore_errors=True)
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Run Part B large-repository exploration ablation.")
+    parser.add_argument("--reps", type=int, default=1, help="Repetitions per (task, arm)")
+    parser.add_argument("--out-dir", type=Path, default=None)
+    args = parser.parse_args(argv)
+
     WORK_PARENT.mkdir(parents=True, exist_ok=True)
-    out_dir = BENCH_DIR / "results" / "large-repo-ablation-20261227"
+    out_dir = args.out_dir or (BENCH_DIR / "results" / "large-repo-ablation-20261227")
     out_dir.mkdir(parents=True, exist_ok=True)
     raw_jsonl = out_dir / "raw_runs.jsonl"
 
     records: list[dict[str, Any]] = []
-    done: set[tuple[str, str]] = set()
+    done: set[tuple[int, str, str]] = set()
     if raw_jsonl.is_file():
         for line in raw_jsonl.read_text(encoding="utf-8").splitlines():
             if line.strip():
                 r = json.loads(line)
                 records.append(r)
-                done.add((str(r["task_id"]), str(r["arm"])))
+                done.add((int(r.get("rep", 1)), str(r["task_id"]), str(r["arm"])))
 
     price_sheet = load_price_sheet()
     staging = WORK_PARENT / "staging-cache"
     staging.mkdir(parents=True, exist_ok=True)
 
-    schedule: list[tuple[HistoricalLargeTask, ArmSpec, str]] = []
-    for idx, task in enumerate(LARGE_TASKS):
-        shift = idx % len(LARGE_ARMS)
-        rotated = LARGE_ARMS[shift:] + LARGE_ARMS[:shift]
-        for arm, home_kind in rotated:
-            schedule.append((task, arm, home_kind))
+    schedule: list[tuple[int, HistoricalLargeTask, ArmSpec, str]] = []
+    block_idx = 0
+    for rep in range(1, args.reps + 1):
+        for task in LARGE_TASKS:
+            shift = block_idx % len(LARGE_ARMS)
+            rotated = LARGE_ARMS[shift:] + LARGE_ARMS[:shift]
+            for arm, home_kind in rotated:
+                schedule.append((rep, task, arm, home_kind))
+            block_idx += 1
 
     total = len(schedule)
-    for i, (task, arm, home_kind) in enumerate(schedule, start=1):
-        if (task.task_id, arm.name) in done:
-            print(f"[{i}/{total}] SKIP: {task.task_id} / {arm.name}", flush=True)
+    for i, (rep, task, arm, home_kind) in enumerate(schedule, start=1):
+        if (rep, task.task_id, arm.name) in done:
+            print(f"[{i}/{total}] SKIP: rep={rep} {task.task_id} / {arm.name}", flush=True)
             continue
-        print(f"[{i}/{total}] tier=T{task.tier} task={task.task_id} arm={arm.name} ({arm.model}) ...", flush=True)
-        run_root = Path(tempfile.mkdtemp(prefix=f"large-{arm.name}-{task.task_id}-", dir=str(WORK_PARENT)))
+        print(f"[{i}/{total}] rep={rep} tier=T{task.tier} task={task.task_id} arm={arm.name} ({arm.model}) ...", flush=True)
+        run_root = Path(tempfile.mkdtemp(prefix=f"large-{arm.name}-{task.task_id}-r{rep}-", dir=str(WORK_PARENT)))
         try:
             trial_home = run_root / "home"
             repo_dir = run_root / "repo"
@@ -347,7 +356,7 @@ def main() -> int:
                 "task_id": task.task_id,
                 "tier": task.tier,
                 "category": task.category,
-                "rep": 1,
+                "rep": rep,
                 "duration_sec": duration_sec,
                 "returncode": rc,
                 "timed_out": timed_out,
