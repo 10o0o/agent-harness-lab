@@ -320,6 +320,7 @@ def execute_arm_on_task(
             + task.prompt
         )
 
+    orch_timeout_sec = max(task.timeout_sec, 1080 if arm.overrides.final_review == "on" else 900)
     s2 = _invoke_opencode_stage(
         run_root=run_root,
         trial_home=trial_home,
@@ -327,7 +328,7 @@ def execute_arm_on_task(
         agent="orchestrator",
         model=orch_model,
         prompt=orch_prompt,
-        timeout_sec=task.timeout_sec,
+        timeout_sec=orch_timeout_sec,
     )
     total_duration += s2["duration_sec"]
     stage_durations["orchestrator"] = s2["duration_sec"]

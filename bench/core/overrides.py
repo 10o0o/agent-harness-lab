@@ -170,16 +170,22 @@ def _harden_cleanroom_web_isolation(home: Path) -> None:
             ag_cfg["permissions"] = aperms
     oc_path.write_text(json.dumps(oc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
-    # 4. Deny research-scout & browser inside orchestrator.md frontmatter
-    orch_md = config_dir / "agents/orchestrator.md"
-    if orch_md.is_file():
-        raw = orch_md.read_text(encoding="utf-8")
-        for sub in ("research-scout", "browser"):
-            raw = raw.replace(
-                f"  - action: subagent\n    resource: {sub}\n    effect: allow",
-                f"  - action: subagent\n    resource: {sub}\n    effect: deny",
-            )
-        orch_md.write_text(raw, encoding="utf-8")
+    # 4. Deny research-scout & browser across ALL agent markdown frontmatters and remove their agent defs
+    agents_dir = config_dir / "agents"
+    if agents_dir.is_dir():
+        for md_file in agents_dir.glob("*.md"):
+            if md_file.stem in ("research-scout", "browser"):
+                md_file.unlink()
+                continue
+            raw = md_file.read_text(encoding="utf-8")
+            updated = raw
+            for sub in ("research-scout", "browser"):
+                updated = updated.replace(
+                    f"  - action: subagent\n    resource: {sub}\n    effect: allow",
+                    f"  - action: subagent\n    resource: {sub}\n    effect: deny",
+                )
+            if updated != raw:
+                md_file.write_text(updated, encoding="utf-8")
 
 
 def _pin_router_and_providers(home: Path) -> None:
