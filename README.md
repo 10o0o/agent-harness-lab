@@ -14,10 +14,13 @@
 
 - **아키텍처 & 구현 로드맵**
   - [Rust 4계층 하네스 설계 및 합법 구독 연동 계약](docs/architecture.md)
-- **심층 리서치 기록 (2026-12-26)**
+- **심층 리서치 및 실측 벤치마크 기록 (2026-12-26 – 2026-12-27)**
   - [01. 고민의 배경과 현재 커스텀 OpenCode 하네스 손익 진단](docs/research/01-motivation-and-current-harness.md)
   - [02. 2026 코딩 에이전트 하네스 생태계 및 통제 정량 벤치마크](docs/research/02-ecosystem-and-benchmarks-2026.md)
   - [03. 언어 런타임(TS vs Rust), 5종 구독 약관 경계선 및 agy IPC 분석](docs/research/03-subscription-tos-and-agy-ipc.md)
+  - [04. Thin Harness 대수술 전후 4군 통제 벤치마크 및 2트랙 분업 검증 (30회 실측)](docs/research/04-thin-harness-30-run-benchmark.md)
+- **격리 벤치마크 스위트**
+  - [4군 클린룸 `bwrap` 실험기 및 원장 (`bench/`)](bench/README.md)
 
 ## 최상위 구조
 
@@ -25,17 +28,19 @@
 .
 ├── AGENTS.md          # 저장소 불변식, 문서 소유권, 검증 게이트
 ├── README.md          # 프로젝트 개요, 결론 요약, 문서 진입점
+├── bench/             # 4군 클린룸 bwrap 벤치마크 러너, 단가표, 30회 실측 원장
 └── docs/
     ├── README.md      # 문서 카테고리 인덱스
     ├── architecture.md# Rust 자체 하네스 4계층 설계도 및 마일스톤
-    └── research/      # 하네스 비교·정량 벤치마크·약관 조사 노트 3편
+    └── research/      # 하네스 비교·정량 벤치마크·약관 조사·30회 실측 노트 4편
 ```
 
 ## 검증 명령
 
-현재는 문서 기획·설계 단계이므로 마크다운 상대 링크, 앵커, 문서 위생 감사를 기본 검증 게이트로 실행합니다.
+문서 상대 링크·위생 감사와 벤치마크 스위트 단위 테스트를 기본 검증 게이트로 실행합니다.
 
 ```bash
 git diff --check
-python3 ~/.agents/skills/doc-gardening/scripts/audit_docs.py . --strict
+python3 ~/.gemini/config/skills/doc-gardening/scripts/audit_docs.py . --strict
+python3 bench/tests/test_bench.py
 ```

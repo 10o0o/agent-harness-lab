@@ -16,11 +16,12 @@
 - `README.md`: 프로젝트 목적(고민의 출발점 요약), 핵심 결론, 문서 인덱스, 최상위 구조, 검증 명령만 유지합니다.
 - `docs/README.md`: `docs/` 하위 문서의 카테고리별 1줄 색인만 유지합니다.
 - `docs/architecture.md`: 직접 구현할 Rust 4계층 에이전트 하네스 구조, 모듈 경계, 5종 구독 합법 연동 계약, 마일스톤을 관리합니다.
-- `docs/research/`: 하네스 전환 검토 동기, 2026년 정량 벤치마크 조사, 약관 경계선 및 트레이드오프 분석 기록을 보관합니다.
+- `docs/research/`: 하네스 전환 검토 동기, 2026년 정량 벤치마크 조사, 약관 경계선 및 30회 클린룸 통제 실측 분석 기록을 보관합니다.
+- `bench/`: 격리 `bwrap` 4군 벤치마크 러너, `price_sheet.json` 고정 단가표, SQLite 세션 트리 원장, 단위 테스트 및 결과 아티팩트를 보관합니다.
 
 ## Verification
 
-- Fast Check (문서 무결성·링크·비대화 감사):
-  `python3 ~/.agents/skills/doc-gardening/scripts/audit_docs.py . --strict`
+- Fast Check (문서 무결성·링크·비대화 감사 및 벤치 단위 테스트):
+  `python3 ~/.gemini/config/skills/doc-gardening/scripts/audit_docs.py . --strict && python3 bench/tests/test_bench.py`
 - Full Check:
-  `git diff --check && python3 ~/.agents/skills/doc-gardening/scripts/audit_docs.py . --strict`
+  `git diff --check && python3 ~/.gemini/config/skills/doc-gardening/scripts/audit_docs.py . --strict && python3 bench/tests/test_bench.py`
