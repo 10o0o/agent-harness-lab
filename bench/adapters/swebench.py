@@ -333,6 +333,12 @@ class SWEBenchAdapter:
             model_patch_file.write_text(snapshot.patch_diff or "", encoding="utf-8")
             test_patch_file.write_text(test_patch, encoding="utf-8")
 
+            test_files = _test_files_from_patch(test_patch)
+            restore_test_cmd = ""
+            if test_files:
+                quoted_tf = " ".join(f"'{tf}'" for tf in test_files)
+                restore_test_cmd = f"git checkout -- {quoted_tf} >/dev/null 2>&1 || true\n"
+
             eval_script.write_text(
                 "#!/usr/bin/env bash\n"
                 "set -uo pipefail\n"
@@ -342,7 +348,8 @@ class SWEBenchAdapter:
                 "if [ -s /eval/model.patch ]; then\n"
                 "  git apply -v /eval/model.patch || { echo 'MODEL_PATCH_APPLY_FAILED' >&2; exit 2; }\n"
                 "fi\n"
-                "if [ -s /eval/test.patch ]; then\n"
+                + restore_test_cmd
+                + "if [ -s /eval/test.patch ]; then\n"
                 "  git apply -v /eval/test.patch || { echo 'TEST_PATCH_APPLY_FAILED' >&2; exit 3; }\n"
                 "fi\n"
                 "source /opt/miniconda3/etc/profile.d/conda.sh 2>/dev/null || true\n"

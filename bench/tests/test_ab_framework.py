@@ -436,6 +436,9 @@ class AdaptersAndCliTests(unittest.TestCase):
         )
         self.assertIn("./tests/runtests.py", dj_cmd)
         self.assertIn("admin_views.tests", dj_cmd)
+        # Ensure swebench restores test_patch target files before applying official test_patch
+        swe_src = (BENCH_DIR / "adapters/swebench.py").read_text(encoding="utf-8")
+        self.assertIn("git checkout -- {quoted_tf}", swe_src)
 
         with tempfile.TemporaryDirectory() as tmp:
             jsonl = Path(tmp) / "swe.jsonl"
