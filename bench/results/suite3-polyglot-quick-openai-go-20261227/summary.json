@@ -200,69 +200,69 @@
       }
     },
     "orchestrator-with-escalation": {
-      "scheduled_runs": 5,
+      "scheduled_runs": 6,
       "quota_censored_runs": 0,
-      "runs": 5,
-      "passed": 5,
+      "runs": 6,
+      "passed": 6,
       "pass_rate_pct": 100.0,
       "regressions": 0,
-      "total_cost_usd": 3.984785,
-      "cost_of_pass_usd": 0.796957,
+      "total_cost_usd": 4.651631,
+      "cost_of_pass_usd": 0.775272,
       "run_cost_usd": {
-        "median": 0.7624,
-        "q25": 0.6609,
-        "q75": 0.8349,
-        "iqr": 0.174,
-        "p90": 0.9802,
-        "mean": 0.797
+        "median": 0.7146,
+        "q25": 0.6624,
+        "q75": 0.8168,
+        "iqr": 0.1544,
+        "p90": 0.956,
+        "mean": 0.7753
       },
       "wall_clock_sec": {
-        "median": 362.266,
-        "q25": 274.226,
-        "q75": 376.796,
-        "iqr": 102.57,
-        "p90": 410.0996,
-        "mean": 338.5244
+        "median": 369.531,
+        "q25": 296.236,
+        "q75": 418.4255,
+        "iqr": 122.1895,
+        "p90": 455.668,
+        "mean": 361.9427
       },
       "total_tokens": {
-        "median": 1643532.0,
-        "q25": 910326.0,
-        "q75": 1798760.0,
-        "iqr": 888434.0,
-        "p90": 2257380.2,
-        "mean": 1559204.4
+        "median": 1595286.5,
+        "q25": 1069504.75,
+        "q75": 1759953.0,
+        "iqr": 690448.25,
+        "p90": 2180943.5,
+        "mean": 1557177.1667
       },
       "offloaded_token_share_pct": {
-        "median": 51.13,
-        "q25": 48.95,
-        "q75": 63.27,
-        "iqr": 14.32,
-        "p90": 73.248,
-        "mean": 58.17
+        "median": 57.2,
+        "q25": 49.495,
+        "q75": 71.4375,
+        "iqr": 21.9425,
+        "p90": 77.03,
+        "mean": 60.835
       },
       "parent_max_context_tokens": {
-        "median": 20058.0,
-        "q25": 16727.0,
-        "q75": 22613.0,
-        "iqr": 5886.0,
-        "p90": 24133.4,
-        "mean": 20026.4
+        "median": 18884.0,
+        "q25": 16972.75,
+        "q75": 21974.25,
+        "iqr": 5001.5,
+        "p90": 23880.0,
+        "mean": 19640.3333
       },
       "cache_hit_pct": {
-        "median": 92.45,
-        "q25": 92.12,
-        "q75": 93.21,
-        "iqr": 1.09,
-        "p90": 94.104,
-        "mean": 92.83
+        "median": 92.83,
+        "q25": 92.2025,
+        "q75": 94.3275,
+        "iqr": 2.125,
+        "p90": 95.03,
+        "mean": 93.2517
       },
       "total_tree_steps": {
-        "median": 84.0,
-        "q25": 71.0,
+        "median": 79.5,
+        "q25": 72.0,
         "q75": 84.0,
-        "iqr": 13.0,
-        "p90": 87.6,
-        "mean": 78.4
+        "iqr": 12.0,
+        "p90": 87.0,
+        "mean": 77.8333
       }
     }
   },
@@ -309,22 +309,22 @@
     },
     "orchestrator-with-escalation_vs_vanilla-flash": {
       "cost_saving_pct": {
-        "paired_tasks": 5,
-        "saving_pct_point": -33228.75,
-        "ci95_low": -40106.1,
-        "ci95_high": -27365.78
+        "paired_tasks": 6,
+        "saving_pct_point": -33695.63,
+        "ci95_low": -39656.26,
+        "ci95_high": -28415.99
       },
       "wall_clock_saving_pct": {
-        "paired_tasks": 5,
-        "saving_pct_point": -1693.68,
-        "ci95_low": -2041.16,
-        "ci95_high": -1306.56
+        "paired_tasks": 6,
+        "saving_pct_point": -1912.77,
+        "ci95_low": -2538.57,
+        "ci95_high": -1411.74
       },
       "parent_context_reduction_pct": {
-        "paired_tasks": 5,
-        "saving_pct_point": -101.64,
-        "ci95_low": -134.17,
-        "ci95_high": -77.39
+        "paired_tasks": 6,
+        "saving_pct_point": -104.25,
+        "ci95_low": -132.49,
+        "ci95_high": -82.57
       }
     }
   },
@@ -343,13 +343,13 @@
     },
     "orchestrator-with-escalation_vs_vanilla-flash": {
       "verdict": "KEEP_SIMPLER",
-      "reason": "복잡도 대비 실익 미충족 (해결률 차이 +0.0%p, Cost-of-Pass 절감 -34640.9%)",
+      "reason": "복잡도 대비 실익 미충족 (해결률 차이 +0.0%p, Cost-of-Pass 절감 -33695.6%)",
       "pass_rate_delta_pp": 0.0,
-      "cop_saving_pct": -34640.93
+      "cop_saving_pct": -33695.64
     }
   },
   "evaluator_2x2": null,
-  "total_runs": 23,
-  "valid_runs": 23,
+  "total_runs": 24,
+  "valid_runs": 24,
   "quota_censored_runs": 0
 }

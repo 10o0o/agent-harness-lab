@@ -1,0 +1,212 @@
+{
+  "baseline_arm": "run-plan-eval-off",
+  "arms": {
+    "run-plan-eval-off": {
+      "scheduled_runs": 2,
+      "quota_censored_runs": 0,
+      "runs": 2,
+      "passed": 2,
+      "pass_rate_pct": 100.0,
+      "regressions": 0,
+      "total_cost_usd": 1.564264,
+      "cost_of_pass_usd": 0.782132,
+      "run_cost_usd": {
+        "median": 0.7821,
+        "q25": 0.7513,
+        "q75": 0.813,
+        "iqr": 0.0617,
+        "p90": 0.8315,
+        "mean": 0.7821
+      },
+      "wall_clock_sec": {
+        "median": 425.455,
+        "q25": 358.809,
+        "q75": 492.101,
+        "iqr": 133.292,
+        "p90": 532.0886,
+        "mean": 425.455
+      },
+      "total_tokens": {
+        "median": 1421281.0,
+        "q25": 1301425.0,
+        "q75": 1541137.0,
+        "iqr": 239712.0,
+        "p90": 1613050.6,
+        "mean": 1421281.0
+      },
+      "offloaded_token_share_pct": {
+        "median": 54.645,
+        "q25": 50.3775,
+        "q75": 58.9125,
+        "iqr": 8.535,
+        "p90": 61.473,
+        "mean": 54.645
+      },
+      "parent_max_context_tokens": {
+        "median": 19879.5,
+        "q25": 19205.75,
+        "q75": 20553.25,
+        "iqr": 1347.5,
+        "p90": 20957.5,
+        "mean": 19879.5
+      },
+      "cache_hit_pct": {
+        "median": 93.28,
+        "q25": 93.155,
+        "q75": 93.405,
+        "iqr": 0.25,
+        "p90": 93.48,
+        "mean": 93.28
+      },
+      "total_tree_steps": {
+        "median": 84.5,
+        "q25": 80.25,
+        "q75": 88.75,
+        "iqr": 8.5,
+        "p90": 91.3,
+        "mean": 84.5
+      }
+    },
+    "run-plan-eval-on": {
+      "scheduled_runs": 2,
+      "quota_censored_runs": 0,
+      "runs": 2,
+      "passed": 1,
+      "pass_rate_pct": 50.0,
+      "regressions": 1,
+      "total_cost_usd": 2.207575,
+      "cost_of_pass_usd": 2.207575,
+      "run_cost_usd": {
+        "median": 1.1038,
+        "q25": 1.0978,
+        "q75": 1.1098,
+        "iqr": 0.0121,
+        "p90": 1.1134,
+        "mean": 1.1038
+      },
+      "wall_clock_sec": {
+        "median": 802.5455,
+        "q25": 755.9288,
+        "q75": 849.1622,
+        "iqr": 93.2335,
+        "p90": 877.1323,
+        "mean": 802.5455
+      },
+      "total_tokens": {
+        "median": 2643631.0,
+        "q25": 2380007.0,
+        "q75": 2907255.0,
+        "iqr": 527248.0,
+        "p90": 3065429.4,
+        "mean": 2643631.0
+      },
+      "offloaded_token_share_pct": {
+        "median": 58.05,
+        "q25": 52.545,
+        "q75": 63.555,
+        "iqr": 11.01,
+        "p90": 66.858,
+        "mean": 58.05
+      },
+      "parent_max_context_tokens": {
+        "median": 23726.5,
+        "q25": 23509.25,
+        "q75": 23943.75,
+        "iqr": 434.5,
+        "p90": 24074.1,
+        "mean": 23726.5
+      },
+      "cache_hit_pct": {
+        "median": 93.635,
+        "q25": 93.4225,
+        "q75": 93.8475,
+        "iqr": 0.425,
+        "p90": 93.975,
+        "mean": 93.635
+      },
+      "total_tree_steps": {
+        "median": 139.5,
+        "q25": 133.25,
+        "q75": 145.75,
+        "iqr": 12.5,
+        "p90": 149.5,
+        "mean": 139.5
+      }
+    }
+  },
+  "comparisons": {
+    "run-plan-eval-on_vs_run-plan-eval-off": {
+      "cost_saving_pct": {
+        "paired_tasks": 2,
+        "saving_pct_point": -41.13,
+        "ci95_low": -51.55,
+        "ci95_high": -32.23
+      },
+      "wall_clock_saving_pct": {
+        "paired_tasks": 2,
+        "saving_pct_point": -88.63,
+        "ci95_low": -206.6,
+        "ci95_high": -26.95
+      },
+      "parent_context_reduction_pct": {
+        "paired_tasks": 2,
+        "saving_pct_point": -19.35,
+        "ci95_low": -30.37,
+        "ci95_high": -9.73
+      }
+    }
+  },
+  "occam_verdicts": {
+    "run-plan-eval-on_vs_run-plan-eval-off": {
+      "verdict": "KEEP_SIMPLER",
+      "reason": "복잡도 대비 실익 미충족 (해결률 차이 -50.0%p, Cost-of-Pass 절감 -182.3%)",
+      "pass_rate_delta_pp": -50.0,
+      "cop_saving_pct": -182.25
+    }
+  },
+  "evaluator_2x2": {
+    "cells": {
+      "00_no_review": {
+        "runs": 2,
+        "passed": 2,
+        "pass_rate_pct": 100.0,
+        "total_cost_usd": 1.207618,
+        "cost_of_pass_usd": 0.603809
+      },
+      "01_final_review_only": {
+        "runs": 2,
+        "passed": 2,
+        "pass_rate_pct": 100.0,
+        "total_cost_usd": 1.564264,
+        "cost_of_pass_usd": 0.782132
+      },
+      "10_plan_review_only": {
+        "runs": 2,
+        "passed": 2,
+        "pass_rate_pct": 100.0,
+        "total_cost_usd": 1.722609,
+        "cost_of_pass_usd": 0.861304
+      },
+      "11_plan_and_final_review": {
+        "runs": 2,
+        "passed": 1,
+        "pass_rate_pct": 50.0,
+        "total_cost_usd": 2.207575,
+        "cost_of_pass_usd": 2.207575
+      }
+    },
+    "final_review_impact_without_plan_eval": {
+      "rescued_tasks": 0,
+      "regressed_tasks": 0,
+      "median_incremental_review_cost_usd": 0.1783
+    },
+    "final_review_impact_with_plan_eval": {
+      "rescued_tasks": 0,
+      "regressed_tasks": 1,
+      "median_incremental_review_cost_usd": 0.2425
+    }
+  },
+  "total_runs": 4,
+  "valid_runs": 4,
+  "quota_censored_runs": 0
+}

@@ -98,12 +98,33 @@
 
 ---
 
-## 4. Suite 1 & Suite 2: `explore` 협업 · 2-Track · 파이프라인 인과 결과
+## 4. GPT-6.3 프론티어 웨이브 완주 결과 (`Suite 1` · `Suite 2` · `Suite 3` · `Suite 4`) 및 포렌식 원인 분석
 
-- **`Suite 1` `SWE-bench quick` (`GPT-6.3` 프론티어 + `DeepSeek` 탐색, [summary.md](suite1-swebench-quick-openai-go-20261227/summary.md)):**
-  - `pytest-7982` + `django-16819` (`10/10 PASS`): 소규모 `pytest`에선 `build-hard-brake`가 비용 `+44.8%` 역효과였으나, **5,000파일 `django`에선 `build-hard-brake`가 `79.8s` (`\$0.3514`)로 `build-direct` (`111.0s`, `\$0.3566`) 대비 시간 `-28.1%` 단축**. `plan`에서도 `explore` ON이 `pytest` `-37.5%`, `django` `-8.5%` 단축.
-- **`Suite 1` `Git-History 400-file` (`DeepSeek` 통일, [summary.md](suite1-githistory-400file-vercel-20261227/summary.md)):**
-  - `build-direct` `2/2` (`\$0.0196`, `120.2s`), `build-soft-hint` `2/2` (`\$0.0179`, `115.9s`, 위임 0회), `build-hard-brake` `2/2` (`\$0.0274`, **`100.9s`**, `-16.0%` 단축).
-  - `plan-explore-off` `2/2` (`\$0.1215`, `747.4s`), `plan-explore-on` `1/2` (`\$0.3207`, `629.7s`; 단 T2 `large-plugin-dir-packaging`에선 `449.3s` / `\$0.1210`로 `plan-explore-off` `684.7s` / `\$0.1333` 대비 `-34.4%` 단축).
-- **`Suite 2` `Evaluator 2×2` (`astropy-8707`, [raw_runs.jsonl](suite2-swebench-hard-flash-cross-20261227/raw_runs.jsonl)):**
-  - `plan → orchestrator → worker` 5세션 파이프라인이 `\$0.1212` (`100%` Flash)로 `PASS` 검증 완료. (전체 4셀 `Evaluator 2×2` 매트릭스는 `Claude Pro` 또는 `OpenAI` 한도 회복 후 동일 커맨드로 즉시 재개 가능.)
+### 4-1. `Suite 1`: `explore` 협업 5군 `SWE-bench quick` (`20/20` 완주, [summary.md](suite1-swebench-quick-openai-go-20261227/summary.md))
+
+| 비교군 (Arm) | 통과율 | 과제 비용 중앙값 | **Cost-of-Pass** | 소요 시간 중앙값 | 오프로딩 | 부모 피크 컨텍스트 |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `build-direct` (`GPT-6.3`) | **4/4 (100.0%)** | `\$0.3233` | **`\$0.3127`** | `93.3s` | `0.0%` | `19,066` tok |
+| `build-soft-hint` | **4/4 (100.0%)** | `\$0.2921` | `\$0.3116` | `90.2s` | `0.0%` | `19,105` tok |
+| `build-hard-brake` | **4/4 (100.0%)** | `\$0.3501` | `\$0.3561` | **`89.7s`** | `20.3%` | `21,485` tok |
+| `plan-explore-off` | **4/4 (100.0%)** | `\$0.7127` | `\$0.8247` | `400.9s` | `46.8%` | `19,408` tok |
+| `plan-explore-on` *(버그 수정 전)* | 2/4 (50.0%) | `\$0.8598` | `\$1.8849` | `361.7s` | `55.5%` | `22,608` tok |
+
+- **SQLite 원문(`session_part`) 포렌식 원인 규명 (`explore`는 100% 정확했다!):**
+  - `sympy-19783`(`\$0.0087`)·`psf__requests-2931`(`\$0.0110`) 모두 `explore`는 핵심 파일(`operator.py:308-313`, `models.py:84/388/447`)을 빠짐없이 찾아줬습니다.
+  - **실제 실패 원인 3건:** ① `plan`이 티켓 필드를 확인하려고 `~/.config/opencode/scripts/delegation_gate.py` 등을 조회한 호출이 `plan-guard`의 `maxSearchSteps=3` 카운터에 합산돼 대상 코드 `grep`이 1회 만에 차단·15회 쪼개 읽기로 팽창(`8–10`스텝 → `17–21`스텝), ② `sympy-19783`에서 `plan`이 이슈 예시(`Dagger * I`)만 보고 반대 방향(`I * Dagger`)을 누락, ③ `psf__requests-2931`은 코드 수정이 100% 정답이었으나 `integrate-wave` 후 삭제된 worktree에 묶인 `worker1` `sessionID`를 재호출해 35스텝 루프 + `600s` 타임아웃으로 `land` 직전 종료(`changed_files: []`).
+- **400파일 `Git-History` Flash 대조 (`10/10`, [summary.md](suite1-githistory-400file-vercel-20261227/summary.md)):** `build-direct` `2/2` (`\$0.0196`, `120.2s`), `build-soft-hint` `2/2` (`\$0.0179`, 위임 0회), `build-hard-brake` `2/2` (`\$0.0274`, **`100.9s`**, `-16.0%` 단축), `plan-explore-off` `2/2` (`\$0.1215`), `plan-explore-on` `1/2` (`\$0.3207`; T2에선 `-34.4%` 단축).
+
+### 4-2. `Suite 2`: `Evaluator 2×2` (`SWE-bench` 난제 2과제 · 8셀, [summary.md](suite2-swebench-hard-openai-vercel-20261227/summary.md))
+
+| 셀 (설계 리뷰 · 구현 리뷰) | 통과율 | 누적 비용 | **Cost-of-Pass** | 비고 |
+| :--- | ---: | ---: | ---: | :--- |
+| `[0,0]` 무검수 | **2/2 (100.0%)** | `\$1.2076` | **`\$0.6038`** | 단독 Flash `0/7` 난제 `matplotlib-14623` 첫 시도 돌파 |
+| `[0,1]` 구현 리뷰만 | **2/2 (100.0%)** | `\$1.5643` | `\$0.7821` | 한계 비용 `+\$0.1783` |
+| `[1,0]` 설계 리뷰만 | **2/2 (100.0%)** | `\$1.7226` | `\$0.8613` | `pre_eval=PASS` 확인 |
+| `[1,1]` 양쪽 리뷰 *(타임아웃 수정 전)* | 1/2 (50.0%) | `\$2.2076` | `\$2.2076` | `matplotlib-14623` `pre_eval=PASS` 후 `600s` 타임아웃으로 `land` 전 강제 종료 |
+
+### 4-3. `Suite 3` `Polyglot quick` (`24/24` 완주, [summary.md](suite3-polyglot-quick-openai-go-20261227/summary.md)) & `Suite 4` `SWE-bench quick` E2E 리더보드 (`12/12`, [summary.md](suite4-swebench-quick-openai-vercel-20261227/summary.md))
+
+- **`Polyglot quick` (`24/24 = 100%`):** `vanilla-flash` `\$0.0023` (`19.0s`), `thin-flash-guards` `\$0.0046` (**`16.9s`**), `orchestrator-flash-only` `\$0.7011`, `orchestrator-with-escalation` `\$0.7753`.
+- **`SWE-bench quick` E2E 리더보드 (`12/12`):** `vanilla-frontier` (`GPT-6.3`) **`4/4 (100%)` · `\$0.2040` (`57.5s`)**, `vanilla-flash` `3/4 (75%)` · **`\$0.0304`** (`requests-2931` 실패), `thin-harness-2track` `3/4 (75%)` · `\$0.2159` (**Tier 1 3과제는 `3/3` 총 `\$0.0838`로 `GPT-6.3` `\$0.6379` 대비 `-86.9%` 절감 + `requests-2931` 통과**; Tier 2 2파일 `sympy-19783`만 파이프라인 승격 시 `operator.py` 누락 → 2파일 이슈까지는 경량 `build` 트랙 유지 권고).
