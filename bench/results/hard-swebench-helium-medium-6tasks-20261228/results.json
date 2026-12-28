@@ -1,0 +1,193 @@
+[
+  {
+    "task_id": "pydata__xarray-6992",
+    "dataset": "swebench_extreme_hard",
+    "difficulty": null,
+    "passed": false,
+    "details": {
+      "docker_image": "swebench/sweb.eval.x86_64.pydata_1776_xarray-6992:latest",
+      "test_cmd": "pytest -rA --tb=short 'xarray/tests/test_dataarray.py' 'xarray/tests/test_dataset.py' 'xarray/tests/test_groupby.py'",
+      "returncode": 1,
+      "fail_to_pass_count": 12,
+      "pass_to_pass_count": 945,
+      "grade_mode": "pytest_rA_exact",
+      "fail_to_pass_passed": 0,
+      "pass_to_pass_passed": 945
+    },
+    "output_tail": "_drops_nans - AssertionError...\n= 12 failed, 946 passed, 2 skipped, 7 xfailed, 2 xpassed, 7 warnings in 15.36s =\n\nChecking patch xarray/core/dataset.py...\nChecking patch xarray/tests/test_dataset.py...\nApplied patch xarray/core/dataset.py cleanly.\nApplied patch xarray/tests/test_dataset.py cleanly.\nChecking patch xarray/tests/test_dataarray.py...\nChecking patch xarray/tests/test_dataset.py...\nChecking patch xarray/tests/test_groupby.py...\nApplied patch xarray/tests/test_dataarray.py cleanly.\nApplied patch xarray/tests/test_dataset.py cleanly.\nApplied patch xarray/tests/test_groupby.py cleanly.",
+    "cost_usd": 0.196136,
+    "duration_sec": 64.0,
+    "steps": 14,
+    "max_ctx": 45741,
+    "input_tokens": 59686,
+    "cache_read_tokens": 415922,
+    "output_tokens": 10055,
+    "total_tokens": 485663,
+    "models": [
+      "gemini-helium-medium"
+    ],
+    "changed_files": [
+      "xarray/core/dataset.py",
+      "xarray/tests/test_dataset.py"
+    ]
+  },
+  {
+    "task_id": "sphinx-doc__sphinx-7590",
+    "dataset": "swebench_extreme_hard",
+    "difficulty": null,
+    "passed": false,
+    "details": {
+      "docker_image": "swebench/sweb.eval.x86_64.sphinx-doc_1776_sphinx-7590:latest",
+      "test_cmd": "pytest -rA --tb=short 'tests/test_domain_cpp.py'",
+      "returncode": 1,
+      "fail_to_pass_count": 1,
+      "pass_to_pass_count": 24,
+      "grade_mode": "pytest_rA_exact",
+      "fail_to_pass_passed": 0,
+      "pass_to_pass_passed": 24
+    },
+    "output_tail": "n_parentheses_is_True\nPASSED tests/test_domain_cpp.py::test_build_domain_cpp_with_add_function_parentheses_is_False\nPASSED tests/test_domain_cpp.py::test_xref_consistency\nFAILED tests/test_domain_cpp.py::test_expressions - sphinx.util.cfamily.Defin...\n================= 1 failed, 24 passed, 6262 warnings in 2.91s ==================\n\nChecking patch sphinx/domains/cpp.py...\nChecking patch tests/test_domain_cpp.py...\nApplied patch sphinx/domains/cpp.py cleanly.\nApplied patch tests/test_domain_cpp.py cleanly.\nChecking patch tests/test_domain_cpp.py...\nApplied patch tests/test_domain_cpp.py cleanly.",
+    "cost_usd": 0.779248,
+    "duration_sec": 244.0,
+    "steps": 39,
+    "max_ctx": 100078,
+    "input_tokens": 153734,
+    "cache_read_tokens": 2194289,
+    "output_tokens": 51210,
+    "total_tokens": 2399233,
+    "models": [
+      "gemini-helium-medium"
+    ],
+    "changed_files": [
+      "sphinx/domains/cpp.py",
+      "tests/test_domain_cpp.py"
+    ]
+  },
+  {
+    "task_id": "sympy__sympy-13878",
+    "dataset": "swebench_extreme_hard",
+    "difficulty": null,
+    "passed": false,
+    "details": {
+      "docker_image": "swebench/sweb.eval.x86_64.sympy_1776_sympy-13878:latest",
+      "test_cmd": "PYTHONWARNINGS='ignore::UserWarning,ignore::SyntaxWarning' bin/test -C --verbose 'sympy/stats/tests/test_continuous_rv.py'",
+      "returncode": 1,
+      "fail_to_pass_count": 1,
+      "pass_to_pass_count": 19,
+      "grade_mode": "nonzero_exit"
+    },
+    "output_tail": "c' is deprecated since Python 3.3, and in 3.10 it will stop working\n  from collections import Mapping, defaultdict\n/testbed/sympy/core/containers.py:271: DeprecationWarning: Using or importing the ABCs from 'collections' instead of from 'collections.abc' is deprecated since Python 3.3, and in 3.10 it will stop working\n  class OrderedSet(collections.MutableSet):\n/testbed/sympy/plotting/plot.py:28: DeprecationWarning: Using or importing the ABCs from 'collections' instead of from 'collections.abc' is deprecated since Python 3.3, and in 3.10 it will stop working\n  from collections import Callable",
+    "cost_usd": 0.49756,
+    "duration_sec": 174.0,
+    "steps": 31,
+    "max_ctx": 70661,
+    "input_tokens": 117908,
+    "cache_read_tokens": 1346279,
+    "output_tokens": 29297,
+    "total_tokens": 1493484,
+    "models": [
+      "gemini-helium-medium"
+    ],
+    "changed_files": [
+      "sympy/stats/crv_types.py",
+      "sympy/stats/tests/test_continuous_rv.py"
+    ]
+  },
+  {
+    "task_id": "astropy__astropy-13398",
+    "dataset": "swebench_extreme_hard",
+    "difficulty": null,
+    "passed": false,
+    "details": {
+      "docker_image": "swebench/sweb.eval.x86_64.astropy_1776_astropy-13398:latest",
+      "test_cmd": "pytest -rA --tb=short 'astropy/coordinates/tests/test_intermediate_transformations.py'",
+      "returncode": 1,
+      "fail_to_pass_count": 4,
+      "pass_to_pass_count": 68,
+      "grade_mode": "pytest_rA_exact",
+      "fail_to_pass_passed": 0,
+      "pass_to_pass_passed": 63
+    },
+    "output_tail": "rved_transformations.py...\nApplied patch astropy/coordinates/builtin_frames/__init__.py cleanly.\nApplied patch astropy/coordinates/builtin_frames/itrs_observed_transforms.py cleanly.\nApplied patch astropy/coordinates/tests/test_itrs_observed_transformations.py cleanly.\nChecking patch astropy/coordinates/tests/test_intermediate_transformations.py...\nApplied patch astropy/coordinates/tests/test_intermediate_transformations.py cleanly.\n<frozen importlib._bootstrap>:228: RuntimeWarning: numpy.ndarray size changed, may indicate binary incompatibility. Expected 80 from C header, got 96 from PyObject",
+    "cost_usd": 0.45349,
+    "duration_sec": 149.0,
+    "steps": 30,
+    "max_ctx": 78317,
+    "input_tokens": 123480,
+    "cache_read_tokens": 1549828,
+    "output_tokens": 20271,
+    "total_tokens": 1693579,
+    "models": [
+      "gemini-helium-medium"
+    ],
+    "changed_files": [
+      "astropy/coordinates/builtin_frames/__init__.py",
+      "astropy/coordinates/builtin_frames/itrs_observed_transforms.py",
+      "astropy/coordinates/tests/test_itrs_observed_transformations.py"
+    ]
+  },
+  {
+    "task_id": "django__django-16263",
+    "dataset": "swebench_extreme_hard",
+    "difficulty": null,
+    "passed": false,
+    "details": {
+      "docker_image": "swebench/sweb.eval.x86_64.django_1776_django-16263:latest",
+      "test_cmd": "./tests/runtests.py --verbosity 2 --parallel 1 aggregation.tests",
+      "returncode": 1,
+      "fail_to_pass_count": 3,
+      "pass_to_pass_count": 100,
+      "grade_mode": "nonzero_exit"
+    },
+    "output_tail": "25, in count\n    return self.query.get_count(using=self.db)\n  File \"/testbed/django/db/models/sql/query.py\", line 710, in get_count\n    obj._strip_unused_annotations()\n  File \"/testbed/django/db/models/sql/query.py\", line 576, in _strip_unused_annotations\n    if self.extra_where or self.extra_select or self.extra_order_by:\nAttributeError: 'Query' object has no attribute 'extra_where'\n\n----------------------------------------------------------------------\nRan 103 tests in 0.084s\n\nFAILED (errors=4)\nDestroying test database for alias 'default' ('file:memorydb_default?mode=memory&cache=shared')...",
+    "cost_usd": 0.754559,
+    "duration_sec": 282.0,
+    "steps": 49,
+    "max_ctx": 91361,
+    "input_tokens": 165505,
+    "cache_read_tokens": 2423489,
+    "output_tokens": 43272,
+    "total_tokens": 2632266,
+    "models": [
+      "gemini-helium-medium"
+    ],
+    "changed_files": [
+      "django/db/models/sql/query.py",
+      "tests/aggregation/tests.py"
+    ]
+  },
+  {
+    "task_id": "pylint-dev__pylint-4551",
+    "dataset": "swebench_extreme_hard",
+    "difficulty": null,
+    "passed": false,
+    "details": {
+      "docker_image": "swebench/sweb.eval.x86_64.pylint-dev_1776_pylint-4551:latest",
+      "test_cmd": "pytest -rA --tb=short 'tests/unittest_pyreverse_writer.py'",
+      "returncode": 1,
+      "fail_to_pass_count": 10,
+      "pass_to_pass_count": 0,
+      "grade_mode": "pytest_rA_exact",
+      "fail_to_pass_passed": 8,
+      "pass_to_pass_passed": 0
+    },
+    "output_tail": "================== 9 failed, 9 passed, 1 warning in 0.12s ====================\n\nChecking patch pylint/pyreverse/diagrams.py...\nChecking patch pylint/pyreverse/inspector.py...\nChecking patch pylint/pyreverse/utils.py...\nChecking patch tests/unittest_pyreverse_inspector.py...\nApplied patch pylint/pyreverse/diagrams.py cleanly.\nApplied patch pylint/pyreverse/inspector.py cleanly.\nApplied patch pylint/pyreverse/utils.py cleanly.\nApplied patch tests/unittest_pyreverse_inspector.py cleanly.\nChecking patch tests/unittest_pyreverse_writer.py...\nApplied patch tests/unittest_pyreverse_writer.py cleanly.",
+    "cost_usd": 0.391322,
+    "duration_sec": 121.0,
+    "steps": 18,
+    "max_ctx": 70349,
+    "input_tokens": 94995,
+    "cache_read_tokens": 739430,
+    "output_tokens": 25783,
+    "total_tokens": 860208,
+    "models": [
+      "gemini-helium-medium"
+    ],
+    "changed_files": [
+      "pylint/pyreverse/diagrams.py",
+      "pylint/pyreverse/inspector.py",
+      "pylint/pyreverse/utils.py",
+      "tests/unittest_pyreverse_inspector.py"
+    ]
+  }
+]

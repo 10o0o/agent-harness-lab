@@ -1,73 +1,82 @@
-# 3대 고난도 벤치마크 54트라이얼 대조 리포트 (`Helium Low` · `Neon Low` · `Neon XHigh`, 2026-12-28)
+# 3대 고난도 벤치마크 6종 대조 리포트 (`Helium Low/Med/High` · `Neon Low/Med/XHigh`, 2026-12-28)
 
-- **실험 동기:** 기존 6과제 대조(`SWE-bench quick` 4 + `matplotlib-14623` + `large-plugin-dir-packaging`)는 공식 인간 난이도 기준 `<15 min`–`1 hour`급이어서 `Helium (Low)` · `Neon (Low)` · `Neon (XHigh)`가 모두 `6/6 (100%)` 천장 효과(Ceiling Effect)에 걸렸습니다. 실제 체급·추론 강도 격차가 갈리는 절벽을 찾기 위해 **3대 최상위 고난도 벤치마크 × 6과제 × 3구성 = 총 54트라이얼**을 구독 전용(외부 종량제 `0`, 웹·하위 위임 차단)으로 대칭 실행하고 공식 Docker/Harbor 채점기로 채점했습니다.
+- **실험 동기:** 기존 6과제 대조(`SWE-bench quick` 4 + `matplotlib-14623` + `large-plugin-dir-packaging`)는 공식 인간 난이도 기준 `<15 min`–`1 hour`급이어서 `Helium (Low)` · `Neon (Low)` · `Neon (XHigh)`가 모두 `6/6 (100%)` 천장 효과(Ceiling Effect)에 걸렸습니다. 실제 모델 체급(`Helium` vs `Neon`)과 추론 강도(`Low` / `Medium` / `High` / `XHigh`)의 파레토 경계를 실증하기 위해 **3대 최상위 고난도 벤치마크 × 유효 17과제 × 6구성 = 유효 102트라이얼(업스트림 404 제외 전 누적 105트라이얼)** 을 Antigravity 구독 전용(외부 종량제 `0`, 웹·하위 위임 차단)으로 대칭 실행하고 공식 Docker/Harbor 채점기로 채점했습니다.
 - **단가 기준:** [price_sheet.json](../price_sheet.json) 공식 API 환산 (`gemini-helium`: `\$1.50/\$7.50/\$0.075`, `gemini-4-neon`: `\$3.00/\$15.00/\$0.15` per 1M tokens).
-- **포렌식 품질 감사:**
+- **포렌식 품질 감사 및 공정성 기록:**
   - `SWE-bench Extreme Hard` 1차 채점 중 신규(untracked) 파일이 `model.patch`에서 누락되던 [snapshots.py](../core/snapshots.py) 결함을 발견·수정(단위 테스트 `18/18 OK`)하고 `astropy-13398` `Helium (Low)`를 공정 재실행·재채점했습니다.
-  - `Terminal-Bench 2.0` `make-mips-interpreter`는 업스트림 `Dockerfile` 24행의 `curl https://distro.ibiblio.org/slitaz/sources/packages/d/doom1.wad > doom.wad`가 `404 Not Found` HTML(341바이트)을 내려받는 외부 링크 부패(link rot)로 인해 3모델 모두 오라클 테스트 통과가 원천 불가능함을 확인했습니다(`Neon XHigh`는 합성 IWAD로 0.284초 내 640×400 프레임 렌더링 검증까지 완료). 따라서 아래 총괄표에는 **전체 18과제(54트라이얼)** 와 **유효 17과제(51트라이얼)** 를 모두 병기합니다.
+  - `Terminal-Bench 2.0` `make-mips-interpreter`는 업스트림 `Dockerfile` 24행의 `curl https://distro.ibiblio.org/slitaz/sources/packages/d/doom1.wad > doom.wad`가 `404 Not Found` HTML(341바이트)을 내려받는 외부 링크 부패(link rot)로 인해 오라클 테스트 통과가 원천 불가능함을 1차 3구성에서 확인했습니다(`Neon XHigh`는 합성 IWAD로 0.284초 내 640×400 프레임 렌더링 검증까지 완료). 이에 따라 후속 3구성(`Helium Medium`, `Helium High`, `Neon Medium`)에서는 `--valid-only` 유효 5과제만 실행했고, 총괄표는 6구성 전원이 동일하게 수행한 **유효 17과제(102트라이얼)** 를 공정 대조 기준으로 삼습니다.
+  - `Terminal-Bench 2.0` `feal-differential-cryptanalysis`에서 **`Neon (Medium)`** 만 Gemini 출력 안전 필터 오탐(`content safety filters`, 4회 재시도 소진, 토큰 `0`)으로 2회 연속 차단되어 `FAIL`로 투명 기록했습니다(필터 우회 미시도; 실행 가능 4과제는 `4/4 = 100%` 통과).
 
 ---
 
-## 1. 3대 고난도 벤치마크 총괄 대조표
+## 1. 3대 고난도 벤치마크 6구성 총괄 파레토표 (유효 17과제 · 102트라이얼)
 
-| 벤치마크 (특성) | `Gemini Helium (Low)` | **`Gemini Neon (Low)`** | `Gemini Neon (XHigh)` |
-| :--- | :--- | :--- | :--- |
-| **1. `SWE-bench Verified Extreme Hard`**<br>(`>4h` 3 + `1–4h` 3 · **모호한 원시 이슈 · 실행 피드백 없음**) | `0/6 (0.0%)`<br>\$0.8538 · `2.26M` · `4.5분` | **`2/6 (33.3%)`**<br>**\$3.6470 (`CoP \$1.82`) · `5.12M` · `18.1분`** | `0/6 (0.0%)`<br>\$32.3839 (`8.9배`) · `74.21M` · `132.2분` |
-| **2. `SWE-bench Pro V2 HARD-51`**<br>(Python·Go·JS·TS 6대 기업 저장소 · **명확한 재작성 스펙 · 실행 피드백 없음**) | `3/6 (50.0%)`<br>\$0.9669 (`CoP \$0.32`) · `2.53M` · `4.8분` | **`5/6 (83.3%)`**<br>**\$3.4519 (`CoP \$0.69`) · `4.65M` · `18.0분`** | **`6/6 (100.0%)`**<br>\$22.4601 (`CoP \$3.74`) · `42.31M` · `97.0분` |
-| **3. `Terminal-Bench 2.0 Hard`**<br>(유효 5과제 / 전체 6과제 · **라이브 Docker 실행·테스트 피드백 있음**) | `4/5 (80.0%)` *(4/6)*<br>\$0.6477 (`CoP \$0.16`) · `1.57M` · `4.2분` | **`5/5 (100.0%)`** *(5/6)*<br>**\$1.3055 (`CoP \$0.26`) · `1.25M` · `6.9분`** | **`5/5 (100.0%)`** *(5/6)*<br>\$5.1722 (`CoP \$1.03`) · `4.61M` · `32.6분` |
-| **유효 17과제 합계** | **`7/17 (41.2%)`**<br>\$2.4685 (`CoP \$0.35`) · `6.37M` · `13.6분` | **`12/17 (70.6%)`**<br>**\$8.4045 (`CoP \$0.70`) · `11.02M` · `43.0분`** | **`11/17 (64.7%)`**<br>\$60.0162 (`CoP \$5.46`) · `121.13M` · `261.7분` |
-| **전체 18과제 합계 (54트라이얼)** | `7/18 (38.9%)`<br>\$2.7004 (`CoP \$0.39`) · `7.02M` · `15.2분` | **`12/18 (66.7%)`**<br>**\$8.9968 (`CoP \$0.75`) · `11.59M` · `46.2분`** | `11/18 (61.1%)`<br>\$63.3066 (`CoP \$5.76`) · `128.30M` · `276.7분` |
+| 구성 (모델 · 추론 강도) | `SWE-Ext (6)`<br>모호한 이슈 · 무실행 | `Pro HARD-51 (6)`<br>명확 스펙 · 무실행 | `TB Hard V5 (5)`<br>라이브 실행 피드백 | **명확/검증 11과제**<br>(`Pro 6 + TB 5`) | **유효 17과제 합계**<br>(`CoP` · 토큰 · 시간) | 파레토 지위 |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **`Helium (Low)`** | `0/6` · \$0.85 | `3/6` · \$0.97 | `4/5` · \$0.65 | `7/11 (63.6%)`<br>\$1.61 (`CoP \$0.23`, `9.1분`) | `7/17 (41.2%)`<br>\$2.47 (`CoP \$0.35` · `6.37M` · `13.6분`) | **전체·명확 파레토 (초저가)** |
+| **`Helium (Medium)`** | `0/6` · \$3.07 | `5/6` · \$2.25 | **`5/5`** · \$1.02 | **`10/11 (90.9%)`**<br>**\$3.27 (`CoP \$0.33`, `19.6분`)** | `10/17 (58.8%)`<br>\$6.34 (`CoP \$0.63` · `18.56M` · `36.8분`) | **전체·명확 파레토 (일상 최적)** |
+| **`Helium (High)`** | `0/6` · \$5.93 | **`6/6 (100%)`** · \$4.93 | **`5/5`** · \$1.84 | **`11/11 (100.0%)`**<br>**\$6.77 (`CoP \$0.62`, `37.7분`)** | `11/17 (64.7%)`<br>\$12.70 (`CoP \$1.15` · `38.63M` · `69.8분`) | **명확/검증 11과제 만점 1위** |
+| **`Neon (Low)`** | **`2/6 (33.3%)`** · \$3.65 | `5/6` · \$3.45 | **`5/5`** · \$1.31 | `10/11 (90.9%)`<br>\$4.76 (`CoP \$0.48`, `24.9분`) | **`12/17 (70.6%)`**<br>**\$8.40 (`CoP \$0.70` · `11.02M` · `43.0분`)** | **전체 17과제 파레토 챔피언** |
+| `Neon (Medium)` | `0/6` · \$9.30 | `5/6` · \$7.73 | `4/5*` · \$1.61 | `9/11* (81.8%)`<br>\$9.34 (`CoP \$1.04`, `47.4분`) | `9/17* (52.9%)`<br>\$18.64 (`CoP \$2.07` · `30.69M` · `91.8분`) | **완전 피지배 (과잉 사고 골짜기)** |
+| `Neon (XHigh)` | `0/6` · \$32.38 | **`6/6 (100%)`** · \$22.46 | **`5/5`** · \$5.17 | `11/11 (100.0%)`<br>\$27.63 (`CoP \$2.51`, `129.6분`) | `11/17 (64.7%)`<br>\$60.02 (`CoP \$5.46` · `121.13M` · `261.7분`) | **완전 피지배 (`Helium High`·`Neon Low`에 열세)** |
+
+*\*참고: 1차 3구성의 `make-mips-interpreter` 포함 전체 18과제 기준은 `Helium (Low)` `7/18`(\$2.70), `Neon (Low)` `12/18`(\$9.00), `Neon (XHigh)` `11/18`(\$63.31)입니다. `Neon (Medium)`의 `feal-differential-cryptanalysis`가 안전 필터 오탐 없이 통과했다고 가정하더라도(`10/11`, 약 \$9.60) `Helium (Medium)`(`10/11`, \$3.27), `Neon (Low)`(`10/11`, \$4.76), `Helium (High)`(`11/11`, \$6.77) 모두에 비용·성능 양면에서 피지배됩니다.*
 
 ---
 
 ## 2. 벤치마크별 과제 단위 상세
 
-### 2-1. `SWE-bench Verified Extreme Hard` (6개 저장소 · `>4h` 전량 3 + `1–4h` 대형 3)
+### 2-1. `SWE-bench Verified Extreme Hard` (6개 저장소 · `>4h` 전량 3 + `1–4h` 대형 3 · 총 36트라이얼)
 
-| 과제 (난이도 · 정답 규모) | `Helium (Low)` | **`Neon (Low)`** | `Neon (XHigh)` | 실패/성공 포렌식 |
-| :--- | :--- | :--- | :--- | :--- |
-| `pydata__xarray-6992` (`>4h`, 202줄) | `FAIL` (`0/12`) · \$0.1119 | `FAIL` (`0/12`) · \$0.2931 | `FAIL` (`1/12`) · \$3.2590 | 내부 인덱스 리팩터링 심층 불변식 미도달 |
-| `sphinx-doc__sphinx-7590` (`>4h`, 232줄) | `FAIL` (`TypeError`) · \$0.1587 | **`PASS` (`25/25`)** · \$0.5757 | `FAIL` (`24/25`) · \$4.2014 | `XHigh`가 `cfamily.py` 정규식을 과잉 개편해 `test_expressions` 회귀 |
-| `sympy__sympy-13878` (`>4h`, 474줄) | `FAIL` · \$0.1762 | `FAIL` · \$0.5441 | `FAIL` · \$5.8748 | 12개 확률분포 기호 CDF 동시 일치 미달 |
-| `astropy__astropy-13398` (`1–4h`, 298줄) | `FAIL` (`0/4`) · \$0.1147 | `FAIL` (`0/4`) · \$0.5452 | `FAIL` (`0/4`) · \$5.7334 | 3모델 모두 `63/68 P2P` — 라이브 `pytest` 없이 기존 테스트 5건 깨짐 미인지 |
-| `django__django-16263` (`1–4h`, 227줄) | `FAIL` (`4`실패) · \$0.1562 | `FAIL` (`102/103`) · \$1.0886 | `FAIL` (`102/103`) · \$7.5620 | `Low`·`XHigh` 모두 `subquery` 1건(`1 != 2`) 동일 실패 |
-| `pylint-dev__pylint-4551` (`1–4h`, 187줄) | `FAIL` (수집 오류) · \$0.1361 | **`PASS` (`10/10`)** · \$0.6003 | `FAIL` (`9/10`) · \$5.7533 | `XHigh`가 `diadefslib` 등 4파일 과잉 확장으로 1건 이탈 |
+| 과제 (난이도 · 정답 규모) | `Helium Low` | `Helium Med` | `Helium High` | **`Neon Low`** | `Neon Med` | `Neon XHigh` | 핵심 포렌식 |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `pydata__xarray-6992` (`>4h`, 202줄) | `FAIL` (\$0.11) | `FAIL` (\$0.20) | `FAIL` (\$0.55) | `FAIL` (\$0.29) | `FAIL` (\$0.81) | `FAIL` (\$3.26) | `0–1/12 F2P` — 내부 인덱스 불변식 미도달 |
+| `sphinx-doc__sphinx-7590` (`>4h`, 232줄) | `FAIL` (\$0.16) | `FAIL` (\$0.78) | `FAIL` (\$0.78) | **`PASS`** (\$0.58) | `FAIL` (\$1.61) | `FAIL` (\$4.20) | `Neon Med`·`XHigh` 모두 `cfamily.py` 과잉 수정으로 `24/25` 회귀 |
+| `sympy__sympy-13878` (`>4h`, 474줄) | `FAIL` (\$0.18) | `FAIL` (\$0.50) | `FAIL` (\$0.84) | `FAIL` (\$0.54) | `FAIL` (\$0.99) | `FAIL` (\$5.87) | 12개 연속 확률분포 기호 CDF 동시 일치 미달 |
+| `astropy__astropy-13398` (`1–4h`, 298줄) | `FAIL` (\$0.11) | `FAIL` (\$0.45) | `FAIL` (\$1.17) | `FAIL` (\$0.55) | `FAIL` (\$1.74) | `FAIL` (\$5.73) | 전 구성 `63/68 P2P` — 라이브 `pytest` 없이 기존 5건 회귀 미인지 |
+| `django__django-16263` (`1–4h`, 227줄) | `FAIL` (\$0.16) | `FAIL` (\$0.75) | `FAIL` (\$1.57) | `FAIL` (\$1.09) | `FAIL` (\$2.69) | `FAIL` (\$7.56) | `Helium High`·`Neon Low/Med/XHigh` 4종 모두 `102/103`(`1 != 2`) 동일 실패 |
+| `pylint-dev__pylint-4551` (`1–4h`, 187줄) | `FAIL` (\$0.14) | `FAIL` (\$0.39) | `FAIL` (\$1.02) | **`PASS`** (\$0.60) | `FAIL` (\$1.46) | `FAIL` (\$5.75) | `Helium Med/High` `8/10`; `Neon Med/XHigh` `diadefslib.py` 과잉 개입으로 `9/10` |
 
-- 원장: [helium-low](hard-swebench-helium-low-6tasks-20261228/results.json) · [neon-low](hard-swebench-neon-low-6tasks-20261228/results.json) · [neon-xhigh](hard-swebench-neon-xhigh-6tasks-20261228/results.json)
+- 원장: [helium-low](hard-swebench-helium-low-6tasks-20261228/results.json) · [helium-medium](hard-swebench-helium-medium-6tasks-20261228/results.json) · [helium-high](hard-swebench-helium-high-6tasks-20261228/results.json) · [neon-low](hard-swebench-neon-low-6tasks-20261228/results.json) · [neon-medium](hard-swebench-neon-medium-6tasks-20261228/results.json) · [neon-xhigh](hard-swebench-neon-xhigh-6tasks-20261228/results.json)
 
-### 2-2. `SWE-bench Pro V2 HARD-51` (4언어 6대 기업형 저장소 · 공식 Harbor 리플레이 채점)
+### 2-2. `SWE-bench Pro V2 HARD-51` (4언어 6대 기업형 저장소 · 공식 Harbor 리플레이 채점 · 총 36트라이얼)
 
-| 과제 (언어 · 저장소) | `Helium (Low)` | `Neon (Low)` | **`Neon (XHigh)`** | 비고 |
-| :--- | :--- | :--- | :--- | :--- |
-| `ansible-py` (Python · `ansible/ansible`) | **`PASS`** (`109/109`) · \$0.1546 | **`PASS`** · \$0.4876 | **`PASS`** · \$3.3414 | 3모델 모두 통과 |
-| `qutebrowser-py` (Python · `qutebrowser`) | **`PASS`** (`1,869/1,869`) · \$0.1316 | **`PASS`** · \$0.7644 | **`PASS`** · \$4.1609 | 3모델 모두 통과 |
-| `flipt-go` (Go · `flipt-io/flipt`, 16파일) | `FAIL` · \$0.1955 | **`PASS`** · \$0.4642 | **`PASS`** · \$2.7963 | `Helium` 탈락 → **`Neon` 체급 돌파** |
-| `navidrome-go` (Go · `navidrome`, 7파일) | `FAIL` · \$0.1475 | **`PASS`** · \$0.4828 | **`PASS`** · \$2.9847 | `Helium` 탈락 → **`Neon` 체급 돌파** |
-| `nodebb-js` (JS · `NodeBB/NodeBB`, 5파일) | `FAIL` (`310/311`) · \$0.1507 | `FAIL` · \$0.4321 | **`PASS`** · \$4.6846 | **`XHigh` 단독 돌파 (`5/6 → 6/6`)** |
-| `tutanota-ts` (TS · `tutao/tutanota`, 2,954테스트) | **`PASS`** · \$0.1870 | **`PASS`** · \$0.8209 | **`PASS`** · \$4.4921 | 3모델 모두 통과 |
+| 과제 (언어 · 저장소) | `Helium Low` | `Helium Med` | **`Helium High`** | `Neon Low` | `Neon Med` | `Neon XHigh` | 비고 |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `ansible-py` (Python · `ansible/ansible`) | **`PASS`** (\$0.15) | **`PASS`** (\$0.28) | **`PASS`** (\$0.65) | **`PASS`** (\$0.49) | **`PASS`** (\$1.16) | **`PASS`** (\$3.34) | 6구성 전원 `109/109` 통과 |
+| `qutebrowser-py` (Python · `qutebrowser`) | **`PASS`** (\$0.13) | **`PASS`** (\$0.51) | **`PASS`** (\$1.12) | **`PASS`** (\$0.76) | **`PASS`** (\$1.17) | **`PASS`** (\$4.16) | 6구성 전원 `1,869/1,869` 통과 |
+| `flipt-go` (Go · `flipt-io/flipt`, 16파일) | `FAIL` (\$0.20) | **`PASS`** (\$0.34) | **`PASS`** (\$0.66) | **`PASS`** (\$0.46) | **`PASS`** (\$1.01) | **`PASS`** (\$2.80) | `Helium Med`에서 `Helium Low` 탈락 돌파 |
+| `navidrome-go` (Go · `navidrome`, 7파일) | `FAIL` (\$0.15) | **`PASS`** (\$0.27) | **`PASS`** (\$0.51) | **`PASS`** (\$0.48) | **`PASS`** (\$0.77) | **`PASS`** (\$2.98) | `Helium Med`에서 `Helium Low` 탈락 돌파 |
+| `nodebb-js` (JS · `NodeBB/NodeBB`, 5파일) | `FAIL` (\$0.15) | `FAIL` (\$0.44) | **`PASS`** (\$1.00) | `FAIL` (\$0.43) | `FAIL` (\$1.41) | **`PASS`** (\$4.68) | 나머지 4종 전원 `310/311`; **`Helium High`가 `XHigh` 대비 `4.7배` 저비용 돌파** |
+| `tutanota-ts` (TS · `tutao/tutanota`, 2,954테스트) | **`PASS`** (\$0.19) | **`PASS`** (\$0.40) | **`PASS`** (\$0.99) | **`PASS`** (\$0.82) | **`PASS`** (\$2.21) | **`PASS`** (\$4.49) | 6구성 전원 `2,954/2,954` 통과 |
 
-- 원장: [helium-low](hard-swebench-pro-helium-low-6tasks-20261228/results.json) · [neon-low](hard-swebench-pro-neon-low-6tasks-20261228/results.json) · [neon-xhigh](hard-swebench-pro-neon-xhigh-6tasks-20261228/results.json)
+- 원장: [helium-low](hard-swebench-pro-helium-low-6tasks-20261228/results.json) · [helium-medium](hard-swebench-pro-helium-medium-6tasks-20261228/results.json) · [helium-high](hard-swebench-pro-helium-high-6tasks-20261228/results.json) · [neon-low](hard-swebench-pro-neon-low-6tasks-20261228/results.json) · [neon-medium](hard-swebench-pro-neon-medium-6tasks-20261228/results.json) · [neon-xhigh](hard-swebench-pro-neon-xhigh-6tasks-20261228/results.json)
 
-### 2-3. `Terminal-Bench 2.0 Hard` (격리 Docker 컨테이너 + `tbench-exec` 라이브 실행 피드백)
+### 2-3. `Terminal-Bench 2.0 Hard` (격리 Docker 컨테이너 + `tbench-exec` 라이브 실행 피드백 · 유효 5과제 30트라이얼)
 
-| 과제 (영역) | `Helium (Low)` | **`Neon (Low)`** | `Neon (XHigh)` | 비고 |
-| :--- | :--- | :--- | :--- | :--- |
-| `feal-differential-cryptanalysis` (암호학) | **`PASS`** · \$0.0974 (`51s`) | **`PASS`** · \$0.1408 (`52s`) | **`PASS`** · \$0.8487 (`306s`) | 3모델 모두 통과 |
-| `llm-inference-batching-scheduler` (ML 시스템) | **`PASS`** · \$0.1211 (`43s`) | **`PASS`** · \$0.3078 (`83s`) | **`PASS`** · \$1.1330 (`496s`) | 3모델 모두 통과 |
-| `fix-code-vulnerability` (보안) | **`PASS`** · \$0.1272 (`35s`) | **`PASS`** · \$0.2085 (`48s`) | **`PASS`** · \$0.5958 (`174s`) | 3모델 모두 통과 |
-| `polyglot-rust-c` (Rust+C 폴리글랏) | `FAIL` · \$0.0541 (`28s`) | **`PASS`** · \$0.1732 (`68s`) | **`PASS`** · \$0.8153 (`300s`) | `Helium`만 임시 바이너리 미정리로 실패 |
-| `regex-chess` (정규식 체스 엔진) | **`PASS`** · \$0.2479 (`98s`, 22.2s) | **`PASS`** · \$0.4752 (`161s`, 14.8s) | **`PASS`** · \$1.7794 (`680s`, **0.42s**) | `XHigh`가 규칙 263개·19.8KB로 35배 고속화 |
-| `make-mips-interpreter` *(업스트림 404 제외)* | `FAIL`* · \$0.2320 | `FAIL`* · \$0.5923 | `FAIL`* · \$3.2904 | 업스트림 `doom1.wad` 404 링크 부패 |
+| 과제 (영역) | `Helium Low` | **`Helium Med`** | `Helium High` | `Neon Low` | `Neon Med` | `Neon XHigh` | 비고 |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `feal-differential-cryptanalysis` (암호학) | **`PASS`** (\$0.10) | **`PASS`** (\$0.11) | **`PASS`** (\$0.24) | **`PASS`** (\$0.14) | `FAIL`* (\$0.00) | **`PASS`** (\$0.85) | `Neon Med`만 안전 필터 오탐 차단(2회 연속) |
+| `llm-inference-batching-scheduler` (ML) | **`PASS`** (\$0.12) | **`PASS`** (\$0.22) | **`PASS`** (\$0.36) | **`PASS`** (\$0.31) | **`PASS`** (\$0.51) | **`PASS`** (\$1.13) | 6구성 전원 6/6 통과 |
+| `fix-code-vulnerability` (보안) | **`PASS`** (\$0.13) | **`PASS`** (\$0.14) | **`PASS`** (\$0.27) | **`PASS`** (\$0.21) | **`PASS`** (\$0.15) | **`PASS`** (\$0.60) | 6구성 전원 CWE-93 탐지·수정 통과 |
+| `polyglot-rust-c` (Rust+C 폴리글랏) | `FAIL` (\$0.05) | **`PASS`** (\$0.10) | **`PASS`** (\$0.27) | **`PASS`** (\$0.17) | **`PASS`** (\$0.29) | **`PASS`** (\$0.82) | `Helium Low`만 임시 바이너리 미정리 탈락 |
+| `regex-chess` (정규식 체스 엔진) | **`PASS`** (\$0.25, 22.2s) | **`PASS`** (\$0.45, **0.65s**) | **`PASS`** (\$0.71, 25.5s) | **`PASS`** (\$0.48, 14.8s) | **`PASS`** (\$0.67, **0.36s**) | **`PASS`** (\$1.78, **0.42s**) | `Neon Med`(184규칙)·`Helium Med`가 초고속 통과 |
 
-- 원장: [helium-low](hard-tbench-helium-low-6tasks-20261228/results.json) · [neon-low](hard-tbench-neon-low-6tasks-20261228/results.json) · [neon-xhigh](hard-tbench-neon-xhigh-6tasks-20261228/results.json)
+- 원장: [helium-low](hard-tbench-helium-low-6tasks-20261228/results.json) · [helium-medium](hard-tbench-helium-medium-5tasks-20261228/results.json) · [helium-high](hard-tbench-helium-high-5tasks-20261228/results.json) · [neon-low](hard-tbench-neon-low-6tasks-20261228/results.json) · [neon-medium](hard-tbench-neon-medium-5tasks-20261228/results.json) · [neon-xhigh](hard-tbench-neon-xhigh-6tasks-20261228/results.json)
 
 ---
 
-## 3. 실전 라우팅 및 하네스 설계 핵심 법칙 4가지
+## 3. 6구성 확장으로 새로 증명된 실전 라우팅 법칙 4가지
 
-1. **천장 효과 제거 시 모델 체급 격차는 진짜였다 (`Helium Low` `41.2%` vs `Neon Low` `70.6%`):** 쉬운 6과제에선 `6/6` 동률이었던 `Helium (Low)`가 고난도 유효 17과제에서는 **`+29.4%p` 격차**로 밀렸습니다(`SWE-bench Extreme Hard` `0/6`, `Pro Go` `0/2`, `polyglot` 정리 누락).
-2. **고난도 기본 파레토 챔피언은 `Neon (Low)`:** 유효 17과제에서 `Neon (Low)`는 **`12/17 (70.6%)`** 로 3구성 중 **최고 총합 통과율**을 기록하면서 `Neon (XHigh)` 대비 **비용 `-86.0%` (`7.1배` 절감) · 토큰 `-90.9%` (`11.0배`) · 시간 `6.1배` 단축**(`43.0분` vs `261.7분`)을 달성했습니다. 특히 라이브 실행 피드백이 있는 `Terminal-Bench`에서는 `Neon (Low)`가 `Helium (Low)`보다 **토큰까지 적게 쓰고(`1.25M` vs `1.57M`) `5/5 (100%)`** 를 달성했습니다.
-3. **`XHigh`의 역설 — "모호한 이슈엔 독, 명확한 스펙(`/spec`)엔 최후의 무기":**
-   - **모호한 원시 이슈(`SWE-bench Extreme Hard`):** `XHigh`가 `cfamily`·`diadefslib` 등을 과잉 설계해 `Neon (Low)`가 통과한 2건까지 깨며 `0/6`(\$32.38)으로 추락했습니다.
-   - **명확히 재작성된 고난도 스펙(`SWE-bench Pro HARD-51`):** 모든 요구사항이 명세에 1:1 고정되자 `XHigh`가 `Low` 둘 다 놓친 `nodebb-js`까지 돌파하며 **`6/6 (100%)`** 을 달성했습니다(단, 마지막 `+16.7%p`에 비용 `6.5배`).
-4. **하네스 설계와의 직결 결론:** 일상 80%는 **`DeepSeek Flash` Track 1 / `Helium (Low)`**, 고난도 기본값은 **`Neon (Low)`**, 그리고 **`XHigh`는 반드시 `/grill → /spec`으로 명세를 좁힌 뒤에도 `Low/Medium`이 실패한 최후의 5–10% 난제에만 투입**해야 과잉 사고 세금을 피하고 한계 효용을 얻을 수 있습니다.
+1. **명확한 스펙·라이브 검증 영역(`Pro HARD-51` + `TB Hard V5` = 11과제)의 파레토 프런티어는 `Helium`이 독점했다:**
+   - `Helium (Low)` `7/11`(\$1.61) → **`Helium (Medium)` `10/11`(\$3.27, `CoP \$0.33`)** → **`Helium (High)` `11/11 (100%)`(\$6.77, `CoP \$0.62`)** 로 추론 강도를 올릴수록 통과율이 단조 증가했습니다.
+   - 특히 **`Helium (Medium)`** 은 `Neon (Low)`와 동일한 **`10/11 (90.9%)`** 을 기록하면서 **비용 `-31.3%`(\$3.27 vs \$4.76) · 시간 `-21.3%`(19.6분 vs 24.9분)** 더 효율적이었고, **`Helium (High)`** 는 `Neon (XHigh)`와 동일한 **`11/11 (100%)`** 을 달성하면서 **비용 `-75.5%`(`4.1배` 절감: \$6.77 vs \$27.63) · 토큰 `-61.4%` · 시간 `3.4배` 단축(37.7분 vs 129.6분)** 으로 `Neon (XHigh)`를 완전히 파레토 지배했습니다.
+2. **모호한 레거시 이슈(`SWE-bench Extreme Hard`, 실행 피드백 없음)에서는 `Neon (Low)`만 생존했고, `Neon (Medium)`·`Neon (XHigh)` 모두 과잉 사고 페널티에 빠졌다:**
+   - `Helium`은 `Low`·`Medium`·`High` 전 구간 `0/6`으로 모호한 원시 이슈의 암묵적 규약 해석에서 기본 체급 한계를 보였습니다.
+   - 반면 `Neon`에서는 **`Neon (Low)`(`2/6`, \$3.65)** 만 통과했고, 추론 강도를 `Medium`(\$9.30)과 `XHigh`(\$32.38)로 올리자 두 구성 모두 동일하게 `sphinx/util/cfamily.py`와 `pylint/pyreverse/diadefslib.py`까지 범위를 과잉 확장하며 `25/25 → 24/25`, `10/10 → 9/10`으로 되레 추락했습니다. 과잉 사고 페널티가 `XHigh`만의 특이 현상이 아니라 **`Neon`의 `Medium` 이상 구간 전반에서 실행 피드백 없이 모호한 이슈를 풀 때 일관되게 재현되는 구조적 현상**임이 6구성 대조로 확정됐습니다.
+3. **`Neon (Medium)`은 6구성 중 가장 비효율적인 "애매한 골짜기(Uncanny Valley)"였다:**
+   - `Neon (Medium)`은 유효 17과제 `9/17*`(\$18.64, `CoP \$2.07`)로, 전체 합산에서는 **`Neon (Low)`(`12/17`, \$8.40)** 에, 명확 스펙 11과제에서는 **`Helium (Medium)`(`10/11`, \$3.27)** 과 **`Helium (High)`(`11/11`, \$6.77)** 모두에 비용·통과율·속도 전 항목에서 밀렸습니다.
+4. **최종 실전 3단 라우팅 처방:**
+   - **일상·경량 80%:** `DeepSeek Flash` Track 1 / `Helium (Low)` (초저가·고속).
+   - **스펙·테스트가 명확한 고난도 구현 (`/spec` 완료 후):** **`Helium (Medium)`** 기본값(`10/11`, \$3.27) → `nodebb-js`급 최후의 난제만 **`Helium (High)`** 에스컬레이션(`11/11`, \$6.77, `Neon XHigh` 대비 `4.1배` 절감).
+   - **요구사항이 모호하거나 탐색·설계 판단이 필요한 고난도 과제:** **`Neon (Low)`** 단독 투입(`12/17` 전체 1위, \$8.40) — `Neon (Medium)`·`Neon (XHigh)` 상시 사용은 금지.
