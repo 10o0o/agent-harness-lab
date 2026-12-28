@@ -11,3 +11,4 @@
 - [03-subscription-tos-and-agy-ipc.md](research/03-subscription-tos-and-agy-ipc.md): TypeScript vs Rust 런타임 병목 진실, 5종 구독 합법 연동 경계선, 공식 `agy` `stream-json` IPC의 한계와 해법.
 - [04-thin-harness-30-run-benchmark.md](research/04-thin-harness-30-run-benchmark.md): Thin Harness 대수술 전후 4군 클린룸 통제 A/B(24회) 및 400파일 대형 저장소 탐색 세금(6회) 실측 보고서.
 - [05-coding-benchmark-flaws-and-audit-2026.md](research/05-coding-benchmark-flaws-and-audit-2026.md): 2026년 `SWE-bench Verified`(OpenAI 59.4% 결함 감사·은퇴)·`Pro`·`Terminal-Bench` 구조적 결함 포렌식과 향후 평가 규약.
+- [06-benchmark-portfolio-re-audit-2026.md](research/06-benchmark-portfolio-re-audit-2026.md): 전체 54개 결과 디렉터리·701트라이얼(`$228.74`) 스펙 완성도·기획 세금·No-Harness 대조 전수 재감사 및 최종 실전 라우팅 교정.
