@@ -5,18 +5,22 @@ from __future__ import annotations
 
 from adapters.base import DatasetAdapter
 from adapters.cleanroom import CleanroomAdapter
+from adapters.featurebench import FeatureBenchAdapter
 from adapters.git_history import GitHistoryAdapter
 from adapters.polyglot import PolyglotAdapter
 from adapters.swebench import SWEBenchAdapter
+from adapters.swebench_live import SWEBenchLiveAdapter
 from adapters.swebench_pro import SWEBenchProAdapter
 from adapters.tbench import TerminalBenchAdapter
 
 ADAPTER_CLASSES: dict[str, type] = {
     "cleanroom": CleanroomAdapter,
+    "featurebench": FeatureBenchAdapter,
     "git_history": GitHistoryAdapter,
-    "swebench": SWEBenchAdapter,
-    "swebench_pro": SWEBenchProAdapter,
     "polyglot": PolyglotAdapter,
+    "swebench": SWEBenchAdapter,
+    "swebench_live": SWEBenchLiveAdapter,
+    "swebench_pro": SWEBenchProAdapter,
     "tbench": TerminalBenchAdapter,
 }
 
