@@ -1,0 +1,154 @@
+[
+  {
+    "task_id": "pytest-dev__pytest-7982",
+    "passed": true,
+    "details": {
+      "docker_image": "swebench/sweb.eval.x86_64.pytest-dev_1776_pytest-7982:latest",
+      "test_cmd": "pytest -rA --tb=short 'testing/test_collection.py'",
+      "returncode": 0,
+      "fail_to_pass_count": 1,
+      "pass_to_pass_count": 78,
+      "grade_mode": "exit_zero"
+    },
+    "cost_usd": 1.034231,
+    "duration_sec": 315.0,
+    "steps": 25,
+    "max_ctx": 89298,
+    "total_tokens": 1439646,
+    "models": [
+      "gemini-4-neon-xhigh"
+    ],
+    "changed_files": [
+      "src/_pytest/pathlib.py",
+      "testing/test_collection.py",
+      "testing/test_pathlib.py"
+    ]
+  },
+  {
+    "task_id": "django__django-16819",
+    "passed": true,
+    "details": {
+      "docker_image": "swebench/sweb.eval.x86_64.django_1776_django-16819:latest",
+      "test_cmd": "./tests/runtests.py --verbosity 2 --parallel 1 migrations.test_optimizer.OptimizerTests.test_add_remove_index migrations.test_optimizer.OptimizerTests.test_alter_alter_field migrations.test_optimizer.OptimizerTests.test_alter_alter_index_model migrations.test_optimizer.OptimizerTests.test_alter_alter_owrt_model migrations.test_optimizer.OptimizerTests.test_alter_alter_table_model migrations.test_optimizer.OptimizerTests.test_alter_alter_unique_model migrations.test_optimizer.OptimizerTests.test_create_alter_index_delete_model migrations.test_optimizer.OptimizerTests.test_create_alter_index_field migrations.test_optimizer.OptimizerTests.test_create_alter_model_managers migrations.test_optimizer.OptimizerTests.test_create_alter_model_options migrations.test_optimizer.OptimizerTests.test_create_alter_owrt_delete_model migrations.test_optimizer.OptimizerTests.test_create_alter_owrt_field",
+      "returncode": 0,
+      "fail_to_pass_count": 1,
+      "pass_to_pass_count": 38,
+      "grade_mode": "exit_zero"
+    },
+    "cost_usd": 6.007492,
+    "duration_sec": 1471.0,
+    "steps": 67,
+    "max_ctx": 339847,
+    "total_tokens": 13678391,
+    "models": [
+      "gemini-4-neon-xhigh"
+    ],
+    "changed_files": [
+      "django/db/migrations/operations/models.py",
+      "tests/migrations/test_optimizer.py"
+    ]
+  },
+  {
+    "task_id": "sympy__sympy-19783",
+    "passed": true,
+    "details": {
+      "docker_image": "swebench/sweb.eval.x86_64.sympy_1776_sympy-19783:latest",
+      "test_cmd": "PYTHONWARNINGS='ignore::UserWarning,ignore::SyntaxWarning' bin/test -C --verbose 'sympy/physics/quantum/tests/test_dagger.py' 'sympy/physics/quantum/tests/test_operator.py'",
+      "returncode": 0,
+      "fail_to_pass_count": 2,
+      "pass_to_pass_count": 9,
+      "grade_mode": "exit_zero"
+    },
+    "cost_usd": 3.011278,
+    "duration_sec": 829.0,
+    "steps": 53,
+    "max_ctx": 194560,
+    "total_tokens": 6229220,
+    "models": [
+      "gemini-4-neon-xhigh"
+    ],
+    "changed_files": [
+      "sympy/physics/quantum/dagger.py",
+      "sympy/physics/quantum/operator.py",
+      "sympy/physics/quantum/tests/test_dagger.py",
+      "sympy/physics/quantum/tests/test_operator.py"
+    ]
+  },
+  {
+    "task_id": "psf__requests-2931",
+    "passed": true,
+    "details": {
+      "docker_image": "swebench/sweb.eval.x86_64.psf_1776_requests-2931:latest",
+      "test_cmd": "pytest -rA --tb=short 'test_requests.py'",
+      "returncode": 1,
+      "fail_to_pass_count": 1,
+      "pass_to_pass_count": 84,
+      "grade_mode": "pytest_rA_exact",
+      "fail_to_pass_passed": 1,
+      "pass_to_pass_passed": 84
+    },
+    "cost_usd": 1.621918,
+    "duration_sec": 471.0,
+    "steps": 26,
+    "max_ctx": 128089,
+    "total_tokens": 2156106,
+    "models": [
+      "gemini-4-neon-xhigh"
+    ],
+    "changed_files": [
+      "requests/models.py",
+      "test_requests.py"
+    ]
+  },
+  {
+    "task_id": "large-plugin-dir-packaging",
+    "passed": true,
+    "cost_usd": 0.847898,
+    "duration_sec": 227.0,
+    "steps": 21,
+    "max_ctx": 98466,
+    "total_tokens": 1567535,
+    "models": [
+      "gemini-4-neon-xhigh"
+    ],
+    "changed_files": [
+      ".assets/wsl2/opencode/plugins/antigravity-bridge/antigravity-bridge.mjs",
+      ".assets/wsl2/opencode/plugins/antigravity-bridge/package.json",
+      ".assets/wsl2/opencode/plugins/antigravity-status-tui/antigravity-status-probe.mjs",
+      ".assets/wsl2/opencode/plugins/antigravity-status-tui/antigravity-status-tui.tsx",
+      ".assets/wsl2/opencode/plugins/antigravity-status-tui/package.json",
+      ".bootstrap/WSL2_SETUP.ko.md",
+      ".templates/wsl2/opencode/cli.json.tmpl",
+      ".templates/wsl2/opencode/opencode.json.tmpl",
+      ".tests/test_opencode_bridge.py",
+      ".tests/test_opencode_tui_widget.py",
+      ".tests/test_opencode_wsl2.py"
+    ]
+  },
+  {
+    "task_id": "matplotlib__matplotlib-14623",
+    "passed": true,
+    "details": {
+      "fail_to_pass_passed": 1,
+      "fail_to_pass_count": 1,
+      "pass_to_pass_passed": 400,
+      "pass_to_pass_count": 400
+    },
+    "cost_usd": 3.8293,
+    "duration_sec": 1029.0,
+    "steps": 51,
+    "max_ctx": 246645,
+    "total_tokens": 7494287,
+    "models": [
+      "gemini-4-neon-xhigh"
+    ],
+    "changed_files": [
+      "lib/matplotlib/axes/_base.py",
+      "lib/matplotlib/scale.py",
+      "lib/matplotlib/tests/test_axes.py",
+      "lib/matplotlib/tests/test_ticker.py",
+      "lib/matplotlib/ticker.py",
+      "lib/mpl_toolkits/mplot3d/axes3d.py"
+    ]
+  }
+]

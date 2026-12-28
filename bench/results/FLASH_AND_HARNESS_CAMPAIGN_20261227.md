@@ -155,3 +155,15 @@
 | **`git_history` `large-plugin-dir-packaging`** (`dotfiles` 400파일 · 11파일) | **`PASS`** (`10`+`6`+`5` 숨김 테스트 전원 통과) | \$1.5968 / `12`세션 / `54.6%` | OS·동시성 극단 트집 **0건**; `plan_eval`이 실제 검증 누락 1건만 짚어 `plan_revise`(`68.5s`) 1회 보완, `final_eval`은 1회 만에 `PASS`(미설치 `v2.5`만 `MANUAL` 분리) |
 
 - 원장: [rebench-suite2-swebench-review-scope-20261228/summary.md](rebench-suite2-swebench-review-scope-20261228/summary.md) · [rebench-suite2-githistory-review-scope-20261228/summary.md](rebench-suite2-githistory-review-scope-20261228/summary.md)
+
+---
+
+## 6. Antigravity 네이티브 `Gemini 4 Neon (xhigh)` 단독 6과제 대조 (2026-12-28)
+
+구독 전용(외부 종량제 미사용) 기준선으로 격리된 Antigravity 네이티브 `gemini-4-neon-xhigh` 단독 에이전트(웹·하위 위임 차단)를 `SWE-bench quick` 4과제 + `matplotlib-14623` + `large-plugin-dir-packaging` 총 6과제에서 실행해 공식 채점기로 채점했습니다([summary.md](baseline-antigravity-neon-6tasks-20261228/summary.md)).
+
+- **통과율:** **`6/6 (100%)`** — `django-16819`·`matplotlib-14623`·`sympy-19783` 등 난제까지 모두 클린 통과.
+- **비용·컨텍스트·속도 대조 (`6/6` 동일 통과 기준):**
+  - **Antigravity `Gemini 4 Neon (xhigh)` 단독 6과제 합계:** **\$16.3521** (평균 \$2.73) · **`32.57M` 토큰** · 평균 피크 컨텍스트 **`182.8k` tok** (최대 `django` `339.8k`) · 총 **`72.4분` (`4,342s`)**.
+  - **우리 OpenCode `Thin Harness` (2-Track 최종 기준) 6과제 합계:** **\$1.5099** (**`-90.8%`, `10.8배` 절감**; `sympy`도 Track 1 적용 시 \$0.9880 **`-94.0%`, `16.6배` 절감**) · 총 **`23.0분` (`1,379s`, `3.15배` 고속)** · 부모 피크 `19k–36k`.
+- **시사점:** `gemini-4-neon` API 단가(\$3/\$15)가 `gpt-6.3-astra`(\$8/\$40)보다 `2.67배` 더 저렴함에도, **`xhigh` 과다 추론 + 단독 세션 컨텍스트 누적(`90k–340k`)** 이 결합되면 2-Track 하네스보다 비용이 `10배` 이상 불어나고 시간도 `3배` 이상 길어짐을 실측으로 확인했습니다. *(주의: 추론 강도 `xhigh` vs `medium` 및 런타임 차이가 함께 반영된 실전 체감 비교입니다.)*
