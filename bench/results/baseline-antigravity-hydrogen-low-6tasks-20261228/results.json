@@ -1,0 +1,183 @@
+[
+  {
+    "task_id": "pytest-dev__pytest-7982",
+    "dataset": "swebench",
+    "passed": true,
+    "details": {
+      "docker_image": "swebench/sweb.eval.x86_64.pytest-dev_1776_pytest-7982:latest",
+      "test_cmd": "pytest -rA --tb=short 'testing/test_collection.py'",
+      "returncode": 0,
+      "fail_to_pass_count": 1,
+      "pass_to_pass_count": 78,
+      "grade_mode": "exit_zero"
+    },
+    "cost_usd": 0.089201,
+    "duration_sec": 22.0,
+    "steps": 8,
+    "max_ctx": 27587,
+    "input_tokens": 40531,
+    "cache_read_tokens": 164227,
+    "output_tokens": 2145,
+    "total_tokens": 206903,
+    "models": [
+      "gemini-4-hydrogen-low"
+    ],
+    "changed_files": [
+      "src/_pytest/pathlib.py",
+      "testing/test_collection.py"
+    ]
+  },
+  {
+    "task_id": "django__django-16819",
+    "dataset": "swebench",
+    "passed": true,
+    "details": {
+      "docker_image": "swebench/sweb.eval.x86_64.django_1776_django-16819:latest",
+      "test_cmd": "./tests/runtests.py --verbosity 2 --parallel 1 migrations.test_optimizer.OptimizerTests.test_add_remove_index migrations.test_optimizer.OptimizerTests.test_alter_alter_field migrations.test_optimizer.OptimizerTests.test_alter_alter_index_model migrations.test_optimizer.OptimizerTests.test_alter_alter_owrt_model migrations.test_optimizer.OptimizerTests.test_alter_alter_table_model migrations.test_optimizer.OptimizerTests.test_alter_alter_unique_model migrations.test_optimizer.OptimizerTests.test_create_alter_index_delete_model migrations.test_optimizer.OptimizerTests.test_create_alter_index_field migrations.test_optimizer.OptimizerTests.test_create_alter_model_managers migrations.test_optimizer.OptimizerTests.test_create_alter_model_options migrations.test_optimizer.OptimizerTests.test_create_alter_owrt_delete_model migrations.test_optimizer.OptimizerTests.test_create_alter_owrt_field",
+      "returncode": 0,
+      "fail_to_pass_count": 1,
+      "pass_to_pass_count": 38,
+      "grade_mode": "exit_zero"
+    },
+    "cost_usd": 0.134197,
+    "duration_sec": 41.0,
+    "steps": 13,
+    "max_ctx": 29966,
+    "input_tokens": 54481,
+    "cache_read_tokens": 291177,
+    "output_tokens": 4085,
+    "total_tokens": 349743,
+    "models": [
+      "gemini-4-hydrogen-low"
+    ],
+    "changed_files": [
+      "django/db/migrations/operations/models.py",
+      "tests/migrations/test_optimizer.py"
+    ]
+  },
+  {
+    "task_id": "sympy__sympy-19783",
+    "dataset": "swebench",
+    "passed": true,
+    "details": {
+      "docker_image": "swebench/sweb.eval.x86_64.sympy_1776_sympy-19783:latest",
+      "test_cmd": "PYTHONWARNINGS='ignore::UserWarning,ignore::SyntaxWarning' bin/test -C --verbose 'sympy/physics/quantum/tests/test_dagger.py' 'sympy/physics/quantum/tests/test_operator.py'",
+      "returncode": 0,
+      "fail_to_pass_count": 2,
+      "pass_to_pass_count": 9,
+      "grade_mode": "exit_zero"
+    },
+    "cost_usd": 0.110698,
+    "duration_sec": 31.0,
+    "steps": 9,
+    "max_ctx": 30197,
+    "input_tokens": 45421,
+    "cache_read_tokens": 197252,
+    "output_tokens": 3703,
+    "total_tokens": 246376,
+    "models": [
+      "gemini-4-hydrogen-low"
+    ],
+    "changed_files": [
+      "sympy/physics/quantum/dagger.py",
+      "sympy/physics/quantum/operator.py",
+      "sympy/physics/quantum/tests/test_operator.py"
+    ]
+  },
+  {
+    "task_id": "psf__requests-2931",
+    "dataset": "swebench",
+    "passed": false,
+    "details": {
+      "docker_image": "swebench/sweb.eval.x86_64.psf_1776_requests-2931:latest",
+      "test_cmd": "pytest -rA --tb=short 'test_requests.py'",
+      "returncode": 1,
+      "fail_to_pass_count": 1,
+      "pass_to_pass_count": 84,
+      "grade_mode": "pytest_rA_exact",
+      "fail_to_pass_passed": 1,
+      "pass_to_pass_passed": 83
+    },
+    "cost_usd": 0.110873,
+    "duration_sec": 32.0,
+    "steps": 10,
+    "max_ctx": 28925,
+    "input_tokens": 47268,
+    "cache_read_tokens": 215541,
+    "output_tokens": 3174,
+    "total_tokens": 265983,
+    "models": [
+      "gemini-4-hydrogen-low"
+    ],
+    "changed_files": [
+      "requests/models.py",
+      "test_requests.py"
+    ]
+  },
+  {
+    "task_id": "matplotlib__matplotlib-14623",
+    "dataset": "swebench",
+    "passed": true,
+    "details": {
+      "docker_image": "swebench/sweb.eval.x86_64.matplotlib_1776_matplotlib-14623:latest",
+      "test_cmd": "pytest -rA --tb=short 'lib/matplotlib/tests/test_axes.py'",
+      "returncode": 1,
+      "fail_to_pass_count": 1,
+      "pass_to_pass_count": 400,
+      "grade_mode": "pytest_rA_exact",
+      "fail_to_pass_passed": 1,
+      "pass_to_pass_passed": 400
+    },
+    "cost_usd": 0.126877,
+    "duration_sec": 37.0,
+    "steps": 12,
+    "max_ctx": 30477,
+    "input_tokens": 52059,
+    "cache_read_tokens": 276210,
+    "output_tokens": 3743,
+    "total_tokens": 332012,
+    "models": [
+      "gemini-4-hydrogen-low"
+    ],
+    "changed_files": [
+      "lib/matplotlib/tests/test_ticker.py",
+      "lib/matplotlib/ticker.py"
+    ]
+  },
+  {
+    "task_id": "large-plugin-dir-packaging",
+    "dataset": "git_history",
+    "passed": true,
+    "details": {
+      "start_commit": "9588314be909",
+      "solution_commit": "687cb7271bd2"
+    },
+    "cost_usd": 0.130927,
+    "duration_sec": 43.0,
+    "steps": 11,
+    "max_ctx": 34446,
+    "input_tokens": 52014,
+    "cache_read_tokens": 258419,
+    "output_tokens": 4470,
+    "total_tokens": 314903,
+    "models": [
+      "gemini-4-hydrogen-low"
+    ],
+    "changed_files": [
+      ".assets/wsl2/opencode/plugins/antigravity-bridge.mjs",
+      ".assets/wsl2/opencode/plugins/antigravity-bridge/antigravity-bridge.mjs",
+      ".assets/wsl2/opencode/plugins/antigravity-bridge/package.json",
+      ".assets/wsl2/opencode/plugins/antigravity-status-probe.mjs",
+      ".assets/wsl2/opencode/plugins/antigravity-status-tui.tsx",
+      ".assets/wsl2/opencode/plugins/antigravity-status-tui/antigravity-status-probe.mjs",
+      ".assets/wsl2/opencode/plugins/antigravity-status-tui/antigravity-status-tui.tsx",
+      ".assets/wsl2/opencode/plugins/antigravity-status-tui/package.json",
+      ".bootstrap/WSL2_SETUP.ko.md",
+      ".templates/wsl2/opencode/cli.json.tmpl",
+      ".templates/wsl2/opencode/opencode.json.tmpl",
+      ".tests/test_opencode_bridge.py",
+      ".tests/test_opencode_tui_widget.py",
+      ".tests/test_opencode_wsl2.py"
+    ]
+  }
+]

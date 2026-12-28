@@ -1,0 +1,178 @@
+[
+  {
+    "task_id": "pytest-dev__pytest-7982",
+    "dataset": "swebench",
+    "passed": true,
+    "details": {
+      "docker_image": "swebench/sweb.eval.x86_64.pytest-dev_1776_pytest-7982:latest",
+      "test_cmd": "pytest -rA --tb=short 'testing/test_collection.py'",
+      "returncode": 0,
+      "fail_to_pass_count": 1,
+      "pass_to_pass_count": 78,
+      "grade_mode": "exit_zero"
+    },
+    "cost_usd": 0.096402,
+    "duration_sec": 23.0,
+    "steps": 9,
+    "max_ctx": 26933,
+    "input_tokens": 42748,
+    "cache_read_tokens": 178999,
+    "output_tokens": 2514,
+    "total_tokens": 224261,
+    "models": [
+      "gemini-helium-low"
+    ],
+    "changed_files": [
+      "src/_pytest/pathlib.py",
+      "testing/test_collection.py"
+    ]
+  },
+  {
+    "task_id": "django__django-16819",
+    "dataset": "swebench",
+    "passed": true,
+    "details": {
+      "docker_image": "swebench/sweb.eval.x86_64.django_1776_django-16819:latest",
+      "test_cmd": "./tests/runtests.py --verbosity 2 --parallel 1 migrations.test_optimizer.OptimizerTests.test_add_remove_index migrations.test_optimizer.OptimizerTests.test_alter_alter_field migrations.test_optimizer.OptimizerTests.test_alter_alter_index_model migrations.test_optimizer.OptimizerTests.test_alter_alter_owrt_model migrations.test_optimizer.OptimizerTests.test_alter_alter_table_model migrations.test_optimizer.OptimizerTests.test_alter_alter_unique_model migrations.test_optimizer.OptimizerTests.test_create_alter_index_delete_model migrations.test_optimizer.OptimizerTests.test_create_alter_index_field migrations.test_optimizer.OptimizerTests.test_create_alter_model_managers migrations.test_optimizer.OptimizerTests.test_create_alter_model_options migrations.test_optimizer.OptimizerTests.test_create_alter_owrt_delete_model migrations.test_optimizer.OptimizerTests.test_create_alter_owrt_field",
+      "returncode": 0,
+      "fail_to_pass_count": 1,
+      "pass_to_pass_count": 38,
+      "grade_mode": "exit_zero"
+    },
+    "cost_usd": 0.116892,
+    "duration_sec": 29.0,
+    "steps": 12,
+    "max_ctx": 28525,
+    "input_tokens": 50495,
+    "cache_read_tokens": 259562,
+    "output_tokens": 2891,
+    "total_tokens": 312948,
+    "models": [
+      "gemini-helium-low"
+    ],
+    "changed_files": [
+      "django/db/migrations/operations/models.py",
+      "tests/migrations/test_optimizer.py"
+    ]
+  },
+  {
+    "task_id": "sympy__sympy-19783",
+    "dataset": "swebench",
+    "passed": true,
+    "details": {
+      "docker_image": "swebench/sweb.eval.x86_64.sympy_1776_sympy-19783:latest",
+      "test_cmd": "PYTHONWARNINGS='ignore::UserWarning,ignore::SyntaxWarning' bin/test -C --verbose 'sympy/physics/quantum/tests/test_dagger.py' 'sympy/physics/quantum/tests/test_operator.py'",
+      "returncode": 0,
+      "fail_to_pass_count": 2,
+      "pass_to_pass_count": 9,
+      "grade_mode": "exit_zero"
+    },
+    "cost_usd": 0.163032,
+    "duration_sec": 49.0,
+    "steps": 13,
+    "max_ctx": 38026,
+    "input_tokens": 55334,
+    "cache_read_tokens": 359784,
+    "output_tokens": 7073,
+    "total_tokens": 422191,
+    "models": [
+      "gemini-helium-low"
+    ],
+    "changed_files": [
+      "sympy/physics/quantum/dagger.py",
+      "sympy/physics/quantum/operator.py",
+      "sympy/physics/quantum/tests/test_operator.py"
+    ]
+  },
+  {
+    "task_id": "psf__requests-2931",
+    "dataset": "swebench",
+    "passed": true,
+    "details": {
+      "docker_image": "swebench/sweb.eval.x86_64.psf_1776_requests-2931:latest",
+      "test_cmd": "pytest -rA --tb=short 'test_requests.py'",
+      "returncode": 1,
+      "fail_to_pass_count": 1,
+      "pass_to_pass_count": 84,
+      "grade_mode": "pytest_rA_exact",
+      "fail_to_pass_passed": 1,
+      "pass_to_pass_passed": 84
+    },
+    "cost_usd": 0.126798,
+    "duration_sec": 37.0,
+    "steps": 13,
+    "max_ctx": 29337,
+    "input_tokens": 52981,
+    "cache_read_tokens": 285818,
+    "output_tokens": 3452,
+    "total_tokens": 342251,
+    "models": [
+      "gemini-helium-low"
+    ],
+    "changed_files": [
+      "requests/models.py"
+    ]
+  },
+  {
+    "task_id": "matplotlib__matplotlib-14623",
+    "dataset": "swebench",
+    "passed": true,
+    "details": {
+      "docker_image": "swebench/sweb.eval.x86_64.matplotlib_1776_matplotlib-14623:latest",
+      "test_cmd": "pytest -rA --tb=short 'lib/matplotlib/tests/test_axes.py'",
+      "returncode": 1,
+      "fail_to_pass_count": 1,
+      "pass_to_pass_count": 400,
+      "grade_mode": "pytest_rA_exact",
+      "fail_to_pass_passed": 1,
+      "pass_to_pass_passed": 400
+    },
+    "cost_usd": 0.120082,
+    "duration_sec": 35.0,
+    "steps": 11,
+    "max_ctx": 30107,
+    "input_tokens": 48469,
+    "cache_read_tokens": 248117,
+    "output_tokens": 3836,
+    "total_tokens": 300422,
+    "models": [
+      "gemini-helium-low"
+    ],
+    "changed_files": [
+      "lib/matplotlib/ticker.py"
+    ]
+  },
+  {
+    "task_id": "large-plugin-dir-packaging",
+    "dataset": "git_history",
+    "passed": true,
+    "details": {
+      "start_commit": "9588314be909",
+      "solution_commit": "687cb7271bd2"
+    },
+    "cost_usd": 0.116689,
+    "duration_sec": 32.0,
+    "steps": 9,
+    "max_ctx": 31263,
+    "input_tokens": 46182,
+    "cache_read_tokens": 192416,
+    "output_tokens": 4398,
+    "total_tokens": 242996,
+    "models": [
+      "gemini-helium-low"
+    ],
+    "changed_files": [
+      ".assets/wsl2/opencode/plugins/antigravity-bridge/antigravity-bridge.mjs",
+      ".assets/wsl2/opencode/plugins/antigravity-bridge/package.json",
+      ".assets/wsl2/opencode/plugins/antigravity-status-tui/antigravity-status-probe.mjs",
+      ".assets/wsl2/opencode/plugins/antigravity-status-tui/antigravity-status-tui.tsx",
+      ".assets/wsl2/opencode/plugins/antigravity-status-tui/package.json",
+      ".bootstrap/WSL2_SETUP.ko.md",
+      ".templates/wsl2/opencode/cli.json.tmpl",
+      ".templates/wsl2/opencode/opencode.json.tmpl",
+      ".tests/test_opencode_bridge.py",
+      ".tests/test_opencode_tui_widget.py",
+      ".tests/test_opencode_wsl2.py"
+    ]
+  }
+]
