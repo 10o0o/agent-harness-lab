@@ -60,7 +60,7 @@
 
 - **장점:** Python·Go·JS·TS 4언어 기업형 다중파일 저장소로 오염 저항성이 높고, 공개 표준 리더보드 통과율도 `50–61%`대로 변별력이 살아 있다. 우리 실측에서도 `Helium Low` `3/6` → `Helium Med` `5/6` → `Helium High` `6/6`으로 모델 체급과 추론 강도가 단조 변별됐다.
 - **외부 감사 지적 (OpenAI 2026.07):** 후속 감사에서 `SWE-bench Pro` 원본 역시 **약 `30%` 문항에 스펙 미비·저커버리지 테스트·과도한 엄격성 결함**이 존재한다는 비판이 제기되었고, 이후 `V2 / HARD-51` 정제판 및 비공개 사내 저장소 평가로 보완되는 추세다.
-- **해석 주의:** 우리 `Pro HARD-51` 6과제에서 `OpenCode Thin Harness`가 `6/6`을 기록했지만, **순수 `DeepSeek v4.1 Flash` 단독(No-Harness) 대조군**이 확보되기 전까지는 하네스 순기여도(lift)를 단정할 수 없다(직접 A/B 대조 필수).
+- **No-Harness 단독 대조군 실측 완료 (규약 §5-4의 필요성을 직접 증명):** 동일 `Pro HARD-51` 6과제와 `TB Hard V5` 5과제에 순수 **`DeepSeek v4.1 Flash#high` 네이티브 단독(`vanilla-flash`)** 을 대조 실행한 결과([Pro 원장](../../bench/results/hard-swebench-pro-deepseek-flash-native-6tasks-20261228/results.json), [TB 원장](../../bench/results/hard-tbench-deepseek-flash-native-5tasks-20261228/results.json)), 하네스 없이도 **`Pro HARD-51` `6/6 (100%)` (`$0.2846`, `33.6분`) + `TB Hard V5` `4/5` (`$0.1042`, 유일 실패 `polyglot-rust-c`는 임시 바이너리 미정리) = `10/11 (90.9%)` (`$0.3888`)** 을 달성했다. 대조군 없이는 `Thin Harness`의 `Pro 6/6` (`$8.30` / `$12.24`)을 하네스 덕분으로 오인하는 **귀인 오류(Attribution Error)** 에 빠질 뻔했으며, 실제 순효과는 `+0%p` 리프트에 `29.2배`–`43.0배` 비용 팽창이었다.
 
 ### 4-2. `Terminal-Bench 2.0` (`tbench.ai`, Harbor 컨테이너)
 
