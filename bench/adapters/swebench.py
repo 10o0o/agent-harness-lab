@@ -83,7 +83,7 @@ def _grade_swebench_output(
     Avoids false failures from unrelated network-dependent tests (e.g. `psf/requests` httpbin tests
     under `--network none`) or skipped/flaky tests outside the instance's official grading set.
     """
-    if returncode in (2, 3):  # MODEL_PATCH_APPLY_FAILED / TEST_PATCH_APPLY_FAILED
+    if returncode in (102, 103):  # MODEL_PATCH_APPLY_FAILED / TEST_PATCH_APPLY_FAILED
         return False, {"grade_mode": "patch_apply_failed"}
     if returncode == 0:
         return True, {"grade_mode": "exit_zero"}
@@ -390,11 +390,11 @@ class SWEBenchAdapter:
                 "git checkout -- . >/dev/null 2>&1 || true\n"
                 "git clean -fd >/dev/null 2>&1 || true\n"
                 "if [ -s /eval/model.patch ]; then\n"
-                "  git apply -v /eval/model.patch || { echo 'MODEL_PATCH_APPLY_FAILED' >&2; exit 2; }\n"
+                "  git apply -v /eval/model.patch || { echo 'MODEL_PATCH_APPLY_FAILED' >&2; exit 102; }\n"
                 "fi\n"
                 + restore_test_cmd
                 + "if [ -s /eval/test.patch ]; then\n"
-                "  git apply -v /eval/test.patch || { echo 'TEST_PATCH_APPLY_FAILED' >&2; exit 3; }\n"
+                "  git apply -v /eval/test.patch || { echo 'TEST_PATCH_APPLY_FAILED' >&2; exit 103; }\n"
                 "fi\n"
                 "source /opt/miniconda3/etc/profile.d/conda.sh 2>/dev/null || true\n"
                 "conda activate testbed 2>/dev/null || true\n"

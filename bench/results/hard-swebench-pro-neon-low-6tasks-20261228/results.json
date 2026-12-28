@@ -1,0 +1,217 @@
+[
+  {
+    "short": "ansible-py",
+    "task_id": "instance_ansible__ansible-d33bedc48fdd933b5abd65a77c081876298e2f07-v0f01c69f1e2528b935359cfe578530722bca2c59",
+    "repo": "ansible/ansible",
+    "language": "python",
+    "dataset": "swebench_pro_hard",
+    "passed": true,
+    "details": {
+      "docker_image": "ghcr.io/scaleapi/swe-bench_pro-v2:instance_ansible__ansible-d33bedc48fdd933b5abd65a77c081876298e2f07-v0f01c69f1e2528b935359cfe578530722bca2c59",
+      "returncode": 0,
+      "reward": "1",
+      "grade_mode": "harbor_reward",
+      "parsed_tests": 109,
+      "passed_tests": 109
+    },
+    "output_tail": "Resetting test-space to base state (full test-code surface)...\nApplying test patch...\nRequired tests: 107\nPassed tests: 109\nRequired tests that passed: 107\n\nRESULT: PASSED\n\nChecking patch lib/ansible/config/manager.py...\nChecking patch lib/ansible/module_utils/parsing/convert_bool.py...\nApplied patch lib/ansible/config/manager.py cleanly.\nApplied patch lib/ansible/module_utils/parsing/convert_bool.py cleanly.\nChecking patch test/units/config/test_manager.py...\nApplied patch test/units/config/test_manager.py cleanly.",
+    "cost_usd": 0.487552,
+    "duration_sec": 185.0,
+    "steps": 21,
+    "max_ctx": 45937,
+    "input_tokens": 55858,
+    "cache_read_tokens": 636489,
+    "output_tokens": 14967,
+    "total_tokens": 707314,
+    "models": [
+      "gemini-4-neon-low"
+    ],
+    "changed_files": [
+      "lib/ansible/config/manager.py",
+      "lib/ansible/module_utils/parsing/convert_bool.py"
+    ]
+  },
+  {
+    "short": "qutebrowser-py",
+    "task_id": "instance_qutebrowser__qutebrowser-3e21c8214a998cb1058defd15aabb24617a76402-v5fc38aaf22415ab0b70567368332beee7955b367",
+    "repo": "qutebrowser/qutebrowser",
+    "language": "python",
+    "dataset": "swebench_pro_hard",
+    "passed": true,
+    "details": {
+      "docker_image": "ghcr.io/scaleapi/swe-bench_pro-v2:instance_qutebrowser__qutebrowser-3e21c8214a998cb1058defd15aabb24617a76402-v5fc38aaf22415ab0b70567368332beee7955b367",
+      "returncode": 0,
+      "reward": "1",
+      "grade_mode": "harbor_reward",
+      "parsed_tests": 1869,
+      "passed_tests": 1869
+    },
+    "output_tail": "Resetting test-space to base state (full test-code surface)...\nApplying test patch...\nRequired tests: 1869\nPassed tests: 1869\nRequired tests that passed: 1869\n\nRESULT: PASSED\n\nChecking patch qutebrowser/keyinput/keyutils.py...\nChecking patch tests/unit/keyinput/test_keyutils.py...\nApplied patch qutebrowser/keyinput/keyutils.py cleanly.\nApplied patch tests/unit/keyinput/test_keyutils.py cleanly.\nChecking patch tests/unit/keyinput/test_keyutils.py...\nApplied patch tests/unit/keyinput/test_keyutils.py cleanly.",
+    "cost_usd": 0.764388,
+    "duration_sec": 225.0,
+    "steps": 17,
+    "max_ctx": 71851,
+    "input_tokens": 86209,
+    "cache_read_tokens": 746342,
+    "output_tokens": 26254,
+    "total_tokens": 858805,
+    "models": [
+      "gemini-4-neon-low"
+    ],
+    "changed_files": [
+      "qutebrowser/keyinput/keyutils.py",
+      "tests/unit/keyinput/test_keyutils.py"
+    ]
+  },
+  {
+    "short": "flipt-go",
+    "task_id": "instance_flipt-io__flipt-3d5a345f94c2adc8a0eaa102c189c08ad4c0f8e8",
+    "repo": "flipt-io/flipt",
+    "language": "go",
+    "dataset": "swebench_pro_hard",
+    "passed": true,
+    "details": {
+      "docker_image": "ghcr.io/scaleapi/swe-bench_pro-v2:instance_flipt-io__flipt-3d5a345f94c2adc8a0eaa102c189c08ad4c0f8e8",
+      "returncode": 0,
+      "reward": "1",
+      "grade_mode": "harbor_reward",
+      "parsed_tests": 5,
+      "passed_tests": 5
+    },
+    "output_tail": "ernal/config/testdata/tracing/wrong_propagator.yml cleanly.\nApplied patch internal/config/testdata/tracing/wrong_sampling_ratio.yml cleanly.\nApplied patch internal/config/tracing.go cleanly.\nApplied patch internal/tracing/tracing.go cleanly.\nApplied patch internal/tracing/tracing_test.go cleanly.\nChecking patch internal/cmd/grpc_test.go...\nChecking patch internal/config/config_test.go...\nChecking patch internal/tracing/tracing_test.go...\nApplied patch internal/cmd/grpc_test.go cleanly.\nApplied patch internal/config/config_test.go cleanly.\nApplied patch internal/tracing/tracing_test.go cleanly.",
+    "cost_usd": 0.464203,
+    "duration_sec": 131.0,
+    "steps": 16,
+    "max_ctx": 58852,
+    "input_tokens": 56305,
+    "cache_read_tokens": 630684,
+    "output_tokens": 13379,
+    "total_tokens": 700368,
+    "models": [
+      "gemini-4-neon-low"
+    ],
+    "changed_files": [
+      "config/flipt.schema.cue",
+      "config/flipt.schema.json",
+      "go.mod",
+      "internal/cmd/grpc.go",
+      "internal/config/config.go",
+      "internal/config/config_test.go",
+      "internal/config/testdata/tracing/otlp.yml",
+      "internal/config/testdata/tracing/wrong_propagator.yml",
+      "internal/config/testdata/tracing/wrong_sampling_ratio.yml",
+      "internal/config/tracing.go",
+      "internal/tracing/tracing.go",
+      "internal/tracing/tracing_test.go"
+    ]
+  },
+  {
+    "short": "navidrome-go",
+    "task_id": "instance_navidrome__navidrome-69e0a266f48bae24a11312e9efbe495a337e4c84",
+    "repo": "navidrome/navidrome",
+    "language": "go",
+    "dataset": "swebench_pro_hard",
+    "passed": true,
+    "details": {
+      "docker_image": "ghcr.io/scaleapi/swe-bench_pro-v2:instance_navidrome__navidrome-69e0a266f48bae24a11312e9efbe495a337e4c84",
+      "returncode": 0,
+      "reward": "1",
+      "grade_mode": "harbor_reward",
+      "parsed_tests": 1,
+      "passed_tests": 1
+    },
+    "output_tail": "e/artwork/artwork.go cleanly.\nApplied patch core/artwork/reader_resized.go cleanly.\nApplied patch server/public/public_endpoints.go cleanly.\nApplied patch server/subsonic/helpers.go cleanly.\nChecking patch core/agents/agents_test.go...\nChecking patch core/artwork/artwork_internal_test.go...\nChecking patch core/artwork/artwork_test.go...\nChecking patch tests/mock_mediafile_repo.go...\nApplied patch core/agents/agents_test.go cleanly.\nApplied patch core/artwork/artwork_internal_test.go cleanly.\nApplied patch core/artwork/artwork_test.go cleanly.\nApplied patch tests/mock_mediafile_repo.go cleanly.",
+    "cost_usd": 0.482795,
+    "duration_sec": 130.0,
+    "steps": 18,
+    "max_ctx": 49676,
+    "input_tokens": 69604,
+    "cache_read_tokens": 555754,
+    "output_tokens": 12708,
+    "total_tokens": 638066,
+    "models": [
+      "gemini-4-neon-low"
+    ],
+    "changed_files": [
+      "core/artwork/artwork.go",
+      "core/artwork/reader_resized.go",
+      "server/public/public_endpoints.go",
+      "server/subsonic/helpers.go"
+    ]
+  },
+  {
+    "short": "nodebb-js",
+    "task_id": "instance_NodeBB__NodeBB-8168c6c40707478f71b8af60300830fe554c778c-vf2cf3cbd463b7ad942381f1c6d077626485a1e9e",
+    "repo": "NodeBB/NodeBB",
+    "language": "js",
+    "dataset": "swebench_pro_hard",
+    "passed": false,
+    "details": {
+      "docker_image": "ghcr.io/scaleapi/swe-bench_pro-v2:instance_NodeBB__NodeBB-8168c6c40707478f71b8af60300830fe554c778c-vf2cf3cbd463b7ad942381f1c6d077626485a1e9e",
+      "returncode": 1,
+      "reward": "0",
+      "grade_mode": "harbor_reward",
+      "parsed_tests": 311,
+      "passed_tests": 310
+    },
+    "output_tail": "src/groups/cover.js...\nChecking patch src/socket.io/user/picture.js...\nChecking patch src/socket.io/user/profile.js...\nChecking patch src/user/delete.js...\nChecking patch src/user/picture.js...\nApplied patch src/file.js cleanly.\nApplied patch src/groups/cover.js cleanly.\nApplied patch src/socket.io/user/picture.js cleanly.\nApplied patch src/socket.io/user/profile.js cleanly.\nApplied patch src/user/delete.js cleanly.\nApplied patch src/user/picture.js cleanly.\nChecking patch test/groups.js...\nChecking patch test/user.js...\nApplied patch test/groups.js cleanly.\nApplied patch test/user.js cleanly.",
+    "cost_usd": 0.432109,
+    "duration_sec": 112.0,
+    "steps": 14,
+    "max_ctx": 56085,
+    "input_tokens": 56161,
+    "cache_read_tokens": 532404,
+    "output_tokens": 12251,
+    "total_tokens": 600816,
+    "models": [
+      "gemini-4-neon-low"
+    ],
+    "changed_files": [
+      "src/file.js",
+      "src/groups/cover.js",
+      "src/socket.io/user/picture.js",
+      "src/socket.io/user/profile.js",
+      "src/user/delete.js",
+      "src/user/picture.js"
+    ]
+  },
+  {
+    "short": "tutanota-ts",
+    "task_id": "instance_tutao__tutanota-f373ac3808deefce8183dad8d16729839cc330c1-v2939aa9f4356f0dc9f523ee5ce19d09e08ab979b",
+    "repo": "tutao/tutanota",
+    "language": "ts",
+    "dataset": "swebench_pro_hard",
+    "passed": true,
+    "details": {
+      "docker_image": "ghcr.io/scaleapi/swe-bench_pro-v2:instance_tutao__tutanota-f373ac3808deefce8183dad8d16729839cc330c1-v2939aa9f4356f0dc9f523ee5ce19d09e08ab979b",
+      "returncode": 0,
+      "reward": "1",
+      "grade_mode": "harbor_reward",
+      "parsed_tests": 2954,
+      "passed_tests": 2954
+    },
+    "output_tail": ".\nChecking patch test/tests/api/worker/search/MailIndexerTest.ts...\nChecking patch test/tests/mail/InboxRuleHandlerTest.ts...\nApplied patch packages/otest/lib/otest.ts cleanly.\nApplied patch test/tests/api/worker/crypto/CryptoFacadeTest.ts cleanly.\nApplied patch test/tests/api/worker/facades/MailFacadeTest.ts cleanly.\nApplied patch test/tests/api/worker/rest/EntityRestCacheTest.ts cleanly.\nApplied patch test/tests/api/worker/rest/EntityRestClientTest.ts cleanly.\nApplied patch test/tests/api/worker/search/MailIndexerTest.ts cleanly.\nApplied patch test/tests/mail/InboxRuleHandlerTest.ts cleanly.",
+    "cost_usd": 0.820869,
+    "duration_sec": 296.0,
+    "steps": 22,
+    "max_ctx": 81171,
+    "input_tokens": 105728,
+    "cache_read_tokens": 1014600,
+    "output_tokens": 23433,
+    "total_tokens": 1143761,
+    "models": [
+      "gemini-4-neon-low"
+    ],
+    "changed_files": [
+      "src/api/common/EntityClient.ts",
+      "src/api/worker/crypto/CryptoFacade.ts",
+      "src/api/worker/facades/lazy/MailFacade.ts",
+      "src/api/worker/rest/DefaultEntityRestCache.ts",
+      "src/api/worker/rest/EntityRestClient.ts",
+      "src/api/worker/search/MailIndexer.ts",
+      "src/mail/model/InboxRuleHandler.ts",
+      "src/mail/model/MailUtils.ts",
+      "test/tests/api/worker/crypto/CryptoFacadeTest.ts"
+    ]
+  }
+]

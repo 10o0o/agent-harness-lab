@@ -1,0 +1,191 @@
+[
+  {
+    "task_id": "pydata__xarray-6992",
+    "dataset": "swebench_extreme_hard",
+    "difficulty": null,
+    "passed": false,
+    "details": {
+      "docker_image": "swebench/sweb.eval.x86_64.pydata_1776_xarray-6992:latest",
+      "test_cmd": "pytest -rA --tb=short 'xarray/tests/test_dataarray.py' 'xarray/tests/test_dataset.py' 'xarray/tests/test_groupby.py'",
+      "returncode": 1,
+      "fail_to_pass_count": 12,
+      "pass_to_pass_count": 945,
+      "grade_mode": "pytest_rA_exact",
+      "fail_to_pass_passed": 0,
+      "pass_to_pass_passed": 945
+    },
+    "output_tail": "_drops_nans - AssertionError...\n= 12 failed, 946 passed, 2 skipped, 7 xfailed, 2 xpassed, 7 warnings in 13.76s =\n\nChecking patch xarray/core/dataset.py...\nChecking patch xarray/tests/test_dataset.py...\nApplied patch xarray/core/dataset.py cleanly.\nApplied patch xarray/tests/test_dataset.py cleanly.\nChecking patch xarray/tests/test_dataarray.py...\nChecking patch xarray/tests/test_dataset.py...\nChecking patch xarray/tests/test_groupby.py...\nApplied patch xarray/tests/test_dataarray.py cleanly.\nApplied patch xarray/tests/test_dataset.py cleanly.\nApplied patch xarray/tests/test_groupby.py cleanly.",
+    "cost_usd": 0.293145,
+    "duration_sec": 87.0,
+    "steps": 13,
+    "max_ctx": 34960,
+    "input_tokens": 53510,
+    "cache_read_tokens": 318601,
+    "output_tokens": 5655,
+    "total_tokens": 377766,
+    "models": [
+      "gemini-4-neon-low"
+    ],
+    "changed_files": [
+      "xarray/core/dataset.py",
+      "xarray/tests/test_dataset.py"
+    ]
+  },
+  {
+    "task_id": "sphinx-doc__sphinx-7590",
+    "dataset": "swebench_extreme_hard",
+    "difficulty": null,
+    "passed": true,
+    "details": {
+      "docker_image": "swebench/sweb.eval.x86_64.sphinx-doc_1776_sphinx-7590:latest",
+      "test_cmd": "pytest -rA --tb=short 'tests/test_domain_cpp.py'",
+      "returncode": 0,
+      "fail_to_pass_count": 1,
+      "pass_to_pass_count": 24,
+      "grade_mode": "exit_zero"
+    },
+    "output_tail": "_of_roles\nPASSED tests/test_domain_cpp.py::test_build_domain_cpp_with_add_function_parentheses_is_True\nPASSED tests/test_domain_cpp.py::test_build_domain_cpp_with_add_function_parentheses_is_False\nPASSED tests/test_domain_cpp.py::test_xref_consistency\n====================== 25 passed, 6685 warnings in 2.63s =======================\n\nChecking patch sphinx/domains/cpp.py...\nChecking patch tests/test_domain_cpp.py...\nApplied patch sphinx/domains/cpp.py cleanly.\nApplied patch tests/test_domain_cpp.py cleanly.\nChecking patch tests/test_domain_cpp.py...\nApplied patch tests/test_domain_cpp.py cleanly.",
+    "cost_usd": 0.57566,
+    "duration_sec": 170.0,
+    "steps": 21,
+    "max_ctx": 49011,
+    "input_tokens": 79583,
+    "cache_read_tokens": 670771,
+    "output_tokens": 15753,
+    "total_tokens": 766107,
+    "models": [
+      "gemini-4-neon-low"
+    ],
+    "changed_files": [
+      "sphinx/domains/cpp.py",
+      "tests/test_domain_cpp.py"
+    ]
+  },
+  {
+    "task_id": "sympy__sympy-13878",
+    "dataset": "swebench_extreme_hard",
+    "difficulty": null,
+    "passed": false,
+    "details": {
+      "docker_image": "swebench/sweb.eval.x86_64.sympy_1776_sympy-13878:latest",
+      "test_cmd": "PYTHONWARNINGS='ignore::UserWarning,ignore::SyntaxWarning' bin/test -C --verbose 'sympy/stats/tests/test_continuous_rv.py'",
+      "returncode": 1,
+      "fail_to_pass_count": 1,
+      "pass_to_pass_count": 19,
+      "grade_mode": "nonzero_exit"
+    },
+    "output_tail": "c' is deprecated since Python 3.3, and in 3.10 it will stop working\n  from collections import Mapping, defaultdict\n/testbed/sympy/core/containers.py:271: DeprecationWarning: Using or importing the ABCs from 'collections' instead of from 'collections.abc' is deprecated since Python 3.3, and in 3.10 it will stop working\n  class OrderedSet(collections.MutableSet):\n/testbed/sympy/plotting/plot.py:28: DeprecationWarning: Using or importing the ABCs from 'collections' instead of from 'collections.abc' is deprecated since Python 3.3, and in 3.10 it will stop working\n  from collections import Callable",
+    "cost_usd": 0.544113,
+    "duration_sec": 171.0,
+    "steps": 20,
+    "max_ctx": 47205,
+    "input_tokens": 82319,
+    "cache_read_tokens": 586042,
+    "output_tokens": 13950,
+    "total_tokens": 682311,
+    "models": [
+      "gemini-4-neon-low"
+    ],
+    "changed_files": [
+      "sympy/stats/crv_types.py",
+      "sympy/stats/tests/test_continuous_rv.py"
+    ]
+  },
+  {
+    "task_id": "astropy__astropy-13398",
+    "dataset": "swebench_extreme_hard",
+    "difficulty": null,
+    "passed": false,
+    "details": {
+      "docker_image": "swebench/sweb.eval.x86_64.astropy_1776_astropy-13398:latest",
+      "test_cmd": "pytest -rA --tb=short 'astropy/coordinates/tests/test_intermediate_transformations.py'",
+      "returncode": 1,
+      "fail_to_pass_count": 4,
+      "pass_to_pass_count": 68,
+      "grade_mode": "pytest_rA_exact",
+      "fail_to_pass_passed": 0,
+      "pass_to_pass_passed": 63
+    },
+    "output_tail": "diate_transformations.py...\nApplied patch astropy/coordinates/builtin_frames/__init__.py cleanly.\nApplied patch astropy/coordinates/builtin_frames/itrs_observed_transforms.py cleanly.\nApplied patch astropy/coordinates/tests/test_intermediate_transformations.py cleanly.\nChecking patch astropy/coordinates/tests/test_intermediate_transformations.py...\nApplied patch astropy/coordinates/tests/test_intermediate_transformations.py cleanly.\n<frozen importlib._bootstrap>:228: RuntimeWarning: numpy.ndarray size changed, may indicate binary incompatibility. Expected 80 from C header, got 96 from PyObject",
+    "cost_usd": 0.545228,
+    "duration_sec": 162.0,
+    "steps": 20,
+    "max_ctx": 53441,
+    "input_tokens": 82052,
+    "cache_read_tokens": 699112,
+    "output_tokens": 12947,
+    "total_tokens": 794111,
+    "models": [
+      "gemini-4-neon-low"
+    ],
+    "changed_files": [
+      "astropy/coordinates/builtin_frames/__init__.py",
+      "astropy/coordinates/builtin_frames/itrs_observed_transforms.py",
+      "astropy/coordinates/tests/test_intermediate_transformations.py"
+    ]
+  },
+  {
+    "task_id": "django__django-16263",
+    "dataset": "swebench_extreme_hard",
+    "difficulty": null,
+    "passed": false,
+    "details": {
+      "docker_image": "swebench/sweb.eval.x86_64.django_1776_django-16263:latest",
+      "test_cmd": "./tests/runtests.py --verbosity 2 --parallel 1 aggregation.tests",
+      "returncode": 1,
+      "fail_to_pass_count": 3,
+      "pass_to_pass_count": 100,
+      "grade_mode": "nonzero_exit"
+    },
+    "output_tail": "gation.tests.AggregateAnnotationPruningTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/testbed/tests/aggregation/tests.py\", line 2115, in test_unreferenced_aggregate_annotation_pruned\n    self.assertEqual(sql.count(\"select\"), 2, \"Subquery wrapping required\")\nAssertionError: 1 != 2 : Subquery wrapping required\n\n----------------------------------------------------------------------\nRan 103 tests in 0.082s\n\nFAILED (failures=1)\nDestroying test database for alias 'default' ('file:memorydb_default?mode=memory&cache=shared')...",
+    "cost_usd": 1.088573,
+    "duration_sec": 331.0,
+    "steps": 43,
+    "max_ctx": 66068,
+    "input_tokens": 138830,
+    "cache_read_tokens": 1645952,
+    "output_tokens": 28346,
+    "total_tokens": 1813128,
+    "models": [
+      "gemini-4-neon-low"
+    ],
+    "changed_files": [
+      "django/db/models/sql/query.py",
+      "tests/aggregation/tests.py"
+    ]
+  },
+  {
+    "task_id": "pylint-dev__pylint-4551",
+    "dataset": "swebench_extreme_hard",
+    "difficulty": null,
+    "passed": true,
+    "details": {
+      "docker_image": "swebench/sweb.eval.x86_64.pylint-dev_1776_pylint-4551:latest",
+      "test_cmd": "pytest -rA --tb=short 'tests/unittest_pyreverse_writer.py'",
+      "returncode": 1,
+      "fail_to_pass_count": 10,
+      "pass_to_pass_count": 0,
+      "grade_mode": "pytest_rA_exact",
+      "fail_to_pass_passed": 10,
+      "pass_to_pass_passed": 0
+    },
+    "output_tail": "================= 7 failed, 11 passed, 1 warning in 0.06s ====================\n\nChecking patch pylint/pyreverse/diagrams.py...\nChecking patch pylint/pyreverse/inspector.py...\nChecking patch pylint/pyreverse/utils.py...\nChecking patch tests/unittest_pyreverse_inspector.py...\nApplied patch pylint/pyreverse/diagrams.py cleanly.\nApplied patch pylint/pyreverse/inspector.py cleanly.\nApplied patch pylint/pyreverse/utils.py cleanly.\nApplied patch tests/unittest_pyreverse_inspector.py cleanly.\nChecking patch tests/unittest_pyreverse_writer.py...\nApplied patch tests/unittest_pyreverse_writer.py cleanly.",
+    "cost_usd": 0.600282,
+    "duration_sec": 165.0,
+    "steps": 16,
+    "max_ctx": 62401,
+    "input_tokens": 83033,
+    "cache_read_tokens": 591022,
+    "output_tokens": 17502,
+    "total_tokens": 691557,
+    "models": [
+      "gemini-4-neon-low"
+    ],
+    "changed_files": [
+      "pylint/pyreverse/diagrams.py",
+      "pylint/pyreverse/inspector.py",
+      "pylint/pyreverse/utils.py",
+      "tests/unittest_pyreverse_inspector.py"
+    ]
+  }
+]

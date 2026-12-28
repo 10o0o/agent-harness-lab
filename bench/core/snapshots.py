@@ -82,9 +82,8 @@ def capture_workspace_snapshot(
             container_id=workspace.container_id,
         )
 
-    # Capture current working tree + committed changes relative to base_commit
-    # Include untracked non-ignored files via temporary git diff on a clean check
-    patch_diff = _git_stdout(repo_dir, "diff", base)
+    # Capture current working tree + committed changes relative to base_commit,
+    # including newly created untracked non-ignored files without mutating `.git/index`.
     tracked_changed = [
         line.strip()
         for line in _git_stdout(repo_dir, "diff", "--name-only", base).splitlines()
@@ -93,8 +92,37 @@ def capture_workspace_snapshot(
     untracked = [
         line.strip()
         for line in _git_stdout(repo_dir, "ls-files", "--others", "--exclude-standard").splitlines()
-        if line.strip() and "__pycache__" not in line
+        if line.strip() and "__pycache__" not in line and not line.endswith(".pyc")
     ]
+    if untracked:
+        import os
+        import tempfile
+
+        git_index = repo_dir / ".git" / "index"
+        with tempfile.TemporaryDirectory(prefix="snap-idx-") as tmp_dir:
+            tmp_index = Path(tmp_dir) / "index"
+            if git_index.is_file():
+                shutil.copy2(git_index, tmp_index)
+            env = dict(os.environ)
+            env["GIT_INDEX_FILE"] = str(tmp_index)
+            subprocess.run(
+                ["git", "-C", str(repo_dir), "add", "-N", "--", *untracked],
+                env=env,
+                capture_output=True,
+                timeout=30,
+                check=False,
+            )
+            diff_proc = subprocess.run(
+                ["git", "-C", str(repo_dir), "diff", base],
+                env=env,
+                text=True,
+                capture_output=True,
+                timeout=30,
+                check=False,
+            )
+            patch_diff = diff_proc.stdout if diff_proc.returncode == 0 else _git_stdout(repo_dir, "diff", base)
+    else:
+        patch_diff = _git_stdout(repo_dir, "diff", base)
     changed = tuple(sorted(set(tracked_changed + untracked)))
     head_sha = _git_stdout(repo_dir, "rev-parse", "HEAD").strip() or None
     return SnapshotArtifact(

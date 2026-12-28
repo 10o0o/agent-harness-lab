@@ -8,12 +8,14 @@ from adapters.cleanroom import CleanroomAdapter
 from adapters.git_history import GitHistoryAdapter
 from adapters.polyglot import PolyglotAdapter
 from adapters.swebench import SWEBenchAdapter
+from adapters.swebench_pro import SWEBenchProAdapter
 from adapters.tbench import TerminalBenchAdapter
 
 ADAPTER_CLASSES: dict[str, type] = {
     "cleanroom": CleanroomAdapter,
     "git_history": GitHistoryAdapter,
     "swebench": SWEBenchAdapter,
+    "swebench_pro": SWEBenchProAdapter,
     "polyglot": PolyglotAdapter,
     "tbench": TerminalBenchAdapter,
 }

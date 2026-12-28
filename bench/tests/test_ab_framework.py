@@ -432,7 +432,7 @@ class AdaptersAndCliTests(unittest.TestCase):
 
     def test_all_five_adapters_and_four_suites_registered(self) -> None:
         names = [n for n, _, _ in list_adapters()]
-        self.assertEqual(names, ["cleanroom", "git_history", "polyglot", "swebench", "tbench"])
+        self.assertEqual(names, ["cleanroom", "git_history", "polyglot", "swebench", "swebench_pro", "tbench"])
         for suite_name in (
             "suite1_explore_collab",
             "suite2_evaluator_2x2",
@@ -704,6 +704,62 @@ class AdaptersAndCliTests(unittest.TestCase):
                 ]
             )
             self.assertEqual(_extract_assistant_text(ndjson), "[Major] 방향 복원 순서 수정 필요")
+
+    def test_capture_workspace_snapshot_includes_untracked_new_files(self) -> None:
+        from adapters.base import init_git_repo
+        from core.models import WorkspaceHandle
+        from core.snapshots import capture_workspace_snapshot
+
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp) / "repo"
+            repo.mkdir()
+            (repo / "existing.py").write_text("x = 1\n", encoding="utf-8")
+            base = init_git_repo(repo, message="init")
+            (repo / "existing.py").write_text("x = 2\n", encoding="utf-8")
+            (repo / "brand_new.py").write_text("def hello():\n    return 'hi'\n", encoding="utf-8")
+
+            snap = capture_workspace_snapshot(WorkspaceHandle(repo_dir=repo, base_commit=base), label="test")
+            self.assertIn("brand_new.py", snap.changed_files)
+            self.assertIn("diff --git a/brand_new.py b/brand_new.py", snap.patch_diff)
+            self.assertIn("new file mode", snap.patch_diff)
+            self.assertIn("return 'hi'", snap.patch_diff)
+            # Real git index must remain untouched (brand_new.py still untracked)
+            status = subprocess.run(
+                ["git", "-C", str(repo), "status", "--porcelain"],
+                text=True,
+                capture_output=True,
+                check=True,
+            ).stdout
+            self.assertIn("?? brand_new.py", status)
+
+    def test_swebench_pro_adapter_loads_harbor_tasks(self) -> None:
+        from adapters.swebench_pro import SWEBenchProAdapter
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "pro"
+            iid = "instance_flipt-io__flipt-2ca5dfb3513e4e786d2b037075617cccc286d5c3"
+            tdir = root / "v2" / "tasks" / iid
+            (tdir / "tests").mkdir(parents=True)
+            (root / "v2" / "hard51_ids.txt").write_text(f"{iid}\n", encoding="utf-8")
+            (tdir / "task.toml").write_text(
+                '[environment]\ndocker_image = "ghcr.io/scaleapi/swe-bench_pro-v2:' + iid + '"\n'
+                '[agent]\ntimeout_sec = 1200\n',
+                encoding="utf-8",
+            )
+            (tdir / "instruction.md").write_text("Fix flag evaluation bug.\n", encoding="utf-8")
+            (tdir / "tests" / "test.sh").write_text("#!/bin/bash\nexit 0\n", encoding="utf-8")
+            (tdir / "tests" / "config.json").write_text(
+                json.dumps({"selected_test_files_to_run": ["TestLoad"]}),
+                encoding="utf-8",
+            )
+
+            ad = SWEBenchProAdapter(dataset_dir=root)
+            tasks = ad.load_tasks(preset="quick")
+            self.assertEqual(len(tasks), 1)
+            self.assertEqual(tasks[0].task_id, iid)
+            self.assertEqual(tasks[0].language, "go")
+            self.assertTrue(tasks[0].metadata["hard"])
+            self.assertEqual(tasks[0].metadata["repo"], "flipt-io/flipt")
 
 
 if __name__ == "__main__":
