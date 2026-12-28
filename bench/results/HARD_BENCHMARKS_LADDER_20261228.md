@@ -52,6 +52,28 @@
 
 - 원장: [helium-low](hard-swebench-pro-helium-low-6tasks-20261228/results.json) · [helium-medium](hard-swebench-pro-helium-medium-6tasks-20261228/results.json) · [helium-high](hard-swebench-pro-helium-high-6tasks-20261228/results.json) · [neon-low](hard-swebench-pro-neon-low-6tasks-20261228/results.json) · [neon-medium](hard-swebench-pro-neon-medium-6tasks-20261228/results.json) · [neon-xhigh](hard-swebench-pro-neon-xhigh-6tasks-20261228/results.json)
 
+### 2-2b. `SWE-bench Pro V2 HARD-51` 우리 `OpenCode Thin Harness` (순수 `DeepSeek Flash` 워커) 정면 대조
+
+단독 모델 6종과 동일한 `SWE-bench Pro HARD-51` 6과제에 우리 **OpenCode Thin Harness**(`plan`·`orchestrator` = `openai/gpt-6.3-astra#medium`, `explore`·`worker`·`worker-strong` 전원 = **순수 `opencode-go/deepseek-v4.1-flash#high`**, Claude/Vercel/Astra 워커 `0회`)를 `bwrap` 클린룸에서 돌리고, 직후 Antigravity `evaluator` 독립 검수 + `FAIL` 시 OpenCode 1회 수정 반영까지 이중(`pre_eval` / `post_eval`) Harbor Docker 채점했습니다(원장: [hybrid-gpt-flash-plus-agy-eval](hard-swebench-pro-hybrid-gpt-neon-6tasks-20261228/results.json)).
+
+| 과제 (언어 · 변경 파일 수) | `Pre-Eval [0,0]`<br>(하네스 단독) | `Stage 1` 비용<br>(프론티어 + Flash · 오프로드) | `Evaluator` 판정<br>(관측 모델*) | `1회 수정`<br>(`fix`) | `Post-Eval [0,1]`<br>(최종 합산 비용) |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `ansible-py` (Python · 2파일) | **`PASS`** (`109/109`) | \$0.78 (\$0.71 + \$0.07 · `88.5%`) | `PASS` (\$0.57) | — | **`PASS`** · \$1.36 |
+| `qutebrowser-py` (Python · 2파일) | **`PASS`** (`1,869/1,869`) | \$0.85 (\$0.76 + \$0.09 · `90.4%`) | `PASS` (\$0.81) | — | **`PASS`** · \$1.66 |
+| `flipt-go` (Go · 15파일) | **`PASS`** (`5/5`) | \$1.30 (\$1.20 + \$0.11 · `85.6%`) | `PASS` (\$0.57) | — | **`PASS`** · \$1.87 |
+| `navidrome-go` (Go · 8파일) | **`PASS`** (`1/1`) | \$1.23 (\$1.14 + \$0.09 · `73.1%`) | `FAIL`† (\$0.49) | \$0.28 (`43s`‡) | **`PASS`** · \$2.00 |
+| `nodebb-js` (JS · 9파일) | **`PASS`** (`311/311`) | \$1.48 (\$1.28 + \$0.21 · `91.3%`) | `PASS` (\$0.62) | — | **`PASS`** · \$2.11 |
+| `tutanota-ts` (TS · 29파일) | **`PASS`** (`2,954/2,954`) | \$2.64 (\$2.19 + \$0.45 · `94.9%`) | `PASS` (\$0.61) | — | **`PASS`** · \$3.25 |
+| **6과제 합계 (`CoP`)** | **`6/6 (100.0%)`** | **\$8.30 (`CoP \$1.38`)**<br>프론티어 \$7.28 + **Flash \$1.02 (`91.8%` 토큰)** | **\$3.66**<br>(`9.87M` tok · `20.9분`) | \$0.28 | **`6/6 (100.0%)`**<br>**\$12.24 (`CoP \$2.04`)** · `82.15M` · `142.6분` |
+
+*\*세션 메타데이터 투명 기록: Antigravity 내장 `evaluator` 호출 시 요청 모델은 `Gemini Neon (High)`였으나 `evaluator.md` 프런트매터의 `model: pro`가 우선 적용돼 실제 `transcript.jsonl` 관측 모델은 전 6건 `gemini-helium-tiered-xhigh`로 확인됐습니다. 단가도 실제 관측 모델 기준(`$1.50/$7.50/$0.075`)으로 정확히 정산했습니다. †`navidrome-go` `evaluator`는 `server/subsonic/helpers_test.go`의 `BaseURL="/music"` 단위 테스트 접두사 불일치 결함을 정적 분석만으로 정확히 포착해 `FAIL`을 냈으며(`rescued=0, regressed=0`), 1회 수정(실제 수정 `43초`/\$0.17 + 1차 OpenAI 업스트림 무한 추론 타임아웃 \$0.11 합산 = \$0.28)으로 `LANDED` 완료했습니다.*
+
+- **단독 6종 vs 우리 `OpenCode Thin Harness` 3대 핵심 발견:**
+  1. **순수 `DeepSeek Flash` 워커만으로 `6/6 (100.0%)` 원샷 만점 돌파:** 단독 모델 6종 중 4종(`Helium Low/Med`, `Neon Low/Med`)이 `310/311`로 탈락한 `nodebb-js`와 29파일 `tutanota-ts`까지, **`GPT-6.3#medium`의 `plan`+티켓 분할 + `DeepSeek Flash` 병렬 Worktree 워커(`$0.15/1M`, 전체 토큰의 `91.8%`인 `66.20M` 토큰을 단 \$1.02에 처리!)** 조합만으로 첫 시도(`Pre-Eval [0,0]`)에 **`6/6 (100.0%)`** 을 달성했습니다(`worker-strong` Astra 승격 및 `Helium` 승격 불필요).
+  2. **비용 구조의 정직한 진단 — 병목은 워커(\$1.02)가 아니라 `GPT-6.3-astra`(`$8/$40`) 오케스트레이션(\$7.28)과 전수 검수(\$3.66):** `Stage 1` 총비용 \$8.30 중 **87.7%(\$7.28)** 가 `plan`+`orchestrator`의 `GPT-6.3-astra`(`5.90M` 토큰)에서 나왔습니다. 만약 같은 `5.90M` 토큰의 `plan`+`orchestrator`를 `Neon (Low)`(`$3/$15`)나 `Claude Sonnet`(\$2/\$10)으로 돌리면 `Stage 1` 총비용은 약 **\$3.0–\$3.7** 수준으로 압축되어 `Helium (High)` 단독(\$4.93)보다도 저렴한 `6/6` 만점이 가능합니다.
+  3. **전수 `evaluator` 검수의 실효성 확인:** 6과제 모두 이미 `pre=PASS`여서 공식 채점 구제는 `0건`이었으나(`regressed=0`), `navidrome-go`의 실존 테스트 버그를 `go` 미설치 환경에서도 잡아내며 개정된 현업 시니어 프롬프트의 **오탐 핑퐁 `0건`** 을 재확인했습니다.
+
+
 ### 2-3. `Terminal-Bench 2.0 Hard` (격리 Docker 컨테이너 + `tbench-exec` 라이브 실행 피드백 · 유효 5과제 30트라이얼)
 
 | 과제 (영역) | `Helium Low` | **`Helium Med`** | `Helium High` | `Neon Low` | `Neon Med` | `Neon XHigh` | 비고 |
