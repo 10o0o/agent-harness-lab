@@ -1,0 +1,87 @@
+[
+  {
+    "task_id": "configure-git-webserver",
+    "category": "system-administration",
+    "dataset": "terminal_bench_hard12_showdown",
+    "arm": "harness-neon-med-plan-flash-impl",
+    "passed": false,
+    "timed_out": false,
+    "details": {
+      "format": "harbor",
+      "returncode": 0,
+      "reward": "0"
+    },
+    "output_tail": "est completed\\n' = CompletedProcess(args=['bash', '/tests/verify.sh'], returncode=0, stdout=\"Hit:1 http://security.ubuntu.com/ubuntu nobl...t installed\\nexpect: spawn id exp3 not open\\n    while executing\\n\"expect eof\"\\n    (file \"./git_test.exp\" line 15)\\n').stdout\n\n/tests/test_outputs.py:13: AssertionError\n=========================== short test summary info ============================\nFAILED ../tests/test_outputs.py::test_hello_html_exists - AssertionError: Did...\n============================== 1 failed in 13.36s ==============================\n\ndownloading uv 0.9.5 x86_64-unknown-linux-gnu\nDownloading cpython-3.13.9-linux-x86_64-gnu (download) (32.0MiB)\n Downloading cpython-3.13.9-linux-x86_64-gnu (download)\nDownloading pygments (1.2MiB)\n Downloading pygments\nInstalled 6 packages in 6ms",
+    "plan_cost_usd": 0.313057,
+    "plan_tokens": 225267,
+    "plan_duration_sec": 110.0,
+    "plan_models": [
+      "gemini-4-neon-medium"
+    ],
+    "impl_cost_usd": 0.007902,
+    "impl_tokens": 240429,
+    "impl_duration_sec": 73.5,
+    "impl_steps": 15,
+    "cost_usd": 0.320959,
+    "total_tokens": 465696,
+    "duration_sec": 183.5
+  },
+  {
+    "task_id": "fix-ocaml-gc",
+    "category": "software-engineering",
+    "dataset": "terminal_bench_hard12_showdown",
+    "arm": "harness-neon-med-plan-flash-impl",
+    "passed": true,
+    "timed_out": false,
+    "details": {
+      "format": "harbor",
+      "returncode": 0,
+      "reward": "1",
+      "regraded_clean_timeout": true,
+      "grade_sec": 173.3
+    },
+    "output_tail": "l'...\nNote: switching to 'tag_purposefully_broken_sweeping_changes'.\n\nYou are in 'detached HEAD' state. You can look around, make experimental\nchanges and commit them, and you can discard any commits you make in this\nstate without impacting any branches by switching back to a branch.\n\nIf you want to create a new branch to retain commits you create, you may\ndo so (now or later) by using -c with the switch command. Example:\n\n  git switch -c <new-branch-name>\n\nOr undo this operation with:\n\n  git switch -\n\nTurn off this advice by setting config variable advice.detachedHead to false\n\nHEAD is now at 356d558bf8 use POOL_FIRST_BLOCK\nconfigure: WARNING: zstd library not found\nconfigure: WARNING: compressed compilation artefacts not supported\nrm: cannot remove 'tests.txt': No such file or directory\nDownloading cpython-3.13.9-linux-x86_64-gnu (download) (32.0MiB)\n Downloading cpython-3.13.9-linux-x86_64-gnu (download)\nDownloading pygments (1.2MiB)\n Downloading pygments\nInstalled 6 packages in 7ms",
+    "plan_cost_usd": 0.81705,
+    "plan_tokens": 1022565,
+    "plan_duration_sec": 249.0,
+    "plan_models": [
+      "gemini-4-neon-medium"
+    ],
+    "impl_cost_usd": 0.003839,
+    "impl_tokens": 137628,
+    "impl_duration_sec": 115.6,
+    "impl_steps": 0,
+    "cost_usd": 0.820889,
+    "total_tokens": 1160193,
+    "duration_sec": 364.6
+  },
+  {
+    "task_id": "torch-pipeline-parallelism",
+    "category": "software-engineering",
+    "dataset": "terminal_bench_hard12_showdown",
+    "arm": "harness-neon-med-plan-flash-impl",
+    "passed": true,
+    "timed_out": false,
+    "details": {
+      "format": "harbor",
+      "returncode": 0,
+      "reward": "1",
+      "regraded_clean_timeout": true,
+      "grade_sec": 323.6
+    },
+    "output_tail": "B)\nDownloading nvidia-cuda-cupti-cu12 (8.5MiB)\nDownloading nvidia-cufft-cu12 (190.9MiB)\nDownloading networkx (2.0MiB)\nDownloading nvidia-cuda-nvrtc-cu12 (22.6MiB)\nDownloading torch (825.0MiB)\nDownloading nvidia-cusparse-cu12 (206.5MiB)\nDownloading nvidia-cublas-cu12 (374.9MiB)\nDownloading transformers (10.7MiB)\nDownloading nvidia-cufile-cu12 (1.1MiB)\nDownloading sympy (6.0MiB)\n Downloading nvidia-cufile-cu12\n Downloading pygments\n Downloading networkx\n Downloading tokenizers\n Downloading hf-xet\n Downloading sympy\n Downloading nvidia-cuda-cupti-cu12\n Downloading transformers\n Downloading numpy\n Downloading nvidia-nvjitlink-cu12\n Downloading nvidia-cuda-nvrtc-cu12\n Downloading nvidia-curand-cu12\n Downloading nvidia-cusparselt-cu12\n Downloading triton\n Downloading nvidia-cusolver-cu12\n Downloading nvidia-cufft-cu12\n Downloading nvidia-nccl-cu12\n Downloading nvidia-cusparse-cu12\n Downloading nvidia-cublas-cu12\n Downloading nvidia-cudnn-cu12\n Downloading torch\nInstalled 45 packages in 161ms",
+    "plan_cost_usd": 0.50129,
+    "plan_tokens": 309028,
+    "plan_duration_sec": 240.0,
+    "plan_models": [
+      "gemini-4-neon-medium"
+    ],
+    "impl_cost_usd": 0.009554,
+    "impl_tokens": 177352,
+    "impl_duration_sec": 77.4,
+    "impl_steps": 0,
+    "cost_usd": 0.510844,
+    "total_tokens": 486380,
+    "duration_sec": 317.4
+  }
+]

@@ -12,3 +12,4 @@
 - [04-thin-harness-30-run-benchmark.md](research/04-thin-harness-30-run-benchmark.md): Thin Harness 대수술 전후 4군 클린룸 통제 A/B(24회) 및 400파일 대형 저장소 탐색 세금(6회) 실측 보고서.
 - [05-coding-benchmark-flaws-and-audit-2026.md](research/05-coding-benchmark-flaws-and-audit-2026.md): 2026년 `SWE-bench Verified`(OpenAI 59.4% 결함 감사·은퇴)·`Pro`·`Terminal-Bench` 구조적 결함 포렌식과 향후 평가 규약.
 - [06-benchmark-portfolio-re-audit-2026.md](research/06-benchmark-portfolio-re-audit-2026.md): 전체 54개 결과 디렉터리·701트라이얼(`$228.74`) 스펙 완성도·기획 세금·No-Harness 대조 전수 재감사 및 최종 실전 라우팅 교정.
+- [07-4stage-campaign-results-2026.md](research/07-4stage-campaign-results-2026.md): 4단계 후속 실측 캠페인(`TB-2.0 Hard` 3-Way · `Pro` 미검증 5레포 · `SWE-bench-Live` · `FeatureBench`, 58트라이얼, 누적 759트라이얼) 최종 결산 및 3단 단일 승격 라우팅 확정.

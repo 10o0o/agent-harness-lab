@@ -9,13 +9,16 @@
 - **모델 프로파일 스왑 (`profiles.json`) & `PAUSED_QUOTA`:** 실험 스위트(비교 변인)와 모델 배정(`canonical` · `no-claude` · `openai-go`)을 분리했습니다. 루트 또는 자식 서브에이전트 세션에서 업스트림 쿼터 소진이 감지되면 `0`토큰 실패를 원장에 오염시키지 않고 즉시 `PAUSED_QUOTA`(종료 코드 `2`) 체크포인트로 안전 종료합니다.
 - **오컴 판정기 (`core/verdict.py`):** 기준선 대비 **해결률 상승** 또는 **동급 이상 해결률 + `Cost-of-Pass($)` `15%` 이상 절감(대응 부트스트랩 95% CI 하한 `> 0%`)** 을 충족할 때만 `ADOPT`, 그 외는 `KEEP_SIMPLER`로 자동 판정합니다.
 
-## 2. 플러그형 데이터셋 어댑터 5종 (`bench/adapters/`)
+## 2. 플러그형 데이터셋 어댑터 8종 (`bench/adapters/`)
 
 모든 어댑터는 시드 고정 층화 샘플링(`--preset quick | core | full`)을 지원합니다.
 
 | 어댑터 | 런타임 | 데이터 소스 | `quick` / `core` / `full` | 검증 초점 |
 | :--- | :--- | :--- | :--- | :--- |
 | `swebench` | Docker | `princeton-nlp/SWE-bench_Verified` (HF 자동 캐시 + 공식 `sweb.eval.x86_64` 컨테이너 채점) | `4` / `18` / `500` | 실제 대형 OSS 탐색(`explore`), 멀티 파일 버그 수정, 리뷰 구제율 |
+| `swebench_pro` | Docker | `ScaleAI/SWE-bench_Pro` (`V2` Harbor Docker 채점) | `6` / `10` / `51+` | 다국어 대형 엔터프라이즈 저장소 멀티 파일 구현 |
+| `swebench_live` | Docker | `SWE-bench-Live/SWE-bench-Live` (2025년 컷오프 이후 최신 PR + Docker 채점) | `4` / `10` / 전체 | 학습 컷오프 이후 실전 PR 해결력 및 1차 단일 승격 검증 |
+| `featurebench` | Docker | `LiberCoders/FeatureBench` (`lite` 스플릿 + `mask_patch` F2P/P2P Docker 채점) | `4` / `10` / `30` | `480`–`1,097`줄 멀티 파일 신규 기능 구현 |
 | `polyglot` | Docker | `Aider-AI/polyglot-benchmark` (`cpp`, `go`, `java`, `javascript`, `python`, `rust` 6개 국어 전체) | `6` / `18` / `225` | 6개 언어 난이도 변별, 사후 가드(`edit-lint`), `worker-strong` 승격 |
 | `tbench` | Docker | `Terminal-Bench / Harbor` (`task.toml` + `instruction.md` 및 레거시 `task.yaml` 지원, `tbench-exec` 소켓 브리지) | `4` / `15` / 전체 | 컨테이너 OS·빌드·디버깅 종단간 실전 수행력 |
 | `git_history` | Offline | `dotfiles` 400+ 파일 실제 커밋 스냅샷 (`GIT_HISTORY_MANIFEST`로 임의 로컬 저장소 확장 가능) | `1` / `2` / 전체 | Docker 없이 오프라인 대형 저장소 탐색·다중 파일 리팩터링 회귀 |

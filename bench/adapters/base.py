@@ -59,7 +59,7 @@ def docker_info() -> tuple[bool, str]:
             ["docker", "info", "--format", "{{.ServerVersion}}"],
             text=True,
             capture_output=True,
-            timeout=10,
+            timeout=45,
             check=False,
         )
     except FileNotFoundError:

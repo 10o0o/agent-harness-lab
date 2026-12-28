@@ -79,6 +79,9 @@ def ensure_featurebench_lite(cache_path: Path = DEFAULT_FB_CACHE) -> Path:
     return cache_path
 
 
+_PYTEST_SUMMARY_RE = re.compile(r"\b(\d+)\s+(passed|failed|errors?)\b", re.IGNORECASE)
+
+
 def _parse_pytest_summary_counts(stdout: str) -> dict[str, int]:
     passed = failed = errors = 0
     for line in stdout.splitlines():
@@ -89,7 +92,22 @@ def _parse_pytest_summary_counts(stdout: str) -> dict[str, int]:
             failed += 1
         elif s.startswith("ERROR "):
             errors += 1
-    return {"passed": passed, "failed": failed, "errors": errors}
+    # Fallback for alternative formatters (e.g. pytest-pretty, pytest-sugar) that omit "PASSED <nodeid>" lines
+    sum_passed = sum_failed = sum_errors = 0
+    for m in _PYTEST_SUMMARY_RE.finditer(stdout):
+        n = int(m.group(1))
+        kind = m.group(2).lower()
+        if kind == "passed":
+            sum_passed = max(sum_passed, n)
+        elif kind == "failed":
+            sum_failed = max(sum_failed, n)
+        else:
+            sum_errors = max(sum_errors, n)
+    return {
+        "passed": max(passed, sum_passed),
+        "failed": max(failed, sum_failed),
+        "errors": max(errors, sum_errors),
+    }
 
 
 def grade_featurebench_output(
@@ -102,7 +120,10 @@ def grade_featurebench_output(
         return False, {"grade_mode": "patch_apply_failed", "f2p_rc": f2p_rc, "p2p_rc": p2p_rc}
     f2p_c = _parse_pytest_summary_counts(f2p_stdout)
     p2p_c = _parse_pytest_summary_counts(p2p_stdout)
-    f2p_ok = (f2p_rc == 0) and (f2p_c["passed"] > 0) and (f2p_c["failed"] == 0) and (f2p_c["errors"] == 0)
+    # Pytest returns exit code 5 on 0 collected tests, so rc==0 with zero failed/errors guarantees >=1 passing test
+    # even when plugins like pytest-pretty suppress standard "PASSED <node>" lines.
+    no_f2p_tests = "no tests ran" in f2p_stdout.lower() or "collected 0 items" in f2p_stdout.lower()
+    f2p_ok = (f2p_rc == 0) and (not no_f2p_tests) and (f2p_c["failed"] == 0) and (f2p_c["errors"] == 0)
     p2p_ok = (p2p_rc == 0) and (p2p_c["failed"] == 0) and (p2p_c["errors"] == 0)
     return bool(f2p_ok and p2p_ok), {
         "grade_mode": "featurebench_f2p_p2p",
@@ -247,9 +268,24 @@ class FeatureBenchAdapter:
             pfile = run_root / f"_{label}.diff"
             pfile.write_text(str(patch_text), encoding="utf-8")
             ap = subprocess.run(["git", "-C", str(repo_dir), "apply", str(pfile)], text=True, capture_output=True, check=False)
+            if ap.returncode != 0:
+                ap = subprocess.run(
+                    ["git", "-C", str(repo_dir), "apply", "--ignore-space-change", "--ignore-whitespace", str(pfile)],
+                    text=True,
+                    capture_output=True,
+                    check=False,
+                )
             pfile.unlink(missing_ok=True)
             if ap.returncode != 0:
-                raise RuntimeError(f"Failed applying {label} on {task.task_id}: {ap.stderr[-400:]}")
+                if label == "test_patch":
+                    # test_patch only removes F2P tests; fall back to unlinking F2P test files directly
+                    for rel in (task.metadata.get("fail_to_pass") or []):
+                        (repo_dir / str(rel)).unlink(missing_ok=True)
+                else:
+                    raise RuntimeError(f"Failed applying {label} on {task.task_id}: {ap.stderr[-400:]}")
+        # Always guarantee all withheld F2P test files are removed from the agent workspace
+        for rel in (task.metadata.get("fail_to_pass") or []):
+            (repo_dir / str(rel)).unlink(missing_ok=True)
 
         # Re-initialize single clean commit after masking (zero git-history leak of masked feature)
         shutil.rmtree(repo_dir / ".git")

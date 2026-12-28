@@ -1,0 +1,73 @@
+[
+  {
+    "short": "authlib-802",
+    "task_id": "authlib__authlib-802",
+    "dataset": "swebench_live_esc",
+    "arm": "harness-neon-med-plan-flash-impl",
+    "passed": true,
+    "details": {
+      "docker_image": "starryzhang/sweb.eval.x86_64.authlib_1776_authlib-802",
+      "test_cmd": "pytest -rA --tb=short --color=no tests/flask/test_oauth2/test_openid_code_grant.py tests/flask/test_oauth2/test_openid_implict_grant.py",
+      "returncode": 0,
+      "fail_to_pass_count": 4,
+      "targeted_p2p_count": 18,
+      "grade_mode": "exit_zero"
+    },
+    "output_tail": "/grants/util.py...\nChecking patch authlib/oidc/registration/claims.py...\nApplied patch authlib/jose/rfc7519/jwt.py cleanly.\nApplied patch authlib/oidc/core/grants/code.py cleanly.\nApplied patch authlib/oidc/core/grants/hybrid.py cleanly.\nApplied patch authlib/oidc/core/grants/implicit.py cleanly.\nApplied patch authlib/oidc/core/grants/util.py cleanly.\nApplied patch authlib/oidc/registration/claims.py cleanly.\nChecking patch tests/flask/test_oauth2/test_openid_code_grant.py...\nChecking patch tests/flask/test_oauth2/test_openid_implict_grant.py...\nApplied patch tests/flask/test_oauth2/test_openid_code_grant.py cleanly.\nApplied patch tests/flask/test_oauth2/test_openid_implict_grant.py cleanly.",
+    "changed_files": [
+      "authlib/jose/rfc7519/jwt.py",
+      "authlib/oidc/core/grants/code.py",
+      "authlib/oidc/core/grants/hybrid.py",
+      "authlib/oidc/core/grants/implicit.py",
+      "authlib/oidc/core/grants/util.py",
+      "authlib/oidc/registration/claims.py"
+    ],
+    "plan_cost_usd": 1.247056,
+    "plan_tokens": 1785943,
+    "plan_duration_sec": 322.0,
+    "plan_models": [
+      "gemini-4-neon-medium"
+    ],
+    "impl_cost_usd": 0.016676,
+    "impl_tokens": 735511,
+    "impl_duration_sec": 75.3,
+    "cost_usd": 1.263732,
+    "total_tokens": 2521454,
+    "duration_sec": 397.3
+  },
+  {
+    "short": "privacyidea-4542",
+    "task_id": "privacyidea__privacyidea-4542",
+    "dataset": "swebench_live_esc",
+    "arm": "harness-neon-med-plan-flash-impl",
+    "passed": false,
+    "details": {
+      "docker_image": "starryzhang/sweb.eval.x86_64.privacyidea_1776_privacyidea-4542",
+      "test_cmd": "pytest -rA --tb=short --color=no tests/test_lib_resolver.py tests/test_lib_user.py",
+      "returncode": 1,
+      "fail_to_pass_count": 3,
+      "targeted_p2p_count": 90,
+      "grade_mode": "pytest_rA_exact",
+      "fail_to_pass_passed": 1,
+      "pass_to_pass_passed": 90
+    },
+    "output_tail": "se::test_17_check_nonascii_user - As...\n================== 2 failed, 91 passed, 14 warnings in 11.14s ==================\n\nChecking patch privacyidea/lib/resolvers/LDAPIdResolver.py...\nChecking patch tests/test_lib_resolver.py...\nChecking patch tests/test_lib_user.py...\nApplied patch privacyidea/lib/resolvers/LDAPIdResolver.py cleanly.\nApplied patch tests/test_lib_resolver.py cleanly.\nApplied patch tests/test_lib_user.py cleanly.\nChecking patch tests/test_lib_resolver.py...\nChecking patch tests/test_lib_user.py...\nHunk #1 succeeded at 572 (offset 3 lines).\nHunk #2 succeeded at 593 (offset 3 lines).\nApplied patch tests/test_lib_resolver.py cleanly.\nApplied patch tests/test_lib_user.py cleanly.",
+    "changed_files": [
+      "privacyidea/lib/resolvers/LDAPIdResolver.py",
+      "tests/test_lib_resolver.py",
+      "tests/test_lib_user.py"
+    ],
+    "plan_cost_usd": 0.581089,
+    "plan_tokens": 608686,
+    "plan_duration_sec": 186.0,
+    "plan_models": [
+      "gemini-4-neon-medium"
+    ],
+    "impl_cost_usd": 0.00593,
+    "impl_tokens": 206356,
+    "impl_duration_sec": 44.0,
+    "cost_usd": 0.587019,
+    "total_tokens": 815042,
+    "duration_sec": 230.0
+  }
+]

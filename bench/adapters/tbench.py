@@ -92,7 +92,8 @@ def _load_tbench_task_dir(task_dir: Path) -> TaskInstance | None:
         test_entry = "tests/test.sh" if (task_dir / "tests/test.sh").is_file() else "tests/test_outputs.py"
         diff = str(meta.get("difficulty") or cfg.get("difficulty") or "medium").lower()
         cat = str(meta.get("category") or cfg.get("category") or "terminal-bench")
-        timeout = int((cfg.get("agent") or {}).get("timeout_sec", 600))
+        timeout = int(float((cfg.get("agent") or {}).get("timeout_sec", 600)))
+        verifier_timeout = int(float((cfg.get("verifier") or {}).get("timeout_sec", 600)))
         fmt = "harbor"
     elif yaml_file.is_file():
         fields = _parse_simple_yaml_fields(yaml_file.read_text(encoding="utf-8"))
@@ -102,6 +103,7 @@ def _load_tbench_task_dir(task_dir: Path) -> TaskInstance | None:
         diff = fields.get("difficulty", "medium").lower()
         cat = fields.get("category", "terminal-bench")
         timeout = int(float(fields.get("max_agent_timeout_sec", "600") or 600))
+        verifier_timeout = int(float(fields.get("max_test_timeout_sec", "600") or 600))
         fmt = "v1"
     else:
         return None
@@ -134,6 +136,7 @@ def _load_tbench_task_dir(task_dir: Path) -> TaskInstance | None:
             "dockerfile_dir": str(dockerfile_dir),
             "test_entry": test_entry,
             "difficulty": diff,
+            "verifier_timeout_sec": min(3600, max(600, verifier_timeout)),
         },
     )
 
@@ -197,16 +200,18 @@ class TerminalBenchAdapter:
         dockerfile_dir = Path(task.metadata["dockerfile_dir"])
         image_tag = f"agent-bench-tbench-{re.sub(r'[^a-z0-9_.-]+', '-', slug.lower())}:latest"
 
-        # Build task container image (cached by Docker layer cache)
-        build_proc = subprocess.run(
-            ["docker", "build", "-t", image_tag, str(dockerfile_dir)],
-            text=True,
-            capture_output=True,
-            timeout=600,
-            check=False,
-        )
-        if build_proc.returncode != 0:
-            raise RuntimeError(f"docker build failed for {slug}: {build_proc.stderr[-400:]}")
+        # Reuse existing image tag when already built (avoids slow rebuilds after `docker builder prune`)
+        has_img = subprocess.run(["docker", "image", "inspect", image_tag], capture_output=True, check=False).returncode == 0
+        if not has_img:
+            build_proc = subprocess.run(
+                ["docker", "build", "-t", image_tag, str(dockerfile_dir)],
+                text=True,
+                capture_output=True,
+                timeout=600,
+                check=False,
+            )
+            if build_proc.returncode != 0:
+                raise RuntimeError(f"docker build failed for {slug}: {build_proc.stderr[-400:]}")
 
         # Launch isolated detached container
         run_proc = subprocess.run(
@@ -293,13 +298,24 @@ class TerminalBenchAdapter:
         else:
             verify_shell = "pytest -rA /tests/test_outputs.py"
 
-        proc = subprocess.run(
-            ["docker", "exec", cid, "bash", "-lc", verify_shell],
-            text=True,
-            capture_output=True,
-            timeout=240,
-            check=False,
-        )
+        verifier_timeout = int(task.metadata.get("verifier_timeout_sec") or 600)
+        try:
+            proc = subprocess.run(
+                ["docker", "exec", cid, "bash", "-lc", verify_shell],
+                text=True,
+                capture_output=True,
+                timeout=verifier_timeout,
+                check=False,
+            )
+        except subprocess.TimeoutExpired as exc:
+            tail = ((exc.stdout or b"").decode("utf-8", errors="ignore") if isinstance(exc.stdout, bytes) else (exc.stdout or ""))
+            return JudgeVerdict(
+                passed=False,
+                baseline_passed=False,
+                oracle_passed=False,
+                output_tail=(tail + f"\nVERIFIER_TIMEOUT_{verifier_timeout}S")[-1200:],
+                details={"format": fmt, "verifier_timeout": True, "timeout_sec": verifier_timeout},
+            )
         # Harbor test.sh writes binary reward `1` or `0` to `/logs/verifier/reward.txt`
         reward_proc = subprocess.run(
             ["docker", "exec", cid, "cat", "/logs/verifier/reward.txt"],

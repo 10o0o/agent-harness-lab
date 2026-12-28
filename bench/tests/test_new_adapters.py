@@ -49,6 +49,21 @@ class NewAdaptersTest(unittest.TestCase):
         ok_reg, _ = grade_featurebench_output(0, "PASSED t::a\n", 1, "FAILED t::b\n")
         self.assertFalse(ok_reg)
 
+        # Accept pytest-pretty / pytest-sugar rc==0 output without "PASSED <nodeid>" lines
+        ok_pretty, info_pretty = grade_featurebench_output(
+            0,
+            "   24 passed\n    1 skipped\n",
+            0,
+            "   112 passed\n    1 xfailed\n",
+        )
+        self.assertTrue(ok_pretty)
+        self.assertEqual(info_pretty["f2p_passed"], 24)
+        self.assertEqual(info_pretty["p2p_passed"], 112)
+
+        # Reject pytest exit code 5 (no tests collected)
+        ok_rc5, _ = grade_featurebench_output(5, "", 0, "10 passed\n")
+        self.assertFalse(ok_rc5)
+
     def test_swebench_live_targeted_test_cmd_preserves_env_and_uv(self) -> None:
         cmd = build_live_test_shell(
             ["export OPENAI_API_KEY=fake-for-tests && uv run pytest -rA"],

@@ -1,0 +1,334 @@
+[
+  {
+    "status": "done",
+    "started_at": "2026-12-28T11:30:22.167441+00:00",
+    "short": "openai-agents-python-1619",
+    "task_id": "openai__openai-agents-python-1619",
+    "repo": "openai/openai-agents-python",
+    "dataset": "swebench_live",
+    "arm": "vanilla-flash",
+    "model": "opencode-go/deepseek-v4.1-flash#high",
+    "models": [
+      "opencode-go/deepseek-v4.1-flash"
+    ],
+    "passed": true,
+    "timed_out": false,
+    "returncode": 0,
+    "details": {
+      "docker_image": "starryzhang/sweb.eval.x86_64.openai_1776_openai-agents-python-1619",
+      "test_cmd": "export OPENAI_API_KEY=fake-for-tests && uv run pytest -rA --tb=short --color=no tests/test_run_hooks.py",
+      "returncode": 0,
+      "fail_to_pass_count": 6,
+      "targeted_p2p_count": 0,
+      "grade_mode": "exit_zero"
+    },
+    "output_tail": "e_output_item → hello\n=========================== short test summary info ============================\nPASSED tests/test_run_hooks.py::test_async_run_hooks_with_llm\nPASSED tests/test_run_hooks.py::test_sync_run_hook_with_llm\nPASSED tests/test_run_hooks.py::test_streamed_run_hooks_with_llm\nPASSED tests/test_run_hooks.py::test_async_run_hooks_with_agent_hooks_with_llm\nPASSED tests/test_run_hooks.py::test_run_hooks_llm_error_non_streaming\nPASSED tests/test_run_hooks.py::test_streamed_run_hooks_llm_error\n============================== 6 passed in 0.07s ===============================\n\nChecking patch src/agents/run.py...\nApplied patch src/agents/run.py cleanly.\nChecking patch tests/test_run_hooks.py...\nApplied patch tests/test_run_hooks.py cleanly.\n   Building openai-agents @ file:///testbed\n      Built openai-agents @ file:///testbed\nUninstalled 1 package in 1ms\nInstalled 1 package in 0.63ms",
+    "cost_usd": 0.00864,
+    "duration_sec": 182.9,
+    "wall_sec": 187.7,
+    "steps": 18,
+    "max_ctx": 32404,
+    "input_tokens": 30813,
+    "cache_read_tokens": 425216,
+    "cache_write_tokens": 1387,
+    "output_tokens": 3559,
+    "reasoning_tokens": 1012,
+    "total_tokens": 461987,
+    "changed_files": [
+      "src/agents/run.py"
+    ]
+  },
+  {
+    "status": "done",
+    "started_at": "2026-12-28T11:22:14.245624+00:00",
+    "short": "a2a-python-443",
+    "task_id": "a2aproject__a2a-python-443",
+    "repo": "a2aproject/a2a-python",
+    "dataset": "swebench_live",
+    "arm": "vanilla-flash",
+    "model": "opencode-go/deepseek-v4.1-flash#high",
+    "models": [
+      "opencode-go/deepseek-v4.1-flash"
+    ],
+    "passed": true,
+    "timed_out": false,
+    "returncode": 0,
+    "details": {
+      "docker_image": "starryzhang/sweb.eval.x86_64.a2aproject_1776_a2a-python-443",
+      "test_cmd": "uv run pytest -rA --tb=short --color=no tests/server/request_handlers/test_default_request_handler.py tests/server/request_handlers/test_jsonrpc_handler.py tests/server/tasks/test_task_manager.py",
+      "returncode": 0,
+      "fail_to_pass_count": 25,
+      "targeted_p2p_count": 75,
+      "grade_mode": "exit_zero"
+    },
+    "output_tail": "r/tasks/task_store.py cleanly.\nChecking patch tests/server/request_handlers/test_default_request_handler.py...\nChecking patch tests/server/request_handlers/test_jsonrpc_handler.py...\nChecking patch tests/server/tasks/test_task_manager.py...\nApplied patch tests/server/request_handlers/test_default_request_handler.py cleanly.\nApplied patch tests/server/request_handlers/test_jsonrpc_handler.py cleanly.\nApplied patch tests/server/tasks/test_task_manager.py cleanly.\n   Building a2a-sdk @ file:///testbed\n      Built a2a-sdk @ file:///testbed\nUninstalled 1 package in 6ms\nInstalled 1 package in 1ms\n/testbed/.venv/lib/python3.10/site-packages/_pytest/unraisableexception.py:33: RuntimeWarning: coroutine 'test_on_message_send_with_push_notification_no_existing_Task.<locals>.get_current_result' was never awaited\n  gc.collect()\nRuntimeWarning: Enable tracemalloc to get the object allocation traceback",
+    "cost_usd": 0.021931,
+    "duration_sec": 787.1,
+    "wall_sec": 804.6,
+    "steps": 30,
+    "max_ctx": 62824,
+    "input_tokens": 62059,
+    "cache_read_tokens": 1311744,
+    "cache_write_tokens": 0,
+    "output_tokens": 9270,
+    "reasoning_tokens": 5208,
+    "total_tokens": 1388281,
+    "changed_files": [
+      "src/a2a/server/agent_execution/simple_request_context_builder.py",
+      "src/a2a/server/request_handlers/default_request_handler.py",
+      "src/a2a/server/tasks/database_task_store.py",
+      "src/a2a/server/tasks/inmemory_task_store.py",
+      "src/a2a/server/tasks/task_manager.py",
+      "src/a2a/server/tasks/task_store.py"
+    ]
+  },
+  {
+    "status": "done",
+    "started_at": "2026-12-28T11:36:26.149396+00:00",
+    "short": "authlib-802",
+    "task_id": "authlib__authlib-802",
+    "repo": "authlib/authlib",
+    "dataset": "swebench_live",
+    "arm": "vanilla-flash",
+    "model": "opencode-go/deepseek-v4.1-flash#high",
+    "models": [
+      "opencode-go/deepseek-v4.1-flash"
+    ],
+    "passed": false,
+    "timed_out": false,
+    "returncode": 0,
+    "details": {
+      "docker_image": "starryzhang/sweb.eval.x86_64.authlib_1776_authlib-802",
+      "test_cmd": "pytest -rA --tb=short --color=no tests/flask/test_oauth2/test_openid_code_grant.py tests/flask/test_oauth2/test_openid_implict_grant.py",
+      "returncode": 1,
+      "fail_to_pass_count": 4,
+      "targeted_p2p_count": 18,
+      "grade_mode": "pytest_rA_exact",
+      "fail_to_pass_passed": 3,
+      "pass_to_pass_passed": 18
+    },
+    "output_tail": "PASSED tests/flask/test_oauth2/test_openid_implict_grant.py::ImplicitTest::test_response_mode_form_post\nPASSED tests/flask/test_oauth2/test_openid_implict_grant.py::ImplicitTest::test_response_mode_query\nFAILED tests/flask/test_oauth2/test_openid_implict_grant.py::ImplicitTest::test_client_metadata_alg_none\n========================= 1 failed, 21 passed in 1.09s =========================\n\nChecking patch authlib/oidc/core/grants/code.py...\nChecking patch authlib/oidc/core/grants/implicit.py...\nApplied patch authlib/oidc/core/grants/code.py cleanly.\nApplied patch authlib/oidc/core/grants/implicit.py cleanly.\nChecking patch tests/flask/test_oauth2/test_openid_code_grant.py...\nChecking patch tests/flask/test_oauth2/test_openid_implict_grant.py...\nApplied patch tests/flask/test_oauth2/test_openid_code_grant.py cleanly.\nApplied patch tests/flask/test_oauth2/test_openid_implict_grant.py cleanly.",
+    "cost_usd": 0.020314,
+    "duration_sec": 99.6,
+    "wall_sec": 103.1,
+    "steps": 23,
+    "max_ctx": 71085,
+    "input_tokens": 71649,
+    "cache_read_tokens": 1061632,
+    "cache_write_tokens": 1041,
+    "output_tokens": 5139,
+    "reasoning_tokens": 5497,
+    "total_tokens": 1144958,
+    "changed_files": [
+      "authlib/oidc/core/grants/code.py",
+      "authlib/oidc/core/grants/implicit.py"
+    ]
+  },
+  {
+    "status": "done",
+    "started_at": "2026-12-28T11:30:26.510446+00:00",
+    "short": "privacyidea-4542",
+    "task_id": "privacyidea__privacyidea-4542",
+    "repo": "privacyidea/privacyidea",
+    "dataset": "swebench_live",
+    "arm": "vanilla-flash",
+    "model": "opencode-go/deepseek-v4.1-flash#high",
+    "models": [
+      "opencode-go/deepseek-v4.1-flash"
+    ],
+    "passed": false,
+    "timed_out": false,
+    "returncode": 0,
+    "details": {
+      "docker_image": "starryzhang/sweb.eval.x86_64.privacyidea_1776_privacyidea-4542",
+      "test_cmd": "pytest -rA --tb=short --color=no tests/test_lib_resolver.py tests/test_lib_user.py",
+      "returncode": 1,
+      "fail_to_pass_count": 3,
+      "targeted_p2p_count": 90,
+      "grade_mode": "pytest_rA_exact",
+      "fail_to_pass_passed": 0,
+      "pass_to_pass_passed": 90
+    },
+    "output_tail": "_user_object\nPASSED tests/test_lib_user.py::UserTestCase::test_50_user_attributes\nPASSED tests/test_lib_user.py::HidePasswordInDebugLogTestCase::test_01_check_for_hidden_passwords\nFAILED tests/test_lib_resolver.py::SQLResolverTestCase::test_01_sqlite_resolver\nFAILED tests/test_lib_resolver.py::LDAPResolverTestCase::test_01_LDAP_DN - As...\nFAILED tests/test_lib_user.py::UserTestCase::test_17_check_nonascii_user - As...\n================== 3 failed, 90 passed, 14 warnings in 31.41s ==================\n\nChecking patch privacyidea/lib/resolvers/LDAPIdResolver.py...\nApplied patch privacyidea/lib/resolvers/LDAPIdResolver.py cleanly.\nChecking patch tests/test_lib_resolver.py...\nChecking patch tests/test_lib_user.py...\nHunk #1 succeeded at 572 (offset 3 lines).\nHunk #2 succeeded at 593 (offset 3 lines).\nApplied patch tests/test_lib_resolver.py cleanly.\nApplied patch tests/test_lib_user.py cleanly.",
+    "cost_usd": 0.011813,
+    "duration_sec": 77.5,
+    "wall_sec": 115.4,
+    "steps": 17,
+    "max_ctx": 44932,
+    "input_tokens": 43558,
+    "cache_read_tokens": 460544,
+    "cache_write_tokens": 0,
+    "output_tokens": 3825,
+    "reasoning_tokens": 2671,
+    "total_tokens": 510598,
+    "changed_files": [
+      "privacyidea/lib/resolvers/LDAPIdResolver.py"
+    ]
+  },
+  {
+    "status": "done",
+    "started_at": "2026-12-28T11:30:22.131405+00:00",
+    "short": "openai-agents-python-1619",
+    "task_id": "openai__openai-agents-python-1619",
+    "repo": "openai/openai-agents-python",
+    "dataset": "swebench_live",
+    "arm": "thin-flash-guards",
+    "model": "opencode-go/deepseek-v4.1-flash#high",
+    "models": [
+      "opencode-go/deepseek-v4.1-flash"
+    ],
+    "passed": true,
+    "timed_out": false,
+    "returncode": 0,
+    "details": {
+      "docker_image": "starryzhang/sweb.eval.x86_64.openai_1776_openai-agents-python-1619",
+      "test_cmd": "export OPENAI_API_KEY=fake-for-tests && uv run pytest -rA --tb=short --color=no tests/test_run_hooks.py",
+      "returncode": 0,
+      "fail_to_pass_count": 6,
+      "targeted_p2p_count": 0,
+      "grade_mode": "exit_zero"
+    },
+    "output_tail": "utput_item → hello\n=========================== short test summary info ============================\nPASSED tests/test_run_hooks.py::test_async_run_hooks_with_llm\nPASSED tests/test_run_hooks.py::test_sync_run_hook_with_llm\nPASSED tests/test_run_hooks.py::test_streamed_run_hooks_with_llm\nPASSED tests/test_run_hooks.py::test_async_run_hooks_with_agent_hooks_with_llm\nPASSED tests/test_run_hooks.py::test_run_hooks_llm_error_non_streaming\nPASSED tests/test_run_hooks.py::test_streamed_run_hooks_llm_error\n============================== 6 passed in 0.08s ===============================\n\nChecking patch src/agents/run.py...\nApplied patch src/agents/run.py cleanly.\nChecking patch tests/test_run_hooks.py...\nApplied patch tests/test_run_hooks.py cleanly.\n   Building openai-agents @ file:///testbed\n      Built openai-agents @ file:///testbed\nUninstalled 1 package in 0.96ms\nInstalled 1 package in 0.72ms",
+    "cost_usd": 0.012611,
+    "duration_sec": 189.8,
+    "wall_sec": 193.1,
+    "steps": 21,
+    "max_ctx": 38903,
+    "input_tokens": 50630,
+    "cache_read_tokens": 583680,
+    "cache_write_tokens": 0,
+    "output_tokens": 3704,
+    "reasoning_tokens": 1738,
+    "total_tokens": 639752,
+    "changed_files": [
+      "src/agents/run.py"
+    ]
+  },
+  {
+    "status": "done",
+    "started_at": "2026-12-28T13:14:28.663149+00:00",
+    "short": "a2a-python-443",
+    "task_id": "a2aproject__a2a-python-443",
+    "repo": "a2aproject/a2a-python",
+    "dataset": "swebench_live",
+    "arm": "thin-flash-guards",
+    "model": "opencode-go/deepseek-v4.1-flash#high",
+    "models": [
+      "opencode-go/deepseek-v4.1-flash"
+    ],
+    "passed": true,
+    "timed_out": false,
+    "returncode": 0,
+    "details": {
+      "docker_image": "starryzhang/sweb.eval.x86_64.a2aproject_1776_a2a-python-443",
+      "test_cmd": "uv run pytest -rA --tb=short --color=no tests/server/request_handlers/test_default_request_handler.py tests/server/request_handlers/test_jsonrpc_handler.py tests/server/tasks/test_task_manager.py",
+      "returncode": 0,
+      "fail_to_pass_count": 25,
+      "targeted_p2p_count": 75,
+      "grade_mode": "exit_zero"
+    },
+    "output_tail": "s/task_store.py cleanly.\nChecking patch tests/server/request_handlers/test_default_request_handler.py...\nChecking patch tests/server/request_handlers/test_jsonrpc_handler.py...\nChecking patch tests/server/tasks/test_task_manager.py...\nApplied patch tests/server/request_handlers/test_default_request_handler.py cleanly.\nApplied patch tests/server/request_handlers/test_jsonrpc_handler.py cleanly.\nApplied patch tests/server/tasks/test_task_manager.py cleanly.\n   Building a2a-sdk @ file:///testbed\n      Built a2a-sdk @ file:///testbed\nUninstalled 1 package in 0.99ms\nInstalled 1 package in 0.49ms\n/testbed/.venv/lib/python3.10/site-packages/_pytest/unraisableexception.py:33: RuntimeWarning: coroutine 'test_on_message_send_with_push_notification_no_existing_Task.<locals>.get_current_result' was never awaited\n  gc.collect()\nRuntimeWarning: Enable tracemalloc to get the object allocation traceback",
+    "cost_usd": 0.017337,
+    "duration_sec": 706.6,
+    "wall_sec": 709.4,
+    "steps": 26,
+    "max_ctx": 57156,
+    "input_tokens": 48538,
+    "cache_read_tokens": 1079808,
+    "cache_write_tokens": 0,
+    "output_tokens": 6482,
+    "reasoning_tokens": 4879,
+    "total_tokens": 1139707,
+    "changed_files": [
+      "src/a2a/server/agent_execution/simple_request_context_builder.py",
+      "src/a2a/server/request_handlers/default_request_handler.py",
+      "src/a2a/server/tasks/database_task_store.py",
+      "src/a2a/server/tasks/inmemory_task_store.py",
+      "src/a2a/server/tasks/task_manager.py",
+      "src/a2a/server/tasks/task_store.py"
+    ]
+  },
+  {
+    "status": "done",
+    "started_at": "2026-12-28T12:38:04.671184+00:00",
+    "short": "authlib-802",
+    "task_id": "authlib__authlib-802",
+    "repo": "authlib/authlib",
+    "dataset": "swebench_live",
+    "arm": "thin-flash-guards",
+    "model": "opencode-go/deepseek-v4.1-flash#high",
+    "models": [
+      "opencode-go/deepseek-v4.1-flash"
+    ],
+    "passed": false,
+    "timed_out": false,
+    "returncode": 0,
+    "details": {
+      "docker_image": "starryzhang/sweb.eval.x86_64.authlib_1776_authlib-802",
+      "test_cmd": "pytest -rA --tb=short --color=no tests/flask/test_oauth2/test_openid_code_grant.py tests/flask/test_oauth2/test_openid_implict_grant.py",
+      "returncode": 1,
+      "fail_to_pass_count": 4,
+      "targeted_p2p_count": 18,
+      "grade_mode": "pytest_rA_exact",
+      "fail_to_pass_passed": 3,
+      "pass_to_pass_passed": 18
+    },
+    "output_tail": "PASSED tests/flask/test_oauth2/test_openid_implict_grant.py::ImplicitTest::test_response_mode_form_post\nPASSED tests/flask/test_oauth2/test_openid_implict_grant.py::ImplicitTest::test_response_mode_query\nFAILED tests/flask/test_oauth2/test_openid_implict_grant.py::ImplicitTest::test_client_metadata_alg_none\n========================= 1 failed, 21 passed in 0.79s =========================\n\nChecking patch authlib/oidc/core/grants/code.py...\nChecking patch authlib/oidc/core/grants/implicit.py...\nApplied patch authlib/oidc/core/grants/code.py cleanly.\nApplied patch authlib/oidc/core/grants/implicit.py cleanly.\nChecking patch tests/flask/test_oauth2/test_openid_code_grant.py...\nChecking patch tests/flask/test_oauth2/test_openid_implict_grant.py...\nApplied patch tests/flask/test_oauth2/test_openid_code_grant.py cleanly.\nApplied patch tests/flask/test_oauth2/test_openid_implict_grant.py cleanly.",
+    "cost_usd": 0.027723,
+    "duration_sec": 315.7,
+    "wall_sec": 318.3,
+    "steps": 23,
+    "max_ctx": 51559,
+    "input_tokens": 143482,
+    "cache_read_tokens": 771840,
+    "cache_write_tokens": 0,
+    "output_tokens": 3212,
+    "reasoning_tokens": 3263,
+    "total_tokens": 921797,
+    "changed_files": [
+      "authlib/oidc/core/grants/code.py",
+      "authlib/oidc/core/grants/implicit.py"
+    ]
+  },
+  {
+    "status": "done",
+    "started_at": "2026-12-28T11:32:24.696355+00:00",
+    "short": "privacyidea-4542",
+    "task_id": "privacyidea__privacyidea-4542",
+    "repo": "privacyidea/privacyidea",
+    "dataset": "swebench_live",
+    "arm": "thin-flash-guards",
+    "model": "opencode-go/deepseek-v4.1-flash#high",
+    "models": [
+      "opencode-go/deepseek-v4.1-flash"
+    ],
+    "passed": false,
+    "timed_out": false,
+    "returncode": 0,
+    "details": {
+      "docker_image": "starryzhang/sweb.eval.x86_64.privacyidea_1776_privacyidea-4542",
+      "test_cmd": "pytest -rA --tb=short --color=no tests/test_lib_resolver.py tests/test_lib_user.py",
+      "returncode": 1,
+      "fail_to_pass_count": 3,
+      "targeted_p2p_count": 90,
+      "grade_mode": "pytest_rA_exact",
+      "fail_to_pass_passed": 0,
+      "pass_to_pass_passed": 90
+    },
+    "output_tail": "_user_object\nPASSED tests/test_lib_user.py::UserTestCase::test_50_user_attributes\nPASSED tests/test_lib_user.py::HidePasswordInDebugLogTestCase::test_01_check_for_hidden_passwords\nFAILED tests/test_lib_resolver.py::SQLResolverTestCase::test_01_sqlite_resolver\nFAILED tests/test_lib_resolver.py::LDAPResolverTestCase::test_01_LDAP_DN - As...\nFAILED tests/test_lib_user.py::UserTestCase::test_17_check_nonascii_user - As...\n================== 3 failed, 90 passed, 14 warnings in 15.59s ==================\n\nChecking patch privacyidea/lib/resolvers/LDAPIdResolver.py...\nApplied patch privacyidea/lib/resolvers/LDAPIdResolver.py cleanly.\nChecking patch tests/test_lib_resolver.py...\nChecking patch tests/test_lib_user.py...\nHunk #1 succeeded at 572 (offset 3 lines).\nHunk #2 succeeded at 593 (offset 3 lines).\nApplied patch tests/test_lib_resolver.py cleanly.\nApplied patch tests/test_lib_user.py cleanly.",
+    "cost_usd": 0.015854,
+    "duration_sec": 72.5,
+    "wall_sec": 91.3,
+    "steps": 22,
+    "max_ctx": 56585,
+    "input_tokens": 55650,
+    "cache_read_tokens": 862464,
+    "cache_write_tokens": 0,
+    "output_tokens": 3666,
+    "reasoning_tokens": 4533,
+    "total_tokens": 926313,
+    "changed_files": [
+      "privacyidea/lib/resolvers/LDAPIdResolver.py"
+    ]
+  }
+]

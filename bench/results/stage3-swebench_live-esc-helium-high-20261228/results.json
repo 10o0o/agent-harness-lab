@@ -1,0 +1,66 @@
+[
+  {
+    "short": "authlib-802",
+    "task_id": "authlib__authlib-802",
+    "dataset": "swebench_live_esc",
+    "arm": "helium-high",
+    "passed": true,
+    "details": {
+      "docker_image": "starryzhang/sweb.eval.x86_64.authlib_1776_authlib-802",
+      "test_cmd": "pytest -rA --tb=short --color=no tests/flask/test_oauth2/test_openid_code_grant.py tests/flask/test_oauth2/test_openid_implict_grant.py",
+      "returncode": 0,
+      "fail_to_pass_count": 4,
+      "targeted_p2p_count": 18,
+      "grade_mode": "exit_zero"
+    },
+    "output_tail": "ct_grant.py...\nApplied patch authlib/oidc/core/grants/code.py cleanly.\nApplied patch authlib/oidc/core/grants/hybrid.py cleanly.\nApplied patch authlib/oidc/core/grants/implicit.py cleanly.\nApplied patch tests/flask/test_oauth2/test_openid_code_grant.py cleanly.\nApplied patch tests/flask/test_oauth2/test_openid_hybrid_grant.py cleanly.\nApplied patch tests/flask/test_oauth2/test_openid_implict_grant.py cleanly.\nChecking patch tests/flask/test_oauth2/test_openid_code_grant.py...\nChecking patch tests/flask/test_oauth2/test_openid_implict_grant.py...\nApplied patch tests/flask/test_oauth2/test_openid_code_grant.py cleanly.\nApplied patch tests/flask/test_oauth2/test_openid_implict_grant.py cleanly.",
+    "changed_files": [
+      "authlib/oidc/core/grants/code.py",
+      "authlib/oidc/core/grants/hybrid.py",
+      "authlib/oidc/core/grants/implicit.py",
+      "tests/flask/test_oauth2/test_openid_code_grant.py",
+      "tests/flask/test_oauth2/test_openid_hybrid_grant.py",
+      "tests/flask/test_oauth2/test_openid_implict_grant.py"
+    ],
+    "conversation_id": "d86dd14d-61ca-4261-837d-7d6af6659183",
+    "models": [
+      "gemini-helium-high"
+    ],
+    "steps": 39,
+    "max_ctx": 130077,
+    "total_tokens": 3604930,
+    "cost_usd": 1.031685,
+    "duration_sec": 551.0
+  },
+  {
+    "short": "privacyidea-4542",
+    "task_id": "privacyidea__privacyidea-4542",
+    "dataset": "swebench_live_esc",
+    "arm": "helium-high",
+    "passed": false,
+    "details": {
+      "docker_image": "starryzhang/sweb.eval.x86_64.privacyidea_1776_privacyidea-4542",
+      "test_cmd": "pytest -rA --tb=short --color=no tests/test_lib_resolver.py tests/test_lib_user.py",
+      "returncode": 1,
+      "fail_to_pass_count": 3,
+      "targeted_p2p_count": 90,
+      "grade_mode": "pytest_rA_exact",
+      "fail_to_pass_passed": 1,
+      "pass_to_pass_passed": 90
+    },
+    "output_tail": ":SQLResolverTestCase::test_01_sqlite_resolver\nFAILED tests/test_lib_user.py::UserTestCase::test_17_check_nonascii_user - As...\n================== 2 failed, 91 passed, 14 warnings in 11.53s ==================\n\nChecking patch privacyidea/lib/resolvers/LDAPIdResolver.py...\nChecking patch tests/test_lib_resolver.py...\nApplied patch privacyidea/lib/resolvers/LDAPIdResolver.py cleanly.\nApplied patch tests/test_lib_resolver.py cleanly.\nChecking patch tests/test_lib_resolver.py...\nChecking patch tests/test_lib_user.py...\nHunk #1 succeeded at 572 (offset 3 lines).\nHunk #2 succeeded at 593 (offset 3 lines).\nApplied patch tests/test_lib_resolver.py cleanly.\nApplied patch tests/test_lib_user.py cleanly.",
+    "changed_files": [
+      "privacyidea/lib/resolvers/LDAPIdResolver.py",
+      "tests/test_lib_resolver.py"
+    ],
+    "conversation_id": "d8f92999-9542-4517-8cfd-9e1fc929bb4a",
+    "models": [
+      "gemini-helium-high"
+    ],
+    "steps": 17,
+    "max_ctx": 56267,
+    "total_tokens": 737390,
+    "cost_usd": 0.261234,
+    "duration_sec": 104.0
+  }
+]
