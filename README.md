@@ -19,6 +19,7 @@
   - [02. 2026 코딩 에이전트 하네스 생태계 및 통제 정량 벤치마크](docs/research/02-ecosystem-and-benchmarks-2026.md)
   - [03. 언어 런타임(TS vs Rust), 5종 구독 약관 경계선 및 agy IPC 분석](docs/research/03-subscription-tos-and-agy-ipc.md)
   - [04. Thin Harness 대수술 전후 4군 통제 벤치마크 및 2트랙 분업 검증 (30회 실측)](docs/research/04-thin-harness-30-run-benchmark.md)
+  - [05. 2026 코딩 에이전트 벤치마크 결함 감사 및 실측 포렌식 (`SWE-bench Verified` · `Pro` · `Terminal-Bench`)](docs/research/05-coding-benchmark-flaws-and-audit-2026.md)
 - **재사용형 A/B 벤치마크 프레임워크**
   - [다중 데이터셋(SWE-bench · Polyglot · Terminal-Bench) · 부품 분해 `bench/ab.py` 및 원장 (`bench/`)](bench/README.md)
 
@@ -32,7 +33,7 @@
 └── docs/
     ├── README.md      # 문서 카테고리 인덱스
     ├── architecture.md# Rust 자체 하네스 4계층 설계도 및 마일스톤
-    └── research/      # 하네스 비교·정량 벤치마크·약관 조사·30회 실측 노트 4편
+    └── research/      # 하네스 비교·정량 벤치마크·약관 조사·실측·벤치 결함 감사 노트 5편
 ```
 
 ## 검증 명령
