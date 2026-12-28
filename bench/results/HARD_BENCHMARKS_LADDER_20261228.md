@@ -39,6 +39,27 @@
 
 - 원장: [helium-low](hard-swebench-helium-low-6tasks-20261228/results.json) · [helium-medium](hard-swebench-helium-medium-6tasks-20261228/results.json) · [helium-high](hard-swebench-helium-high-6tasks-20261228/results.json) · [neon-low](hard-swebench-neon-low-6tasks-20261228/results.json) · [neon-medium](hard-swebench-neon-medium-6tasks-20261228/results.json) · [neon-xhigh](hard-swebench-neon-xhigh-6tasks-20261228/results.json)
 
+### 2-1b. `SWE-bench Verified Extreme Hard` 우리 `OpenCode Thin Harness` + `Gemini Neon (High)` 검수 대조
+
+`Pro HARD-51`에서 `6/6 (100%)`을 낸 것과 동일한 **OpenCode Thin Harness**(`plan` = `GPT-6.3#medium`, `orchestrator`/`fix` = `GPT-6.3#medium` → 후반 `pylint-4551` 및 수정 라운드는 `GPT-6.2-sol#medium`, `explore`·`worker`·`worker-strong` 전원 = **순수 `DeepSeek v4.1 Flash#high`**) + Antigravity **`Gemini Neon (High)`** 독립 검수(`xarray` 1건은 `evaluator.md` `inherit`로 `neon-xhigh` 관측, 나머지 5건 정확히 `gemini-4-neon-high` 관측) + `FAIL` 시 1회 수정까지 동일 6과제에 투입해 `pre_eval`/`post_eval` 이중 채점했습니다(원장: [hybrid-extreme-gpt-neon](hard-swebench-hybrid-gpt-neon-6tasks-20261228/results.json)).
+
+| 과제 (난이도) | `Pre [0,0]` | `Stage 1` 비용<br>(프론티어+Flash · 오프로드) | `Neon` 검수<br>(관측 모델) | `1회 수정`<br>(`fix`) | `Post [0,1]` (합산 비용) | 실패 포렌식 |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `xarray-6992` (`>4h`) | `FAIL` (`0/12`) | \$0.57 (\$0.56+\$0.02 · `73.0%`) | `FAIL` (`neon-xhigh`, \$3.20) | \$0.32 (`520s`) | `FAIL` (`1/12` · \$4.09) | 검수 수정으로 `0/12 → 1/12` 진전(`945/945 P2P`), 숨김 다중 클래스 리팩터 미도달 |
+| `sphinx-7590` (`>4h`) | `FAIL` (`24/25`) | \$0.67 (\$0.62+\$0.05 · `92.0%`) | `PASS` (`neon-high`, \$1.67) | — | `FAIL` (`24/25` · \$2.33) | `cfamily.py` 무변경에도 숨김 `test_expressions` 1건 불일치 |
+| `sympy-13878` (`>4h`) | `FAIL` | \$0.77 (\$0.74+\$0.04 · `75.2%`) | `PASS` (`neon-high`, \$2.72) | — | `FAIL` (\$3.49) | 12분포 수치 적분 `1e-15` 일치 검증했으나 숨김 `Piecewise` 기호 표현 형식 불일치 |
+| `astropy-13398` (`1–4h`) | `FAIL` (`0/4`, `63/68`) | \$1.45 (\$1.24+\$0.21 · `93.0%`) | `FAIL` (`neon-high`, \$1.78) | \$0.36 (`589s`) | `FAIL` (`0/4`, `63/68` · \$3.60) | `erfa` 제거·브로드캐스트 수정 후에도 라이브 `pytest` 없이 기존 5건 회귀 미해소 |
+| `django-16263` (`1–4h`) | `FAIL` (`102/103`) | \$0.94 (\$0.81+\$0.12 · `94.2%`) | `FAIL` (`neon-high`, \$1.48) | \$0.67 (`720s` TO) | `FAIL` (`102/103` · \$3.08) | `Neon`이 정확한 원인(`2 != 1`)을 짚었으나 `query.py` 수정 세션이 `720s` 타임아웃 |
+| `pylint-4551` (`1–4h`) | `FAIL` (수집 오류) | \$0.66* (\$0.60+\$0.06 · `80.8%`) | `FAIL` (`neon-high`, \$1.23) | \$0.68 (`628s`) | `FAIL` (수집 오류 · \$2.57) | 숨김 테스트가 이슈 미기재 헬퍼(`utils.py`)를 직접 import해 collection 에러 |
+| **6과제 합계** | **`0/6 (0.0%)`** | **\$5.06** (`GPT` \$4.56 + `Flash` \$0.50 · `86.4%`) | **\$12.08**<br>(`63.0%` 비중) | \$2.02 | **`0/6 (0.0%)`**<br>**\$19.16** (`84.29M` tok · `191.7분`) | **`Pro HARD-51` (`6/6`)과 극명한 대비 — 아래 결론 참조** |
+
+*\*`pylint-4551`의 `Stage 1B` 조율을 `openai/gpt-6.2-sol#medium`(\$2/\$10)으로 전환한 결과, `orchestrator`+`worker`+재시도+`land` 전체 비용이 **\$0.2051**(`gpt-6.3-astra` 조율 대비 2–4배 절감)로 크게 압축됐습니다.*
+
+- **`SWE-bench Pro` (`6/6`) vs `Extreme Hard` (`0/6`) 정면 대비가 증명한 하네스의 정확한 경계선:**
+  1. **명확한 스펙(`Pro HARD-51`)에서는 하네스 레버리지가 폭발한다 (`6/6`, `Flash` 워커 \$1.02):** 요구사항이 1:1 고정되면 `GPT` 설계 + 순수 `DeepSeek Flash` 병렬 워커만으로 29파일 난제까지 원샷 만점을 찍습니다.
+  2. **모호한 원시 이슈 + 실행 환경 부재(`Extreme Hard`)에서는 정적 `Neon High` 검수도 구제 `0건` + 비용 폭탄(\$12.08, 전체의 `63.0%`):** 숨김 테스트의 비공개 심볼명(`pylint`)·정확 기호 AST 형식(`sympy`)·라이브 `pytest` 없는 회귀(`astropy`)는 정적 코드 리뷰만으로 돌파할 수 없습니다. 실행 가능한 테스트 루프나 `/grill → /spec` 명세 확정 없이 고비용 정적 검수를 붙이는 것은 순손실임을 실증했습니다.
+
+
 ### 2-2. `SWE-bench Pro V2 HARD-51` (4언어 6대 기업형 저장소 · 공식 Harbor 리플레이 채점 · 총 36트라이얼)
 
 | 과제 (언어 · 저장소) | `Helium Low` | `Helium Med` | **`Helium High`** | `Neon Low` | `Neon Med` | `Neon XHigh` | 비고 |
