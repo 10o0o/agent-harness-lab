@@ -14,7 +14,7 @@
 
 - **아키텍처 & 구현 로드맵**
   - [Rust 4계층 하네스 설계 및 합법 구독 연동 계약](docs/architecture.md)
-- **심층 리서치 및 실측 벤치마크 기록 (2026-12-26 – 2026-12-28)**
+- **심층 리서치 및 실측 벤치마크 기록 (2026-12-26 – 2026-12-29)**
   - [01. 고민의 배경과 현재 커스텀 OpenCode 하네스 손익 진단](docs/research/01-motivation-and-current-harness.md)
   - [02. 2026 코딩 에이전트 하네스 생태계 및 통제 정량 벤치마크](docs/research/02-ecosystem-and-benchmarks-2026.md)
   - [03. 언어 런타임(TS vs Rust), 5종 구독 약관 경계선 및 agy IPC 분석](docs/research/03-subscription-tos-and-agy-ipc.md)
@@ -22,6 +22,7 @@
   - [05. 2026 코딩 에이전트 벤치마크 결함 감사 및 실측 포렌식 (`SWE-bench Verified` · `Pro` · `Terminal-Bench`)](docs/research/05-coding-benchmark-flaws-and-audit-2026.md)
   - [06. 701트라이얼 벤치마크 포트폴리오 전수 재감사 — 스펙 확정형 벤치의 중복 기획 세금과 살아남은 하네스 부품](docs/research/06-benchmark-portfolio-re-audit-2026.md)
   - [07. 4단계 후속 실측 캠페인 (`TB-2.0 Hard` 3-Way · `Pro` 미검증 5레포 · `SWE-bench-Live` · `FeatureBench`, 누적 759트라이얼)](docs/research/07-4stage-campaign-results-2026.md)
+  - [08. 단일 변인 분해 A/B 실험 사전 등록 계획서 및 신규 벤치마크 로드맵 Top 4](docs/research/08-decomposed-ablation-plan-2026.md)
 - **재사용형 A/B 벤치마크 프레임워크**
   - [다중 데이터셋(SWE-bench · Polyglot · Terminal-Bench) · 부품 분해 `bench/ab.py` 및 원장 (`bench/`)](bench/README.md)
 
@@ -35,7 +36,7 @@
 └── docs/
     ├── README.md      # 문서 카테고리 인덱스
     ├── architecture.md# Rust 자체 하네스 4계층 설계도 및 마일스톤
-    └── research/      # 하네스 비교·정량 벤치마크·약관 조사·실측·결함/캠페인 보고서 7편
+    └── research/      # 하네스 비교·정량 벤치마크·약관 조사·실측·결함/분해 실험 계획서 8편
 ```
 
 ## 검증 명령
