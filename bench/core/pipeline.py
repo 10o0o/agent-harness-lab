@@ -114,6 +114,49 @@ def _raise_if_tree_quota_exhausted(ledger: dict[str, Any]) -> None:
     raise QuotaExhaustedError(provider_hint=f"{provider} ({agent})", detail=msg)
 
 
+def _detect_plan_review_failure(trial_home: Path) -> tuple[bool, str]:
+    """Read `delegation_gate.py` feature state JSONs (`repos/*/features/*.json`) for `planReview.verdict == 'fail'`."""
+    gate_root = trial_home / ".local/state/opencode/delegation-gate"
+    if not gate_root.is_dir():
+        return False, ""
+    candidates = sorted(gate_root.glob("repos/*/features/*.json")) + sorted(gate_root.rglob("state.json"))
+    for sf in candidates:
+        try:
+            st = json.loads(sf.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if not isinstance(st, dict):
+            continue
+        pr = st.get("planReview")
+        if isinstance(pr, dict) and pr.get("verdict") == "fail":
+            return True, str(pr.get("summary") or "").strip()
+    return False, ""
+
+
+def _extract_assistant_text(stdout: str, max_chars: int = 2000) -> str:
+    """Extract clean assistant text from OpenCode `--format json` NDJSON output."""
+    chunks: list[str] = []
+    for raw_line in (stdout or "").splitlines():
+        line = raw_line.strip()
+        if not line.startswith("{"):
+            continue
+        try:
+            ev = json.loads(line)
+        except ValueError:
+            continue
+        if not isinstance(ev, dict):
+            continue
+        part = ev.get("part") if isinstance(ev.get("part"), dict) else {}
+        if ev.get("type") == "text":
+            txt = part.get("text") or ev.get("text")
+            if isinstance(txt, str) and txt.strip():
+                chunks.append(txt.strip())
+    if chunks:
+        joined = "\n\n".join(chunks)
+        return joined[-max_chars:]
+    return (stdout or "")[-max_chars:].strip()
+
+
 def _find_plan_dir(trial_home: Path, feature_slug: str) -> Path | None:
     plan_root = trial_home / ".opencode/plan"
     if not plan_root.is_dir():
@@ -266,20 +309,14 @@ def execute_arm_on_task(
         _raise_if_tree_quota_exhausted(stage_ledgers["plan_eval"])
 
         # If plan review recorded `fail`, resume Stage 1 plan session once (preserving KV cache!) to refine spec/tickets
-        state_matches = list((trial_home / ".local/state/opencode/delegation-gate").rglob("state.json"))
-        plan_failed = False
-        for sf in state_matches:
-            try:
-                st = json.loads(sf.read_text(encoding="utf-8"))
-                if (st.get("planReview") or {}).get("verdict") == "fail":
-                    plan_failed = True
-            except ValueError:
-                pass
+        plan_failed, plan_fail_summary = _detect_plan_review_failure(trial_home)
         if plan_failed and plan_sid:
+            eval_text = _extract_assistant_text(s15["stdout"])
+            feedback = "\n\n".join(p for p in (plan_fail_summary, eval_text) if p)
             revise_prompt = (
                 HEADLESS_PREFIX
                 + f"설계 비평(`evaluator`)에서 `fail` 지적 사항이 나왔습니다. 지적을 반영해 `{ticket_dir}/spec.md`와 티켓을 1회 보완하고 "
-                + f"`plan-check`를 다시 통과시킨 뒤 종료하세요.\n\n지적 요약:\n{s15['stdout'][-1500:]}"
+                + f"`plan-check`를 다시 통과시킨 뒤 종료하세요.\n\n지적 요약:\n{feedback}"
             )
             s1_rev = _invoke_opencode_stage(
                 run_root=run_root,

@@ -128,3 +128,19 @@
 
 - **`Polyglot quick` (`24/24 = 100%`):** `vanilla-flash` `\$0.0023` (`19.0s`), `thin-flash-guards` `\$0.0046` (**`16.9s`**), `orchestrator-flash-only` `\$0.7011`, `orchestrator-with-escalation` `\$0.7753`.
 - **`SWE-bench quick` E2E 리더보드 (`12/12`):** `vanilla-frontier` (`GPT-6.3`) **`4/4 (100%)` · `\$0.2040` (`57.5s`)**, `vanilla-flash` `3/4 (75%)` · **`\$0.0304`** (`requests-2931` 실패), `thin-harness-2track` `3/4 (75%)` · `\$0.2159` (**Tier 1 3과제는 `3/3` 총 `\$0.0838`로 `GPT-6.3` `\$0.6379` 대비 `-86.9%` 절감 + `requests-2931` 통과**; Tier 2 2파일 `sympy-19783`만 파이프라인 승격 시 `operator.py` 누락 → 2파일 이슈까지는 경량 `build` 트랙 유지 권고).
+
+---
+
+## 5. 하네스 결함 수정 후 Before vs After 재검증 (`dotfiles 16cf738` · 2026-12-28)
+
+포렌식에서 확인된 4건(`plan-guard` 하네스 메타 경로 오차단·위임 후 검색 상한, `plan` 프롬프트 티켓 스키마 내재화·대칭 연산 규칙, `worktree-subagent` 삭제 worktree 재호출 차단, 멀티단계 `orchestrator` 타임아웃 상향 및 `pipeline.py` `plan_revise` 상태 파일 glob 수정)을 반영한 뒤, 수정 전 실패했던 3개 케이스를 동일 모델(`openai-vercel`, `GPT-6.3-astra#medium` + `Vercel DeepSeek v4.1 Flash`)로 대조 재검증했습니다.
+
+| 스위트 · 과제 (Arm) | 수정 전 (Before) | 수정 후 (After) | 변화 및 검증 포인트 |
+| :--- | :--- | :--- | :--- |
+| **`Suite 1` `psf__requests-2931`** (`plan-explore-on`) | `FAIL` (`721.3s` 타임아웃 · `plan` 21스텝 · 삭제 worktree 35스텝 루프) | **`PASS`** (`376.3s` · \$0.5545 · `plan` **7스텝** `67.2s` · 오프로딩 `68.0%`) | `FAIL → PASS`, 시간 **`-47.8%`**, `plan-explore-off` (\$0.7111 / `380.7s`) 대비 **비용 `-22.0%` 절감** |
+| **`Suite 1` `sympy__sympy-19783`** (`plan-explore-on`) | `FAIL` (`337.9s` · \$0.6797 · `plan` 17스텝 · `I * Dagger` 누락) | **`PASS`** (`232.2s` · \$0.5714 · `plan` **7스텝** `69.8s` · 오프로딩 `60.9%`) | `FAIL → PASS`, 비용 **`-15.9%`**, 시간 **`-31.3%`**, 양방향(`dagger.py`+`operator.py`) 동시 반영 |
+| **`Suite 2` `matplotlib__matplotlib-14623`** (`run-plan-eval-on`) | `FAIL` (`895.8s` / `orch` `600s` 타임아웃 · `pre_eval=PASS → post=FAIL`) | **`PASS`** (`701.4s` · \$1.2196 · `orch` `417.8s` · `1/1 F2P` + `400/400 P2P`) | `[1,1]` `FAIL → PASS`, 시간 **`-21.7%`**, 타임아웃·오차단·삭제 worktree 루프 **0회** |
+
+- **SQLite(`session_part`) 3과제 전수 확인:** `plan-guard` 오차단 **0회**, `plan-check` **1회 원샷 통과(3/3)**, 삭제 worktree 재호출 **0회**.
+- **부수적 프레임워크 결함 발견 및 해결:** `Suite 2` 1차 재실행([summary.md](rebench-suite2-eval-on-postfix-20261228/summary.md))에서는 `plan_eval` (`gpt-6.2-sol`)이 로그축 비양수 대체 전 방향 판별 오류를 구현 전에 정확히 잡아 `--verdict fail`을 기록했으나, [pipeline.py](../core/pipeline.py)가 `delegation_gate.py`의 실제 상태 경로(`repos/*/features/*.json`) 대신 `state.json`을 조회해 `plan_revise`가 미실행됐음을 포착·수정했습니다(단위 테스트 `16/16 OK`). 수정 후 재실행([summary.md](rebench-suite2-eval-on-revise-fix-20261228/summary.md))에서는 `[1,1]` `400/400` 클린 `PASS`로 완주했습니다.
+- 원장: [rebench-suite1-explore-on-postfix-20261228/summary.md](rebench-suite1-explore-on-postfix-20261228/summary.md) · [rebench-suite2-eval-on-postfix-20261228/summary.md](rebench-suite2-eval-on-postfix-20261228/summary.md) · [rebench-suite2-eval-on-revise-fix-20261228/summary.md](rebench-suite2-eval-on-revise-fix-20261228/summary.md)

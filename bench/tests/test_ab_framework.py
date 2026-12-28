@@ -31,6 +31,7 @@ from adapters.tbench import TerminalBenchAdapter
 from core.ledger import collect_tree_ledger, detect_quota_error, load_price_sheet, merge_stage_ledgers
 from core.models import ArmConfig, ArmOverrides, SnapshotArtifact, WorkspaceHandle, load_model_profiles
 from core.overrides import prepare_isolated_home
+from core.pipeline import _detect_plan_review_failure, _extract_assistant_text
 from core.snapshots import extract_pre_and_post_snapshots
 from core.verdict import analyze_evaluator_2x2, compute_occam_verdict, render_suite_report, summarize_results
 
@@ -673,6 +674,36 @@ class AdaptersAndCliTests(unittest.TestCase):
                 task, SnapshotArtifact("fixed", ws.repo_dir, ws.base_commit, "", ()), root
             )
             self.assertTrue(v_green.passed)
+
+    def test_detect_plan_review_failure_reads_feature_state_json(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            home = Path(tmp)
+            state_file = (
+                home
+                / ".local/state/opencode/delegation-gate/repos/deadbeef12345678/features/bench-demo.json"
+            )
+            state_file.parent.mkdir(parents=True)
+            state_file.write_text(
+                json.dumps({"planReview": {"verdict": "pass", "summary": "ok"}}),
+                encoding="utf-8",
+            )
+            self.assertEqual(_detect_plan_review_failure(home), (False, ""))
+
+            state_file.write_text(
+                json.dumps({"planReview": {"verdict": "fail", "summary": "비양수 대체 전 방향 판별 오류"}}),
+                encoding="utf-8",
+            )
+            failed, summary = _detect_plan_review_failure(home)
+            self.assertTrue(failed)
+            self.assertIn("비양수", summary)
+
+            ndjson = "\n".join(
+                [
+                    json.dumps({"type": "step_finish", "part": {"tokens": {"input": 10}}}),
+                    json.dumps({"type": "text", "part": {"text": "[Major] 방향 복원 순서 수정 필요"}}),
+                ]
+            )
+            self.assertEqual(_extract_assistant_text(ndjson), "[Major] 방향 복원 순서 수정 필요")
 
 
 if __name__ == "__main__":

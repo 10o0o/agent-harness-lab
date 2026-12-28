@@ -1,0 +1,118 @@
+{
+  "baseline_arm": "run-plan-eval-off",
+  "arms": {
+    "run-plan-eval-on": {
+      "scheduled_runs": 1,
+      "quota_censored_runs": 0,
+      "runs": 1,
+      "passed": 1,
+      "pass_rate_pct": 100.0,
+      "regressions": 0,
+      "total_cost_usd": 1.219649,
+      "cost_of_pass_usd": 1.219649,
+      "run_cost_usd": {
+        "median": 1.2196,
+        "q25": 1.2196,
+        "q75": 1.2196,
+        "iqr": 0.0,
+        "p90": 1.2196,
+        "mean": 1.2196
+      },
+      "wall_clock_sec": {
+        "median": 701.384,
+        "q25": 701.384,
+        "q75": 701.384,
+        "iqr": 0.0,
+        "p90": 701.384,
+        "mean": 701.384
+      },
+      "total_tokens": {
+        "median": 3640930.0,
+        "q25": 3640930.0,
+        "q75": 3640930.0,
+        "iqr": 0.0,
+        "p90": 3640930.0,
+        "mean": 3640930.0
+      },
+      "offloaded_token_share_pct": {
+        "median": 58.67,
+        "q25": 58.67,
+        "q75": 58.67,
+        "iqr": 0.0,
+        "p90": 58.67,
+        "mean": 58.67
+      },
+      "parent_max_context_tokens": {
+        "median": 44930.0,
+        "q25": 44930.0,
+        "q75": 44930.0,
+        "iqr": 0.0,
+        "p90": 44930.0,
+        "mean": 44930.0
+      },
+      "cache_hit_pct": {
+        "median": 92.94,
+        "q25": 92.94,
+        "q75": 92.94,
+        "iqr": 0.0,
+        "p90": 92.94,
+        "mean": 92.94
+      },
+      "total_tree_steps": {
+        "median": 157.0,
+        "q25": 157.0,
+        "q75": 157.0,
+        "iqr": 0.0,
+        "p90": 157.0,
+        "mean": 157.0
+      }
+    }
+  },
+  "comparisons": {},
+  "occam_verdicts": {},
+  "evaluator_2x2": {
+    "cells": {
+      "00_no_review": {
+        "runs": 0,
+        "passed": 0,
+        "pass_rate_pct": 0.0,
+        "total_cost_usd": 0.0,
+        "cost_of_pass_usd": null
+      },
+      "01_final_review_only": {
+        "runs": 0,
+        "passed": 0,
+        "pass_rate_pct": 0.0,
+        "total_cost_usd": 0.0,
+        "cost_of_pass_usd": null
+      },
+      "10_plan_review_only": {
+        "runs": 1,
+        "passed": 1,
+        "pass_rate_pct": 100.0,
+        "total_cost_usd": 1.042631,
+        "cost_of_pass_usd": 1.042631
+      },
+      "11_plan_and_final_review": {
+        "runs": 1,
+        "passed": 1,
+        "pass_rate_pct": 100.0,
+        "total_cost_usd": 1.219649,
+        "cost_of_pass_usd": 1.219649
+      }
+    },
+    "final_review_impact_without_plan_eval": {
+      "rescued_tasks": 0,
+      "regressed_tasks": 0,
+      "median_incremental_review_cost_usd": 0.0
+    },
+    "final_review_impact_with_plan_eval": {
+      "rescued_tasks": 0,
+      "regressed_tasks": 0,
+      "median_incremental_review_cost_usd": 0.177
+    }
+  },
+  "total_runs": 1,
+  "valid_runs": 1,
+  "quota_censored_runs": 0
+}
