@@ -144,3 +144,14 @@
 - **SQLite(`session_part`) 3과제 전수 확인:** `plan-guard` 오차단 **0회**, `plan-check` **1회 원샷 통과(3/3)**, 삭제 worktree 재호출 **0회**.
 - **부수적 프레임워크 결함 발견 및 해결:** `Suite 2` 1차 재실행([summary.md](rebench-suite2-eval-on-postfix-20261228/summary.md))에서는 `plan_eval` (`gpt-6.2-sol`)이 로그축 비양수 대체 전 방향 판별 오류를 구현 전에 정확히 잡아 `--verdict fail`을 기록했으나, [pipeline.py](../core/pipeline.py)가 `delegation_gate.py`의 실제 상태 경로(`repos/*/features/*.json`) 대신 `state.json`을 조회해 `plan_revise`가 미실행됐음을 포착·수정했습니다(단위 테스트 `16/16 OK`). 수정 후 재실행([summary.md](rebench-suite2-eval-on-revise-fix-20261228/summary.md))에서는 `[1,1]` `400/400` 클린 `PASS`로 완주했습니다.
 - 원장: [rebench-suite1-explore-on-postfix-20261228/summary.md](rebench-suite1-explore-on-postfix-20261228/summary.md) · [rebench-suite2-eval-on-postfix-20261228/summary.md](rebench-suite2-eval-on-postfix-20261228/summary.md) · [rebench-suite2-eval-on-revise-fix-20261228/summary.md](rebench-suite2-eval-on-revise-fix-20261228/summary.md)
+
+### 5-1. 현업 시니어 리뷰어 기준 & `Review Scope` 도입 후 추가 검증 (`dotfiles ba40255`)
+
+전 생태계 `evaluator`를 현업 시니어 리뷰어 기준(`Major` = 재현 가능 결함·누락·체급 내 보안, 극단 가정은 `Minor`/`PASS` 유지, 두더지 잡기 금지)으로 개편한 뒤, 가장 까다로운 `[1,1]`(설계+구현 양쪽 리뷰) 2과제를 병렬 검증했습니다.
+
+| 데이터셋 · 과제 (`run-plan-eval-on`) | 결과 (`F2P`/`P2P` 또는 숨김 테스트) | 총 비용 / 세션 / 오프로딩 | `plan_eval` · `final_eval` 동작 확인 |
+| :--- | :--- | ---: | :--- |
+| **`swebench` `matplotlib__matplotlib-14623`** | **`PASS`** (`1/1 F2P` + `400/400 P2P`) | \$1.1909 / `6`세션 / `62.0%` | 직전(`16cf738`) 대비 `plan_eval` 비용 **`-25.3%`**(\$0.2708→\$0.2024)·피크 **`-20.4%`**(`44.9k→35.8k`)·세션 **`9→6`** 절감; 미재현 `Inf` 우려는 `PASS` 유지 |
+| **`git_history` `large-plugin-dir-packaging`** (`dotfiles` 400파일 · 11파일) | **`PASS`** (`10`+`6`+`5` 숨김 테스트 전원 통과) | \$1.5968 / `12`세션 / `54.6%` | OS·동시성 극단 트집 **0건**; `plan_eval`이 실제 검증 누락 1건만 짚어 `plan_revise`(`68.5s`) 1회 보완, `final_eval`은 1회 만에 `PASS`(미설치 `v2.5`만 `MANUAL` 분리) |
+
+- 원장: [rebench-suite2-swebench-review-scope-20261228/summary.md](rebench-suite2-swebench-review-scope-20261228/summary.md) · [rebench-suite2-githistory-review-scope-20261228/summary.md](rebench-suite2-githistory-review-scope-20261228/summary.md)
