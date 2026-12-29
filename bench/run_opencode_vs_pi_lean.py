@@ -262,6 +262,7 @@ def build_pi_cleanroom_command_and_env(
     mcp_servers: dict[str, Any] | None = None,
     session_args: list[str] | None = None,
     read_only_plan: bool = False,
+    transport: str | None = None,
 ) -> tuple[list[str], dict[str, str]]:
     """Provision isolated `trial_home` and `bwrap` command for `pi-lean` or stock `pi-vanilla`."""
     pi_agent_dir = trial_home / ".pi/agent"
@@ -299,6 +300,8 @@ def build_pi_cleanroom_command_and_env(
             "defaultThinkingLevel": thinking,
             "defaultProjectTrust": "always",
         }
+    if transport is not None:
+        settings_obj["transport"] = transport
     (pi_agent_dir / "settings.json").write_text(json.dumps(settings_obj, indent=2) + "\n", encoding="utf-8")
     if use_mcp:
         (pi_agent_dir / "mcp.json").write_text(

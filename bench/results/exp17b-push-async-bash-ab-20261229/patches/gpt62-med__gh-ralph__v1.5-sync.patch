@@ -1,0 +1,165 @@
+diff --git a/.assets/shared/ralph/ralph.sh b/.assets/shared/ralph/ralph.sh
+index fad78a0..fa3cd85 100755
+--- a/.assets/shared/ralph/ralph.sh
++++ b/.assets/shared/ralph/ralph.sh
+@@ -1876,10 +1876,19 @@ while [[ "$i" -le "$MAX_ITERATIONS" ]]; do
+       if [[ -n "$LOCAL_CHANGED_FILES" ]]; then
+         LOCAL_COMMIT_OK=true
+         if "$IN_GIT_REPO" && dirty_outside_ralph; then
+-          git add -A -- . ":(exclude)$REL_RALPH" ":(exclude)tasks/prd-*.md" ":(exclude).serena"
+-          if ! git diff --cached --quiet; then
++          LOCAL_PATHS=(. ":(exclude)$REL_RALPH" ":(exclude)tasks/prd-*.md" ":(exclude).serena")
++          # Filter before git add: ignored directories can make add fail even with exclusions.
++          if ! git ls-files -z --modified --others --exclude-standard -- "${LOCAL_PATHS[@]}" |
++            GIT_LITERAL_PATHSPECS=1 git add -A --pathspec-from-file=- --pathspec-file-nul; then
++            LOCAL_COMMIT_OK=false
++            echo "⚠️ Stage-0 local git add failed; rolling back edits and falling back to cloud $ACTIVE_MODEL (0 penalty)."
++            rollback_failed_local_attempt "$BEFORE_HEAD" "$WAS_DIRTY_BEFORE"
++          elif ! git diff --cached --quiet -- "${LOCAL_PATHS[@]}"; then
+             LOCAL_COMMIT_MSG=$(derive_local_commit_message "$NEXT_STORY_TITLE" "$NEXT_STORY_TIER")
+-            if ! git commit -m "$LOCAL_COMMIT_MSG" >/dev/null 2>&1; then
++            # Commit only story paths, even if excluded paths were already staged.
++            if ! git diff --cached --name-only --no-renames -z -- "${LOCAL_PATHS[@]}" |
++              GIT_LITERAL_PATHSPECS=1 git commit --only -m "$LOCAL_COMMIT_MSG" \
++                --pathspec-from-file=- --pathspec-file-nul >/dev/null 2>&1; then
+               LOCAL_COMMIT_OK=false
+               echo "⚠️ Stage-0 local git commit failed (pre-commit/hook error); rolling back edits and falling back to cloud $ACTIVE_MODEL (0 penalty)."
+               rollback_failed_local_attempt "$BEFORE_HEAD" "$WAS_DIRTY_BEFORE"
+diff --git a/.tests/test_ralph_helpers.py b/.tests/test_ralph_helpers.py
+index 811df5b..1e648fd 100644
+--- a/.tests/test_ralph_helpers.py
++++ b/.tests/test_ralph_helpers.py
+@@ -3,6 +3,7 @@
+ 
+ import json
+ import os
++import shutil
+ import stat
+ import subprocess
+ import sys
+@@ -3208,6 +3209,15 @@ class TestRalphLocalFirstStageZero(unittest.TestCase):
+                 },
+             ]
+             repo, env = self._make_helper_repo(tmp_path, stories)
++            (repo / ".gitignore").write_text(".serena/\n", encoding="utf-8")
++            subprocess.run(["git", "add", ".gitignore"], cwd=repo, check=True)
++            subprocess.run(["git", "commit", "-qm", "Ignore Serena"], cwd=repo, check=True)
++            (repo / ".serena").mkdir()
++            (repo / ".serena/project.yml").write_text("project_name: test\n", encoding="utf-8")
++            (repo / "tasks").mkdir()
++            (repo / "tasks/prd-demo.md").write_text("# PRD\n", encoding="utf-8")
++            (repo / "tasks/prd-staged.md").write_text("# Staged PRD\n", encoding="utf-8")
++            subprocess.run(["git", "add", "tasks/prd-staged.md"], cwd=repo, check=True)
+             oc_log = tmp_path / "oc_calls.log"
+             agy_log = tmp_path / "agy_calls.log"
+ 
+@@ -3256,7 +3266,7 @@ with open({str(agy_log)!r}, "a", encoding="utf-8") as fh:
+     fh.write(model + "\\n")
+ pathlib.Path("cloud_ui.tsx").write_text("export const UI = 1;\\n", encoding="utf-8")
+ subprocess.run(["git", "add", "cloud_ui.tsx"], check=True)
+-subprocess.run(["git", "commit", "-q", "-m", "feat(ui): 결제 UI 통합 흐름 연결"], check=True)
++subprocess.run(["git", "commit", "-q", "-m", "feat(ui): 결제 UI 통합 흐름 연결", "--", "cloud_ui.tsx"], check=True)
+ prd_p = pathlib.Path("scripts/ralph/prd.json")
+ data = json.loads(prd_p.read_text(encoding="utf-8"))
+ for st in data["userStories"]:
+@@ -3335,15 +3345,20 @@ sys.exit(0)
+             self.assertTrue(subjects[2].startswith("fix:"), subjects)
+             self.assertTrue(subjects[1].startswith("feat:"), subjects)
+ 
+-            # Verify scripts/ralph/ files were never committed
+-            ls_ralph = subprocess.run(
+-                ["git", "ls-files", "scripts/ralph/prd.json", "scripts/ralph/progress.txt"],
+-                cwd=repo,
+-                capture_output=True,
+-                text=True,
+-                check=True,
++            for commit, feature in (("HEAD~2", "feature_1.py"), ("HEAD~1", "feature_2.py")):
++                committed = subprocess.check_output(
++                    ["git", "show", "--pretty=format:", "--name-only", commit],
++                    cwd=repo,
++                    text=True,
++                ).split()
++                self.assertEqual(committed, [feature, "local_count.txt"])
++            self.assertTrue((repo / ".serena/project.yml").is_file())
++            self.assertEqual(
++                subprocess.check_output(
++                    ["git", "diff", "--cached", "--name-only"], cwd=repo, text=True
++                ).splitlines(),
++                ["tasks/prd-staged.md"],
+             )
+-            self.assertEqual(ls_ralph.stdout.strip(), "")
+ 
+             # Verify run-manifest.json recorded local model for US-001 & US-002
+             manifest = json.loads(
+@@ -3694,29 +3709,50 @@ print("<promise>COMPLETE</promise>")
+             )
+ 
+     def test_local_first_precommit_hook_failure_falls_back_zero_penalty(self) -> None:
++        self._assert_local_commit_failure_falls_back("commit")
++
++    def test_local_first_git_add_failure_falls_back_zero_penalty(self) -> None:
++        self._assert_local_commit_failure_falls_back("add")
++
++    def _assert_local_commit_failure_falls_back(self, failing_command: str) -> None:
+         with tempfile.TemporaryDirectory() as tmp:
+             tmp_path = Path(tmp)
+             stories = [
+                 {
+                     "id": "US-001",
+-                    "title": "커밋 훅 실패 폴백 검증",
++                    "title": "로컬 커밋 준비 실패 폴백 검증",
+                     "priority": 1,
+                     "tier": "simple",
+                     "passes": False,
+                 }
+             ]
+             repo, env = self._make_helper_repo(tmp_path, stories)
+-            hook = repo / ".git/hooks/pre-commit"
+-            hook.write_text(
+-                "#!/usr/bin/env bash\n"
+-                "if git diff --cached --name-only | grep -qx 'local_hook_fail.py'; then\n"
+-                "  echo 'pre-commit lint error' >&2\n"
+-                "  exit 1\n"
+-                "fi\n"
+-                "exit 0\n",
+-                encoding="utf-8",
+-            )
+-            hook.chmod(0o755)
++            if failing_command == "add":
++                git_path = shutil.which("git")
++                fake_git = tmp_path / "bin" / "git"
++                fake_git.write_text(
++                    "#!/usr/bin/env python3\n"
++                    "import os, pathlib, subprocess, sys\n"
++                    f"git = {git_path!r}\n"
++                    "if sys.argv[1:2] == ['add'] and pathlib.Path('local_hook_fail.py').exists():\n"
++                    "    subprocess.run([git, *sys.argv[1:]], check=True)\n"
++                    "    sys.exit(1)\n"
++                    "os.execv(git, [git, *sys.argv[1:]])\n",
++                    encoding="utf-8",
++                )
++                fake_git.chmod(0o755)
++            else:
++                hook = repo / ".git/hooks/pre-commit"
++                hook.write_text(
++                    "#!/usr/bin/env bash\n"
++                    "if git diff --cached --name-only | grep -qx 'local_hook_fail.py'; then\n"
++                    "  echo 'pre-commit lint error' >&2\n"
++                    "  exit 1\n"
++                    "fi\n"
++                    "exit 0\n",
++                    encoding="utf-8",
++                )
++                hook.chmod(0o755)
+ 
+             agy_log = tmp_path / "agy_calls.log"
+             cloud_saw_issue = tmp_path / "cloud_issue"
+@@ -3771,6 +3807,8 @@ print("<promise>COMPLETE</promise>")
+                 check=False,
+             )
+             self.assertEqual(proc.returncode, 0, proc.stdout + "\n" + proc.stderr)
++            self.assertIn(f"Stage-0 local git {failing_command} failed", proc.stdout)
++            self.assertIn("(0 penalty)", proc.stdout)
+             self.assertFalse(
+                 cloud_saw_issue.exists(),
+                 f"Failed Stage-0 commit must roll back before cloud fallback: {cloud_saw_issue.read_text(encoding='utf-8') if cloud_saw_issue.exists() else ''}",

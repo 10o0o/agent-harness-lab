@@ -1,0 +1,216 @@
+diff --git a/.assets/shared/ralph/ralph.sh b/.assets/shared/ralph/ralph.sh
+index fad78a0..d834be5 100755
+--- a/.assets/shared/ralph/ralph.sh
++++ b/.assets/shared/ralph/ralph.sh
+@@ -253,6 +253,7 @@ fi
+ 
+ REL_RALPH="scripts/ralph"
+ RALPH_DIR="$PROJECT_ROOT/$REL_RALPH"
++RALPH_STORY_PATHS=(. ":(exclude)$REL_RALPH" ":(exclude)tasks/prd-*.md" ":(exclude).serena")
+ 
+ IS_LINKED_WORKTREE=false
+ if "$IN_GIT_REPO"; then
+@@ -1049,6 +1050,22 @@ print(", ".join(paths))
+ PY
+ }
+ 
++stage_local_story_changes() {
++  local paths_file rc=0
++  paths_file=$(mktemp) || return 1
++  # Apply exclusions during enumeration: git add can reject even an exclude
++  # pathspec that names an ignored directory. Keep filenames literal and NUL-delimited.
++  if git ls-files -z --modified --others --exclude-standard -- "${RALPH_STORY_PATHS[@]}" > "$paths_file"; then
++    if [[ -s "$paths_file" ]]; then
++      GIT_LITERAL_PATHSPECS=1 git add -A --pathspec-from-file="$paths_file" --pathspec-file-nul || rc=$?
++    fi
++  else
++    rc=$?
++  fi
++  rm -f "$paths_file"
++  return "$rc"
++}
++
+ rollback_failed_local_attempt() {
+   local before_head="$1" was_dirty_before="$2"
+   if [[ -n "${PRE_ITER_PRD:-}" && -f "$PRE_ITER_PRD" ]]; then
+@@ -1175,7 +1192,7 @@ dirty_outside_ralph() {
+     return 1
+   fi
+   local dirty
+-  dirty=$(git status --porcelain -- . ":(exclude)$REL_RALPH" ":(exclude)tasks/prd-*.md" ":(exclude).serena" 2>/dev/null || true)
++  dirty=$(git status --porcelain -- "${RALPH_STORY_PATHS[@]}" 2>/dev/null || true)
+   [[ -n "$dirty" ]]
+ }
+ 
+@@ -1183,8 +1200,8 @@ restore_outside_ralph() {
+   if ! "$IN_GIT_REPO"; then
+     return 0
+   fi
+-  git reset -q HEAD -- . ":(exclude)$REL_RALPH" ":(exclude)tasks/prd-*.md" ":(exclude).serena" 2>/dev/null || true
+-  git checkout -- . ":(exclude)$REL_RALPH" ":(exclude)tasks/prd-*.md" ":(exclude).serena" 2>/dev/null || true
++  git reset -q HEAD -- "${RALPH_STORY_PATHS[@]}" 2>/dev/null || true
++  git checkout -- "${RALPH_STORY_PATHS[@]}" 2>/dev/null || true
+   git clean -fd -e "/${REL_RALPH}/" -e "/${REL_RALPH}" -e "/tasks/prd-*.md" -e "/.serena/" -e "/.serena" 2>/dev/null || true
+ }
+ 
+@@ -1876,10 +1893,14 @@ while [[ "$i" -le "$MAX_ITERATIONS" ]]; do
+       if [[ -n "$LOCAL_CHANGED_FILES" ]]; then
+         LOCAL_COMMIT_OK=true
+         if "$IN_GIT_REPO" && dirty_outside_ralph; then
+-          git add -A -- . ":(exclude)$REL_RALPH" ":(exclude)tasks/prd-*.md" ":(exclude).serena"
+-          if ! git diff --cached --quiet; then
++          if ! stage_local_story_changes; then
++            LOCAL_COMMIT_OK=false
++            echo "⚠️ Stage-0 local git add failed; rolling back edits and falling back to cloud $ACTIVE_MODEL (0 penalty)."
++            rollback_failed_local_attempt "$BEFORE_HEAD" "$WAS_DIRTY_BEFORE"
++          elif ! git diff --cached --quiet -- "${RALPH_STORY_PATHS[@]}"; then
+             LOCAL_COMMIT_MSG=$(derive_local_commit_message "$NEXT_STORY_TITLE" "$NEXT_STORY_TIER")
+-            if ! git commit -m "$LOCAL_COMMIT_MSG" >/dev/null 2>&1; then
++            # Leave any already staged Ralph metadata out of the story commit.
++            if ! git commit -m "$LOCAL_COMMIT_MSG" -- "${RALPH_STORY_PATHS[@]}" >/dev/null 2>&1; then
+               LOCAL_COMMIT_OK=false
+               echo "⚠️ Stage-0 local git commit failed (pre-commit/hook error); rolling back edits and falling back to cloud $ACTIVE_MODEL (0 penalty)."
+               rollback_failed_local_attempt "$BEFORE_HEAD" "$WAS_DIRTY_BEFORE"
+diff --git a/.tests/test_ralph_helpers.py b/.tests/test_ralph_helpers.py
+index 811df5b..ac439b2 100644
+--- a/.tests/test_ralph_helpers.py
++++ b/.tests/test_ralph_helpers.py
+@@ -3,6 +3,7 @@
+ 
+ import json
+ import os
++import shutil
+ import stat
+ import subprocess
+ import sys
+@@ -3169,6 +3170,60 @@ class TestRalphLocalFirstStageZero(unittest.TestCase):
+         )
+         return repo, env
+ 
++    def test_local_first_commits_only_story_files_with_serena_ignored(self) -> None:
++        with tempfile.TemporaryDirectory() as tmp:
++            tmp_path = Path(tmp)
++            repo, env = self._make_helper_repo(
++                tmp_path,
++                [{"id": "US-001", "title": "Local story", "tier": "simple",
++                  "priority": 1, "passes": False}],
++            )
++
++            def git(*args: str) -> str:
++                return subprocess.check_output(["git", *args], cwd=repo, text=True)
++
++            (repo / ".gitignore").write_text(".serena/\n", encoding="utf-8")
++            (repo / ".serena").mkdir()
++            (repo / ".serena/project.yml").write_text("project: fixture\n", encoding="utf-8")
++            (repo / "old.py").touch()
++            git("add", ".gitignore", "old.py")
++            git("commit", "-qm", "Fixture")
++            git("check-ignore", "-q", ".serena/project.yml")
++
++            bin_dir = tmp_path / "bin"
++            (bin_dir / "oc-worker").write_text(
++                """#!/usr/bin/env bash
++set -euo pipefail
++rm old.py
++echo 'VALUE = 1' > ':feature file.py'
++echo local > scripts/ralph/local-note
++mkdir -p tasks
++echo local > tasks/prd-note.md
++git add scripts/ralph/local-note tasks/prd-note.md
++echo '{"status":"ok"}'
++""",
++                encoding="utf-8",
++            )
++            (bin_dir / "oc-worker").chmod(0o755)
++            (bin_dir / "agy").write_text("#!/usr/bin/env bash\nexit 99\n", encoding="utf-8")
++            (bin_dir / "agy").chmod(0o755)
++
++            proc = subprocess.run(
++                ["bash", str(RALPH_SH), "1", "--check-cmd", "auto", "--yes"],
++                cwd=repo, env=env, capture_output=True, text=True, check=False,
++            )
++            self.assertEqual(proc.returncode, 0, proc.stdout + "\n" + proc.stderr)
++            self.assertIn("Stage-0 local worker completed US-001", proc.stdout)
++            self.assertEqual(
++                git("diff", "--name-only", "HEAD^", "HEAD").splitlines(),
++                [":feature file.py", "old.py"],
++            )
++            self.assertEqual(
++                git("diff", "--cached", "--name-only").splitlines(),
++                ["scripts/ralph/local-note", "tasks/prd-note.md"],
++            )
++            self.assertEqual(git("ls-files", ".serena"), "")
++
+     def test_local_first_success_commits_deterministically_and_updates_prd_without_agy(
+         self,
+     ) -> None:
+@@ -3694,6 +3749,12 @@ print("<promise>COMPLETE</promise>")
+             )
+ 
+     def test_local_first_precommit_hook_failure_falls_back_zero_penalty(self) -> None:
++        self._assert_local_commit_failure_falls_back(stage_failure=False)
++
++    def test_local_first_staging_failure_falls_back_zero_penalty(self) -> None:
++        self._assert_local_commit_failure_falls_back(stage_failure=True)
++
++    def _assert_local_commit_failure_falls_back(self, *, stage_failure: bool) -> None:
+         with tempfile.TemporaryDirectory() as tmp:
+             tmp_path = Path(tmp)
+             stories = [
+@@ -3706,17 +3767,36 @@ print("<promise>COMPLETE</promise>")
+                 }
+             ]
+             repo, env = self._make_helper_repo(tmp_path, stories)
+-            hook = repo / ".git/hooks/pre-commit"
+-            hook.write_text(
+-                "#!/usr/bin/env bash\n"
+-                "if git diff --cached --name-only | grep -qx 'local_hook_fail.py'; then\n"
+-                "  echo 'pre-commit lint error' >&2\n"
+-                "  exit 1\n"
+-                "fi\n"
+-                "exit 0\n",
+-                encoding="utf-8",
+-            )
+-            hook.chmod(0o755)
++            if stage_failure:
++                git_wrapper = tmp_path / "bin" / "git"
++                git_wrapper.write_text(
++                    """#!/usr/bin/env bash
++set -euo pipefail
++if [[ "$1" == add && -f local_hook_fail.py ]]; then
++  # Simulate a failure after modifying the index.
++  "$REAL_GIT" "$@"
++  exit 1
++fi
++exec "$REAL_GIT" "$@"
++""",
++                    encoding="utf-8",
++                )
++                git_wrapper.chmod(0o755)
++                env["REAL_GIT"] = shutil.which("git") or "git"
++                failed_step = "add"
++            else:
++                hook = repo / ".git/hooks/pre-commit"
++                hook.write_text(
++                    "#!/usr/bin/env bash\n"
++                    "if git diff --cached --name-only | grep -qx 'local_hook_fail.py'; then\n"
++                    "  echo 'pre-commit lint error' >&2\n"
++                    "  exit 1\n"
++                    "fi\n"
++                    "exit 0\n",
++                    encoding="utf-8",
++                )
++                hook.chmod(0o755)
++                failed_step = "commit"
+ 
+             agy_log = tmp_path / "agy_calls.log"
+             cloud_saw_issue = tmp_path / "cloud_issue"
+@@ -3771,6 +3851,8 @@ print("<promise>COMPLETE</promise>")
+                 check=False,
+             )
+             self.assertEqual(proc.returncode, 0, proc.stdout + "\n" + proc.stderr)
++            self.assertIn(f"Stage-0 local git {failed_step} failed", proc.stdout)
++            self.assertIn("(0 penalty)", proc.stdout)
+             self.assertFalse(
+                 cloud_saw_issue.exists(),
+                 f"Failed Stage-0 commit must roll back before cloud fallback: {cloud_saw_issue.read_text(encoding='utf-8') if cloud_saw_issue.exists() else ''}",
