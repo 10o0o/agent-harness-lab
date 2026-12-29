@@ -2,7 +2,7 @@
 
 - **작성일:** 2026-12-29
 - **선행 결산:** [10-opencode-ultrathin-vs-pi-lean-2026.md](10-opencode-ultrathin-vs-pi-lean-2026.md)
-- **신규 실측 원장:** [summary.md](../../bench/results/exp7-frontier-pi-lean-and-handoff-20261229/summary.md) (`6` 신규 트라이얼, 누적 **`992`회**)
+- **신규 실측 원장:** [exp7 summary.md](../../bench/results/exp7-frontier-pi-lean-and-handoff-20261229/summary.md) (`6`회) + [exp8 summary.md](../../bench/results/exp8-v13-efficiency-and-codex-patch-20261229/summary.md) (`18`회) — 총 `24` 신규 트라이얼, 누적 **`1,010`회**
 - **실행 러너:** [run_exp7_frontier_pi_lean.py](../../bench/run_exp7_frontier_pi_lean.py) (`openai-codex/gpt-6.2-sol#medium`, `bench/price_sheet.json` 동일 단가)
 
 ---
@@ -47,3 +47,16 @@
 2. **실전 `Pi` 워크플로우 운용 공식 확정:**
    - **난제 실패 승격 시:** 실패한 `Flash` 세션을 `/handoff`로 이어가지 말고, **실패한 변경을 `git checkout`으로 원복한 뒤 "원래 요구사항 + 실패한 테스트 명령/에러 핵심 10줄"만 들고 백지 새 세션 `Clean GPT-6.2 Solo`로 직행**한다.
    - **공식 `/handoff`의 올바른 용도:** 실패 복구가 아니라 **이전 단계가 성공적으로 통과한 뒤 다음 마일스톤(예: 백엔드 완료 → 프론트엔드 연동)으로 맥락을 압축 이관**할 때만 사용한다.
+
+---
+
+## 5. 후속 분해 실험 (`exp8`, `pi-lean v1.3`, `18`트라이얼 — 누적 `1,010`회)
+
+`exp7`의 `live-authlib-802` 포렌식(좁은 테스트 조기 종료로 `p2p 9/18` 깨짐 + Codex 단건 `edit` 비효율)을 바탕으로 4대 효율화·모델 친화도 레버를 직교 검증했다([run_exp8_efficiency_ablation.py](../../bench/run_exp8_efficiency_ablation.py)).
+
+| 레버 (비교군) | 검증 대상 | 실측 정량 결과 | 최종 판정 |
+| :--- | :--- | :--- | :---: |
+| **레버 B (`8C`: Codex `apply_patch` 4툴 자동 스왑)** | `openai-codex` 선택 시 `edit`+`write` → 다중 파일 원자적 `apply_patch` 스왑 (`4`과제) | `exp7` 대비 피크 컨텍스트 **`43,398 → 33,512` tok (`-22.8%`)**, `live-authlib-802` 비용 **`$0.2410 → $0.1793` (`-25.6%`)** · `edit 10 → apply_patch 4` · **`p2p 9/18 → 18/18` (`100%` 복구)**, `tb-cython` **`$0.1782 → $0.1424` (`-20.1%`)** (`OpenCode` `$0.9026` 대비 4과제 총합 **`$0.7562` `-16.2%`**) | **`ADOPT`** |
+| **레버 C (`8B`: 무스키마 중복 `Read` 가드)** | 미수정 파일 동일 구간 2회차 1줄 축약 / 3회차 재요청 허용 (`gh-plugin`, `gh-ralph`, `live-a2a-443`, `live-authlib-802`) | **대응 `4/4` 전원 승**, 총비용 **`$0.0697 → $0.0602` (`-13.6%`, 95% CI `[+5.06%, +21.73%]`)**, 중앙 시간 **`260.6s → 99.3s` (`-61.9%`)**, 회귀 `0`건 (`gh-ralph` 캐시 **`96.3%`**) | **`ADOPT` (기본 ON)** |
+| **레버 A (`8A`: `Pass-Quiet` + `42\t` + 최종 회귀 문구)** | `Flash` 8과제에서 `exit=0` 20줄 압축·탭 `Read`·전체 모듈 테스트 문구 동시 적용 | `Pass-Quiet`·탭 `Read`는 무해하나, `Codex`에 특효였던 **"전체 모듈 테스트 실행"** 문구가 `Flash`에서는 컨테이너 전체 `pytest` 반복(`live-a2a-443` `ver=12`, `live-authlib-802` `732s`)을 유발해 `CoP $0.0148 → $0.0172` 지연 | **`SPLIT ADOPT`**<br>*(전체 회귀 문구는 `Codex` 전용 분기)* |
+| **레버 D (`8D`: `GPT-6.2` `medium` vs `high`)** | `8C` 실패 2과제(`live-authlib-802`, `live-a2a-443`)에 `thinking: high` 표적 투입 | 두 과제 모두 **`f2p`/`p2p` 단 1건도 변화 없음** (`3/4 · 18/18`, `0/25 · 75/75`), 비용만 **`+26.0%`**(`$0.4408 → $0.5553`)·시간 **`+36.1%`** 증가 | **`DROP HIGH`**<br>*(`medium` 유지)* |

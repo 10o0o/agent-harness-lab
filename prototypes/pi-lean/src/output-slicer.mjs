@@ -61,7 +61,8 @@ function trimLinesToByteBudget(lines, maxBytes, fromEnd = false) {
  *   maxLines?: number,
  *   maxBytes?: number,
  *   headRatio?: number,
- *   logDir?: string
+ *   logDir?: string,
+ *   passQuietTailLines?: number | null
  * }} [options]
  */
 export function sliceCommandOutput(rawOutput, options = {}) {
@@ -69,11 +70,29 @@ export function sliceCommandOutput(rawOutput, options = {}) {
   const maxBytes = options.maxBytes ?? 16384;
   const headRatio = options.headRatio ?? 0.3334;
   const logDir = options.logDir ?? path.join(os.tmpdir(), "pi-lean-logs");
+  const passQuietTailLines = options.passQuietTailLines ?? null;
 
   const cleaned = normalizeTerminalNoise(rawOutput);
   const totalBytes = Buffer.byteLength(cleaned, "utf8");
   const lines = cleaned.split("\n");
   const totalLines = lines.length;
+
+  // Pass-Quiet: when a test/lint command succeeds (exit=0) with verbose output, keep only the final summary lines.
+  if (passQuietTailLines && passQuietTailLines > 0 && totalLines > passQuietTailLines + 4) {
+    fs.mkdirSync(logDir, { recursive: true });
+    const id = `${Date.now()}-${crypto.randomBytes(4).toString("hex")}`;
+    const logPath = path.join(logDir, `bash-${id}.log`);
+    fs.writeFileSync(logPath, cleaned, "utf8");
+    const tailLines = trimLinesToByteBudget(lines.slice(-passQuietTailLines), Math.min(maxBytes, 4096), true);
+    const banner = `[... pi-lean pass-quiet: exit=0 test output compressed (kept last ${tailLines.length} of ${totalLines} lines; full log at ${logPath}) ...]`;
+    return {
+      text: `${banner}\n${tailLines.join("\n")}`,
+      truncated: true,
+      totalLines,
+      totalBytes,
+      logPath,
+    };
+  }
 
   if (totalLines <= maxLines && totalBytes <= maxBytes) {
     return {

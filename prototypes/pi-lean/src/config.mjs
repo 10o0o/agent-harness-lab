@@ -13,6 +13,9 @@ const ALLOWED_KEYS = new Set([
   "editContextLines",
   "enableHashlineRead",
   "enableFatalSyntaxCheck",
+  "enableCodexApplyPatch",
+  "enablePassQuietTestSlice",
+  "enableDuplicateReadGuard",
   "stripAutoSkillsFromPrompt",
   "injectColdRepoMap",
   "repoMapMaxEntries",
@@ -29,6 +32,9 @@ export const DEFAULT_CONFIG = Object.freeze({
   editContextLines: 3,
   enableHashlineRead: false,
   enableFatalSyntaxCheck: true,
+  enableCodexApplyPatch: true,
+  enablePassQuietTestSlice: true,
+  enableDuplicateReadGuard: true,
   stripAutoSkillsFromPrompt: true,
   injectColdRepoMap: true,
   repoMapMaxEntries: 40,
@@ -72,6 +78,9 @@ export function validateConfig(raw) {
   assertPositiveInt("editContextLines", merged.editContextLines, 0, 30);
   assertBoolean("enableHashlineRead", merged.enableHashlineRead);
   assertBoolean("enableFatalSyntaxCheck", merged.enableFatalSyntaxCheck);
+  assertBoolean("enableCodexApplyPatch", merged.enableCodexApplyPatch);
+  assertBoolean("enablePassQuietTestSlice", merged.enablePassQuietTestSlice);
+  assertBoolean("enableDuplicateReadGuard", merged.enableDuplicateReadGuard);
   assertBoolean("stripAutoSkillsFromPrompt", merged.stripAutoSkillsFromPrompt);
   assertBoolean("injectColdRepoMap", merged.injectColdRepoMap);
   assertPositiveInt("repoMapMaxEntries", merged.repoMapMaxEntries, 5, 300);

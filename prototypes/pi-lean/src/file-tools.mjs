@@ -105,7 +105,7 @@ function formatNumberedSnippet(lines, startIdx, endIdx, withHash = false) {
     if (withHash) {
       out.push(`${lineNo}:${computeLineHash(lines[i])}|${lines[i]}`);
     } else {
-      out.push(`${String(lineNo).padStart(4, " ")} | ${lines[i]}`);
+      out.push(`${lineNo}\t${lines[i]}`);
     }
   }
   return out.join("\n");

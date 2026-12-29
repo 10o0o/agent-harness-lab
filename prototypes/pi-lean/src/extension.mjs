@@ -1,4 +1,6 @@
+import fs from "node:fs";
 import path from "node:path";
+import { executeApplyPatch } from "./apply-patch.mjs";
 import { runLeanBash } from "./bash-runner.mjs";
 import { CacheMeter } from "./cache-meter.mjs";
 import { DEFAULT_CONFIG_PATH, loadConfig } from "./config.mjs";
@@ -10,14 +12,40 @@ const DOC_ONLY_EXTS = new Set([".md", ".txt", ".rst", ".adoc"]);
 const AUTO_SKILLS_BLOCK_RE =
   /(?:\n\nThe following skills provide specialized instructions for specific tasks\.[\s\S]*?)?\n*<available_skills>[\s\S]*?<\/available_skills>/g;
 
-const LEAN_GUIDELINES = [
-  "<pi_lean_rules>",
-  "- Work directly in a single session to preserve prompt cache: prefer fast in-process `grep`, `read`, and `edit`/`write` over spawning `bash` `cat`/`sed`/`python` for file inspection or edits.",
-  "- `edit` and `write` already return surrounding updated lines (plus `[fatal-syntax]` errors if any) — do not waste a turn re-reading a file solely to confirm your edit saved.",
-  "- Long `bash` outputs are sliced to 1/3 head + 2/3 tail with the full log path attached; run targeted test files/cases first rather than full test suites repeatedly.",
-  "- Before finishing any code change, run the relevant test/build command via `bash` and confirm exit code 0.",
-  "</pi_lean_rules>",
-].join("\n");
+/**
+ * Returns true for OpenAI Codex / GPT-6.x models RL-trained on multi-file `apply_patch`.
+ * @param {{ provider?: string, id?: string } | undefined | null} model
+ */
+export function isCodexPatchModel(model) {
+  if (!model || typeof model !== "object") return false;
+  const provider = String(model.provider || "").toLowerCase();
+  const id = String(model.id || "").toLowerCase();
+  if (provider === "openai-codex") return true;
+  if (provider === "openai" && (id.includes("gpt-6") || id.includes("codex"))) return true;
+  return false;
+}
+
+function buildLeanGuidelines(useApplyPatch) {
+  const editLine = useApplyPatch
+    ? "- Work directly in a single session to preserve prompt cache: prefer fast in-process `grep`, `read`, and multi-file `apply_patch` over spawning `bash` `cat`/`sed`/`python` for file inspection or edits."
+    : "- Work directly in a single session to preserve prompt cache: prefer fast in-process `grep`, `read`, and `edit`/`write` over spawning `bash` `cat`/`sed`/`python` for file inspection or edits.";
+  const postEditLine = useApplyPatch
+    ? "- `apply_patch` atomically updates/creates/deletes multiple files in one call and immediately reports `[fatal-syntax]` errors if any — batch related file changes in one patch and avoid redundant re-reads."
+    : "- `edit` and `write` already return surrounding updated lines (plus `[fatal-syntax]` errors if any) — do not waste a turn re-reading a file solely to confirm your edit saved.";
+
+  const verifyLine = useApplyPatch
+    ? "- During iteration run narrow targeted tests for speed, then BEFORE finishing run the full affected test file(s)/module suite (not just a single `-k` filter) via `bash` and confirm exit code 0 with zero sibling regressions."
+    : "- Run targeted test files/cases first rather than full test suites repeatedly; before finishing any code change, run the relevant test/build command via `bash` and confirm exit code 0.";
+
+  return [
+    "<pi_lean_rules>",
+    editLine,
+    postEditLine,
+    "- Long failing `bash` outputs are sliced to 1/3 head + 2/3 tail (and passing `exit=0` test logs to the final summary lines) with the full log path attached.",
+    verifyLine,
+    "</pi_lean_rules>",
+  ].join("\n");
+}
 
 /**
  * Removes Pi's automatic `<available_skills>` system-prompt block (+2,508 tok tax in Exp 1)
@@ -43,22 +71,68 @@ function extractExecutionContext(arg3, arg4, arg5) {
 }
 
 /**
- * Registers the `pi-lean` v1 ultra-lightweight harness extension onto a Pi `ExtensionAPI` instance.
+ * Registers the `pi-lean` v1.3 ultra-lightweight harness extension onto a Pi `ExtensionAPI` instance.
  *
- * @param {any} pi - Pi ExtensionAPI (`registerTool`, `registerCommand`, `on`)
+ * @param {any} pi - Pi ExtensionAPI (`registerTool`, `registerCommand`, `on`, `setActiveTools`)
  * @param {{ configPath?: string, overrides?: Record<string, unknown> }} [initOptions]
  */
 export function registerPiLeanExtension(pi, initOptions = {}) {
   if (pi && pi.__piLeanRegistered) {
     return pi.__piLeanRegistered;
   }
-  const cfg = loadConfig(initOptions.configPath ?? process.env.PI_LEAN_CONFIG ?? DEFAULT_CONFIG_PATH, initOptions.overrides ?? {});
+  const envOverrides = {};
+  if (process.env.PI_LEAN_DEDUP_READ === "1" || process.env.PI_LEAN_DEDUP_READ === "true") {
+    envOverrides.enableDuplicateReadGuard = true;
+  } else if (process.env.PI_LEAN_DEDUP_READ === "0" || process.env.PI_LEAN_DEDUP_READ === "false") {
+    envOverrides.enableDuplicateReadGuard = false;
+  }
+  if (process.env.PI_LEAN_CODEX_APPLY_PATCH === "0" || process.env.PI_LEAN_CODEX_APPLY_PATCH === "false") {
+    envOverrides.enableCodexApplyPatch = false;
+  }
+  const cfg = loadConfig(
+    initOptions.configPath ?? process.env.PI_LEAN_CONFIG ?? DEFAULT_CONFIG_PATH,
+    { ...envOverrides, ...(initOptions.overrides ?? {}) }
+  );
   const cacheMeter = new CacheMeter();
 
   const verifyState = {
     unverifiedEdits: 0,
     lastBashExitCode: /** @type {number | null} */ (null),
     hadCodeEditInSession: false,
+  };
+
+  /** @type {Map<string, { fullPath: string, mtimeMs: number, size: number, seenCount: number }>} */
+  const readDedupCache = new Map();
+
+  const invalidateReadCacheForPath = (rawPath, cwd) => {
+    if (!rawPath || readDedupCache.size === 0) return;
+    const resolved = path.isAbsolute(rawPath) ? path.normalize(rawPath) : path.resolve(cwd, rawPath);
+    for (const [key, entry] of readDedupCache.entries()) {
+      if (entry.fullPath === resolved) {
+        readDedupCache.delete(key);
+      }
+    }
+  };
+
+  const syncActiveToolsForModel = (model) => {
+    if (!cfg.enableCodexApplyPatch || !model) return false;
+    const usePatch = isCodexPatchModel(model);
+    if (typeof pi.getActiveTools !== "function" || typeof pi.setActiveTools !== "function") {
+      return usePatch;
+    }
+    const current = pi.getActiveTools();
+    if (!Array.isArray(current)) return usePatch;
+    if (usePatch) {
+      const next = current.filter((name) => name !== "edit" && name !== "write");
+      if (!next.includes("apply_patch")) next.push("apply_patch");
+      pi.setActiveTools(next);
+    } else {
+      const next = current.filter((name) => name !== "apply_patch");
+      if (!next.includes("edit")) next.push("edit");
+      if (!next.includes("write")) next.push("write");
+      pi.setActiveTools(next);
+    }
+    return usePatch;
   };
 
   const refreshFooter = (ctx) => {
@@ -83,6 +157,8 @@ export function registerPiLeanExtension(pi, initOptions = {}) {
     verifyState.unverifiedEdits = 0;
     verifyState.lastBashExitCode = null;
     verifyState.hadCodeEditInSession = false;
+    readDedupCache.clear();
+    syncActiveToolsForModel(ctx?.model);
     const branch = typeof ctx?.sessionManager?.getBranch === "function"
       ? ctx.sessionManager.getBranch()
       : [];
@@ -92,6 +168,12 @@ export function registerPiLeanExtension(pi, initOptions = {}) {
 
   pi.on("session_start", async (_event, ctx) => syncFromSessionBranch(ctx));
   pi.on("session_tree", async (_event, ctx) => syncFromSessionBranch(ctx));
+  pi.on("session_compact", async () => {
+    readDedupCache.clear();
+  });
+  pi.on("model_select", async (event) => {
+    syncActiveToolsForModel(event?.model);
+  });
   pi.on("message_end", async (event, ctx) => {
     if (event?.message?.role === "assistant" && event?.message?.usage) {
       cacheMeter.recordUsage(event.message.usage);
@@ -102,12 +184,14 @@ export function registerPiLeanExtension(pi, initOptions = {}) {
   // Preserve 93%+ KV-Cache hit rate: strip +2.5k auto-skill tax & freeze cold repo map per cwd.
   pi.on("before_agent_start", async (event, ctx) => {
     const cwd = ctx?.cwd ?? process.cwd();
+    const useApplyPatch = syncActiveToolsForModel(ctx?.model);
     const rawBase = typeof event?.systemPrompt === "string" ? event.systemPrompt : "";
     const basePrompt = cfg.stripAutoSkillsFromPrompt ? stripAutoInjectedSkills(rawBase) : rawBase;
     const repoMap = cfg.injectColdRepoMap
       ? getCachedColdRepoMap(cwd, { maxEntries: cfg.repoMapMaxEntries })
       : "";
-    const appendix = repoMap ? `${LEAN_GUIDELINES}\n\n${repoMap}` : LEAN_GUIDELINES;
+    const guidelines = buildLeanGuidelines(useApplyPatch);
+    const appendix = repoMap ? `${guidelines}\n\n${repoMap}` : guidelines;
     return {
       systemPrompt: basePrompt.includes("<pi_lean_rules>") ? basePrompt : `${basePrompt}\n\n${appendix}`.trim(),
     };
@@ -116,9 +200,9 @@ export function registerPiLeanExtension(pi, initOptions = {}) {
   pi.registerTool({
     name: "bash",
     label: "Lean Bash",
-    promptSnippet: "Execute shell commands (300s foreground timeout; '&' daemons survive; 1/3+2/3 output slice)",
+    promptSnippet: "Execute shell commands (300s foreground timeout; '&' daemons survive; pass-quiet test slice / 1/3+2/3 error slice)",
     description:
-      "Execute a bash command with 300s foreground-only timeout (background '&' daemons survive) and 1/3 head + 2/3 tail output slicing.",
+      "Execute a bash command with 300s foreground-only timeout (background '&' daemons survive), pass-quiet exit=0 test compression, and 1/3 head + 2/3 tail error slicing.",
     parameters: {
       type: "object",
       properties: {
@@ -140,6 +224,7 @@ export function registerPiLeanExtension(pi, initOptions = {}) {
         maxLines: cfg.outputMaxLines,
         maxBytes: cfg.outputMaxBytes,
         headRatio: cfg.headRatio,
+        enablePassQuietTestSlice: cfg.enablePassQuietTestSlice,
       });
 
       if (!res.blocked) {
@@ -182,6 +267,42 @@ export function registerPiLeanExtension(pi, initOptions = {}) {
     },
     async execute(_toolCallId, params, arg3, arg4, arg5) {
       const { cwd } = extractExecutionContext(arg3, arg4, arg5);
+      if (cfg.enableDuplicateReadGuard) {
+        const rawPath = String(resolveParamAlias(params, ["path", "file_path", "filepath", "filePath"], "path"));
+        const fullPath = path.isAbsolute(rawPath) ? path.normalize(rawPath) : path.resolve(cwd, rawPath);
+        if (fs.existsSync(fullPath)) {
+          const stat = fs.statSync(fullPath);
+          if (stat.isFile()) {
+            const offsetKey = Number(resolveParamAlias(params, ["offset", "start_line", "startLine"], "offset", false) ?? 1);
+            const limitKey = Number(resolveParamAlias(params, ["limit", "max_lines", "maxLines"], "limit", false) ?? 300);
+            const hashKey = Boolean(params?.hashline ?? cfg.enableHashlineRead);
+            const cacheKey = `${fullPath}::${offsetKey}::${limitKey}::${hashKey ? 1 : 0}`;
+            const prev = readDedupCache.get(cacheKey);
+            if (prev && prev.mtimeMs === stat.mtimeMs && prev.size === stat.size) {
+              if (prev.seenCount === 1) {
+                prev.seenCount = 2;
+                return {
+                  content: [
+                    {
+                      type: "text",
+                      text: `[${rawPath} (offset=${offsetKey}, limit=${limitKey}) unchanged since earlier read in this session (${stat.size} bytes already in context). Call read with the exact same range one more time if you truly need the full text again.]`,
+                    },
+                  ],
+                };
+              }
+              // 3rd call (model insists): serve full content and reset counter to 1.
+              prev.seenCount = 1;
+            } else {
+              readDedupCache.set(cacheKey, {
+                fullPath,
+                mtimeMs: stat.mtimeMs,
+                size: stat.size,
+                seenCount: 1,
+              });
+            }
+          }
+        }
+      }
       return executeLeanReadContent(params, { cwd, enableHashlineRead: cfg.enableHashlineRead });
     },
   });
@@ -207,6 +328,7 @@ export function registerPiLeanExtension(pi, initOptions = {}) {
         cwd,
         enableFatalSyntaxCheck: cfg.enableFatalSyntaxCheck,
       });
+      invalidateReadCacheForPath(rawPath, cwd);
       if (isVerifiableCodePath(rawPath)) {
         verifyState.hadCodeEditInSession = true;
         verifyState.unverifiedEdits += 1;
@@ -256,7 +378,47 @@ export function registerPiLeanExtension(pi, initOptions = {}) {
         enableHashlineRead: cfg.enableHashlineRead,
         enableFatalSyntaxCheck: cfg.enableFatalSyntaxCheck,
       });
+      invalidateReadCacheForPath(rawPath, cwd);
       if (isVerifiableCodePath(rawPath)) {
+        verifyState.hadCodeEditInSession = true;
+        verifyState.unverifiedEdits += 1;
+        refreshFooter(ctx);
+      }
+      return { content: [{ type: "text", text }] };
+    },
+  });
+
+  pi.registerTool({
+    name: "apply_patch",
+    label: "Codex Apply Patch",
+    defaultActive: false,
+    promptSnippet: "Atomically create, update, move, or delete one or more files using *** Begin Patch format",
+    description:
+      "Apply a multi-file patch in Codex format (`*** Begin Patch`, `*** Add File:`, `*** Update File:` with `@@` hunks, `*** Move to:`, `*** Delete File:`, `*** End Patch`). Atomically validates before writing and reports `[fatal-syntax]` errors if any.",
+    parameters: {
+      type: "object",
+      properties: {
+        patch: {
+          type: "string",
+          description: "Full patch text starting with '*** Begin Patch' and ending with '*** End Patch'",
+        },
+      },
+      required: ["patch"],
+      additionalProperties: false,
+    },
+    async execute(_toolCallId, params, arg3, arg4, arg5) {
+      const { cwd, ctx } = extractExecutionContext(arg3, arg4, arg5);
+      const patchText = String(resolveParamAlias(params, ["patch", "input", "patchText"], "patch"));
+      const { text, touchedPaths } = executeApplyPatch(patchText, {
+        cwd,
+        enableFatalSyntaxCheck: cfg.enableFatalSyntaxCheck,
+      });
+      let editedCode = false;
+      for (const p of touchedPaths) {
+        invalidateReadCacheForPath(p, cwd);
+        if (isVerifiableCodePath(p)) editedCode = true;
+      }
+      if (editedCode) {
         verifyState.hadCodeEditInSession = true;
         verifyState.unverifiedEdits += 1;
         refreshFooter(ctx);
@@ -302,7 +464,7 @@ export function registerPiLeanExtension(pi, initOptions = {}) {
           : verifyState.unverifiedEdits > 0
             ? `pending (${verifyState.unverifiedEdits} unverified)`
             : `last bash exit=${verifyState.lastBashExitCode ?? 0}`;
-        const summary = `pi-lean: ${cacheMeter.formatDetailedSummary()} | verify=${vStatus} | fatalLint=${cfg.enableFatalSyntaxCheck}, stripAutoSkills=${cfg.stripAutoSkillsFromPrompt}, repoMap=${cfg.injectColdRepoMap}`;
+        const summary = `pi-lean: ${cacheMeter.formatDetailedSummary()} | verify=${vStatus} | codexPatch=${cfg.enableCodexApplyPatch}, passQuiet=${cfg.enablePassQuietTestSlice}, dedupRead=${cfg.enableDuplicateReadGuard}`;
         if (ctx?.ui?.notify) {
           ctx.ui.notify(summary, "info");
         }
@@ -310,7 +472,7 @@ export function registerPiLeanExtension(pi, initOptions = {}) {
     });
   }
 
-  const handle = { config: cfg, cacheMeter, verifyState };
+  const handle = { config: cfg, cacheMeter, verifyState, readDedupCache };
   if (pi && typeof pi === "object") {
     pi.__piLeanRegistered = handle;
   }

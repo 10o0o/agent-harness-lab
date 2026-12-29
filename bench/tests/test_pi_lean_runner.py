@@ -133,8 +133,10 @@ class PiLeanLedgerTests(unittest.TestCase):
                 vanilla=False,
             )
             self.assertIn("-e", cmd_l)
-            self.assertIn("--tools", cmd_l)
+            self.assertNotIn("--tools", cmd_l)
             self.assertTrue((home_lean / ".pi/agent/pi-lean/index.ts").is_file())
+            settings_l = json.loads((home_lean / ".pi/agent/settings.json").read_text(encoding="utf-8"))
+            self.assertEqual(settings_l["defaultTools"], ["read", "bash", "edit", "write", "grep"])
 
     def test_openai_codex_gpt62_pricing_and_handoff_digest(self) -> None:
         price_sheet = load_price_sheet()

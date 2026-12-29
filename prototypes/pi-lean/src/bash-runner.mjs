@@ -136,9 +136,20 @@ export async function terminateForegroundOnly(bashPid) {
   }
 }
 
+const TEST_VERIFY_CMD_RE =
+  /\b(?:pytest|py\.test|unittest|cargo\s+(?:test|check|clippy)|go\s+(?:test|vet|build)|npm\s+test|pnpm\s+test|yarn\s+test|vitest|jest|node\s+--test|ruff\s+check|mypy|tsc\b|live-test-exec|tbench-exec)\b/;
+
+/**
+ * Returns true when `command` is a test/lint/typecheck runner eligible for Pass-Quiet exit=0 compression.
+ * @param {string} command
+ */
+export function isTestOrVerifyCommand(command) {
+  return typeof command === "string" && TEST_VERIFY_CMD_RE.test(command);
+}
+
 /**
  * Executes a shell command with Oppi foreground-only timeout, non-blocking daemon pipe drain,
- * and deterministic 1/3 head + 2/3 tail output slicing.
+ * Pass-Quiet exit=0 test log compression, and deterministic 1/3 head + 2/3 tail output slicing.
  *
  * @param {string} command
  * @param {{
@@ -148,7 +159,8 @@ export async function terminateForegroundOnly(bashPid) {
  *   maxLines?: number,
  *   maxBytes?: number,
  *   headRatio?: number,
- *   logDir?: string
+ *   logDir?: string,
+ *   enablePassQuietTestSlice?: boolean
  * }} [options]
  */
 export async function runLeanBash(command, options = {}) {
@@ -223,11 +235,20 @@ export async function runLeanBash(command, options = {}) {
       }
 
       const rawText = Buffer.concat(chunks).toString("utf8");
+      const passQuietTailLines =
+        options.enablePassQuietTestSlice !== false &&
+        finalExitCode === 0 &&
+        !timedOut &&
+        !aborted &&
+        isTestOrVerifyCommand(command)
+          ? 20
+          : null;
       const sliced = sliceCommandOutput(rawText, {
         maxLines: options.maxLines,
         maxBytes: options.maxBytes,
         headRatio: options.headRatio,
         logDir: options.logDir,
+        passQuietTailLines,
       });
 
       let prefix = "";
@@ -254,6 +275,7 @@ export async function runLeanBash(command, options = {}) {
       await terminateForegroundOnly(child.pid);
       finalize(124, "SIGTERM");
     }, timeoutSec * 1000);
+    timeoutTimer.unref?.();
 
     const onAbort = async () => {
       if (settled || !child.pid) return;
@@ -281,6 +303,7 @@ export async function runLeanBash(command, options = {}) {
     child.on("exit", (code, sig) => {
       if (settled || timedOut || aborted) return;
       drainTimer = setTimeout(() => finalize(code, sig), 80);
+      drainTimer.unref?.();
     });
 
     child.on("close", (code, sig) => {

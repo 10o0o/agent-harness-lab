@@ -6,10 +6,11 @@ import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { checkDestructiveCommand, runLeanBash } from "../src/bash-runner.mjs";
+import { executeApplyPatch } from "../src/apply-patch.mjs";
+import { checkDestructiveCommand, isTestOrVerifyCommand, runLeanBash } from "../src/bash-runner.mjs";
 import { CacheMeter } from "../src/cache-meter.mjs";
 import { loadConfig, validateConfig } from "../src/config.mjs";
-import registerPiLeanExtension, { stripAutoInjectedSkills } from "../src/extension.mjs";
+import registerPiLeanExtension, { isCodexPatchModel, stripAutoInjectedSkills } from "../src/extension.mjs";
 import { checkFatalSyntax } from "../src/fatal-lint.mjs";
 import {
   computeLineHash,
@@ -393,7 +394,7 @@ test("extension strips auto-skills, freezes KV-Cache prompt, and updates cache +
     };
 
     registerPiLeanExtension(mockPi);
-    assert.deepEqual([...tools.keys()].sort(), ["bash", "edit", "read", "write"]);
+    assert.deepEqual([...tools.keys()].sort(), ["apply_patch", "bash", "edit", "read", "write"]);
 
     const mockCtx = {
       cwd: tmp,
@@ -443,6 +444,147 @@ test("extension strips auto-skills, freezes KV-Cache prompt, and updates cache +
     const meter = new CacheMeter();
     meter.recordUsage({ input: 14520, output: 1100, cacheRead: 210048, cacheWrite: 0 });
     assert.equal(meter.formatBadge(), "cache 93.5% (t1)");
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test("pi-lean v1.3: Pass-Quiet test slice, tab Read format, Codex apply_patch swap, and duplicate Read guard", async () => {
+  const tmp = makeTempDir("v13");
+  try {
+    // 1. Pass-Quiet exit=0 test log compression vs exit=1 full preservation vs non-test exit=0 preservation.
+    assert.equal(isTestOrVerifyCommand("pytest -q tests/"), true);
+    assert.equal(isTestOrVerifyCommand("git status -s"), false);
+
+    const passLog = Array.from({ length: 60 }, (_, i) => `test_case_${i + 1} PASSED`).concat(["60 passed in 0.42s"]).join("\n");
+    const passRes = await runLeanBash(`python3 -c 'print(${JSON.stringify(passLog)})' && true # pytest`, {
+      cwd: tmp,
+      enablePassQuietTestSlice: true,
+    });
+    assert.equal(passRes.exitCode, 0);
+    assert.equal(passRes.truncated, true);
+    assert.match(passRes.output, /pass-quiet: exit=0 test output compressed/);
+    assert.match(passRes.output, /60 passed in 0\.42s/);
+    assert.doesNotMatch(passRes.output, /test_case_1 PASSED/);
+
+    const failRes = await runLeanBash(`python3 -c 'print(${JSON.stringify(passLog)})'; exit 1 # pytest`, {
+      cwd: tmp,
+      enablePassQuietTestSlice: true,
+    });
+    assert.equal(failRes.exitCode, 1);
+    assert.equal(failRes.truncated, false);
+    assert.match(failRes.output, /test_case_1 PASSED/);
+
+    // 2. Compact tab Read format (`1\tcode`) instead of padded `   1 | code`.
+    fs.writeFileSync(path.join(tmp, "sample.py"), "def hi():\n    return 1\n", "utf8");
+    const tabRead = executeLeanRead({ path: "sample.py" }, { cwd: tmp });
+    assert.match(tabRead, /^1\tdef hi\(\):$/m);
+    assert.match(tabRead, /^2\t    return 1$/m);
+
+    // 3. Codex multi-file `apply_patch`: atomic Add + Update + Move + Delete + .env* block + fatal-lint.
+    const multiPatch = [
+      "*** Begin Patch",
+      "*** Add File: src/new_mod.py",
+      "+def greet(name: str) -> str:",
+      "+    return f'hello {name}'",
+      "*** Update File: sample.py",
+      "@@ def hi():",
+      " def hi():",
+      "-    return 1",
+      "+    return 2",
+      "*** End Patch",
+    ].join("\n");
+    const applied = executeApplyPatch(multiPatch, { cwd: tmp });
+    assert.match(applied.text, /A src\/new_mod\.py/);
+    assert.match(applied.text, /M sample\.py/);
+    assert.doesNotMatch(applied.text, /\[fatal-syntax\]/);
+    assert.equal(fs.readFileSync(path.join(tmp, "sample.py"), "utf8"), "def hi():\n    return 2\n");
+
+    // Atomic rollback check: second file fails to match -> first file stays untouched!
+    assert.throws(
+      () =>
+        executeApplyPatch(
+          [
+            "*** Begin Patch",
+            "*** Update File: sample.py",
+            "@@",
+            "-    return 2",
+            "+    return 999",
+            "*** Update File: src/new_mod.py",
+            "@@",
+            "-    return 'NONEXISTENT'",
+            "+    return 'broken'",
+            "*** End Patch",
+          ].join("\n"),
+          { cwd: tmp }
+        ),
+      /Patch hunk #1 failed to match/
+    );
+    assert.equal(fs.readFileSync(path.join(tmp, "sample.py"), "utf8"), "def hi():\n    return 2\n");
+
+    // Protected .env block inside apply_patch.
+    assert.throws(
+      () => executeApplyPatch("*** Begin Patch\n*** Add File: .env\n+SECRET=1\n*** End Patch", { cwd: tmp }),
+      /Blocked write to protected secret file/
+    );
+
+    // 4. Dynamic `setActiveTools` swap on Codex vs Flash + zero-schema Duplicate Read Guard (2nd stub -> 3rd insist -> edit reset).
+    assert.equal(isCodexPatchModel({ provider: "openai-codex", id: "gpt-6.2-sol" }), true);
+    assert.equal(isCodexPatchModel({ provider: "opencode-go", id: "deepseek-v4.1-flash" }), false);
+
+    const tools = new Map();
+    const hooks = new Map();
+    let activeTools = ["read", "bash", "edit", "write", "grep"];
+    const mockPi = {
+      registerTool(def) {
+        tools.set(def.name, def);
+      },
+      registerCommand() {},
+      on(ev, fn) {
+        hooks.set(ev, fn);
+      },
+      getActiveTools() {
+        return [...activeTools];
+      },
+      setActiveTools(next) {
+        activeTools = [...next];
+      },
+    };
+    registerPiLeanExtension(mockPi, { overrides: { enableDuplicateReadGuard: true } });
+    assert.equal(tools.get("apply_patch").defaultActive, false);
+
+    const codexCtx = { cwd: tmp, model: { provider: "openai-codex", id: "gpt-6.2-sol" } };
+    await hooks.get("session_start")({}, codexCtx);
+    assert.deepEqual([...activeTools].sort(), ["apply_patch", "bash", "grep", "read"]);
+
+    const codexPrompt = await hooks.get("before_agent_start")({ systemPrompt: "Base" }, codexCtx);
+    assert.match(codexPrompt.systemPrompt, /apply_patch/);
+    assert.match(codexPrompt.systemPrompt, /full affected test file\(s\)\/module suite/);
+
+    // Switch model back to Flash -> restores edit + write, removes apply_patch, uses fast targeted test rule.
+    const flashModel = { provider: "opencode-go", id: "deepseek-v4.1-flash" };
+    await hooks.get("model_select")({ model: flashModel }, codexCtx);
+    assert.deepEqual([...activeTools].sort(), ["bash", "edit", "grep", "read", "write"]);
+    const flashPrompt = await hooks.get("before_agent_start")({ systemPrompt: "Base" }, { cwd: tmp, model: flashModel });
+    assert.match(flashPrompt.systemPrompt, /Run targeted test files\/cases first/);
+
+    // Duplicate Read Guard: 1st full -> 2nd 1-line stub -> 3rd insist full -> apply_patch invalidates cache.
+    const r1 = await tools.get("read").execute("r1", { path: "sample.py" }, undefined, undefined, codexCtx);
+    assert.match(r1.content[0].text, /1\tdef hi\(\):/);
+    const r2 = await tools.get("read").execute("r2", { path: "sample.py" }, undefined, undefined, codexCtx);
+    assert.match(r2.content[0].text, /unchanged since earlier read in this session/);
+    const r3 = await tools.get("read").execute("r3", { path: "sample.py" }, undefined, undefined, codexCtx);
+    assert.match(r3.content[0].text, /1\tdef hi\(\):/);
+
+    await tools.get("apply_patch").execute(
+      "p1",
+      { patch: "*** Begin Patch\n*** Update File: sample.py\n@@\n-    return 2\n+    return 3\n*** End Patch" },
+      undefined,
+      undefined,
+      codexCtx
+    );
+    const r4 = await tools.get("read").execute("r4", { path: "sample.py" }, undefined, undefined, codexCtx);
+    assert.match(r4.content[0].text, /2\t    return 3/);
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }

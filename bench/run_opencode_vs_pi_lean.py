@@ -164,7 +164,7 @@ def parse_pi_json_ledger(
             if "[fatal-syntax]" in text_blob:
                 edit_lint_triggers += 1
 
-            if tname in ("edit", "write") and not ev.get("isError"):
+            if tname in ("edit", "write", "apply_patch") and not ev.get("isError"):
                 root_edit_calls += 1
                 verify_after_last_edit = 0
                 last_verify_rc = None
@@ -251,6 +251,7 @@ def build_pi_cleanroom_command_and_env(
     thinking: str,
     prompt: str,
     vanilla: bool = False,
+    extra_env: dict[str, str] | None = None,
 ) -> tuple[list[str], dict[str, str]]:
     """Provision isolated `trial_home` and `bwrap` command for `pi-lean` or stock `pi-vanilla`."""
     pi_agent_dir = trial_home / ".pi/agent"
@@ -356,6 +357,8 @@ def build_pi_cleanroom_command_and_env(
     }
     if workspace.extra_env:
         env.update(workspace.extra_env)
+    if extra_env:
+        env.update(extra_env)
 
     if vanilla:
         pi_cmd = [
@@ -389,8 +392,7 @@ def build_pi_cleanroom_command_and_env(
             model_id,
             "--thinking",
             thinking,
-            "--tools",
-            "read,bash,edit,write,grep",
+            "--no-mcp",
             "-ne",
             "-e",
             str(staged_ext_dir / "index.ts"),
@@ -410,6 +412,7 @@ def execute_pi_lean_on_task(
     model_id: str = "deepseek-v4.1-flash",
     thinking: str = "high",
     vanilla: bool = False,
+    extra_env: dict[str, str] | None = None,
 ) -> dict[str, Any]:
     prompt = HEADLESS_PREFIX + task.prompt
     cmd, env = build_pi_cleanroom_command_and_env(
@@ -421,6 +424,7 @@ def execute_pi_lean_on_task(
         thinking=thinking,
         prompt=prompt,
         vanilla=vanilla,
+        extra_env=extra_env,
     )
 
     t0 = time.monotonic()
