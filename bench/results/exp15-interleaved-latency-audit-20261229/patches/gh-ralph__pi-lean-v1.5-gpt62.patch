@@ -1,0 +1,165 @@
+diff --git a/.assets/shared/ralph/ralph.sh b/.assets/shared/ralph/ralph.sh
+index fad78a0..0615c79 100755
+--- a/.assets/shared/ralph/ralph.sh
++++ b/.assets/shared/ralph/ralph.sh
+@@ -1179,6 +1179,26 @@ dirty_outside_ralph() {
+   [[ -n "$dirty" ]]
+ }
+ 
++stage_local_story_changes() {
++  # Apply exclusions while listing untracked files, not while adding them:
++  # git add can treat an ignored directory in an exclude pathspec as explicit.
++  git add -u -- "$@" &&
++    git ls-files --others --exclude-standard -z -- "$@" |
++    git --literal-pathspecs -c advice.addEmptyPathspec=false add --pathspec-from-file=- --pathspec-file-nul
++}
++
++commit_local_story_changes() {
++  local message="$1"
++  shift
++  if git diff --cached --quiet -- "$REL_RALPH" 'tasks/prd-*.md' .serena; then
++    git commit -m "$message"
++  else
++    # Excluded paths may already be staged. Leave them out of this commit.
++    git diff --cached --name-only --no-renames -z -- "$@" |
++      git --literal-pathspecs commit --only --pathspec-from-file=- --pathspec-file-nul -m "$message"
++  fi
++}
++
+ restore_outside_ralph() {
+   if ! "$IN_GIT_REPO"; then
+     return 0
+@@ -1876,15 +1896,20 @@ while [[ "$i" -le "$MAX_ITERATIONS" ]]; do
+       if [[ -n "$LOCAL_CHANGED_FILES" ]]; then
+         LOCAL_COMMIT_OK=true
+         if "$IN_GIT_REPO" && dirty_outside_ralph; then
+-          git add -A -- . ":(exclude)$REL_RALPH" ":(exclude)tasks/prd-*.md" ":(exclude).serena"
+-          if ! git diff --cached --quiet; then
++          LOCAL_STORY_PATHS=(. ":(exclude)$REL_RALPH" ":(exclude)tasks/prd-*.md" ":(exclude).serena")
++          if ! stage_local_story_changes "${LOCAL_STORY_PATHS[@]}"; then
++            LOCAL_COMMIT_OK=false
++            echo "⚠️ Stage-0 local git add failed; rolling back edits and falling back to cloud $ACTIVE_MODEL (0 penalty)."
++          elif ! git diff --cached --quiet -- "${LOCAL_STORY_PATHS[@]}"; then
+             LOCAL_COMMIT_MSG=$(derive_local_commit_message "$NEXT_STORY_TITLE" "$NEXT_STORY_TIER")
+-            if ! git commit -m "$LOCAL_COMMIT_MSG" >/dev/null 2>&1; then
++            if ! commit_local_story_changes "$LOCAL_COMMIT_MSG" "${LOCAL_STORY_PATHS[@]}" >/dev/null 2>&1; then
+               LOCAL_COMMIT_OK=false
+               echo "⚠️ Stage-0 local git commit failed (pre-commit/hook error); rolling back edits and falling back to cloud $ACTIVE_MODEL (0 penalty)."
+-              rollback_failed_local_attempt "$BEFORE_HEAD" "$WAS_DIRTY_BEFORE"
+             fi
+           fi
++          if ! "$LOCAL_COMMIT_OK"; then
++            rollback_failed_local_attempt "$BEFORE_HEAD" "$WAS_DIRTY_BEFORE"
++          fi
+         fi
+         if "$LOCAL_COMMIT_OK"; then
+           mark_story_passed_in_prd "$NEXT_STORY_ID"
+diff --git a/.tests/test_ralph_helpers.py b/.tests/test_ralph_helpers.py
+index 811df5b..e2e3b78 100644
+--- a/.tests/test_ralph_helpers.py
++++ b/.tests/test_ralph_helpers.py
+@@ -3,6 +3,7 @@
+ 
+ import json
+ import os
++import shutil
+ import stat
+ import subprocess
+ import sys
+@@ -3208,6 +3209,15 @@ class TestRalphLocalFirstStageZero(unittest.TestCase):
+                 },
+             ]
+             repo, env = self._make_helper_repo(tmp_path, stories)
++            (repo / ".gitignore").write_text(".serena/\n", encoding="utf-8")
++            (repo / ".serena").mkdir()
++            (repo / ".serena/project.yml").write_text("project: demo\n", encoding="utf-8")
++            (repo / "tasks").mkdir()
++            (repo / "tasks/prd-local.md").write_text("# Local PRD\n", encoding="utf-8")
++            (repo / "tasks/prd-untracked.md").write_text("# Draft PRD\n", encoding="utf-8")
++            subprocess.run(["git", "add", ".gitignore"], cwd=repo, check=True)
++            subprocess.run(["git", "commit", "-qm", "ignore Serena state"], cwd=repo, check=True)
++            subprocess.run(["git", "add", "tasks/prd-local.md"], cwd=repo, check=True)
+             oc_log = tmp_path / "oc_calls.log"
+             agy_log = tmp_path / "agy_calls.log"
+ 
+@@ -3225,7 +3235,7 @@ for i, tok in enumerate(args):
+ idx_file = cwd / "local_count.txt"
+ n = int(idx_file.read_text()) + 1 if idx_file.exists() else 1
+ idx_file.write_text(str(n), encoding="utf-8")
+-(cwd / f"feature_{{n}}.py").write_text(f"VAL = {{n}}\\n", encoding="utf-8")
++(cwd / f"feature [{{n}}].py").write_text(f"VAL = {{n}}\\n", encoding="utf-8")
+ # Deliberately tamper with prd.json to verify ralph.sh restores PRE_ITER_PRD before deterministic update
+ prd_p = cwd / "scripts/ralph/prd.json"
+ prd_p.write_text('{{"project":"tampered","userStories":[]}}', encoding="utf-8")
+@@ -3256,7 +3266,7 @@ with open({str(agy_log)!r}, "a", encoding="utf-8") as fh:
+     fh.write(model + "\\n")
+ pathlib.Path("cloud_ui.tsx").write_text("export const UI = 1;\\n", encoding="utf-8")
+ subprocess.run(["git", "add", "cloud_ui.tsx"], check=True)
+-subprocess.run(["git", "commit", "-q", "-m", "feat(ui): 결제 UI 통합 흐름 연결"], check=True)
++subprocess.run(["git", "commit", "-q", "-m", "feat(ui): 결제 UI 통합 흐름 연결", "--", "cloud_ui.tsx"], check=True)
+ prd_p = pathlib.Path("scripts/ralph/prd.json")
+ data = json.loads(prd_p.read_text(encoding="utf-8"))
+ for st in data["userStories"]:
+@@ -3335,6 +3345,18 @@ sys.exit(0)
+             self.assertTrue(subjects[2].startswith("fix:"), subjects)
+             self.assertTrue(subjects[1].startswith("feat:"), subjects)
+ 
++            for rev, n in (("HEAD~2", 1), ("HEAD~1", 2)):
++                files = subprocess.check_output(
++                    ["git", "show", "--format=", "--name-only", rev], cwd=repo, text=True
++                ).splitlines()
++                self.assertCountEqual(files, [f"feature [{n}].py", "local_count.txt"])
++            self.assertEqual(
++                subprocess.check_output(
++                    ["git", "diff", "--cached", "--name-only"], cwd=repo, text=True
++                ).splitlines(),
++                ["tasks/prd-local.md"],
++            )
++
+             # Verify scripts/ralph/ files were never committed
+             ls_ralph = subprocess.run(
+                 ["git", "ls-files", "scripts/ralph/prd.json", "scripts/ralph/progress.txt"],
+@@ -3694,6 +3716,12 @@ print("<promise>COMPLETE</promise>")
+             )
+ 
+     def test_local_first_precommit_hook_failure_falls_back_zero_penalty(self) -> None:
++        self._assert_local_commit_failure_falls_back("commit")
++
++    def test_local_first_staging_failure_falls_back_zero_penalty(self) -> None:
++        self._assert_local_commit_failure_falls_back("add")
++
++    def _assert_local_commit_failure_falls_back(self, failing_step: str) -> None:
+         with tempfile.TemporaryDirectory() as tmp:
+             tmp_path = Path(tmp)
+             stories = [
+@@ -3717,6 +3745,21 @@ print("<promise>COMPLETE</promise>")
+                 encoding="utf-8",
+             )
+             hook.chmod(0o755)
++            if failing_step == "add":
++                fake_git = tmp_path / "bin" / "git"
++                fake_git.write_text(
++                    f"""#!/usr/bin/env python3
++import os, subprocess, sys
++git = {shutil.which("git")!r}
++args = sys.argv[1:]
++if "add" in args and "--pathspec-from-file=-" in args:
++    subprocess.run([git, *args], check=True)
++    sys.exit(1)  # Fail after staging, so fallback must clear the index too.
++os.execv(git, [git, *args])
++""",
++                    encoding="utf-8",
++                )
++                fake_git.chmod(0o755)
+ 
+             agy_log = tmp_path / "agy_calls.log"
+             cloud_saw_issue = tmp_path / "cloud_issue"
+@@ -3771,6 +3814,8 @@ print("<promise>COMPLETE</promise>")
+                 check=False,
+             )
+             self.assertEqual(proc.returncode, 0, proc.stdout + "\n" + proc.stderr)
++            self.assertIn(f"Stage-0 local git {failing_step} failed", proc.stdout)
++            self.assertIn("FailCount: 0", proc.stdout)
+             self.assertFalse(
+                 cloud_saw_issue.exists(),
+                 f"Failed Stage-0 commit must roll back before cloud fallback: {cloud_saw_issue.read_text(encoding='utf-8') if cloud_saw_issue.exists() else ''}",

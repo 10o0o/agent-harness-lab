@@ -31,6 +31,7 @@
   - [14. 2026 고난도 외부 벤치 실측: Senior SWE-bench (Py/TS/Go) & SWE-EVO 및 .git 치팅 포렌식 (누적 1,088트라이얼)](docs/research/14-hard-2026-swe-evo-and-senior-swebench.md)
   - [15. 프론티어 최종 대결: 순정 Codex CLI Vanilla vs pi-lean v1.4 및 심층 포렌식 (누적 1,095트라이얼)](docs/research/15-codex-cli-vanilla-vs-pi-lean-2026.md)
   - [16. pi-lean v1.5 포렌식 대수술 및 순정 Codex CLI 재대결 — 단일 하네스 통일 확정 (누적 1,102트라이얼)](docs/research/16-pi-lean-v15-vs-codex-cli-2026.md)
+  - [17. exp15 workers=1 교차 원시 명령·시간 분해 감사 — Codex 비동기 unified_exec 오버랩 규명 (누적 1,108트라이얼)](docs/research/17-exp15-interleaved-latency-audit-2026.md)
 - **극경량 `Pi` 프로토타입 (`prototypes/pi-lean/`)**
   - [`Oppi` I/O · 엄격 스키마 + 내장 `grep` · `$0` `repo_map` · `fatal-lint` · 실시간 `cache %` 배지 무의존성 확장](prototypes/pi-lean/README.md)
 - **재사용형 A/B 벤치마크 프레임워크**
@@ -47,7 +48,7 @@
 └── docs/
     ├── README.md      # 문서 카테고리 인덱스
     ├── architecture.md# Rust 자체 하네스 4계층 설계도 및 마일스톤
-    └── research/      # 하네스 비교·정량 벤치마크·약관 조사·실측·분해 결산 리포트 16편
+    └── research/      # 하네스 비교·정량 벤치마크·약관 조사·실측·분해 결산 리포트 17편
 ```
 
 ## 검증 명령

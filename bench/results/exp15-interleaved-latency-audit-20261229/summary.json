@@ -1,0 +1,184 @@
+{
+  "baseline_arm": "codex-cli-vanilla",
+  "arms": {
+    "codex-cli-vanilla": {
+      "scheduled_runs": 3,
+      "quota_censored_runs": 0,
+      "runs": 3,
+      "passed": 3,
+      "pass_rate_pct": 100.0,
+      "regressions": 0,
+      "total_cost_usd": 0.750699,
+      "cost_of_pass_usd": 0.250233,
+      "run_cost_usd": {
+        "median": 0.2006,
+        "q25": 0.1947,
+        "q75": 0.2809,
+        "iqr": 0.0862,
+        "p90": 0.3291,
+        "mean": 0.2502
+      },
+      "wall_clock_sec": {
+        "median": 162.379,
+        "q25": 146.1735,
+        "q75": 192.4305,
+        "iqr": 46.257,
+        "p90": 210.4614,
+        "mean": 171.6097
+      },
+      "total_tokens": {
+        "median": 861507.0,
+        "q25": 835305.0,
+        "q75": 1207037.5,
+        "iqr": 371732.5,
+        "p90": 1414355.8,
+        "mean": 1074392.6667
+      },
+      "offloaded_token_share_pct": {
+        "median": 0.0,
+        "q25": 0.0,
+        "q75": 0.0,
+        "iqr": 0.0,
+        "p90": 0.0,
+        "mean": 0.0
+      },
+      "parent_max_context_tokens": {
+        "median": 45122.0,
+        "q25": 42916.0,
+        "q75": 60637.0,
+        "iqr": 17721.0,
+        "p90": 69946.0,
+        "mean": 53994.6667
+      },
+      "cache_hit_pct": {
+        "median": 95.87,
+        "q25": 95.775,
+        "q75": 96.015,
+        "iqr": 0.24,
+        "p90": 96.102,
+        "mean": 95.9033
+      },
+      "total_tree_steps": {
+        "median": 30.0,
+        "q25": 27.0,
+        "q75": 30.0,
+        "iqr": 3.0,
+        "p90": 30.0,
+        "mean": 28.0
+      }
+    },
+    "pi-lean-v1.5-gpt62": {
+      "scheduled_runs": 3,
+      "quota_censored_runs": 0,
+      "runs": 3,
+      "passed": 3,
+      "pass_rate_pct": 100.0,
+      "regressions": 0,
+      "total_cost_usd": 0.526566,
+      "cost_of_pass_usd": 0.175522,
+      "run_cost_usd": {
+        "median": 0.1675,
+        "q25": 0.1418,
+        "q75": 0.2052,
+        "iqr": 0.0634,
+        "p90": 0.2279,
+        "mean": 0.1755
+      },
+      "wall_clock_sec": {
+        "median": 232.89,
+        "q25": 216.186,
+        "q75": 259.778,
+        "iqr": 43.592,
+        "p90": 275.9108,
+        "mean": 239.6793
+      },
+      "total_tokens": {
+        "median": 529934.0,
+        "q25": 380890.0,
+        "q75": 621554.5,
+        "iqr": 240664.5,
+        "p90": 676526.8,
+        "mean": 491651.6667
+      },
+      "offloaded_token_share_pct": {
+        "median": 0.0,
+        "q25": 0.0,
+        "q75": 0.0,
+        "iqr": 0.0,
+        "p90": 0.0,
+        "mean": 0.0
+      },
+      "parent_max_context_tokens": {
+        "median": 29633.0,
+        "q25": 25443.0,
+        "q75": 37733.0,
+        "iqr": 12290.0,
+        "p90": 42593.0,
+        "mean": 32239.6667
+      },
+      "cache_hit_pct": {
+        "median": 93.48,
+        "q25": 92.04,
+        "q75": 93.905,
+        "iqr": 1.865,
+        "p90": 94.16,
+        "mean": 92.8033
+      },
+      "total_tree_steps": {
+        "median": 27.0,
+        "q25": 21.0,
+        "q75": 28.5,
+        "iqr": 7.5,
+        "p90": 29.4,
+        "mean": 24.0
+      }
+    }
+  },
+  "comparisons": {
+    "pi-lean-v1.5-gpt62_vs_codex-cli-vanilla": {
+      "cost_saving_pct": {
+        "paired_tasks": 3,
+        "saving_pct_point": 29.86,
+        "ci95_low": 11.33,
+        "ci95_high": 42.12
+      },
+      "cop_saving_pct": {
+        "paired_tasks": 3,
+        "rescued": 0,
+        "regressed": 0,
+        "net_rescued": 0,
+        "mcnemar_p": 1.0,
+        "cop_saving_pct_point": 29.86,
+        "ci95_low": 11.33,
+        "ci95_high": 42.12,
+        "valid_draw_ratio": 1.0
+      },
+      "wall_clock_saving_pct": {
+        "paired_tasks": 3,
+        "saving_pct_point": -39.67,
+        "ci95_low": -79.19,
+        "ci95_high": -22.85
+      },
+      "parent_context_reduction_pct": {
+        "paired_tasks": 3,
+        "saving_pct_point": 40.29,
+        "ci95_low": 34.33,
+        "ci95_high": 47.79
+      }
+    }
+  },
+  "occam_verdicts": {
+    "pi-lean-v1.5-gpt62_vs_codex-cli-vanilla": {
+      "verdict": "ADOPT",
+      "reason": "동급 이상 해결률(100.0%, 순구제 +0건) + Cost-of-Pass -29.9% 절감(95% CI 하한 +11.3%)",
+      "pass_rate_delta_pp": 0.0,
+      "cop_saving_pct": 29.86,
+      "net_rescued": 0,
+      "mcnemar_p": 1.0
+    }
+  },
+  "evaluator_2x2": null,
+  "total_runs": 6,
+  "valid_runs": 6,
+  "quota_censored_runs": 0
+}
