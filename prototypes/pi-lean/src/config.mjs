@@ -27,7 +27,7 @@ const ALLOWED_KEYS = new Set([
 ]);
 
 export const DEFAULT_CONFIG = Object.freeze({
-  bashTimeoutSec: 300,
+  bashTimeoutSec: 120,
   outputMaxLines: 240,
   outputMaxBytes: 16384,
   headRatio: 0.3334,

@@ -178,7 +178,7 @@ export async function runLeanBash(command, options = {}) {
   }
 
   const cwd = options.cwd ?? process.cwd();
-  const timeoutSec = options.timeoutSec ?? 300;
+  const timeoutSec = options.timeoutSec ?? 120;
 
   return new Promise((resolve) => {
     const child = spawn("bash", ["-c", command], {
@@ -186,6 +186,11 @@ export async function runLeanBash(command, options = {}) {
       stdio: ["pipe", "pipe", "pipe"],
       env: { ...process.env },
     });
+    // Close write end immediately so commands reading stdin receive instant EOF (preventing
+    // 120-300s hangs) while fd/0 remains a pipe/socket (not /dev/null) so terminateForegroundOnly
+    // still distinguishes foreground children from POSIX background ('&') daemons.
+    child.stdin.on("error", () => {});
+    child.stdin.end();
 
     /** @type {Buffer[]} */
     const chunks = [];

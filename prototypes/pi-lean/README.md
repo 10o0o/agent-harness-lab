@@ -1,19 +1,18 @@
-# `pi-lean` v1.4 — 1,018트라이얼 실증 기반 극경량 Pi 하네스
+# `pi-lean` v1.5 — 1,095+트라이얼 실증·포렌식 기반 극경량 Pi 하네스
 
-[09-decomposed-ablation-results-2026.md](../../docs/research/09-decomposed-ablation-results-2026.md) 단일 변인 분해 실험(`exp1`–`exp5`) 최종 판정, `/grill-me` 5대 합의, [10-opencode-ultrathin-vs-pi-lean-2026.md](../../docs/research/10-opencode-ultrathin-vs-pi-lean-2026.md) 헤드투헤드 포렌식(`v1.0 → v1.2`), [11-frontier-pi-lean-and-handoff-2026.md](../../docs/research/11-frontier-pi-lean-and-handoff-2026.md)(`v1.3 → v1.4`)에 맞춰 확정한 **무의존성(`node_modules` 0개) `Pi` 코어 확장 및 프리셋 패키지**입니다.
+[09-decomposed-ablation-results-2026.md](../../docs/research/09-decomposed-ablation-results-2026.md) 단일 변인 분해 실험(`exp1`–`exp5`), [10-opencode-ultrathin-vs-pi-lean-2026.md](../../docs/research/10-opencode-ultrathin-vs-pi-lean-2026.md)(`v1.0 → v1.2`), [11-frontier-pi-lean-and-handoff-2026.md](../../docs/research/11-frontier-pi-lean-and-handoff-2026.md)(`v1.3 → v1.4`), [15-codex-cli-vanilla-vs-pi-lean-2026.md](../../docs/research/15-codex-cli-vanilla-vs-pi-lean-2026.md) 순정 `Codex CLI` 포렌식(`v1.5`)까지 반영한 **무의존성(`node_modules` 0개) `Pi` 코어 확장 및 프리셋 패키지**입니다.
 
 ---
 
-## 1. 실험 1–8 최종 반영 내역 (`ADOPT` vs `DROP`)
+## 1. 실험 1–13 최종 반영 내역 (`ADOPT` vs `DROP`)
 
-| 영역 | 폐기한 기존 장치 (`DROP`) | `pi-lean` v1.4 채택 방식 (`ADOPT` / `KEEP`) | 상시 프롬프트 세금 |
+| 영역 | 폐기한 기존 장치 (`DROP`) | `pi-lean` v1.5 채택 방식 (`ADOPT` / `KEEP`) | 상시 프롬프트 세금 |
 | :--- | :--- | :--- | :---: |
-| **스킬 & 스키마** (`exp1`·`exp8`) | 14종 공유 스킬 상시 프롬프트 주입(`+2,508` tok, 시간 `+27.5%`), 미사용 서브에이전트·MCP 스키마, `edit`+`write` 5툴 분산 | `stripAutoInjectedSkills`로 시스템 프롬프트 `<available_skills>` 자동 노출 제거(TUI `/skill:이름` 수동 호출 100% 유지) + `-builtin:mcp` + **전 모델 기본 4툴(`read`, `bash`, `grep`, `apply_patch`) 단일화**(로컬 소형 모델용 `enableHashlineRead: true` 시 `edit`+`write` 자동 폴백) | **`+0` tok** |
-| **편집 구문 체크** (`exp1`) | 스타일·포매터 잔소리가 섞인 구형 `edit-lint` | [fatal-lint.mjs](src/fatal-lint.mjs): 치명 구문·미정의 심볼(`ruff E9,F821,F822,F823`, `bash -n`, `node --check`)만 검사해 **오류 시에만 스니펫 하단 1–4줄 첨부**(정상 시 `0`바이트) | **`+0` tok** |
-| **탐색 & 로그 보호** (`exp2`·`exp6`·`exp8`) | `explore` 강제 브레이크(`CoP +68%`), `general` 테스트 요약 비서(`CoP +119%`, 회귀), `hint.mjs`, 상시 `Hashline` 열람 세금(`+15–25%`), 무거운 `tree-sitter` WASM 의존성 | 단일 세션 KV-Cache 직주행 + 내장 `grep` + `Read` 탭 구분자(`42\t`)·대형 파일 절단 심볼 아웃라인·미수정 중복 `Read` 가드(`-13.6%` 비용, `-61.9%` 시간) + `Pass-Quiet`(`exit=0` 테스트 20줄 압축) + 다중 파일 원자적 **`apply_patch`**(`-16.2%`–`-22.8%` 피크 컨텍스트, 중앙 비용 `$0.0096`) + `.env*` 읽기/쓰기 가드 | **약 `730` tok**<br>*(2턴부터 92.7% 캐시 적중)* |
-| **체급 라우팅** (`exp3`·`exp7`) | `단문 Spec → Flash` 분업 (`83.3% → 16.7%` 급락), 실패 세션 `Warm /handoff` (`+91.7%` 앵커 오염), `GPT-6.2 high` (`+26%` 비용) | `opencode-go/deepseek-v4.1-flash`(`high`) 기본 고정 → 한도 시 `Ctrl+P`(`Vercel Flash`), 실패 승격 시 `git checkout` 후 백지 **`GPT-6.2 medium` Solo** 직행(`/handoff`는 성공 완료 단계 이관 전용) | **`+0` tok** |
-| **사후 검증 & 루프** (`exp4`·`exp5`) | 무실행 정적 LLM `Gate 3` diff 심판(`Recall 0.0%`) 및 사문화된 `stuck-detector`(`0/5` 발동) | 추가 LLM 턴 없이 하단 푸터에 미검증 편집 상태(**`verify: pending` / `verify: ok`**)만 표시 + 헤드리스용 `$0` [post-run-gate.py](bin/post-run-gate.py) | **`+0` tok** |
-| **공식 `0ms` 확장** | 매 턴 `git stash` I/O가 드는 무거운 훅 배제 | 공식 `/handoff`(성공 단계 이관), `/plan`(모호한 백지 기획 수동 토글), `!vim` 대화형 셸, WSL 완료 토스트 알림 + `.env*`/`.git/`/`node_modules/` 쓰기 원천 차단 내장 | **`+0` tok** |
+| **스킬 & 스키마** (`exp1`·`exp8`·`exp13`) | 14종 공유 스킬 상시 프롬프트 주입(`+2,508` tok, 시간 `+27.5%`), 미사용 서브에이전트·MCP 스키마, JSON-only `apply_patch` | `stripAutoInjectedSkills`로 `<available_skills>` 자동 노출 제거(TUI `/skill:이름` 100% 유지) + `-builtin:mcp`(멀티 MCP 연동 시에만 `codemode` ON) + **전 모델 기본 4툴(`read`, `bash`, `grep`, `apply_patch`) 단일화** + `GPT-6.2`/`openai-codex`용 **Pi 네이티브 OpenAI Lark Grammar (`constrainedSampling`)** 및 타 모델 자동 JSON 폴백 | **`+0` tok** |
+| **편집·매칭 & 구문 체크** (`exp1`·`exp13`) | 스타일·포매터 잔소리가 섞인 구형 `edit-lint`, 2단계 매처 hunk 반려 | [apply-patch.mjs](src/apply-patch.mjs) **4단계 퍼지 매칭**(`exact` → `trimEnd` → `trim` → 유니코드 구두점 정규화 + `@@` 생략 묵시적 hunk 지원) + [fatal-lint.mjs](src/fatal-lint.mjs)(치명 구문·미정의 심볼 오류 시에만 1–4줄 첨부, 정상 시 `0`바이트) | **`+0` tok** |
+| **셸 & 로그 보호** (`exp6`·`exp9`·`exp13`) | 영속 셸(`PersistentBashSession`, `+23.2%` 비용·`2.07x` 지연), `stdin` 미종료 `300s` 행 버그 | [bash-runner.mjs](src/bash-runner.mjs): 파괴적 명령 `0ms` 차단 + **`spawn` 직후 `child.stdin.end()` 즉시 EOF**(Oppi `&` 데몬 보호 유지 + `stdin` 대기 행 제거) + 기본 `120s` 포그라운드 타임아웃 + `Pass-Quiet`(`exit=0` 테스트 20줄 압축) + `1/3 Head + 2/3 Tail` 슬라이서 | **`+0` tok** |
+| **탐색 & 컨텍스트** (`exp2`·`exp6`·`exp8`·`exp13`) | `explore` 브레이크(`CoP +68%`), `general` 요약 비서(`CoP +119%`), 상시 `Hashline` 세금(`+15–25%`), 자동 `/plan`(`+119%–222%`) | 단일 세션 KV-Cache 직주행 + 병렬 `read`/`grep`·단일 복합 `bash` 탐색 허용 + 기존 public/package 심볼 시그니처 보존·최소 diff 규율 + 탭 구분자·심볼 아웃라인·중복 `Read` 가드 + `$0 <repo_map>` + `.env*` 읽기/쓰기 가드 | **약 `750` tok**<br>*(2턴부터 92.7%+ 캐시 적중)* |
+| **체급 라우팅 & 사후 검증** (`exp3`·`exp4`·`exp5`·`exp7`) | `단문 Spec → Flash`, 실패 `Warm /handoff`(`+91.7%`), 정적 LLM `Gate 3`, `stuck-detector` | `opencode-go/deepseek-v4.1-flash`(`high`) 기본 → 한도 시 `Ctrl+P`(`Vercel Flash`), 실패 승격 시 `git checkout` 후 백지 **`GPT-6.2 medium` Solo** 직행 + 푸터 `verify` 배지 + `$0` [post-run-gate.py](bin/post-run-gate.py) | **`+0` tok** |
 
 ---
 

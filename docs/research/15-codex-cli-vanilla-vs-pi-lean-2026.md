@@ -39,13 +39,22 @@
 
 ---
 
-## 3. 냉정한 해석 및 1,095트라이얼 최종 실전 이원화 전략
+## 3. 냉정한 해석 및 심층 포렌식 결과 (`exp13` 잠정 결론 재검토)
 
-1. **왜 1턴 프롬프트가 `12.6K` tok이나 되는 순정 `Codex CLI`가 오히려 `1.8–2.0`배 빠르고 통과율도 높았는가?**
-   - `Codex CLI`의 KV-Cache 적중률이 **`92.7%–97.1%`** 에 달해, `95%` 할인 단가(`$0.10/1M`) 덕분에 `12.6K` 시스템 프롬프트의 추가 세금은 1턴 이후 턴당 약 `$0.001` 수준으로 상쇄된다.
-   - 반면 `GPT-6.2` 모델 자체가 `Codex CLI`의 네이티브 Rust 실행기·도구 규약·RL 정렬 프롬프트에 최적화돼 있어, 타임아웃 없이(`7/7` 정상 완료, `gitea` `297.5s`, `gh-ralph` `132.7s`) 훨씬 빠르고 안정적으로 수렴했다.
-2. **1,095트라이얼 최종 실전 결론 (모델별 최적 하네스 이원화):**
-   - **일상 주력 (오픈·저가 고속 모델 `DeepSeek Flash` / `Vercel Flash` / 멀티 프로바이더 / 로컬 GPU):**
-     → **`pi-lean v1.4`** (4툴 `apply_patch` 단일화, `Pi Vanilla`·`OpenCode` 전수 압승, 중앙 `$0.0096` / `80.3s`, MCP 연동 시 `exposure: "codemode"` 자동 ON).
-   - **난제 승격 (`GPT-6.2` 단독 `Clean Solo`):**
-     → **순정 `Codex CLI` (`codex`, `gpt-6.2-sol`, `effort: medium`)** 직접 사용이 **속도 `1.8–2.0`배, 통과율 `57.1%` vs `42.9%`, `CoP $0.4274` vs `$0.5083`** 으로 가장 확실한 정석이다. (단, 단일 TUI로 멀티 모델을 묶고 피크 컨텍스트 `-21.7%`·원시 비용 `-10.8%` 절약을 우선할 때는 `pi-lean v1.4`로도 충분히 실전 운용 가능.)
+`exp13` 직후 잠정적으로 검토했던 "일상 `pi-lean` · 프론티어 순정 `Codex CLI` 이원화" 결론을 보류하고, `pi-lean v1.4`가 밀렸던 지점을 **실제 패치 diff · 원시 Pi JSONL 타임라인 · 1턴 순수 속도 A/B**로 정밀 포렌식한 결과, API/전송 계층의 한계가 아니라 **하네스 내부에서 수정 가능한 결함**이 핵심 원인임이 확인되었다.
+
+1. **1턴 순수 API 스트리밍 속도 A/B (`gpt-6.2-sol medium`, 동일 250단어 프롬프트, 도구 없음):**
+   - 순정 `Codex CLI (0.180.0)`: `11.69s` (`373` tok, **`31.9 tok/s`**)
+   - `Pi (transport: auto / WS)`: `11.82s` (`383` tok, **`32.4 tok/s`**, `diagnostics=[]`)
+   - `Pi (transport: sse / zstd)`: `9.76s` (`400` tok, **`41.0 tok/s`**, `diagnostics=[]`)
+   - **결론:** `Pi`와 순정 `Codex CLI` 간 API·네트워크 속도 차이는 없다.
+2. **치명 결함 `live-a2a-443` (`0/25` F2P × 4연속 실패) 포렌식:**
+   - 진단 런 패치 대조 결과, `pi-lean`도 순정과 **동일한 12개 파일**을 수정하고 저장소 전체 테스트 **`666/666` 통과**(`75/75` P2P)를 달성했다.
+   - 유일한 차이는 `task_store.get/save` 호출 시 순정이 위치 인자(`get(params.id, context)`)를, `pi-lean`이 키워드 인자(`get(params.id, context=context)`)를 선택한 점이며, 상위 PR `test_patch`의 25개 `unittest.mock.assert_awaited_once_with(..., context)`가 위치 인자만 매칭해 일괄 탈락한 **SWE-bench 평가 오라클 엄격성 이슈**였다.
+   - 연관 실패인 `gitea` (`[build failed]`)는 `pi-lean`이 기존 `highlightCodeDiff` 구조체와 `newHighlightCodeDiff()` 생성자를 통째로 삭제·재작성해 숨겨진 verifier 컴파일이 깨진 것이 원인이었다(순정은 기존 시그니처 보존).
+3. **`1.8–2.0x` 속도 저하 및 `540s`/`720s` 타임아웃의 3대 하네스 코드 결함:**
+   - **`bash-runner.mjs` `stdin` 미종료 300초 행 버그:** `stdio: ["pipe", "pipe", "pipe"]`로 `bash`를 띄우고 `child.stdin.end()`를 호출하지 않아, `stdin` EOF를 기다리는 서브프로세스가 `bashTimeoutSec = 300s` 전체 동안 정지(`gh-ralph` 패치 완료 후 `540s` 2연속 타임아웃, `gitea` 45스텝 `720.1s` 타임아웃 유발).
+   - **`apply_patch` OpenAI Lark Grammar 누락 + 2단계 매처 한계:** `Pi` 카탈로그의 `gpt-6.2-sol`은 `supportsOpenAIGrammarTools: true`를 지원함에도 `pi-lean v1.4`가 일반 JSON `{ patch }` 스키마로 등록해 JSON 이스케이프 출력 토큰이 `+45–55%` 폭증했고, `findSequence`가 2단계(`exact`/`trimEnd`)뿐이라 6.7 KB 대형 패치가 `hunk #10` 1건으로 반려되며 `+47.3s`를 허비했다.
+   - **탐색 턴 분산:** `<pi_lean_rules>`가 `read`/`grep` 개별 호출을 강하게 유도해 `better-auth`(`25` vs `16` 스텝) 등 매 턴 TTFT가 누적되었다.
+
+→ 위 결함을 외과적으로 수정한 **`pi-lean v1.5`**(`child.stdin.end()` + `120s` 타임아웃, Pi 네이티브 OpenAI Lark Grammar `constrainedSampling` + 4단계 퍼지 매처, 병렬 탐색·기존 시그니처 보존 규칙)를 구현해 `exp14`에서 동일 7과제로 재검증한다.

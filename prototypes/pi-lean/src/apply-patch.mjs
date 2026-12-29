@@ -5,6 +5,37 @@ import { assertWritableTarget, computeLineHash } from "./file-tools.mjs";
 import { buildHashlineEditRescue } from "./read-intelligence.mjs";
 
 /**
+ * Official OpenAI Responses API Lark grammar for freeform `apply_patch` constrained decoding.
+ * Used automatically by Pi (`pi-ai` `resolveGrammarConstrainedSampling`) on models with
+ * `compat.supportsOpenAIGrammarTools === true` (e.g. `openai-codex/gpt-6.2-sol`), while
+ * non-grammar models (`opencode-go`, `deepseek`, etc.) transparently fall back to JSON `{ patch }`.
+ */
+export const APPLY_PATCH_OPENAI_LARK_GRAMMAR = [
+  "start: begin_patch hunk+ end_patch",
+  "",
+  'begin_patch: "*** Begin Patch" LF',
+  'end_patch: "*** End Patch" LF?',
+  "",
+  "hunk: add_hunk | delete_hunk | update_hunk",
+  "",
+  'add_hunk: "*** Add File: " filename LF add_line+',
+  'delete_hunk: "*** Delete File: " filename LF',
+  'update_hunk: "*** Update File: " filename LF change_move? change?',
+  "",
+  "filename: /(.+)/",
+  'add_line: "+" /(.*)/ LF -> line',
+  "",
+  'change_move: "*** Move to: " filename LF',
+  "change: (change_context | change_line)+ eof_line?",
+  "",
+  'change_context: ("@@" | "@@ " /(.+)/) LF',
+  'change_line: ("+" | "-" | " ") /(.*)/ LF',
+  'eof_line: "*** End of File" LF',
+  "",
+  "%import common.LF",
+].join("\n");
+
+/**
  * Parses OpenAI Codex native `apply_patch` text format into structured file operations.
  * Supports `*** Add File:`, `*** Update File:` (with optional `*** Move to:`), and `*** Delete File:`.
  *
@@ -68,9 +99,13 @@ export function parseApplyPatch(rawPatch) {
       const hunks = [];
       while (idx < lines.length && !lines[idx].startsWith("*** ")) {
         const cur = lines[idx];
-        if (cur.startsWith("@@")) {
-          const header = cur.replace(/^@@\s*(?:-\d+(?:,\d+)?\s+\+\d+(?:,\d+)?\s*@@)?\s*/, "").trim();
-          idx += 1;
+        const isImplicitHunkLine = cur.startsWith("+") || cur.startsWith("-") || cur.startsWith(" ");
+        if (cur.startsWith("@@") || isImplicitHunkLine) {
+          let header = "";
+          if (cur.startsWith("@@")) {
+            header = cur.replace(/^@@\s*(?:-\d+(?:,\d+)?\s+\+\d+(?:,\d+)?\s*@@)?\s*/, "").trim();
+            idx += 1;
+          }
           const hunkLines = [];
           let eof = false;
           while (idx < lines.length && !lines[idx].startsWith("@@") && !lines[idx].startsWith("*** ")) {
@@ -110,16 +145,29 @@ export function parseApplyPatch(rawPatch) {
   return ops;
 }
 
-function findSequence(haystack, needle, startAt, looseTrimEnd = false) {
+function normalizeUnicodePunctuation(s) {
+  return s
+    .trim()
+    .replace(/[\u2010\u2011\u2012\u2013\u2014\u2015\u2212]/g, "-")
+    .replace(/[\u2018\u2019\u201A\u201B]/g, "'")
+    .replace(/[\u201C\u201D\u201E\u201F]/g, '"')
+    .replace(/[\u00A0\u2002\u2003\u2004\u2005\u2006\u2007\u2008\u2009\u200A\u202F\u205F\u3000]/g, " ");
+}
+
+const MATCH_PASSES = [
+  (a, b) => a === b,
+  (a, b) => a.trimEnd() === b.trimEnd(),
+  (a, b) => a.trim() === b.trim(),
+  (a, b) => normalizeUnicodePunctuation(a) === normalizeUnicodePunctuation(b),
+];
+
+function findSequence(haystack, needle, startAt, comparator) {
   if (needle.length === 0) return Math.min(startAt, haystack.length);
-  const eq = looseTrimEnd
-    ? (a, b) => a.trimEnd() === b.trimEnd()
-    : (a, b) => a === b;
   const maxStart = haystack.length - needle.length;
   for (let i = Math.max(0, startAt); i <= maxStart; i += 1) {
     let ok = true;
     for (let j = 0; j < needle.length; j += 1) {
-      if (!eq(haystack[i + j], needle[j])) {
+      if (!comparator(haystack[i + j], needle[j])) {
         ok = false;
         break;
       }
@@ -145,23 +193,20 @@ function applyHunksToLines(originalLines, hunks, rawPath) {
     }
 
     let matchPos = -1;
-    if (hunk.eof && expected.length > 0 && working.length >= expected.length) {
-      const tailStart = working.length - expected.length;
-      if (findSequence(working, expected, tailStart, false) === tailStart) {
-        matchPos = tailStart;
+    for (const cmp of MATCH_PASSES) {
+      if (hunk.eof && expected.length > 0 && working.length >= expected.length) {
+        const tailStart = working.length - expected.length;
+        if (findSequence(working, expected, tailStart, cmp) === tailStart) {
+          matchPos = tailStart;
+          break;
+        }
       }
-    }
-    if (matchPos === -1) {
-      matchPos = findSequence(working, expected, searchStart, false);
-    }
-    if (matchPos === -1 && searchStart > 0) {
-      matchPos = findSequence(working, expected, 0, false);
-    }
-    if (matchPos === -1) {
-      matchPos = findSequence(working, expected, searchStart, true);
-    }
-    if (matchPos === -1 && searchStart > 0) {
-      matchPos = findSequence(working, expected, 0, true);
+      matchPos = findSequence(working, expected, searchStart, cmp);
+      if (matchPos !== -1) break;
+      if (searchStart > 0) {
+        matchPos = findSequence(working, expected, 0, cmp);
+        if (matchPos !== -1) break;
+      }
     }
 
     if (matchPos === -1) {

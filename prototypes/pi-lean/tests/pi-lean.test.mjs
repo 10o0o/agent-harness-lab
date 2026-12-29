@@ -43,7 +43,7 @@ function isPidAlive(pid) {
 
 test("strict config validator enforces v1 keys and rejects dropped stuck-detector keys", () => {
   const cfg = loadConfig();
-  assert.equal(cfg.bashTimeoutSec, 300);
+  assert.equal(cfg.bashTimeoutSec, 120);
   assert.equal(cfg.enableFatalSyntaxCheck, true);
   assert.equal(cfg.stripAutoSkillsFromPrompt, true);
   assert.equal(cfg.enableOptionalScoutTool, false);
@@ -671,4 +671,52 @@ test("post-run-gate.py detects clean pass, syntax errors, and untracked build li
   } finally {
     fs.rmSync(repo, { recursive: true, force: true });
   }
+});
+
+test("runLeanBash closes stdin immediately (no 120s hang on stdin readers) while preserving '&' daemons", async () => {
+  const t0 = Date.now();
+  const res = await runLeanBash("cat && echo EOF_OK", { timeoutSec: 5 });
+  const elapsedMs = Date.now() - t0;
+  assert.equal(res.exitCode, 0);
+  assert.equal(res.timedOut, false);
+  assert.match(res.output, /EOF_OK/);
+  assert.ok(elapsedMs < 2000, `stdin reader should finish immediately, took ${elapsedMs}ms`);
+});
+
+test("executeApplyPatch supports implicit hunks without @@ and 4-pass fuzzy whitespace/unicode matching", () => {
+  const tmp = makeTempDir("fuzzy-patch");
+  try {
+    const file = path.join(tmp, "sample.py");
+    fs.writeFileSync(file, 'def greet():\n    return “hello — world”  \n', "utf8");
+    const patch = [
+      "*** Begin Patch",
+      "*** Update File: sample.py",
+      " def greet():",
+      '-  return "hello - world"',
+      '+    return "fixed"',
+      "*** End Patch",
+    ].join("\n");
+    const res = executeApplyPatch(patch, { cwd: tmp, enableFatalSyntaxCheck: true });
+    assert.match(res.text, /Applied patch successfully/);
+    assert.equal(fs.readFileSync(file, "utf8"), 'def greet():\n    return "fixed"\n');
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test("extension registers apply_patch with OpenAI Lark grammar constrainedSampling compatible with Pi", () => {
+  const tools = new Map();
+  const mockPi = {
+    registerTool: (def) => tools.set(def.name, def),
+    registerCommand: () => {},
+    on: () => {},
+    getActiveTools: () => ["read", "bash", "grep", "apply_patch"],
+    setActiveTools: () => {},
+  };
+  registerPiLeanExtension(mockPi);
+  const ap = tools.get("apply_patch");
+  assert.ok(ap, "apply_patch must be registered");
+  assert.equal(ap.constrainedSampling?.type, "grammar");
+  assert.match(ap.constrainedSampling?.variants?.openai_lark || "", /\*\*\* Begin Patch/);
+  assert.deepEqual(ap.parameters?.required, ["patch"]);
 });

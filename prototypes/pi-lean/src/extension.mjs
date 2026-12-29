@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { executeApplyPatch } from "./apply-patch.mjs";
+import { APPLY_PATCH_OPENAI_LARK_GRAMMAR, executeApplyPatch } from "./apply-patch.mjs";
 import { runLeanBash } from "./bash-runner.mjs";
 import { CacheMeter } from "./cache-meter.mjs";
 import { DEFAULT_CONFIG_PATH, loadConfig } from "./config.mjs";
@@ -28,10 +28,12 @@ export function isCodexPatchModel(model) {
 
 function buildLeanGuidelines(useApplyPatch, isCodex, usePersistentBash = false) {
   const editLine = useApplyPatch
-    ? "- Work directly in a single session to preserve prompt cache: prefer fast in-process `grep`, `read`, and multi-file `apply_patch` over spawning `bash` `cat`/`sed`/`python` for file inspection or edits."
-    : "- Work directly in a single session to preserve prompt cache: prefer fast in-process `grep`, `read`, and `edit`/`write` over spawning `bash` `cat`/`sed`/`python` for file inspection or edits.";
+    ? "- Work directly in a single session to preserve prompt cache: batch parallel `read`/`grep` calls in one turn (or use a single concise `bash` pipeline for compound read-only inspection), and batch related edits into multi-file `apply_patch`."
+    : "- Work directly in a single session to preserve prompt cache: batch parallel `read`/`grep` calls in one turn, and prefer `edit`/`write` over `bash` `sed`/`python` for file edits.";
+  const scopeLine =
+    "- Keep edits minimal and surgical: preserve existing public/package types, function signatures, and codebase call conventions unless the task explicitly asks to change them.";
   const postEditLine = useApplyPatch
-    ? "- `apply_patch` atomically updates/creates/deletes multiple files in one call and immediately reports `[fatal-syntax]` errors if any — batch related file changes in one patch and avoid redundant re-reads."
+    ? "- `apply_patch` atomically updates/creates/deletes multiple files in one call and immediately reports `[fatal-syntax]` errors if any — avoid redundant re-reads after patching."
     : "- `edit` and `write` already return surrounding updated lines (plus `[fatal-syntax]` errors if any) — do not waste a turn re-reading a file solely to confirm your edit saved.";
   const bashLine = usePersistentBash
     ? "- `bash` runs in a persistent shell session (preserving `cd`, exported env vars, and activated virtualenvs across calls); failing outputs use 1/3+2/3 slicing and passing `exit=0` test logs keep the final summary lines."
@@ -44,6 +46,7 @@ function buildLeanGuidelines(useApplyPatch, isCodex, usePersistentBash = false) 
   return [
     "<pi_lean_rules>",
     editLine,
+    scopeLine,
     postEditLine,
     bashLine,
     verifyLine,
@@ -238,14 +241,14 @@ export function registerPiLeanExtension(pi, initOptions = {}) {
   pi.registerTool({
     name: "bash",
     label: "Lean Bash",
-    promptSnippet: "Execute shell commands (300s foreground timeout; '&' daemons survive; pass-quiet test slice / 1/3+2/3 error slice)",
+    promptSnippet: "Execute shell commands (120s foreground timeout; '&' daemons survive; pass-quiet test slice / 1/3+2/3 error slice)",
     description:
-      "Execute a bash command with 300s foreground-only timeout (background '&' daemons survive), pass-quiet exit=0 test compression, and 1/3 head + 2/3 tail error slicing.",
+      "Execute a bash command with 120s foreground-only timeout (background '&' daemons survive; pass `timeout` to extend for long builds), pass-quiet exit=0 test compression, and 1/3 head + 2/3 tail error slicing.",
     parameters: {
       type: "object",
       properties: {
         command: { type: "string", description: "Shell command to execute" },
-        timeout: { type: "number", description: "Optional foreground timeout in seconds (default 300)" },
+        timeout: { type: "number", description: "Optional foreground timeout in seconds (default 120)" },
       },
       required: ["command"],
       additionalProperties: false,
@@ -444,6 +447,12 @@ export function registerPiLeanExtension(pi, initOptions = {}) {
     promptSnippet: "Atomically create, update, move, or delete one or more files using *** Begin Patch format",
     description:
       "Apply a multi-file patch in Codex format (`*** Begin Patch`, `*** Add File:`, `*** Update File:` with `@@` hunks, `*** Move to:`, `*** Delete File:`, `*** End Patch`). Atomically validates before writing and reports `[fatal-syntax]` errors if any.",
+    constrainedSampling: {
+      type: "grammar",
+      variants: {
+        openai_lark: APPLY_PATCH_OPENAI_LARK_GRAMMAR,
+      },
+    },
     parameters: {
       type: "object",
       properties: {
