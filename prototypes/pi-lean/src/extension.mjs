@@ -25,7 +25,7 @@ export function isCodexPatchModel(model) {
   return false;
 }
 
-function buildLeanGuidelines(useApplyPatch) {
+function buildLeanGuidelines(useApplyPatch, isCodex) {
   const editLine = useApplyPatch
     ? "- Work directly in a single session to preserve prompt cache: prefer fast in-process `grep`, `read`, and multi-file `apply_patch` over spawning `bash` `cat`/`sed`/`python` for file inspection or edits."
     : "- Work directly in a single session to preserve prompt cache: prefer fast in-process `grep`, `read`, and `edit`/`write` over spawning `bash` `cat`/`sed`/`python` for file inspection or edits.";
@@ -33,7 +33,7 @@ function buildLeanGuidelines(useApplyPatch) {
     ? "- `apply_patch` atomically updates/creates/deletes multiple files in one call and immediately reports `[fatal-syntax]` errors if any — batch related file changes in one patch and avoid redundant re-reads."
     : "- `edit` and `write` already return surrounding updated lines (plus `[fatal-syntax]` errors if any) — do not waste a turn re-reading a file solely to confirm your edit saved.";
 
-  const verifyLine = useApplyPatch
+  const verifyLine = isCodex
     ? "- During iteration run narrow targeted tests for speed, then BEFORE finishing run the full affected test file(s)/module suite (not just a single `-k` filter) via `bash` and confirm exit code 0 with zero sibling regressions."
     : "- Run targeted test files/cases first rather than full test suites repeatedly; before finishing any code change, run the relevant test/build command via `bash` and confirm exit code 0.";
 
@@ -114,9 +114,12 @@ export function registerPiLeanExtension(pi, initOptions = {}) {
     }
   };
 
+  const forceApplyPatchAll =
+    process.env.PI_LEAN_FORCE_APPLY_PATCH === "1" || process.env.PI_LEAN_FORCE_APPLY_PATCH === "true";
+
   const syncActiveToolsForModel = (model) => {
-    if (!cfg.enableCodexApplyPatch || !model) return false;
-    const usePatch = isCodexPatchModel(model);
+    const usePatch = forceApplyPatchAll || (cfg.enableCodexApplyPatch && isCodexPatchModel(model));
+    if (!forceApplyPatchAll && (!cfg.enableCodexApplyPatch || !model)) return false;
     if (typeof pi.getActiveTools !== "function" || typeof pi.setActiveTools !== "function") {
       return usePatch;
     }
@@ -185,12 +188,13 @@ export function registerPiLeanExtension(pi, initOptions = {}) {
   pi.on("before_agent_start", async (event, ctx) => {
     const cwd = ctx?.cwd ?? process.cwd();
     const useApplyPatch = syncActiveToolsForModel(ctx?.model);
+    const isCodex = isCodexPatchModel(ctx?.model);
     const rawBase = typeof event?.systemPrompt === "string" ? event.systemPrompt : "";
     const basePrompt = cfg.stripAutoSkillsFromPrompt ? stripAutoInjectedSkills(rawBase) : rawBase;
     const repoMap = cfg.injectColdRepoMap
       ? getCachedColdRepoMap(cwd, { maxEntries: cfg.repoMapMaxEntries })
       : "";
-    const guidelines = buildLeanGuidelines(useApplyPatch);
+    const guidelines = buildLeanGuidelines(useApplyPatch, isCodex);
     const appendix = repoMap ? `${guidelines}\n\n${repoMap}` : guidelines;
     return {
       systemPrompt: basePrompt.includes("<pi_lean_rules>") ? basePrompt : `${basePrompt}\n\n${appendix}`.trim(),

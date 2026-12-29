@@ -2,7 +2,7 @@
 
 - **작성일:** 2026-12-29
 - **선행 결산:** [10-opencode-ultrathin-vs-pi-lean-2026.md](10-opencode-ultrathin-vs-pi-lean-2026.md)
-- **신규 실측 원장:** [exp7 summary.md](../../bench/results/exp7-frontier-pi-lean-and-handoff-20261229/summary.md) (`6`회) + [exp8 summary.md](../../bench/results/exp8-v13-efficiency-and-codex-patch-20261229/summary.md) (`18`회) — 총 `24` 신규 트라이얼, 누적 **`1,010`회**
+- **신규 실측 원장:** [exp7 summary.md](../../bench/results/exp7-frontier-pi-lean-and-handoff-20261229/summary.md) (`6`회) + [exp8 summary.md](../../bench/results/exp8-v13-efficiency-and-codex-patch-20261229/summary.md) (`26`회) — 총 `32` 신규 트라이얼, 누적 **`1,018`회**
 - **실행 러너:** [run_exp7_frontier_pi_lean.py](../../bench/run_exp7_frontier_pi_lean.py) (`openai-codex/gpt-6.2-sol#medium`, `bench/price_sheet.json` 동일 단가)
 
 ---
@@ -50,7 +50,7 @@
 
 ---
 
-## 5. 후속 분해 실험 (`exp8`, `pi-lean v1.3`, `18`트라이얼 — 누적 `1,010`회)
+## 5. 후속 분해 실험 (`exp8`, `pi-lean v1.3`, `26`트라이얼 — 누적 `1,018`회)
 
 `exp7`의 `live-authlib-802` 포렌식(좁은 테스트 조기 종료로 `p2p 9/18` 깨짐 + Codex 단건 `edit` 비효율)을 바탕으로 4대 효율화·모델 친화도 레버를 직교 검증했다([run_exp8_efficiency_ablation.py](../../bench/run_exp8_efficiency_ablation.py)).
 
@@ -60,3 +60,4 @@
 | **레버 C (`8B`: 무스키마 중복 `Read` 가드)** | 미수정 파일 동일 구간 2회차 1줄 축약 / 3회차 재요청 허용 (`gh-plugin`, `gh-ralph`, `live-a2a-443`, `live-authlib-802`) | **대응 `4/4` 전원 승**, 총비용 **`$0.0697 → $0.0602` (`-13.6%`, 95% CI `[+5.06%, +21.73%]`)**, 중앙 시간 **`260.6s → 99.3s` (`-61.9%`)**, 회귀 `0`건 (`gh-ralph` 캐시 **`96.3%`**) | **`ADOPT` (기본 ON)** |
 | **레버 A (`8A`: `Pass-Quiet` + `42\t` + 최종 회귀 문구)** | `Flash` 8과제에서 `exit=0` 20줄 압축·탭 `Read`·전체 모듈 테스트 문구 동시 적용 | `Pass-Quiet`·탭 `Read`는 무해하나, `Codex`에 특효였던 **"전체 모듈 테스트 실행"** 문구가 `Flash`에서는 컨테이너 전체 `pytest` 반복(`live-a2a-443` `ver=12`, `live-authlib-802` `732s`)을 유발해 `CoP $0.0148 → $0.0172` 지연 | **`SPLIT ADOPT`**<br>*(전체 회귀 문구는 `Codex` 전용 분기)* |
 | **레버 D (`8D`: `GPT-6.2` `medium` vs `high`)** | `8C` 실패 2과제(`live-authlib-802`, `live-a2a-443`)에 `thinking: high` 표적 투입 | 두 과제 모두 **`f2p`/`p2p` 단 1건도 변화 없음** (`3/4 · 18/18`, `0/25 · 75/75`), 비용만 **`+26.0%`**(`$0.4408 → $0.5553`)·시간 **`+36.1%`** 증가 | **`DROP HIGH`**<br>*(`medium` 유지)* |
+| **레버 E (`8E`: `DeepSeek Flash` `apply_patch` 4툴 통일)** | `DeepSeek V4.1 Flash`에도 `edit`+`write` 대신 `apply_patch` 4툴 강제 통일 (`8`과제) | 1턴 프롬프트 `-250` tok(`1.99k–3.12k`), 피크 컨텍스트 **`49,436 → 41,436` tok (`-16.2%`)**, **중앙 비용 `$0.0096` (전 실험군 최초 `$0.01` 돌파)**, **중앙 시간 `80.3s`**, 11파일 `gh-plugin` **`apply_patch` 1회 `$0.0085 / 89.2s` 역대 신기록**(`6/8` — `tb-chess` 1건은 `apply_patch` 무관 체스 수 분산, `live-authlib-802`도 `21/22` 통과하며 정확히 `ImplicitTest::test_client_metadata_alg_none` 1건만 미달 확인) | **`VIABLE`**<br>*(성능 저하 없이 통일 가능)* |

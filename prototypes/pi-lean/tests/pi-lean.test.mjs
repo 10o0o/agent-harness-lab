@@ -568,6 +568,26 @@ test("pi-lean v1.3: Pass-Quiet test slice, tab Read format, Codex apply_patch sw
     const flashPrompt = await hooks.get("before_agent_start")({ systemPrompt: "Base" }, { cwd: tmp, model: flashModel });
     assert.match(flashPrompt.systemPrompt, /Run targeted test files\/cases first/);
 
+    // PI_LEAN_FORCE_APPLY_PATCH=1 forces 4-tool apply_patch even for non-Codex models while keeping Flash verify rule.
+    process.env.PI_LEAN_FORCE_APPLY_PATCH = "1";
+    try {
+      let forcedTools = ["read", "bash", "edit", "write", "grep"];
+      const forcedHooks = new Map();
+      registerPiLeanExtension({
+        registerTool() {},
+        registerCommand() {},
+        on(ev, fn) { forcedHooks.set(ev, fn); },
+        getActiveTools: () => [...forcedTools],
+        setActiveTools: (n) => { forcedTools = [...n]; },
+      });
+      const forcedPrompt = await forcedHooks.get("before_agent_start")({ systemPrompt: "Base" }, { cwd: tmp, model: flashModel });
+      assert.deepEqual([...forcedTools].sort(), ["apply_patch", "bash", "grep", "read"]);
+      assert.match(forcedPrompt.systemPrompt, /apply_patch/);
+      assert.match(forcedPrompt.systemPrompt, /Run targeted test files\/cases first/);
+    } finally {
+      delete process.env.PI_LEAN_FORCE_APPLY_PATCH;
+    }
+
     // Duplicate Read Guard: 1st full -> 2nd 1-line stub -> 3rd insist full -> apply_patch invalidates cache.
     const r1 = await tools.get("read").execute("r1", { path: "sample.py" }, undefined, undefined, codexCtx);
     assert.match(r1.content[0].text, /1\tdef hi\(\):/);

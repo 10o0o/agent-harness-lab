@@ -3,7 +3,7 @@
 # 978트라이얼 단일 변인 분해 실험(`exp1`–`exp5`) 및 극경량 `pi-lean` (`v1.0`–`v1.2`) 구축·검증 로그
 
 - **일자:** 2026-12-29
-- **누적 트라이얼:** 총 **`1,010`회** (기존 `759`회 + `exp1`–`exp5` `187`회 + `exp6` `40`회 + `exp7` `6`회 + `exp8` 효율화·모델 친화도 분해 `18`회)
+- **누적 트라이얼:** 총 **`1,018`회** (기존 `759`회 + `exp1`–`exp5` `187`회 + `exp6` `40`회 + `exp7` `6`회 + `exp8` 효율화·모델 친화도·`apply_patch` 통일 `26`회)
 - **관련 커밋:** `ce68805` (`exp1`–`exp5` 결산), `3323bcb` (`pi-lean v1.0`), `a2a5297` (`pi-lean v1.1` 스키마·내장 `grep`), `803bde9` (`pi-lean v1.2` `Read` 아웃라인·`Hashline` 구조대), `3f7dea8` (`pi-lean v1.2` 8과제 병렬 실측)
 
 ---
@@ -72,6 +72,7 @@
      - **무스키마 중복 `Read` 가드 (`ADOPT`, 기본 ON):** 대응 4과제 **`4/4` 전승**, 비용 **`-13.6%`**(`95% CI [+5.06%, +21.73%]`), 중앙 시간 **`-61.9%`**(`260.6s → 99.3s`), 회귀 `0`건.
      - **모델별 검증 규율 분리 (`SPLIT ADOPT`):** 전체 모듈 테스트 회귀 문구는 `Codex`에만 적용하고 `Flash`는 기존 빠른 표적 테스트 유지.
      - **`GPT-6.2` `thinking: high` (`DROP`):** `medium` 대비 `f2p`/`p2p` 개선 `0`건에 비용만 `+26.0%` 증가 → `medium` 고정.
+     - **`DeepSeek Flash` `apply_patch` 4툴 통일 (`8E`, `8`런 — 누적 `1,018`트라이얼):** `edit`+`write` 대신 4툴 `apply_patch` 통일 시 파싱 오류 `0`건, 피크 컨텍스트 **`-16.2%`**(`41.4K`), **중앙 비용 `$0.0096`**, **중앙 시간 `80.3s`**, 11파일 `gh-plugin` **`apply_patch` 1회 `$0.0085 / 89.2s` 역대 최저가** 달성(`live-authlib-802`도 `21/22` 통과하며 미달 1건이 `ImplicitTest::test_client_metadata_alg_none`임을 확정).
 3. **[3단계] 차기 Rust 하네스(`docs/architecture.md`) 미검증 2대 부품 선행 A/B (`Script Mode / codemode` & `영속 PTY`)**
    - **목적:** `tb-cython`·`tb-chess`·`swebench_live` 등 셸·도구 왕복이 25–50턴 발생하는 다중 스텝 과제에서 ① 다중 탐색·도구 호출을 단일 스크립트 1턴으로 묶는 `Script Mode`(`Pi` 내장 `codemode` 확장 활용)와 ② 디렉터리·환경·REPL 상태를 유지하는 `영속 PTY`가 실제로 턴 수와 벽시계 시간을 단축하는지 검증해 Rust 하네스 Milestone 2–3 채택 여부를 확정한다.
 4. **[4단계] 로컬 GPU / 소형 양자화 모델(`PolyStrata Qwen4`) `Hashline` 상시 ON(`enableHashlineRead: true`) vs 기본(실패 시 구조대) A/B**

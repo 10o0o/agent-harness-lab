@@ -41,6 +41,7 @@ DEDUP_4_SHORTS = ("gh-plugin", "gh-ralph", "live-a2a-443", "live-authlib-802")
 ARM_ORDER = (
     "pi-lean-v1.3-core",
     "pi-lean-v1.3-dedup-read",
+    "pi-lean-v1.3-flash-apply-patch",
     "pi-lean-v1.3-codex-patch-med",
     "pi-lean-v1.3-codex-patch-high",
 )
@@ -119,6 +120,15 @@ def main(argv: list[str] | None = None) -> int:
         _add("pi-lean-v1.3-codex-patch-med", "openai-codex", "gpt-6.2-sol", "medium", {"PI_LEAN_DEDUP_READ": "0"}, PART_A_TASKS)
     if "8d" in stages:
         _add("pi-lean-v1.3-codex-patch-high", "openai-codex", "gpt-6.2-sol", "high", {"PI_LEAN_DEDUP_READ": "0"}, PART_A_TASKS)
+    if "8e" in stages:
+        _add(
+            "pi-lean-v1.3-flash-apply-patch",
+            "opencode-go",
+            "deepseek-v4.1-flash",
+            "high",
+            {"PI_LEAN_DEDUP_READ": "1", "PI_LEAN_FORCE_APPLY_PATCH": "1"},
+            MATCHED_8_TASKS,
+        )
 
     res_file = out_dir / "results.json"
     records: list[dict[str, Any]] = json.loads(res_file.read_text(encoding="utf-8")) if res_file.is_file() else []

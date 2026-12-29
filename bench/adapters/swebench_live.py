@@ -352,7 +352,7 @@ class SWEBenchLiveAdapter:
                 timeout=420,
                 check=False,
             )
-            combined = ((proc.stdout or "") + "\n" + (proc.stderr or "")).strip()
+            combined = ((proc.stderr or "") + "\n" + (proc.stdout or "")).strip()
             # Match F2P strictly; for P2P only check those in the targeted test files to avoid false failure
             target_prefixes = tuple(
                 sorted(

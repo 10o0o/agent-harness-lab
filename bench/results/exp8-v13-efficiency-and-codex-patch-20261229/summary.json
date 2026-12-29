@@ -133,6 +133,72 @@
         "mean": 21.0
       }
     },
+    "pi-lean-v1.3-flash-apply-patch": {
+      "scheduled_runs": 8,
+      "quota_censored_runs": 0,
+      "runs": 8,
+      "passed": 6,
+      "pass_rate_pct": 75.0,
+      "regressions": 2,
+      "total_cost_usd": 0.090187,
+      "cost_of_pass_usd": 0.015031,
+      "run_cost_usd": {
+        "median": 0.0096,
+        "q25": 0.006,
+        "q75": 0.0171,
+        "iqr": 0.0112,
+        "p90": 0.0194,
+        "mean": 0.0113
+      },
+      "wall_clock_sec": {
+        "median": 80.3345,
+        "q25": 39.3477,
+        "q75": 199.6875,
+        "iqr": 160.3398,
+        "p90": 259.1439,
+        "mean": 122.4082
+      },
+      "total_tokens": {
+        "median": 328483.5,
+        "q25": 50625.0,
+        "q75": 889857.0,
+        "iqr": 839232.0,
+        "p90": 1161993.0,
+        "mean": 515598.5
+      },
+      "offloaded_token_share_pct": {
+        "median": 100.0,
+        "q25": 100.0,
+        "q75": 100.0,
+        "iqr": 0.0,
+        "p90": 100.0,
+        "mean": 100.0
+      },
+      "parent_max_context_tokens": {
+        "median": 41436.5,
+        "q25": 11505.25,
+        "q75": 52960.5,
+        "iqr": 41455.25,
+        "p90": 58147.2,
+        "mean": 35395.125
+      },
+      "cache_hit_pct": {
+        "median": 88.1,
+        "q25": 85.7375,
+        "q75": 94.645,
+        "iqr": 8.9075,
+        "p90": 95.041,
+        "mean": 88.7
+      },
+      "total_tree_steps": {
+        "median": 11.5,
+        "q25": 6.5,
+        "q75": 23.75,
+        "iqr": 17.25,
+        "p90": 29.9,
+        "mean": 15.875
+      }
+    },
     "pi-lean-v1.3-codex-patch-med": {
       "scheduled_runs": 4,
       "quota_censored_runs": 0,
@@ -298,6 +364,37 @@
         "ci95_high": 22.29
       }
     },
+    "pi-lean-v1.3-flash-apply-patch_vs_pi-lean-v1.3-core": {
+      "cost_saving_pct": {
+        "paired_tasks": 8,
+        "saving_pct_point": 25.1,
+        "ci95_low": -9.72,
+        "ci95_high": 51.61
+      },
+      "cop_saving_pct": {
+        "paired_tasks": 8,
+        "rescued": 0,
+        "regressed": 1,
+        "net_rescued": -1,
+        "mcnemar_p": 1.0,
+        "cop_saving_pct_point": 12.61,
+        "ci95_low": -14.42,
+        "ci95_high": 30.9,
+        "valid_draw_ratio": 1.0
+      },
+      "wall_clock_saving_pct": {
+        "paired_tasks": 8,
+        "saving_pct_point": 53.38,
+        "ci95_low": 1.2,
+        "ci95_high": 81.46
+      },
+      "parent_context_reduction_pct": {
+        "paired_tasks": 8,
+        "saving_pct_point": 17.21,
+        "ci95_low": -18.99,
+        "ci95_high": 44.75
+      }
+    },
     "pi-lean-v1.3-codex-patch-med_vs_pi-lean-v1.3-core": {
       "cost_saving_pct": {
         "paired_tasks": 4,
@@ -370,6 +467,14 @@
       "net_rescued": 0,
       "mcnemar_p": 1.0
     },
+    "pi-lean-v1.3-flash-apply-patch_vs_pi-lean-v1.3-core": {
+      "verdict": "KEEP_SIMPLER",
+      "reason": "복잡도 대비 실익 미충족 (해결률 차이 -12.5%p, 순구제 -1건, Cost-of-Pass 절감 +12.6%)",
+      "pass_rate_delta_pp": -12.5,
+      "cop_saving_pct": 12.61,
+      "net_rescued": -1,
+      "mcnemar_p": 1.0
+    },
     "pi-lean-v1.3-codex-patch-med_vs_pi-lean-v1.3-core": {
       "verdict": "KEEP_SIMPLER",
       "reason": "복잡도 대비 실익 미충족 (해결률 차이 -37.5%p, 순구제 -1건, Cost-of-Pass 절감 -2098.5%)",
@@ -388,7 +493,7 @@
     }
   },
   "evaluator_2x2": null,
-  "total_runs": 18,
-  "valid_runs": 18,
+  "total_runs": 26,
+  "valid_runs": 26,
   "quota_censored_runs": 0
 }
