@@ -1,0 +1,548 @@
+diff --git a/packages/api-key/src/adapter.ts b/packages/api-key/src/adapter.ts
+index c17f668..54907c0 100644
+--- a/packages/api-key/src/adapter.ts
++++ b/packages/api-key/src/adapter.ts
+@@ -222,7 +222,6 @@ async function getApiKeyFromStorage(
+  * Get API key from secondary storage by ID
+  */
+ async function getApiKeyByIdFromStorage(
+-	ctx: GenericEndpointContext,
+ 	id: string,
+ 	storage: SecondaryStorage,
+ ): Promise<ApiKey | null> {
+@@ -231,11 +230,69 @@ async function getApiKeyByIdFromStorage(
+ 	return deserializeApiKey(data);
+ }
+ 
++async function readReferenceKeyIds(
++	storage: SecondaryStorage,
++	refKey: string,
++): Promise<string[]> {
++	const data = await storage.get(refKey);
++	const ids: unknown = typeof data === "string" ? safeJSONParse(data) : data;
++	return Array.isArray(ids)
++		? ids.filter((id): id is string => typeof id === "string")
++		: [];
++}
++
++const referenceWrites = new WeakMap<
++	SecondaryStorage,
++	Map<string, Promise<void>>
++>();
++
++// SecondaryStorage has no atomic read-modify-write operation. Queue index
++// mutations for the same storage and reference within this process.
++async function withReferenceWrite(
++	storage: SecondaryStorage,
++	refKey: string,
++	write: () => Promise<void>,
++): Promise<void> {
++	let pending = referenceWrites.get(storage);
++	if (!pending) {
++		pending = new Map();
++		referenceWrites.set(storage, pending);
++	}
++	const previous = pending.get(refKey);
++	const current = (previous ?? Promise.resolve()).then(write, write);
++	pending.set(refKey, current);
++	try {
++		await current;
++	} finally {
++		if (pending.get(refKey) === current) {
++			pending.delete(refKey);
++		}
++	}
++}
++
++async function addReferenceKeyIds(
++	storage: SecondaryStorage,
++	referenceId: string,
++	ids: string[],
++): Promise<void> {
++	const refKey = getStorageKeyByReferenceId(referenceId);
++	await withReferenceWrite(storage, refKey, async () => {
++		const existing = await readReferenceKeyIds(storage, refKey);
++		const merged = new Set(existing);
++		const size = merged.size;
++		for (const id of ids) {
++			merged.add(id);
++		}
++		if (merged.size !== size) {
++			await storage.set(refKey, JSON.stringify([...merged]));
++		}
++	});
++}
++
+ /**
+- * Store API key in secondary storage
++ * Store the API key records without updating the reference index.
+  */
+-async function setApiKeyInStorage(
+-	ctx: GenericEndpointContext,
++async function writeApiKeyRecords(
+ 	apiKey: ApiKey,
+ 	storage: SecondaryStorage,
+ 	ttl?: number | undefined,
+@@ -249,33 +306,21 @@ async function setApiKeyInStorage(
+ 
+ 	// Store by ID (for ID-based lookups)
+ 	await storage.set(getStorageKeyById(id), serialized, ttl);
++}
+ 
+-	// Update reference's API key list (user or org)
+-	const refKey = getStorageKeyByReferenceId(apiKey.referenceId);
+-	const refListData = await storage.get(refKey);
+-	let keyIds: string[] = [];
+-
+-	if (refListData && typeof refListData === "string") {
+-		try {
+-			keyIds = JSON.parse(refListData);
+-		} catch {
+-			keyIds = [];
+-		}
+-	} else if (Array.isArray(refListData)) {
+-		keyIds = refListData;
+-	}
+-
+-	if (!keyIds.includes(id)) {
+-		keyIds.push(id);
+-		await storage.set(refKey, JSON.stringify(keyIds));
+-	}
++async function setApiKeyInStorage(
++	apiKey: ApiKey,
++	storage: SecondaryStorage,
++	ttl?: number | undefined,
++): Promise<void> {
++	await writeApiKeyRecords(apiKey, storage, ttl);
++	await addReferenceKeyIds(storage, apiKey.referenceId, [apiKey.id]);
+ }
+ 
+ /**
+  * Delete API key from secondary storage
+  */
+ async function deleteApiKeyFromStorage(
+-	ctx: GenericEndpointContext,
+ 	apiKey: ApiKey,
+ 	storage: SecondaryStorage,
+ ): Promise<void> {
+@@ -291,25 +336,15 @@ async function deleteApiKeyFromStorage(
+ 
+ 	// Update reference's API key list
+ 	const refKey = getStorageKeyByReferenceId(referenceId);
+-	const refListData = await storage.get(refKey);
+-	let keyIds: string[] = [];
+-
+-	if (refListData && typeof refListData === "string") {
+-		try {
+-			keyIds = JSON.parse(refListData);
+-		} catch {
+-			keyIds = [];
++	await withReferenceWrite(storage, refKey, async () => {
++		const keyIds = await readReferenceKeyIds(storage, refKey);
++		const filteredIds = keyIds.filter((keyId) => keyId !== id);
++		if (filteredIds.length === 0) {
++			await storage.delete(refKey);
++		} else {
++			await storage.set(refKey, JSON.stringify(filteredIds));
+ 		}
+-	} else if (Array.isArray(refListData)) {
+-		keyIds = refListData;
+-	}
+-
+-	const filteredIds = keyIds.filter((keyId) => keyId !== id);
+-	if (filteredIds.length === 0) {
+-		await storage.delete(refKey);
+-	} else {
+-		await storage.set(refKey, JSON.stringify(filteredIds));
+-	}
++	});
+ }
+ 
+ /**
+@@ -356,7 +391,7 @@ export async function getApiKey(
+ 		if (dbKey && storage) {
+ 			// Populate secondary storage for future reads
+ 			const ttl = calculateTTL(dbKey);
+-			await setApiKeyInStorage(ctx, dbKey, storage, ttl);
++			await setApiKeyInStorage(dbKey, storage, ttl);
+ 		}
+ 
+ 		return dbKey;
+@@ -408,7 +443,7 @@ export async function getApiKeyById(
+ 	// Secondary storage mode with fallback
+ 	if (opts.storage === "secondary-storage" && opts.fallbackToDatabase) {
+ 		if (storage) {
+-			const cached = await getApiKeyByIdFromStorage(ctx, id, storage);
++			const cached = await getApiKeyByIdFromStorage(id, storage);
+ 			if (cached) {
+ 				return cached;
+ 			}
+@@ -426,7 +461,7 @@ export async function getApiKeyById(
+ 		if (dbKey && storage) {
+ 			// Populate secondary storage for future reads
+ 			const ttl = calculateTTL(dbKey);
+-			await setApiKeyInStorage(ctx, dbKey, storage, ttl);
++			await setApiKeyInStorage(dbKey, storage, ttl);
+ 		}
+ 
+ 		return dbKey;
+@@ -437,7 +472,7 @@ export async function getApiKeyById(
+ 		if (!storage) {
+ 			return null;
+ 		}
+-		return await getApiKeyByIdFromStorage(ctx, id, storage);
++		return await getApiKeyByIdFromStorage(id, storage);
+ 	}
+ 
+ 	// Default fallback
+@@ -475,7 +510,7 @@ export async function setApiKey(
+ 				"Secondary storage is required when storage mode is 'secondary-storage'",
+ 			);
+ 		}
+-		await setApiKeyInStorage(ctx, apiKey, storage, ttl);
++		await setApiKeyInStorage(apiKey, storage, ttl);
+ 		return;
+ 	}
+ }
+@@ -502,7 +537,7 @@ export async function deleteApiKey(
+ 				"Secondary storage is required when storage mode is 'secondary-storage'",
+ 			);
+ 		}
+-		await deleteApiKeyFromStorage(ctx, apiKey, storage);
++		await deleteApiKeyFromStorage(apiKey, storage);
+ 		return;
+ 	}
+ }
+@@ -574,158 +609,34 @@ export async function listApiKeys(
+ 	const storage = getStorageInstance(ctx, opts);
+ 	const { limit, offset, sortBy, sortDirection } = paginationOpts || {};
+ 
+-	// Database mode only
+-	if (opts.storage === "database") {
+-		const [apiKeys, total] = await Promise.all([
+-			ctx.context.adapter.findMany<ApiKey>({
+-				model: "apikey",
+-				where: [
+-					{
+-						field: "referenceId",
+-						value: referenceId,
+-					},
+-				],
+-				limit,
+-				offset,
+-				sortBy: sortBy
+-					? { field: sortBy, direction: sortDirection || "asc" }
+-					: undefined,
+-			}),
+-			ctx.context.adapter.count({
+-				model: "apikey",
+-				where: [
+-					{
+-						field: "referenceId",
+-						value: referenceId,
+-					},
+-				],
+-			}),
+-		]);
+-		return { apiKeys, total };
+-	}
+-
+-	// Secondary storage mode with fallback
+-	if (opts.storage === "secondary-storage" && opts.fallbackToDatabase) {
+-		const refKey = getStorageKeyByReferenceId(referenceId);
+-
++	if (opts.storage === "secondary-storage") {
+ 		if (storage) {
+-			const refListData = await storage.get(refKey);
+-			let keyIds: string[] = [];
+-
+-			if (refListData && typeof refListData === "string") {
+-				try {
+-					keyIds = JSON.parse(refListData);
+-				} catch {
+-					keyIds = [];
+-				}
+-			} else if (Array.isArray(refListData)) {
+-				keyIds = refListData;
+-			}
+-
++			const keyIds = await readReferenceKeyIds(
++				storage,
++				getStorageKeyByReferenceId(referenceId),
++			);
+ 			if (keyIds.length > 0) {
+-				const apiKeys: ApiKey[] = [];
+-				for (const id of keyIds) {
+-					const apiKey = await getApiKeyByIdFromStorage(ctx, id, storage);
+-					if (apiKey) {
+-						apiKeys.push(apiKey);
+-					}
+-				}
+-				// Apply sorting and pagination in memory for secondary storage
+-				const sortedKeys = applySortingAndPagination(
+-					apiKeys,
+-					sortBy,
+-					sortDirection,
+-					limit,
+-					offset,
++				const records = await Promise.all(
++					keyIds.map((id) => getApiKeyByIdFromStorage(id, storage)),
+ 				);
+-				return { apiKeys: sortedKeys, total: apiKeys.length };
++				const apiKeys = records.filter((apiKey) => apiKey !== null);
++				return {
++					apiKeys: applySortingAndPagination(
++						apiKeys,
++						sortBy,
++						sortDirection,
++						limit,
++						offset,
++					),
++					total: apiKeys.length,
++				};
+ 			}
+ 		}
+-		// Fallback to database
+-		const [dbKeys, total] = await Promise.all([
+-			ctx.context.adapter.findMany<ApiKey>({
+-				model: "apikey",
+-				where: [
+-					{
+-						field: "referenceId",
+-						value: referenceId,
+-					},
+-				],
+-				limit,
+-				offset,
+-				sortBy: sortBy
+-					? { field: sortBy, direction: sortDirection || "asc" }
+-					: undefined,
+-			}),
+-			ctx.context.adapter.count({
+-				model: "apikey",
+-				where: [
+-					{
+-						field: "referenceId",
+-						value: referenceId,
+-					},
+-				],
+-			}),
+-		]);
+-
+-		// Populate secondary storage with fetched keys
+-		if (storage && dbKeys.length > 0) {
+-			const keyIds: string[] = [];
+-			for (const apiKey of dbKeys) {
+-				// Store each key in secondary storage
+-				const ttl = calculateTTL(apiKey);
+-				await setApiKeyInStorage(ctx, apiKey, storage, ttl);
+-				keyIds.push(apiKey.id);
+-			}
+-			// Update reference's key list in secondary storage
+-			await storage.set(refKey, JSON.stringify(keyIds));
+-		}
+-
+-		return { apiKeys: dbKeys, total };
+-	}
+-
+-	// Secondary storage mode only
+-	if (opts.storage === "secondary-storage") {
+-		if (!storage) {
++		if (!opts.fallbackToDatabase) {
+ 			return { apiKeys: [], total: 0 };
+ 		}
+-
+-		const refKey = getStorageKeyByReferenceId(referenceId);
+-		const refListData = await storage.get(refKey);
+-		let keyIds: string[] = [];
+-
+-		if (refListData && typeof refListData === "string") {
+-			try {
+-				keyIds = JSON.parse(refListData);
+-			} catch {
+-				return { apiKeys: [], total: 0 };
+-			}
+-		} else if (Array.isArray(refListData)) {
+-			keyIds = refListData;
+-		} else {
+-			return { apiKeys: [], total: 0 };
+-		}
+-
+-		const apiKeys: ApiKey[] = [];
+-		for (const id of keyIds) {
+-			const apiKey = await getApiKeyByIdFromStorage(ctx, id, storage);
+-			if (apiKey) {
+-				apiKeys.push(apiKey);
+-			}
+-		}
+-
+-		// Apply sorting and pagination in memory for secondary storage
+-		const sortedKeys = applySortingAndPagination(
+-			apiKeys,
+-			sortBy,
+-			sortDirection,
+-			limit,
+-			offset,
+-		);
+-		return { apiKeys: sortedKeys, total: apiKeys.length };
+ 	}
+ 
+-	// Default fallback
+ 	const [apiKeys, total] = await Promise.all([
+ 		ctx.context.adapter.findMany<ApiKey>({
+ 			model: "apikey",
+@@ -751,5 +662,22 @@ export async function listApiKeys(
+ 			],
+ 		}),
+ 	]);
++
++	if (opts.storage === "secondary-storage" && storage && apiKeys.length > 0) {
++		await Promise.all(
++			apiKeys.map((apiKey) =>
++				writeApiKeyRecords(apiKey, storage, calculateTTL(apiKey)),
++			),
++		);
++		// A partial page is not a complete index. Merge a full result rather
++		// than overwriting IDs published while the database query was in flight.
++		if (!offset && (limit === undefined || apiKeys.length === total)) {
++			await addReferenceKeyIds(
++				storage,
++				referenceId,
++				apiKeys.map(({ id }) => id),
++			);
++		}
++	}
+ 	return { apiKeys, total };
+ }
+diff --git a/packages/api-key/src/api-key.test.ts b/packages/api-key/src/api-key.test.ts
+index 2f93f3a..d1bd544 100644
+--- a/packages/api-key/src/api-key.test.ts
++++ b/packages/api-key/src/api-key.test.ts
+@@ -2801,17 +2801,19 @@ describe("api-key", async () => {
+ 	describe("secondary-storage-with-fallback", async () => {
+ 		const store = new Map<string, string>();
+ 		const expirationMap = new Map<string, number>();
++		const getStoredValue = async (key: string) => store.get(key) ?? null;
++		const get = vi.fn(getStoredValue);
++		const setStoredValue = async (key: string, value: string, ttl?: number) => {
++			store.set(key, value);
++			if (ttl) expirationMap.set(key, ttl);
++		};
++		const set = vi.fn(setStoredValue);
+ 
+ 		const { client, auth, signInWithTestUser } = await getTestInstance(
+ 			{
+ 				secondaryStorage: {
+-					set(key, value, ttl) {
+-						store.set(key, value);
+-						if (ttl) expirationMap.set(key, ttl);
+-					},
+-					get(key) {
+-						return store.get(key) || null;
+-					},
++					set,
++					get,
+ 					delete(key) {
+ 						store.delete(key);
+ 						expirationMap.delete(key);
+@@ -2835,6 +2837,100 @@ describe("api-key", async () => {
+ 		beforeEach(() => {
+ 			store.clear();
+ 			expirationMap.clear();
++			get.mockReset();
++			set.mockReset();
++		});
++
++		it("should list all API keys created concurrently for a reference", async () => {
++			const { headers, user } = await signInWithTestUser();
++			const refKey = `api-key:by-ref:${user.id}`;
++			get.mockImplementation(async (key) => {
++				const value = await getStoredValue(key);
++				if (key === refKey) {
++					// Capture the result before waiting, as with an in-flight KV read.
++					await new Promise((resolve) => setTimeout(resolve, 0));
++				}
++				return value;
++			});
++
++			const created = await Promise.all(
++				["first", "second", "third"].map((name) =>
++					auth.api.createApiKey({ body: { name, userId: user.id } }),
++				),
++			);
++			const { apiKeys, total } = await auth.api.listApiKeys({ headers });
++			expect(total).toBe(created.length);
++			expect(apiKeys.map(({ id }) => id)).toEqual(
++				expect.arrayContaining(created.map(({ id }) => id)),
++			);
++		});
++
++		it("should fetch cached list entries concurrently and skip missing records", async () => {
++			const { headers, user } = await signInWithTestUser();
++			const created = [];
++			for (const name of ["first", "missing", "last"]) {
++				created.push(
++					await auth.api.createApiKey({ body: { name, userId: user.id } }),
++				);
++			}
++			const [first, missing, last] = created;
++			store.delete(`api-key:by-id:${missing!.id}`);
++			let pending = 0;
++			let peak = 0;
++			get.mockImplementation(async (key) => {
++				if (!key.startsWith("api-key:by-id:")) {
++					return getStoredValue(key);
++				}
++				peak = Math.max(peak, ++pending);
++				const value = await getStoredValue(key);
++				pending--;
++				return value;
++			});
++
++			const { apiKeys, total } = await auth.api.listApiKeys({ headers });
++			expect(apiKeys.map(({ id }) => id)).toEqual([first!.id, last!.id]);
++			expect(total).toBe(2);
++			expect(peak).toBeGreaterThan(1);
++		});
++
++		it("should not overwrite a concurrent create when warming a cold list", async () => {
++			const { headers, user } = await signInWithTestUser();
++			const existing = await auth.api.createApiKey({
++				body: { userId: user.id },
++			});
++			for (const key of store.keys()) {
++				if (key.startsWith("api-key:")) {
++					store.delete(key);
++				}
++			}
++
++			let warming!: () => void;
++			const started = new Promise<void>((resolve) => {
++				warming = resolve;
++			});
++			let resume!: () => void;
++			const paused = new Promise<void>((resolve) => {
++				resume = resolve;
++			});
++			set.mockImplementation(async (key, value, ttl) => {
++				if (key === `api-key:by-id:${existing.id}`) {
++					warming();
++					await paused;
++				}
++				await setStoredValue(key, value, ttl);
++			});
++
++			const listing = auth.api.listApiKeys({ headers });
++			await started;
++			const created = await auth.api
++				.createApiKey({ body: { userId: user.id } })
++				.finally(resume);
++			const beforeCreate = await listing;
++			const { apiKeys, total } = await auth.api.listApiKeys({ headers });
++			expect(total).toBe(beforeCreate.total + 1);
++			expect(apiKeys.map(({ id }) => id)).toEqual(
++				expect.arrayContaining([existing.id, created.id]),
++			);
+ 		});
+ 
+ 		it("should read from secondary storage first", async () => {

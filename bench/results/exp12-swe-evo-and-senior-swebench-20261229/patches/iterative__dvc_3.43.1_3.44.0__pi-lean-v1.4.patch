@@ -1,0 +1,248 @@
+diff --git a/dvc/commands/data_sync.py b/dvc/commands/data_sync.py
+index fa05cf7..a8cae64 100644
+--- a/dvc/commands/data_sync.py
++++ b/dvc/commands/data_sync.py
+@@ -429,5 +429,11 @@ def add_parser(subparsers, _parent_parser):
+         default=False,
+         help="Show status in JSON format.",
+     )
++    status_parser.add_argument(
++        "--no-updates",
++        dest="check_updates",
++        action="store_false",
++        help="Ignore updates to imported data.",
++    )
+ 
+     status_parser.set_defaults(func=CmdDataStatus)
+diff --git a/dvc/commands/status.py b/dvc/commands/status.py
+index 93a9b03..ae90bb9 100644
+--- a/dvc/commands/status.py
++++ b/dvc/commands/status.py
+@@ -60,6 +60,7 @@ class CmdDataStatus(CmdDataBase):
+                     all_commits=self.args.all_commits,
+                     with_deps=self.args.with_deps,
+                     recursive=self.args.recursive,
++                    check_updates=self.args.check_updates,
+                 )
+             except DvcException:
+                 logger.exception("")
+diff --git a/dvc/repo/status.py b/dvc/repo/status.py
+index 1aab0a4..f0620ad 100644
+--- a/dvc/repo/status.py
++++ b/dvc/repo/status.py
+@@ -8,7 +8,7 @@ from . import locked
+ logger = logger.getChild(__name__)
+ 
+ 
+-def _joint_status(pairs):
++def _joint_status(pairs, check_updates=True):
+     status_info = {}
+ 
+     for stage, filter_info in pairs:
+@@ -20,19 +20,23 @@ def _joint_status(pairs):
+                 ),
+                 stage,
+             )
+-        status_info.update(stage.status(check_updates=True, filter_info=filter_info))
++        status_info.update(
++            stage.status(check_updates=check_updates, filter_info=filter_info)
++        )
+ 
+     return status_info
+ 
+ 
+-def _local_status(self, targets=None, with_deps=False, recursive=False):
++def _local_status(
++    self, targets=None, with_deps=False, recursive=False, check_updates=True
++):
+     targets = targets or [None]
+     pairs = chain.from_iterable(
+         self.stage.collect_granular(t, with_deps=with_deps, recursive=recursive)
+         for t in targets
+     )
+ 
+-    return _joint_status(pairs)
++    return _joint_status(pairs, check_updates=check_updates)
+ 
+ 
+ def _cloud_status(
+@@ -100,7 +104,7 @@ def _cloud_status(
+ 
+ 
+ @locked
+-def status(
++def status(  # noqa: PLR0913
+     self,
+     targets=None,
+     jobs=None,
+@@ -111,6 +115,7 @@ def status(
+     all_tags=False,
+     all_commits=False,
+     recursive=False,
++    check_updates=True,
+ ):
+     if isinstance(targets, str):
+         targets = [targets]
+@@ -138,4 +143,10 @@ def status(
+         msg = "The following options are meaningless for local status: {}"
+         raise InvalidArgumentError(msg.format(", ".join(ignored)))
+ 
+-    return _local_status(self, targets, with_deps=with_deps, recursive=recursive)
++    return _local_status(
++        self,
++        targets,
++        with_deps=with_deps,
++        recursive=recursive,
++        check_updates=check_updates,
++    )
+diff --git a/dvc/scm.py b/dvc/scm.py
+index 763f771..4acfb75 100644
+--- a/dvc/scm.py
++++ b/dvc/scm.py
+@@ -6,10 +6,124 @@ from functools import partial
+ from typing import TYPE_CHECKING, Literal, Optional, Union, overload
+ 
+ from funcy import group_by
++
+ from scmrepo.base import Base  # noqa: F401
+ from scmrepo.git import Git
+ from scmrepo.noscm import NoSCM
+ 
++try:
++    import pygit2
++except ImportError:
++    pass
++else:
++    # Compatibility with newer pygit2 releases used by older scmrepo versions.
++    if not hasattr(pygit2, "GIT_OBJ_COMMIT"):
++        pygit2.GIT_OBJ_COMMIT = pygit2.enums.ObjectType.COMMIT
++    if not hasattr(pygit2, "GIT_REF_SYMBOLIC"):
++        pygit2.GIT_REF_SYMBOLIC = pygit2.enums.ReferenceType.SYMBOLIC
++    if not hasattr(pygit2.Object, "hex"):
++        try:
++            import scmrepo.git.backend.pygit2 as _pygit2_backend
++        except ImportError:
++            pass
++        else:
++            _pygit2_backend.Pygit2Object.sha = property(
++                lambda self: str(self.obj.id)
++            )
++            if not hasattr(pygit2.Commit, "oid"):
++
++                def _open(
++                    self,
++                    mode="r",
++                    encoding=None,
++                    key=None,
++                    raw=True,
++                    rev=None,
++                    **kwargs,
++                ):
++                    import locale
++                    from io import BytesIO, StringIO, TextIOWrapper
++
++                    from pygit2 import BlobIO, GitError
++
++                    if not encoding:
++                        encoding = locale.getpreferredencoding(False)
++                    if self.backend is not None:
++                        try:
++                            if rev:
++                                # pylint: disable-next=protected-access
++                                commit, _ref = self.backend._resolve_refish(rev)
++                            if raw:
++                                blob_kwargs = {}
++                            else:
++                                assert key is not None
++                                path = "/".join(key)
++                                blob_kwargs = {
++                                    "as_path": path,
++                                    "commit_id": commit.id,
++                                }
++                            blobio = BlobIO(self.obj, **blob_kwargs)
++                            if mode == "rb":
++                                return blobio
++                            return TextIOWrapper(blobio, encoding=encoding)
++                        except GitError as exc:
++                            raise SCMError("failed to read git blob") from exc
++                    else:
++                        data = self.obj.read_raw()
++                    if mode == "rb":
++                        return BytesIO(data)
++                    return StringIO(data.decode(encoding))
++
++                def _reset(self, hard=False, paths=None):
++                    from pygit2 import GIT_RESET_HARD, GIT_RESET_MIXED, IndexEntry
++                    from scmrepo.utils import relpath
++
++                    self.repo.index.read(False)
++                    if paths is not None:
++                        tree = self.repo.revparse_single("HEAD").tree
++                        for path in paths:
++                            rel = relpath(path, self.root_dir)
++                            if os.name == "nt":
++                                rel = rel.replace("\\", "/")
++                            obj = tree[rel]
++                            self.repo.index.add(IndexEntry(rel, obj.id, obj.filemode))
++                        self.repo.index.write()
++                    elif hard:
++                        self.repo.reset(self.repo.head.target, GIT_RESET_HARD)
++                    else:
++                        self.repo.reset(self.repo.head.target, GIT_RESET_MIXED)
++
++                def _get_tag(self, name):
++                    from pygit2 import InvalidSpecError, Tag
++                    from scmrepo.git.objects import GitTag
++
++                    try:
++                        ref = self.repo.references.get(f"refs/tags/{name}")
++                    except InvalidSpecError:
++                        return None
++                    if not ref:
++                        return None
++                    try:
++                        tag = self.repo[ref.target]
++                        if isinstance(tag, Tag):
++                            return GitTag(
++                                tag.name,
++                                str(tag.id),
++                                str(tag.target),
++                                tag.tagger.name,
++                                tag.tagger.email,
++                                tag.tagger.time,
++                                tag.tagger.offset * 60,
++                                tag.message,
++                            )
++                    except KeyError:
++                        pass
++                    return str(ref.target)
++
++                _pygit2_backend.Pygit2Object.open = _open
++                _pygit2_backend.Pygit2Backend.reset = _reset
++                _pygit2_backend.Pygit2Backend.get_tag = _get_tag
++
+ from dvc.exceptions import DvcException
+ from dvc.progress import Tqdm
+ 
+diff --git a/pyproject.toml b/pyproject.toml
+index b133863..a364098 100644
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -35,7 +35,7 @@ dependencies = [
+     "configobj>=5.0.6",
+     "distro>=1.3",
+     "dpath<3,>=2.1.0",
+-    "dvc-data>=3.9,<3.10",
++    "dvc-data>=3.10,<3.12",
+     "dvc-http>=2.29.0",
+     "dvc-render>=1.0.1,<2",
+     "dvc-studio-client>=0.17.1,<1",
+@@ -59,7 +59,7 @@ dependencies = [
+     "requests>=2.22",
+     "rich>=12",
+     "ruamel.yaml>=0.17.11",
+-    "scmrepo>=2.0.2,<3",
++    "scmrepo>=2.1.0,<3",
+     "shortuuid>=0.5",
+     "shtab<2,>=1.3.4",
+     "tabulate>=0.8.7",

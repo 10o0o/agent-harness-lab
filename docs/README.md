@@ -19,3 +19,4 @@
 - [11-frontier-pi-lean-and-handoff-2026.md](research/11-frontier-pi-lean-and-handoff-2026.md): 프론티어 `GPT-6.2` × `pi-lean`(`v1.2`–`v1.3`), `Warm /handoff` 대 `Clean Solo` 및 `apply_patch` 통일·중복 `Read`·추론 강도 5대 레버 분해(`32` 신규 트라이얼, 누적 `1,018`회) 기록.
 - [12-step3-codemode-and-persistent-bash-2026.md](research/12-step3-codemode-and-persistent-bash-2026.md): 3단계·3.5단계 `codemode`(로컬 `on`/`only` & 24툴 멀티-MCP) · 영속 셸 A/B(`32` 신규 트라이얼, 누적 `1,050`회) 및 `MCP ADOPT / 로컬 OFF / 영속 셸 DROP` 판정 기록.
 - [13-step5-twin-spec-plan-threshold-2026.md](research/13-step5-twin-spec-plan-threshold-2026.md): 5단계 `Twin-Spec`(`Complete` vs `Blank` 1줄 모호 지시 × `Direct` vs `/plan`) 2×2 팩토리얼(`24` 신규 트라이얼, 누적 `1,074`회) 및 자동 `/plan` 기각·사람 합의 전용 경계선 확정 기록.
+- [14-hard-2026-swe-evo-and-senior-swebench.md](research/14-hard-2026-swe-evo-and-senior-swebench.md): 2026 고난도 외부 벤치 `Senior SWE-bench`(Py/TS/Go) & `SWE-EVO`(9–23파일) 디스크 `0 GB` 누수 병렬 실측(`14` 신규 트라이얼, 누적 `1,088`회) 및 `SWE-EVO` `.git` 유출 포렌식 기록.

@@ -1,0 +1,648 @@
+diff --git a/docs/content/docs/plugins/api-key/reference.mdx b/docs/content/docs/plugins/api-key/reference.mdx
+index 2cf6b84..c0ddde3 100644
+--- a/docs/content/docs/plugins/api-key/reference.mdx
++++ b/docs/content/docs/plugins/api-key/reference.mdx
+@@ -164,6 +164,7 @@ Default is `false`.
+   * `api-key:${hashedKey}` - Primary lookup by hashed key
+   * `api-key:by-id:${id}` - Lookup by ID
+   * `api-key:by-ref:${referenceId}` - Reference's API key list (user or organization)
++  * `api-key:by-ref-data:${referenceId}` - Cached API key data for faster listing (optional, populated automatically)
+ 
+   If an API key has an expiration date (`expiresAt`), a TTL will be automatically set in secondary storage to ensure automatic cleanup.
+ </Callout>
+diff --git a/packages/api-key/src/adapter.ts b/packages/api-key/src/adapter.ts
+index c17f668..07e9fef 100644
+--- a/packages/api-key/src/adapter.ts
++++ b/packages/api-key/src/adapter.ts
+@@ -139,42 +139,271 @@ function getStorageKeyByReferenceId(referenceId: string): string {
+ }
+ 
+ /**
+- * Serialize API key for storage
++ * Generate storage key for reference's cached API key data (user or org)
+  */
+-function serializeApiKey(apiKey: ApiKey): string {
+-	return JSON.stringify({
++function getStorageKeyByReferenceData(referenceId: string): string {
++	return `api-key:by-ref-data:${referenceId}`;
++}
++
++/**
++ * Serialize an API key into a plain object that can be safely stored as JSON.
++ */
++function serializeApiKeyData(apiKey: ApiKey): Record<string, unknown> {
++	return {
+ 		...apiKey,
+ 		createdAt: apiKey.createdAt.toISOString(),
+ 		updatedAt: apiKey.updatedAt.toISOString(),
+ 		expiresAt: apiKey.expiresAt?.toISOString() ?? null,
+ 		lastRefillAt: apiKey.lastRefillAt?.toISOString() ?? null,
+ 		lastRequest: apiKey.lastRequest?.toISOString() ?? null,
+-	});
++	};
+ }
+ 
+ /**
+- * Deserialize API key from storage
++ * Serialize API key for storage
+  */
+-function deserializeApiKey(data: unknown): ApiKey | null {
+-	if (!data || typeof data !== "string") {
++function serializeApiKey(apiKey: ApiKey): string {
++	return JSON.stringify(serializeApiKeyData(apiKey));
++}
++
++/**
++ * Deserialize an API key from a parsed JSON object.
++ */
++function deserializeApiKeyObject(data: unknown): ApiKey | null {
++	if (!data || typeof data !== "object") {
+ 		return null;
+ 	}
+ 
+ 	try {
+-		const parsed = JSON.parse(data);
++		const parsed = data as Record<string, unknown>;
++		if (typeof parsed.id !== "string") {
++			return null;
++		}
+ 		return {
+ 			...parsed,
+-			createdAt: new Date(parsed.createdAt),
+-			updatedAt: new Date(parsed.updatedAt),
+-			expiresAt: parsed.expiresAt ? new Date(parsed.expiresAt) : null,
+-			lastRefillAt: parsed.lastRefillAt ? new Date(parsed.lastRefillAt) : null,
+-			lastRequest: parsed.lastRequest ? new Date(parsed.lastRequest) : null,
++			createdAt: new Date(parsed.createdAt as string),
++			updatedAt: new Date(parsed.updatedAt as string),
++			expiresAt: parsed.expiresAt ? new Date(parsed.expiresAt as string) : null,
++			lastRefillAt: parsed.lastRefillAt
++				? new Date(parsed.lastRefillAt as string)
++				: null,
++			lastRequest: parsed.lastRequest
++				? new Date(parsed.lastRequest as string)
++				: null,
+ 		} as ApiKey;
+ 	} catch {
+ 		return null;
+ 	}
+ }
+ 
++/**
++ * Deserialize API key from storage
++ */
++function deserializeApiKey(data: unknown): ApiKey | null {
++	if (data && typeof data === "object") {
++		return deserializeApiKeyObject(data);
++	}
++	if (!data || typeof data !== "string") {
++		return null;
++	}
++
++	try {
++		return deserializeApiKeyObject(JSON.parse(data));
++	} catch {
++		return null;
++	}
++}
++
++/**
++ * Parse the list of API key IDs stored for a reference.
++ * Returns null when the stored value is malformed.
++ */
++function parseReferenceKeyIds(data: unknown): string[] | null {
++	if (data == null) {
++		return [];
++	}
++	if (typeof data === "string") {
++		try {
++			const parsed: unknown = JSON.parse(data);
++			if (!Array.isArray(parsed)) {
++				return null;
++			}
++			return parsed.filter((id): id is string => typeof id === "string");
++		} catch {
++			return null;
++		}
++	}
++	if (Array.isArray(data)) {
++		return data.filter((id): id is string => typeof id === "string");
++	}
++	return null;
++}
++
++/**
++ * Parse cached API key data for a reference.
++ */
++function parseReferenceDataMap(data: unknown): Map<string, ApiKey> {
++	const result = new Map<string, ApiKey>();
++	if (!data) {
++		return result;
++	}
++
++	let parsed: unknown = data;
++	if (typeof data === "string") {
++		try {
++			parsed = JSON.parse(data);
++		} catch {
++			return result;
++		}
++	}
++
++	const entries = Array.isArray(parsed)
++		? parsed
++		: parsed && typeof parsed === "object"
++			? Object.values(parsed as Record<string, unknown>)
++			: [];
++
++	for (const entry of entries) {
++		const apiKey = deserializeApiKeyObject(entry);
++		if (apiKey) {
++			result.set(apiKey.id, apiKey);
++		}
++	}
++
++	return result;
++}
++
++/**
++ * Serialize cached API key data for a reference.
++ */
++function serializeReferenceDataMap(apiKeys: Map<string, ApiKey>): string {
++	const data: Record<string, unknown> = {};
++	for (const [id, apiKey] of apiKeys) {
++		data[id] = serializeApiKeyData(apiKey);
++	}
++	return JSON.stringify(data);
++}
++
++/**
++ * Serialize updates to a reference's API key list and cached data.
++ * Secondary storage only exposes get/set/delete, so concurrent read-modify-write
++ * operations need to be serialized to avoid losing newly created key IDs.
++ */
++const referenceUpdateLocks = new Map<string, Promise<void>>();
++
++async function withReferenceUpdateLock<T>(
++	referenceId: string,
++	callback: () => Promise<T>,
++): Promise<T> {
++	const lockKey = getStorageKeyByReferenceId(referenceId);
++	const previous = referenceUpdateLocks.get(lockKey) ?? Promise.resolve();
++	let release = () => {};
++	const current = new Promise<void>((resolve) => {
++		release = resolve;
++	});
++	const next = previous.then(() => current);
++	referenceUpdateLocks.set(lockKey, next);
++
++	try {
++		await previous;
++		return await callback();
++	} finally {
++		release();
++		if (referenceUpdateLocks.get(lockKey) === next) {
++			referenceUpdateLocks.delete(lockKey);
++		}
++	}
++}
++
++/**
++ * Add API keys to a reference's stored ID list and cached data.
++ */
++async function addApiKeysToReferenceStorage(
++	referenceId: string,
++	apiKeys: ApiKey[],
++	storage: SecondaryStorage,
++): Promise<void> {
++	if (apiKeys.length === 0) {
++		return;
++	}
++
++	await withReferenceUpdateLock(referenceId, async () => {
++		const refKey = getStorageKeyByReferenceId(referenceId);
++		const refDataKey = getStorageKeyByReferenceData(referenceId);
++		const [refListData, refDataRaw] = await Promise.all([
++			storage.get(refKey),
++			storage.get(refDataKey),
++		]);
++		const keyIds = parseReferenceKeyIds(refListData) ?? [];
++		const keyIdSet = new Set(keyIds);
++		const dataMap = parseReferenceDataMap(refDataRaw);
++		const newApiKeys: ApiKey[] = [];
++		let hasExistingKey = false;
++		let listChanged = false;
++
++		for (const apiKey of apiKeys) {
++			if (keyIdSet.has(apiKey.id)) {
++				hasExistingKey = true;
++			} else {
++				keyIdSet.add(apiKey.id);
++				keyIds.push(apiKey.id);
++				newApiKeys.push(apiKey);
++				listChanged = true;
++			}
++		}
++
++		const writes: Promise<unknown>[] = [];
++		if (listChanged) {
++			writes.push(storage.set(refKey, JSON.stringify(keyIds)));
++		}
++		if (hasExistingKey) {
++			// Existing keys may have been updated. Invalidate the cached full
++			// key data instead of rewriting the whole reference payload.
++			if (refDataRaw != null) {
++				writes.push(storage.delete(refDataKey));
++			}
++		} else if (newApiKeys.length > 0) {
++			for (const apiKey of newApiKeys) {
++				dataMap.set(apiKey.id, apiKey);
++			}
++			writes.push(storage.set(refDataKey, serializeReferenceDataMap(dataMap)));
++		}
++		await Promise.all(writes);
++	});
++}
++
++/**
++ * Merge API keys into a reference's cached data without touching the ID list.
++ * Used to warm the cache for existing deployments that only have the ID list.
++ */
++async function mergeApiKeysIntoReferenceData(
++	referenceId: string,
++	apiKeys: ApiKey[],
++	storage: SecondaryStorage,
++): Promise<void> {
++	if (apiKeys.length === 0) {
++		return;
++	}
++
++	await withReferenceUpdateLock(referenceId, async () => {
++		const refDataKey = getStorageKeyByReferenceData(referenceId);
++		const refDataRaw = await storage.get(refDataKey);
++		const dataMap = parseReferenceDataMap(refDataRaw);
++		let changed = false;
++
++		for (const apiKey of apiKeys) {
++			if (!dataMap.has(apiKey.id)) {
++				dataMap.set(apiKey.id, apiKey);
++				changed = true;
++			}
++		}
++
++		if (changed) {
++			await storage.set(refDataKey, serializeReferenceDataMap(dataMap));
++		}
++	});
++}
++
+ /**
+  * Get the storage instance to use (custom methods take precedence)
+  */
+@@ -245,30 +474,14 @@ async function setApiKeyInStorage(
+ 	const id = apiKey.id;
+ 
+ 	// Store by hashed key (primary lookup)
+-	await storage.set(getStorageKeyByHashedKey(hashedKey), serialized, ttl);
+-
+-	// Store by ID (for ID-based lookups)
+-	await storage.set(getStorageKeyById(id), serialized, ttl);
+-
+-	// Update reference's API key list (user or org)
+-	const refKey = getStorageKeyByReferenceId(apiKey.referenceId);
+-	const refListData = await storage.get(refKey);
+-	let keyIds: string[] = [];
+-
+-	if (refListData && typeof refListData === "string") {
+-		try {
+-			keyIds = JSON.parse(refListData);
+-		} catch {
+-			keyIds = [];
+-		}
+-	} else if (Array.isArray(refListData)) {
+-		keyIds = refListData;
+-	}
++	// and by ID (for ID-based lookups) in parallel.
++	await Promise.all([
++		storage.set(getStorageKeyByHashedKey(hashedKey), serialized, ttl),
++		storage.set(getStorageKeyById(id), serialized, ttl),
++	]);
+ 
+-	if (!keyIds.includes(id)) {
+-		keyIds.push(id);
+-		await storage.set(refKey, JSON.stringify(keyIds));
+-	}
++	// Update reference's API key list and cached data (user or org)
++	await addApiKeysToReferenceStorage(apiKey.referenceId, [apiKey], storage);
+ }
+ 
+ /**
+@@ -289,27 +502,38 @@ async function deleteApiKeyFromStorage(
+ 	// Delete by ID
+ 	await storage.delete(getStorageKeyById(id));
+ 
+-	// Update reference's API key list
+-	const refKey = getStorageKeyByReferenceId(referenceId);
+-	const refListData = await storage.get(refKey);
+-	let keyIds: string[] = [];
++	// Update reference's API key list and cached data
++	await withReferenceUpdateLock(referenceId, async () => {
++		const refKey = getStorageKeyByReferenceId(referenceId);
++		const refDataKey = getStorageKeyByReferenceData(referenceId);
++		const [refListData, refDataRaw] = await Promise.all([
++			storage.get(refKey),
++			storage.get(refDataKey),
++		]);
++		const keyIds = parseReferenceKeyIds(refListData) ?? [];
++		const filteredIds = keyIds.filter((keyId) => keyId !== id);
+ 
+-	if (refListData && typeof refListData === "string") {
+-		try {
+-			keyIds = JSON.parse(refListData);
+-		} catch {
+-			keyIds = [];
++		const writes: Promise<unknown>[] = [];
++		if (filteredIds.length === 0) {
++			writes.push(storage.delete(refKey));
++		} else {
++			writes.push(storage.set(refKey, JSON.stringify(filteredIds)));
+ 		}
+-	} else if (Array.isArray(refListData)) {
+-		keyIds = refListData;
+-	}
+ 
+-	const filteredIds = keyIds.filter((keyId) => keyId !== id);
+-	if (filteredIds.length === 0) {
+-		await storage.delete(refKey);
+-	} else {
+-		await storage.set(refKey, JSON.stringify(filteredIds));
+-	}
++		if (refDataRaw != null) {
++			const dataMap = parseReferenceDataMap(refDataRaw);
++			if (dataMap.delete(id)) {
++				if (dataMap.size === 0) {
++					writes.push(storage.delete(refDataKey));
++				} else {
++					writes.push(
++						storage.set(refDataKey, serializeReferenceDataMap(dataMap)),
++					);
++				}
++			}
++		}
++		await Promise.all(writes);
++	});
+ }
+ 
+ /**
+@@ -562,6 +786,51 @@ function applySortingAndPagination(
+ 	return result;
+ }
+ 
++/**
++ * Resolve API keys for a reference from secondary storage.
++ *
++ * Uses cached full API key data when available and falls back to fetching
++ * individual keys in parallel for backwards compatibility with existing
++ * deployments that only have the reference ID list stored.
++ */
++async function getApiKeysFromReferenceStorage(
++	ctx: GenericEndpointContext,
++	referenceId: string,
++	keyIds: string[],
++	storage: SecondaryStorage,
++	refDataRaw: unknown,
++): Promise<ApiKey[]> {
++	const uniqueIds = Array.from(new Set(keyIds));
++	const cachedMap = parseReferenceDataMap(refDataRaw);
++	const now = Date.now();
++	const keysToCache: ApiKey[] = [];
++
++	const resolved = await Promise.all(
++		uniqueIds.map(async (id) => {
++			const cached = cachedMap.get(id);
++			const cachedExpired = cached?.expiresAt
++				? new Date(cached.expiresAt).getTime() <= now
++				: false;
++
++			if (cached && !cachedExpired) {
++				return cached;
++			}
++
++			const apiKey = await getApiKeyByIdFromStorage(ctx, id, storage);
++			if (apiKey) {
++				keysToCache.push(apiKey);
++			}
++			return apiKey;
++		}),
++	);
++
++	if (keysToCache.length > 0) {
++		await mergeApiKeysIntoReferenceData(referenceId, keysToCache, storage);
++	}
++
++	return resolved.filter((apiKey): apiKey is ApiKey => apiKey !== null);
++}
++
+ /**
+  * List API keys for a reference (user or org) with support for all storage modes
+  */
+@@ -609,27 +878,21 @@ export async function listApiKeys(
+ 		const refKey = getStorageKeyByReferenceId(referenceId);
+ 
+ 		if (storage) {
+-			const refListData = await storage.get(refKey);
+-			let keyIds: string[] = [];
+-
+-			if (refListData && typeof refListData === "string") {
+-				try {
+-					keyIds = JSON.parse(refListData);
+-				} catch {
+-					keyIds = [];
+-				}
+-			} else if (Array.isArray(refListData)) {
+-				keyIds = refListData;
+-			}
++			const refDataKey = getStorageKeyByReferenceData(referenceId);
++			const [refListData, refDataRaw] = await Promise.all([
++				storage.get(refKey),
++				storage.get(refDataKey),
++			]);
++			const keyIds = parseReferenceKeyIds(refListData) ?? [];
+ 
+ 			if (keyIds.length > 0) {
+-				const apiKeys: ApiKey[] = [];
+-				for (const id of keyIds) {
+-					const apiKey = await getApiKeyByIdFromStorage(ctx, id, storage);
+-					if (apiKey) {
+-						apiKeys.push(apiKey);
+-					}
+-				}
++				const apiKeys = await getApiKeysFromReferenceStorage(
++					ctx,
++					referenceId,
++					keyIds,
++					storage,
++					refDataRaw,
++				);
+ 				// Apply sorting and pagination in memory for secondary storage
+ 				const sortedKeys = applySortingAndPagination(
+ 					apiKeys,
+@@ -670,15 +933,19 @@ export async function listApiKeys(
+ 
+ 		// Populate secondary storage with fetched keys
+ 		if (storage && dbKeys.length > 0) {
+-			const keyIds: string[] = [];
+-			for (const apiKey of dbKeys) {
+-				// Store each key in secondary storage
+-				const ttl = calculateTTL(apiKey);
+-				await setApiKeyInStorage(ctx, apiKey, storage, ttl);
+-				keyIds.push(apiKey.id);
+-			}
++			await Promise.all(
++				dbKeys.map(async (apiKey) => {
++					// Store each key in secondary storage
++					const ttl = calculateTTL(apiKey);
++					const serialized = serializeApiKey(apiKey);
++					await Promise.all([
++						storage.set(getStorageKeyByHashedKey(apiKey.key), serialized, ttl),
++						storage.set(getStorageKeyById(apiKey.id), serialized, ttl),
++					]);
++				}),
++			);
+ 			// Update reference's key list in secondary storage
+-			await storage.set(refKey, JSON.stringify(keyIds));
++			await addApiKeysToReferenceStorage(referenceId, dbKeys, storage);
+ 		}
+ 
+ 		return { apiKeys: dbKeys, total };
+@@ -691,28 +958,23 @@ export async function listApiKeys(
+ 		}
+ 
+ 		const refKey = getStorageKeyByReferenceId(referenceId);
+-		const refListData = await storage.get(refKey);
+-		let keyIds: string[] = [];
+-
+-		if (refListData && typeof refListData === "string") {
+-			try {
+-				keyIds = JSON.parse(refListData);
+-			} catch {
+-				return { apiKeys: [], total: 0 };
+-			}
+-		} else if (Array.isArray(refListData)) {
+-			keyIds = refListData;
+-		} else {
++		const refDataKey = getStorageKeyByReferenceData(referenceId);
++		const [refListData, refDataRaw] = await Promise.all([
++			storage.get(refKey),
++			storage.get(refDataKey),
++		]);
++		const keyIds = parseReferenceKeyIds(refListData);
++		if (keyIds === null) {
+ 			return { apiKeys: [], total: 0 };
+ 		}
+ 
+-		const apiKeys: ApiKey[] = [];
+-		for (const id of keyIds) {
+-			const apiKey = await getApiKeyByIdFromStorage(ctx, id, storage);
+-			if (apiKey) {
+-				apiKeys.push(apiKey);
+-			}
+-		}
++		const apiKeys = await getApiKeysFromReferenceStorage(
++			ctx,
++			referenceId,
++			keyIds,
++			storage,
++			refDataRaw,
++		);
+ 
+ 		// Apply sorting and pagination in memory for secondary storage
+ 		const sortedKeys = applySortingAndPagination(
+diff --git a/packages/api-key/src/api-key.test.ts b/packages/api-key/src/api-key.test.ts
+index 2f93f3a..417898f 100644
+--- a/packages/api-key/src/api-key.test.ts
++++ b/packages/api-key/src/api-key.test.ts
+@@ -2796,6 +2796,53 @@ describe("api-key", async () => {
+ 				false,
+ 			);
+ 		});
++
++		it("should list all API keys created concurrently", async () => {
++			const { headers } = await signInWithTestUser();
++
++			const created = await Promise.all(
++				Array.from({ length: 10 }, (_, index) =>
++					client.apiKey.create(
++						{ name: `Concurrent Key ${index}` },
++						{ headers: headers },
++					),
++				),
++			);
++
++			expect(created.every((result) => result.data?.id)).toBe(true);
++
++			const { data: keys } = await client.apiKey.list({
++				fetchOptions: { headers: headers },
++			});
++			const listedIds = new Set(keys?.apiKeys?.map((k) => k.id));
++			for (const result of created) {
++				expect(listedIds.has(result.data!.id)).toBe(true);
++			}
++		});
++
++		it("should list API keys from existing deployments with only a reference ID list", async () => {
++			const { headers, user } = await signInWithTestUser();
++
++			const { data: key1 } = await client.apiKey.create(
++				{ name: "Legacy Key 1" },
++				{ headers: headers },
++			);
++			const { data: key2 } = await client.apiKey.create(
++				{ name: "Legacy Key 2" },
++				{ headers: headers },
++			);
++
++			// Simulate an existing deployment that only stores the ID list.
++			store.delete(`api-key:by-ref-data:${user.id}`);
++
++			const { data: keys } = await client.apiKey.list({
++				fetchOptions: { headers: headers },
++			});
++
++			expect(keys?.apiKeys?.some((k) => k.id === key1?.id)).toBe(true);
++			expect(keys?.apiKeys?.some((k) => k.id === key2?.id)).toBe(true);
++			expect(store.has(`api-key:by-ref-data:${user.id}`)).toBe(true);
++		});
+ 	});
+ 
+ 	describe("secondary-storage-with-fallback", async () => {
+@@ -3144,6 +3191,29 @@ describe("api-key", async () => {
+ 			expect(error).not.toBeNull();
+ 			expect(error.status).toBe("NOT_FOUND");
+ 		});
++
++		it("should list all API keys created concurrently when falling back to the database", async () => {
++			const { headers } = await signInWithTestUser();
++
++			const created = await Promise.all(
++				Array.from({ length: 10 }, (_, index) =>
++					client.apiKey.create(
++						{ name: `Concurrent Fallback Key ${index}` },
++						{ headers: headers },
++					),
++				),
++			);
++
++			expect(created.every((result) => result.data?.id)).toBe(true);
++
++			const { data: keys } = await client.apiKey.list({
++				fetchOptions: { headers: headers },
++			});
++			const listedIds = new Set(keys?.apiKeys?.map((k) => k.id));
++			for (const result of created) {
++				expect(listedIds.has(result.data!.id)).toBe(true);
++			}
++		});
+ 	});
+ 
+ 	describe("deferUpdates option", () => {

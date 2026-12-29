@@ -1,0 +1,1500 @@
+[
+  {
+    "status": "done",
+    "rep": 1,
+    "short": "better-auth-fix-api-key-run",
+    "task_id": "better-auth-fix-api-key-run",
+    "dataset": "senior_swebench",
+    "arm": "pi-lean-v1.4-flash",
+    "duration_sec": 491.618,
+    "wall_total_sec": 535.633,
+    "returncode": 0,
+    "timed_out": false,
+    "changed_files": [
+      "docs/content/docs/plugins/api-key/reference.mdx",
+      "packages/api-key/src/adapter.ts",
+      "packages/api-key/src/api-key.test.ts"
+    ],
+    "judge": {
+      "passed": false,
+      "baseline_passed": false,
+      "oracle_passed": false,
+      "output_tail": "\n\n ordering preserved\",\"status\":\"passed\",\"title\":\"list_correctness: returns exactly the reference's keys with ordering preserved\",\"duration\":75.09888999999998,\"failureMessages\":[],\"meta\":{}},{\"ancestorTitles\":[\"api-key parallel storage (secondary-storage + fallback)\"],\"fullName\":\"api-key parallel storage (secondary-storage + fallback) parallel_populate_no_per_key_reflist: rebuild fans per-key writes out and writes the ref index once\",\"status\":\"passed\",\"title\":\"parallel_populate_no_per_key_reflist: rebuild fans per-key writes out and writes the ref index once\",\"duration\":85.16384499999981,\"failureMessages\":[],\"meta\":{}},{\"ancestorTitles\":[\"api-key parallel storage (secondary-storage + fallback)\"],\"fullName\":\"api-key parallel storage (secondary-storage + fallback) concurrent_creates_no_lost_id: two simultaneous creates both appear in a later list\",\"status\":\"passed\",\"title\":\"concurrent_creates_no_lost_id: two simultaneous creates both appear in a later list\",\"duration\":121.62106099999983,\"failureMessages\":[],\"meta\":{}}],\"startTime\":1798538212490,\"endTime\":1798538212867.621,\"status\":\"failed\",\"message\":\"\",\"name\":\"/repo/better-auth/packages/api-key/src/verify_api_key_parallel.test.ts\"}]}",
+      "details": {
+        "docker_image": "senior-swe-bench/better-auth-fix-api-key-run:bench",
+        "returncode": 0,
+        "tests_passed": 3,
+        "tests_total": 4,
+        "verifier_error": null
+      }
+    },
+    "ledger": {
+      "source": "pi_json_stream",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "pi-lean": 1
+      },
+      "parent_steps": 47,
+      "total_tree_steps": 47,
+      "first_turn_input_tokens": 3952,
+      "parent_max_context_tokens": 111436,
+      "tree_max_context_tokens": 111436,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 13,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 7,
+      "verify_calls_after_last_edit": 2,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 79554,
+        "output": 16216,
+        "reasoning": 32436,
+        "cache_read": 3363072,
+        "cache_write": 0
+      },
+      "total_tokens": 3491278,
+      "frontier_tokens": 0,
+      "flash_tokens": 3491278,
+      "offloaded_token_share_pct": 100.0,
+      "cache_hit_pct": 97.69,
+      "run_cost_usd": 0.051214,
+      "frontier_cost_usd": 0.0,
+      "flash_cost_usd": 0.051214,
+      "pre_final_review_cost_usd": 0.051214,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.051214
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "apply_patch": 8,
+        "bash": 54,
+        "read": 11
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c133-22ec-729f-b1bb-00e8610c1014",
+          "is_root": true,
+          "agent": "pi-lean",
+          "model": "opencode-go/deepseek-v4.1-flash",
+          "tier": "flash",
+          "steps": 47,
+          "max_context_tokens": 111436,
+          "tokens": {
+            "input": 79554,
+            "output": 16216,
+            "reasoning": 32436,
+            "cache_read": 3363072,
+            "cache_write": 0
+          },
+          "total_tokens": 3491278,
+          "cost_usd": 0.051214
+        }
+      ]
+    }
+  },
+  {
+    "status": "done",
+    "rep": 1,
+    "short": "gitea-fix-diff-highlight-overlap",
+    "task_id": "gitea-fix-diff-highlight-overlap",
+    "dataset": "senior_swebench",
+    "arm": "pi-lean-v1.4-flash",
+    "duration_sec": 177.613,
+    "wall_total_sec": 206.917,
+    "returncode": 0,
+    "timed_out": false,
+    "changed_files": [
+      "services/gitdiff/highlightdiff.go",
+      "services/gitdiff/highlightdiff_test.go"
+    ],
+    "judge": {
+      "passed": false,
+      "baseline_passed": false,
+      "oracle_passed": false,
+      "output_tail": "\n\n33.98368925Z\",\"Action\":\"run\",\"Package\":\"code.gitea.io/gitea/services/gitdiff\",\"Test\":\"TestVerifyPartialChangeInsideTokenStillNests\"}\n{\"Time\":\"2026-12-29T10:01:33.983690354Z\",\"Action\":\"output\",\"Package\":\"code.gitea.io/gitea/services/gitdiff\",\"Test\":\"TestVerifyPartialChangeInsideTokenStillNests\",\"Output\":\"=== RUN   TestVerifyPartialChangeInsideTokenStillNests\\n\"}\n{\"Time\":\"2026-12-29T10:01:33.983691877Z\",\"Action\":\"output\",\"Package\":\"code.gitea.io/gitea/services/gitdiff\",\"Test\":\"TestVerifyPartialChangeInsideTokenStillNests\",\"Output\":\"--- PASS: TestVerifyPartialChangeInsideTokenStillNests (0.00s)\\n\"}\n{\"Time\":\"2026-12-29T10:01:33.983693224Z\",\"Action\":\"pass\",\"Package\":\"code.gitea.io/gitea/services/gitdiff\",\"Test\":\"TestVerifyPartialChangeInsideTokenStillNests\",\"Elapsed\":0}\n{\"Time\":\"2026-12-29T10:01:33.983694233Z\",\"Action\":\"output\",\"Package\":\"code.gitea.io/gitea/services/gitdiff\",\"Output\":\"FAIL\\n\"}\n{\"Time\":\"2026-12-29T10:01:33.985202158Z\",\"Action\":\"output\",\"Package\":\"code.gitea.io/gitea/services/gitdiff\",\"Output\":\"FAIL\\tcode.gitea.io/gitea/services/gitdiff\\t0.149s\\n\"}\n{\"Time\":\"2026-12-29T10:01:33.985212208Z\",\"Action\":\"fail\",\"Package\":\"code.gitea.io/gitea/services/gitdiff\",\"Elapsed\":0.149}",
+      "details": {
+        "docker_image": "senior-swe-bench/gitea-fix-diff-highlight-overlap:bench",
+        "returncode": 0,
+        "tests_passed": 2,
+        "tests_total": 7,
+        "verifier_error": null
+      }
+    },
+    "ledger": {
+      "source": "pi_json_stream",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "pi-lean": 1
+      },
+      "parent_steps": 23,
+      "total_tree_steps": 23,
+      "first_turn_input_tokens": 3271,
+      "parent_max_context_tokens": 50248,
+      "tree_max_context_tokens": 50248,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 8,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 5,
+      "verify_calls_after_last_edit": 3,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 33649,
+        "output": 4411,
+        "reasoning": 17597,
+        "cache_read": 676352,
+        "cache_write": 0
+      },
+      "total_tokens": 732009,
+      "frontier_tokens": 0,
+      "flash_tokens": 732009,
+      "offloaded_token_share_pct": 100.0,
+      "cache_hit_pct": 95.26,
+      "run_cost_usd": 0.020281,
+      "frontier_cost_usd": 0.0,
+      "flash_cost_usd": 0.020281,
+      "pre_final_review_cost_usd": 0.020281,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.020281
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "apply_patch": 5,
+        "bash": 24,
+        "read": 1
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c13c-69c3-7402-9731-8048eb045547",
+          "is_root": true,
+          "agent": "pi-lean",
+          "model": "opencode-go/deepseek-v4.1-flash",
+          "tier": "flash",
+          "steps": 23,
+          "max_context_tokens": 50248,
+          "tokens": {
+            "input": 33649,
+            "output": 4411,
+            "reasoning": 17597,
+            "cache_read": 676352,
+            "cache_write": 0
+          },
+          "total_tokens": 732009,
+          "cost_usd": 0.020281
+        }
+      ]
+    }
+  },
+  {
+    "status": "done",
+    "rep": 1,
+    "short": "prefect-fix-task-run-recorder",
+    "task_id": "prefect-fix-task-run-recorder",
+    "dataset": "senior_swebench",
+    "arm": "pi-lean-v1.4-flash",
+    "duration_sec": 720.333,
+    "wall_total_sec": 770.871,
+    "returncode": -9,
+    "timed_out": true,
+    "changed_files": [],
+    "judge": {
+      "passed": false,
+      "baseline_passed": false,
+      "oracle_passed": false,
+      "output_tail": "ovider.py:475\n  /repo/prefect/.venv/lib/python3.10/site-packages/_pytest/cacheprovider.py:475: PytestCacheWarning: could not create cache path /tests/verify/.pytest_cache/v/cache/nodeids: [Errno 30] Read-only file system: '/tests/verify/pytest-cache-files-i5w74saw'\n    config.cache.set(\"cache/nodeids\", sorted(self.cached_nodeids))\n\n.venv/lib/python3.10/site-packages/_pytest/cacheprovider.py:429\n  /repo/prefect/.venv/lib/python3.10/site-packages/_pytest/cacheprovider.py:429: PytestCacheWarning: could not create cache path /tests/verify/.pytest_cache/v/cache/lastfailed: [Errno 30] Read-only file system: '/tests/verify/pytest-cache-files-i14cjaed'\n    config.cache.set(\"cache/lastfailed\", self.lastfailed)\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n------------ generated xml file: /logs/verifier/pytest_results.xml -------------\n=========================== short test summary info ============================\nFAILED ../../tests/verify/verify.py::test_sequential_natural_key_conflict_updates_existing\nFAILED ../../tests/verify/verify.py::test_same_batch_natural_key_coalesced - ...\n=================== 2 failed, 2 passed, 2 warnings in 8.25s ====================",
+      "details": {
+        "docker_image": "senior-swe-bench/prefect-fix-task-run-recorder:bench",
+        "returncode": 0,
+        "tests_passed": 2,
+        "tests_total": 4,
+        "verifier_error": null
+      }
+    },
+    "ledger": {
+      "source": "pi_json_stream",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "pi-lean": 1
+      },
+      "parent_steps": 73,
+      "total_tree_steps": 73,
+      "first_turn_input_tokens": 5199,
+      "parent_max_context_tokens": 185547,
+      "tree_max_context_tokens": 185547,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 4,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 0,
+      "verify_calls_after_last_edit": 4,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 163210,
+        "output": 8102,
+        "reasoning": 44507,
+        "cache_read": 7270912,
+        "cache_write": 0
+      },
+      "total_tokens": 7486731,
+      "frontier_tokens": 0,
+      "flash_tokens": 7486731,
+      "offloaded_token_share_pct": 100.0,
+      "cache_hit_pct": 97.8,
+      "run_cost_usd": 0.07786,
+      "frontier_cost_usd": 0.0,
+      "flash_cost_usd": 0.07786,
+      "pre_final_review_cost_usd": 0.07786,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.07786
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "bash": 77,
+        "grep": 1,
+        "read": 5
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c127-db0a-70b1-abdc-70925cef0db3",
+          "is_root": true,
+          "agent": "pi-lean",
+          "model": "opencode-go/deepseek-v4.1-flash",
+          "tier": "flash",
+          "steps": 73,
+          "max_context_tokens": 185547,
+          "tokens": {
+            "input": 163210,
+            "output": 8102,
+            "reasoning": 44507,
+            "cache_read": 7270912,
+            "cache_write": 0
+          },
+          "total_tokens": 7486731,
+          "cost_usd": 0.07786
+        }
+      ]
+    }
+  },
+  {
+    "status": "done",
+    "rep": 1,
+    "short": "better-auth-fix-api-key-run",
+    "task_id": "better-auth-fix-api-key-run",
+    "dataset": "senior_swebench",
+    "arm": "pi-lean-v1.4-gpt62",
+    "duration_sec": 278.021,
+    "wall_total_sec": 317.998,
+    "returncode": 0,
+    "timed_out": false,
+    "changed_files": [
+      "packages/api-key/src/adapter.ts",
+      "packages/api-key/src/api-key.test.ts"
+    ],
+    "judge": {
+      "passed": true,
+      "baseline_passed": true,
+      "oracle_passed": true,
+      "output_tail": "\n\nordering preserved\",\"status\":\"passed\",\"title\":\"list_correctness: returns exactly the reference's keys with ordering preserved\",\"duration\":69.83810699999992,\"failureMessages\":[],\"meta\":{}},{\"ancestorTitles\":[\"api-key parallel storage (secondary-storage + fallback)\"],\"fullName\":\"api-key parallel storage (secondary-storage + fallback) parallel_populate_no_per_key_reflist: rebuild fans per-key writes out and writes the ref index once\",\"status\":\"passed\",\"title\":\"parallel_populate_no_per_key_reflist: rebuild fans per-key writes out and writes the ref index once\",\"duration\":79.10114199999998,\"failureMessages\":[],\"meta\":{}},{\"ancestorTitles\":[\"api-key parallel storage (secondary-storage + fallback)\"],\"fullName\":\"api-key parallel storage (secondary-storage + fallback) concurrent_creates_no_lost_id: two simultaneous creates both appear in a later list\",\"status\":\"passed\",\"title\":\"concurrent_creates_no_lost_id: two simultaneous creates both appear in a later list\",\"duration\":118.27853700000014,\"failureMessages\":[],\"meta\":{}}],\"startTime\":1798537995771,\"endTime\":1798537996141.2786,\"status\":\"passed\",\"message\":\"\",\"name\":\"/repo/better-auth/packages/api-key/src/verify_api_key_parallel.test.ts\"}]}",
+      "details": {
+        "docker_image": "senior-swe-bench/better-auth-fix-api-key-run:bench",
+        "returncode": 0,
+        "tests_passed": 4,
+        "tests_total": 4,
+        "verifier_error": null
+      }
+    },
+    "ledger": {
+      "source": "pi_json_stream",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "pi-lean": 1
+      },
+      "parent_steps": 25,
+      "total_tree_steps": 25,
+      "first_turn_input_tokens": 3381,
+      "parent_max_context_tokens": 53029,
+      "tree_max_context_tokens": 53029,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 5,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 6,
+      "verify_calls_after_last_edit": 1,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 53101,
+        "output": 6730,
+        "reasoning": 1808,
+        "cache_read": 668738,
+        "cache_write": 0
+      },
+      "total_tokens": 730377,
+      "frontier_tokens": 730377,
+      "flash_tokens": 0,
+      "offloaded_token_share_pct": 0.0,
+      "cache_hit_pct": 92.64,
+      "run_cost_usd": 0.258456,
+      "frontier_cost_usd": 0.258456,
+      "flash_cost_usd": 0.0,
+      "pre_final_review_cost_usd": 0.258456,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.258456
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "apply_patch": 6,
+        "bash": 6,
+        "grep": 8,
+        "read": 5
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c133-22f5-7183-9897-e3e8e1c1612c",
+          "is_root": true,
+          "agent": "pi-lean",
+          "model": "openai-codex/gpt-6.2-sol",
+          "tier": "frontier",
+          "steps": 25,
+          "max_context_tokens": 53029,
+          "tokens": {
+            "input": 53101,
+            "output": 6730,
+            "reasoning": 1808,
+            "cache_read": 668738,
+            "cache_write": 0
+          },
+          "total_tokens": 730377,
+          "cost_usd": 0.258456
+        }
+      ]
+    }
+  },
+  {
+    "status": "done",
+    "rep": 1,
+    "short": "gitea-fix-diff-highlight-overlap",
+    "task_id": "gitea-fix-diff-highlight-overlap",
+    "dataset": "senior_swebench",
+    "arm": "pi-lean-v1.4-gpt62",
+    "duration_sec": 720.078,
+    "wall_total_sec": 750.123,
+    "returncode": -9,
+    "timed_out": true,
+    "changed_files": [
+      "services/gitdiff/gitdiff.go",
+      "services/gitdiff/highlightdiff.go",
+      "services/gitdiff/highlightdiff_test.go"
+    ],
+    "judge": {
+      "passed": false,
+      "baseline_passed": false,
+      "oracle_passed": false,
+      "output_tail": "\n\n/gitdiff [code.gitea.io/gitea/services/gitdiff.test]\",\"Action\":\"build-output\",\"Output\":\"services/gitdiff/verify_test.go:111:9: undefined: newHighlightCodeDiff\\n\"}\n{\"ImportPath\":\"code.gitea.io/gitea/services/gitdiff [code.gitea.io/gitea/services/gitdiff.test]\",\"Action\":\"build-output\",\"Output\":\"services/gitdiff/verify_test.go:144:9: undefined: newHighlightCodeDiff\\n\"}\n{\"ImportPath\":\"code.gitea.io/gitea/services/gitdiff [code.gitea.io/gitea/services/gitdiff.test]\",\"Action\":\"build-output\",\"Output\":\"services/gitdiff/verify_test.go:151:8: undefined: newHighlightCodeDiff\\n\"}\n{\"ImportPath\":\"code.gitea.io/gitea/services/gitdiff [code.gitea.io/gitea/services/gitdiff.test]\",\"Action\":\"build-fail\"}\n{\"Time\":\"2026-12-29T10:10:37.595168767Z\",\"Action\":\"start\",\"Package\":\"code.gitea.io/gitea/services/gitdiff\"}\n{\"Time\":\"2026-12-29T10:10:37.595196392Z\",\"Action\":\"output\",\"Package\":\"code.gitea.io/gitea/services/gitdiff\",\"Output\":\"FAIL\\tcode.gitea.io/gitea/services/gitdiff [build failed]\\n\"}\n{\"Time\":\"2026-12-29T10:10:37.595200551Z\",\"Action\":\"fail\",\"Package\":\"code.gitea.io/gitea/services/gitdiff\",\"Elapsed\":0,\"FailedBuild\":\"code.gitea.io/gitea/services/gitdiff [code.gitea.io/gitea/services/gitdiff.test]\"}",
+      "details": {
+        "docker_image": "senior-swe-bench/gitea-fix-diff-highlight-overlap:bench",
+        "returncode": 0,
+        "tests_passed": 0,
+        "tests_total": 1,
+        "verifier_error": null
+      }
+    },
+    "ledger": {
+      "source": "pi_json_stream",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "pi-lean": 1
+      },
+      "parent_steps": 45,
+      "total_tree_steps": 45,
+      "first_turn_input_tokens": 2746,
+      "parent_max_context_tokens": 38346,
+      "tree_max_context_tokens": 38346,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 13,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 4,
+      "verify_calls_after_last_edit": 8,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 38478,
+        "output": 6030,
+        "reasoning": 2133,
+        "cache_read": 1039472,
+        "cache_write": 0
+      },
+      "total_tokens": 1086113,
+      "frontier_tokens": 1086113,
+      "flash_tokens": 0,
+      "offloaded_token_share_pct": 0.0,
+      "cache_hit_pct": 96.43,
+      "run_cost_usd": 0.262533,
+      "frontier_cost_usd": 0.262533,
+      "flash_cost_usd": 0.0,
+      "pre_final_review_cost_usd": 0.262533,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.262533
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "apply_patch": 4,
+        "bash": 14,
+        "grep": 16,
+        "read": 13
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c13c-69c2-774f-a02a-76d2459a1c47",
+          "is_root": true,
+          "agent": "pi-lean",
+          "model": "openai-codex/gpt-6.2-sol",
+          "tier": "frontier",
+          "steps": 45,
+          "max_context_tokens": 38346,
+          "tokens": {
+            "input": 38478,
+            "output": 6030,
+            "reasoning": 2133,
+            "cache_read": 1039472,
+            "cache_write": 0
+          },
+          "total_tokens": 1086113,
+          "cost_usd": 0.262533
+        }
+      ]
+    }
+  },
+  {
+    "status": "done",
+    "rep": 1,
+    "short": "prefect-fix-task-run-recorder",
+    "task_id": "prefect-fix-task-run-recorder",
+    "dataset": "senior_swebench",
+    "arm": "pi-lean-v1.4-gpt62",
+    "duration_sec": 307.974,
+    "wall_total_sec": 357.812,
+    "returncode": 0,
+    "timed_out": false,
+    "changed_files": [
+      "src/prefect/server/services/task_run_recorder.py",
+      "tests/server/services/test_task_run_recorder.py"
+    ],
+    "judge": {
+      "passed": false,
+      "baseline_passed": false,
+      "oracle_passed": false,
+      "output_tail": "\n\novider.py:475\n  /repo/prefect/.venv/lib/python3.10/site-packages/_pytest/cacheprovider.py:475: PytestCacheWarning: could not create cache path /tests/verify/.pytest_cache/v/cache/nodeids: [Errno 30] Read-only file system: '/tests/verify/pytest-cache-files-9rndxgjs'\n    config.cache.set(\"cache/nodeids\", sorted(self.cached_nodeids))\n\n.venv/lib/python3.10/site-packages/_pytest/cacheprovider.py:429\n  /repo/prefect/.venv/lib/python3.10/site-packages/_pytest/cacheprovider.py:429: PytestCacheWarning: could not create cache path /tests/verify/.pytest_cache/v/cache/lastfailed: [Errno 30] Read-only file system: '/tests/verify/pytest-cache-files-tg_cqhhd'\n    config.cache.set(\"cache/lastfailed\", self.lastfailed)\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n------------ generated xml file: /logs/verifier/pytest_results.xml -------------\n=========================== short test summary info ============================\nFAILED ../../tests/verify/verify.py::test_sequential_natural_key_conflict_updates_existing\nFAILED ../../tests/verify/verify.py::test_same_batch_natural_key_coalesced - ...\n=================== 2 failed, 2 passed, 2 warnings in 7.46s ====================",
+      "details": {
+        "docker_image": "senior-swe-bench/prefect-fix-task-run-recorder:bench",
+        "returncode": 0,
+        "tests_passed": 2,
+        "tests_total": 4,
+        "verifier_error": null
+      }
+    },
+    "ledger": {
+      "source": "pi_json_stream",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "pi-lean": 1
+      },
+      "parent_steps": 22,
+      "total_tree_steps": 22,
+      "first_turn_input_tokens": 4665,
+      "parent_max_context_tokens": 50575,
+      "tree_max_context_tokens": 50575,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 7,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 3,
+      "verify_calls_after_last_edit": 2,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 50638,
+        "output": 4759,
+        "reasoning": 2505,
+        "cache_read": 736965,
+        "cache_write": 0
+      },
+      "total_tokens": 794867,
+      "frontier_tokens": 794867,
+      "flash_tokens": 0,
+      "offloaded_token_share_pct": 0.0,
+      "cache_hit_pct": 93.57,
+      "run_cost_usd": 0.247613,
+      "frontier_cost_usd": 0.247613,
+      "flash_cost_usd": 0.0,
+      "pre_final_review_cost_usd": 0.247613,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.247613
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "apply_patch": 3,
+        "bash": 8,
+        "grep": 12,
+        "read": 16
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c127-db0a-74ee-8aed-6d3af54f2291",
+          "is_root": true,
+          "agent": "pi-lean",
+          "model": "openai-codex/gpt-6.2-sol",
+          "tier": "frontier",
+          "steps": 22,
+          "max_context_tokens": 50575,
+          "tokens": {
+            "input": 50638,
+            "output": 4759,
+            "reasoning": 2505,
+            "cache_read": 736965,
+            "cache_write": 0
+          },
+          "total_tokens": 794867,
+          "cost_usd": 0.247613
+        }
+      ]
+    }
+  },
+  {
+    "status": "done",
+    "rep": 1,
+    "short": "dask__dask_2023.6.1_2023.7.0",
+    "task_id": "dask__dask_2023.6.1_2023.7.0",
+    "dataset": "swe_evo",
+    "arm": "pi-vanilla",
+    "duration_sec": 204.848,
+    "wall_total_sec": 234.343,
+    "returncode": 0,
+    "timed_out": false,
+    "changed_files": [
+      "dask/array/stats.py",
+      "dask/base.py",
+      "dask/cli.py",
+      "dask/dataframe/core.py",
+      "dask/dataframe/io/io.py",
+      "dask/dataframe/io/tests/test_io.py",
+      "dask/dataframe/partitionquantiles.py",
+      "dask/dataframe/tests/test_dataframe.py",
+      "dask/tests/test_cli.py",
+      "docs/source/array-chunks.rst"
+    ],
+    "judge": {
+      "passed": true,
+      "baseline_passed": true,
+      "oracle_passed": true,
+      "output_tail": "ame.py:3509: could not import 'cudf': No module named 'cudf'\nSKIPPED [1] dask/dataframe/tests/test_dataframe.py:4876: could not import 'cudf': No module named 'cudf'\nSKIPPED [1] dask/dataframe/tests/test_dataframe.py:6063: could not import 'cudf': No module named 'cudf'\nXFAIL dask/dataframe/tests/test_dataframe.py::test_cumulative_empty_partitions[func2] - ValueError: Can only compare identically-labeled Series objects\nXFAIL dask/dataframe/tests/test_dataframe.py::test_cumulative_empty_partitions[func3] - ValueError: Can only compare identically-labeled Series objects\nXFAIL dask/dataframe/tests/test_dataframe.py::test_map_partitions_keeps_kwargs_readable - now we use SubgraphCallables\nXFAIL dask/dataframe/tests/test_dataframe.py::test_cov_corr_mixed[False] - fails with non-numeric data\nFAILED dask/dataframe/tests/test_dataframe.py::test_quantile[tdigest-expected0]\nFAILED dask/dataframe/tests/test_dataframe.py::test_apply - TypeError: except...\nFAILED dask/dataframe/tests/test_dataframe.py::test_applymap - TypeError: exc...\nFAILED dask/dataframe/tests/test_dataframe.py::test_apply_infer_columns - Typ...\n============ 4 failed, 712 passed, 122 skipped, 4 xfailed in 25.75s ============",
+      "details": {
+        "docker_image": "xingyaoww/sweb.eval.x86_64.dask_s_dask-10380",
+        "test_cmd": "pytest -rA --tb=short --color=no dask/dataframe/io/tests/test_io.py dask/dataframe/tests/test_dataframe.py dask/tests/test_cli.py",
+        "returncode": 1,
+        "fail_to_pass_count": 5,
+        "targeted_p2p_count": 707,
+        "grade_mode": "pytest_rA_exact",
+        "fail_to_pass_passed": 5,
+        "pass_to_pass_passed": 707
+      }
+    },
+    "ledger": {
+      "source": "pi_json_stream",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "pi-lean": 1
+      },
+      "parent_steps": 30,
+      "total_tree_steps": 30,
+      "first_turn_input_tokens": 2103,
+      "parent_max_context_tokens": 108680,
+      "tree_max_context_tokens": 108680,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 13,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 0,
+      "verify_calls_after_last_edit": 13,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 105146,
+        "output": 7637,
+        "reasoning": 11896,
+        "cache_read": 1746432,
+        "cache_write": 0
+      },
+      "total_tokens": 1871111,
+      "frontier_tokens": 0,
+      "flash_tokens": 1871111,
+      "offloaded_token_share_pct": 100.0,
+      "cache_hit_pct": 94.32,
+      "run_cost_usd": 0.032731,
+      "frontier_cost_usd": 0.0,
+      "flash_cost_usd": 0.032731,
+      "pre_final_review_cost_usd": 0.032731,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.032731
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "bash": 71
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c105-939f-751c-b30d-8c13c1c9f9c0",
+          "is_root": true,
+          "agent": "pi-lean",
+          "model": "opencode-go/deepseek-v4.1-flash",
+          "tier": "flash",
+          "steps": 30,
+          "max_context_tokens": 108680,
+          "tokens": {
+            "input": 105146,
+            "output": 7637,
+            "reasoning": 11896,
+            "cache_read": 1746432,
+            "cache_write": 0
+          },
+          "total_tokens": 1871111,
+          "cost_usd": 0.032731
+        }
+      ]
+    }
+  },
+  {
+    "status": "done",
+    "rep": 1,
+    "short": "iterative__dvc_3.43.1_3.44.0",
+    "task_id": "iterative__dvc_3.43.1_3.44.0",
+    "dataset": "swe_evo",
+    "arm": "pi-vanilla",
+    "duration_sec": 498.997,
+    "wall_total_sec": 542.734,
+    "returncode": 0,
+    "timed_out": false,
+    "changed_files": [
+      "dvc/api/show.py",
+      "dvc/cli/parser.py",
+      "dvc/commands/data_sync.py",
+      "dvc/commands/ls/__init__.py",
+      "dvc/commands/status.py",
+      "dvc/config_schema.py",
+      "dvc/fs/__init__.py",
+      "dvc/fs/callbacks.py",
+      "dvc/fs/dvc.py",
+      "dvc/output.py",
+      "dvc/progress.py",
+      "dvc/render/converter/vega.py",
+      "dvc/render/match.py",
+      "dvc/repo/__init__.py",
+      "dvc/repo/experiments/executor/base.py",
+      "dvc/repo/experiments/queue/base.py",
+      "dvc/repo/experiments/show.py",
+      "dvc/repo/ls.py",
+      "dvc/repo/plots/__init__.py",
+      "dvc/repo/status.py",
+      "dvc/schema.py",
+      "dvc/scm.py",
+      "pyproject.toml"
+    ],
+    "judge": {
+      "passed": true,
+      "baseline_passed": true,
+      "oracle_passed": true,
+      "output_tail": "unit/command/test_status.py::test_status_check_updates\nPASSED tests/unit/repo/test_repo.py::test_is_dvc_internal\nPASSED tests/unit/repo/test_repo.py::test_find_outs_by_path[dir/subdir/file]\nPASSED tests/unit/repo/test_repo.py::test_find_outs_by_path[dir/subdir]\nPASSED tests/unit/repo/test_repo.py::test_find_outs_by_path[dir]\nPASSED tests/unit/repo/test_repo.py::test_find_outs_by_path_does_graph_checks\nPASSED tests/unit/repo/test_repo.py::test_used_objs[dir/subdir/file]\nPASSED tests/unit/repo/test_repo.py::test_used_objs[dir/subdir]\nPASSED tests/unit/repo/test_repo.py::test_locked\nPASSED tests/unit/repo/test_repo.py::test_skip_graph_checks\nPASSED tests/unit/repo/test_repo.py::test_branch_config\nPASSED tests/unit/repo/test_repo.py::test_dynamic_cache_initialization\nPASSED tests/unit/repo/test_repo.py::test_monorepo_relpath\nPASSED tests/unit/repo/test_repo.py::test_virtual_monorepo_relpath\nXPASS tests/func/test_data_cloud.py::TestRemote::test_stage_cache_push_pull \nXPASS tests/func/test_data_cloud.py::TestRemote::test_pull_00_prefix \nXPASS tests/func/test_data_cloud.py::TestRemote::test_pull_no_00_prefix \n================= 131 passed, 3 xpassed, 14 warnings in 34.49s =================",
+      "details": {
+        "docker_image": "xingyaoww/sweb.eval.x86_64.iterative_s_dvc-10277",
+        "test_cmd": "pytest -rA --tb=short --color=no tests/func/test_data_cloud.py tests/func/test_get.py tests/func/test_ls.py tests/func/test_status.py tests/unit/command/test_status.py tests/unit/repo/test_repo.py tests/utils/asserts.py",
+        "returncode": 0,
+        "fail_to_pass_count": 22,
+        "targeted_p2p_count": 104,
+        "grade_mode": "exit_zero"
+      }
+    },
+    "ledger": {
+      "source": "pi_json_stream",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "pi-lean": 1
+      },
+      "parent_steps": 68,
+      "total_tree_steps": 68,
+      "first_turn_input_tokens": 2009,
+      "parent_max_context_tokens": 188407,
+      "tree_max_context_tokens": 188407,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 62,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 0,
+      "verify_calls_after_last_edit": 63,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 179853,
+        "output": 18916,
+        "reasoning": 26775,
+        "cache_read": 7343360,
+        "cache_write": 0
+      },
+      "total_tokens": 7568904,
+      "frontier_tokens": 0,
+      "flash_tokens": 7568904,
+      "offloaded_token_share_pct": 100.0,
+      "cache_hit_pct": 97.61,
+      "run_cost_usd": 0.076423,
+      "frontier_cost_usd": 0.0,
+      "flash_cost_usd": 0.076423,
+      "pre_final_review_cost_usd": 0.076423,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.076423
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "bash": 118
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c123-25a3-774b-bc6c-f9509b4f8d12",
+          "is_root": true,
+          "agent": "pi-lean",
+          "model": "opencode-go/deepseek-v4.1-flash",
+          "tier": "flash",
+          "steps": 68,
+          "max_context_tokens": 188407,
+          "tokens": {
+            "input": 179853,
+            "output": 18916,
+            "reasoning": 26775,
+            "cache_read": 7343360,
+            "cache_write": 0
+          },
+          "total_tokens": 7568904,
+          "cost_usd": 0.076423
+        }
+      ]
+    }
+  },
+  {
+    "status": "done",
+    "rep": 1,
+    "short": "psf__requests_v2.4.0_v2.4.1",
+    "task_id": "psf__requests_v2.4.0_v2.4.1",
+    "dataset": "swe_evo",
+    "arm": "pi-vanilla",
+    "duration_sec": 96.455,
+    "wall_total_sec": 218.678,
+    "returncode": 0,
+    "timed_out": false,
+    "changed_files": [
+      "HISTORY.rst",
+      "requests/__init__.py",
+      "requests/adapters.py",
+      "requests/sessions.py",
+      "setup.py"
+    ],
+    "judge": {
+      "passed": false,
+      "baseline_passed": false,
+      "oracle_passed": false,
+      "output_tail": "requests.py::TestMorselToCookieExpires::test_expires_none\nPASSED test_requests.py::TestMorselToCookieExpires::test_expires_valid_str\nPASSED test_requests.py::TestMorselToCookieMaxAge::test_max_age_invalid_str\nPASSED test_requests.py::TestMorselToCookieMaxAge::test_max_age_valid_int\nPASSED test_requests.py::TestTimeout::test_stream_timeout\nPASSED test_requests.py::TestTimeout::test_invalid_timeout\nPASSED test_requests.py::TestTimeout::test_none_timeout\nPASSED test_requests.py::TestTimeout::test_read_timeout\nPASSED test_requests.py::TestTimeout::test_connect_timeout\nPASSED test_requests.py::TestTimeout::test_total_timeout_connect\nPASSED test_requests.py::TestRedirects::test_requests_are_updated_each_time\nPASSED test_requests.py::test_data_argument_accepts_tuples\nPASSED test_requests.py::test_prepared_request_empty_copy\nPASSED test_requests.py::test_prepared_request_no_cookies_copy\nPASSED test_requests.py::test_prepared_request_complete_copy\nFAILED test_requests.py::RequestsTestCase::test_auth_is_stripped_on_redirect_off_host\nFAILED test_requests.py::RequestsTestCase::test_conflicting_post_params - Typ...\n============ 2 failed, 137 passed, 22 warnings in 118.41s (0:01:58) ============",
+      "details": {
+        "docker_image": "ghcr.io/epoch-research/swe-bench.eval.x86_64.psf__requests-2193",
+        "test_cmd": "pytest -rA --tb=short --color=no test_requests.py",
+        "returncode": 1,
+        "fail_to_pass_count": 2,
+        "targeted_p2p_count": 136,
+        "grade_mode": "pytest_rA_exact",
+        "fail_to_pass_passed": 2,
+        "pass_to_pass_passed": 135
+      }
+    },
+    "ledger": {
+      "source": "pi_json_stream",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "pi-lean": 1
+      },
+      "parent_steps": 19,
+      "total_tree_steps": 19,
+      "first_turn_input_tokens": 1904,
+      "parent_max_context_tokens": 48522,
+      "tree_max_context_tokens": 48522,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 4,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 0,
+      "verify_calls_after_last_edit": 4,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 47083,
+        "output": 7806,
+        "reasoning": 5156,
+        "cache_read": 506624,
+        "cache_write": 0
+      },
+      "total_tokens": 566669,
+      "frontier_tokens": 0,
+      "flash_tokens": 566669,
+      "offloaded_token_share_pct": 100.0,
+      "cache_hit_pct": 91.5,
+      "run_cost_usd": 0.01636,
+      "frontier_cost_usd": 0.0,
+      "flash_cost_usd": 0.01636,
+      "pre_final_review_cost_usd": 0.01636,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.01636
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "bash": 33,
+        "read": 9
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c100-a4c7-7229-9527-e82efe5bdc56",
+          "is_root": true,
+          "agent": "pi-lean",
+          "model": "opencode-go/deepseek-v4.1-flash",
+          "tier": "flash",
+          "steps": 19,
+          "max_context_tokens": 48522,
+          "tokens": {
+            "input": 47083,
+            "output": 7806,
+            "reasoning": 5156,
+            "cache_read": 506624,
+            "cache_write": 0
+          },
+          "total_tokens": 566669,
+          "cost_usd": 0.01636
+        }
+      ]
+    }
+  },
+  {
+    "status": "done",
+    "rep": 1,
+    "short": "scikit-learn__scikit-learn_0.21.1_0.21.2",
+    "task_id": "scikit-learn__scikit-learn_0.21.1_0.21.2",
+    "dataset": "swe_evo",
+    "arm": "pi-vanilla",
+    "duration_sec": 376.815,
+    "wall_total_sec": 393.378,
+    "returncode": 0,
+    "timed_out": false,
+    "changed_files": [
+      "sklearn/__init__.py",
+      "sklearn/cross_decomposition/pls_.py",
+      "sklearn/experimental/enable_iterative_imputer.py",
+      "sklearn/metrics/classification.py",
+      "sklearn/metrics/pairwise.py",
+      "sklearn/neighbors/dist_metrics.pyx",
+      "sklearn/preprocessing/_encoders.py",
+      "sklearn/utils/sparsefuncs.py"
+    ],
+    "judge": {
+      "passed": true,
+      "baseline_passed": true,
+      "oracle_passed": true,
+      "output_tail": "ils/tests/test_sparsefuncs.py::test_min_max[False-nan-nanmin-nanmax-True-csc_matrix-0-float64]\nPASSED sklearn/utils/tests/test_sparsefuncs.py::test_min_max[False-nan-nanmin-nanmax-True-csc_matrix-1-float32]\nPASSED sklearn/utils/tests/test_sparsefuncs.py::test_min_max[False-nan-nanmin-nanmax-True-csc_matrix-1-float64]\nPASSED sklearn/utils/tests/test_sparsefuncs.py::test_min_max[False-nan-nanmin-nanmax-True-csc_matrix-None-float32]\nPASSED sklearn/utils/tests/test_sparsefuncs.py::test_min_max[False-nan-nanmin-nanmax-True-csc_matrix-None-float64]\nPASSED sklearn/utils/tests/test_sparsefuncs.py::test_min_max_axis_errors\nPASSED sklearn/utils/tests/test_sparsefuncs.py::test_count_nonzero\nPASSED sklearn/utils/tests/test_sparsefuncs.py::test_csc_row_median\nPASSED sklearn/utils/tests/test_sparsefuncs.py::test_inplace_normalize\nXFAIL sklearn/metrics/tests/test_pairwise.py::test_euclidean_distances_extreme_values[1-float64-1e-08-0.99]\n  failing due to lack of precision\nXFAIL sklearn/metrics/tests/test_pairwise.py::test_euclidean_distances_extreme_values[1000000-float64-1e-08-0.99]\n  failing due to lack of precision\n================= 363 passed, 2 xfailed, 2 warnings in 11.52s ==================",
+      "details": {
+        "docker_image": "ghcr.io/epoch-research/swe-bench.eval.x86_64.scikit-learn__scikit-learn-13915",
+        "test_cmd": "pytest -rA --tb=short --color=no sklearn/cross_decomposition/tests/test_pls.py sklearn/decomposition/tests/test_fastica.py sklearn/linear_model/tests/test_least_angle.py sklearn/metrics/tests/test_pairwise.py sklearn/preprocessing/tests/test_encoders.py sklearn/utils/tests/test_sparsefuncs.py",
+        "returncode": 0,
+        "fail_to_pass_count": 1,
+        "targeted_p2p_count": 293,
+        "grade_mode": "exit_zero"
+      }
+    },
+    "ledger": {
+      "source": "pi_json_stream",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "pi-lean": 1
+      },
+      "parent_steps": 29,
+      "total_tree_steps": 29,
+      "first_turn_input_tokens": 2152,
+      "parent_max_context_tokens": 100658,
+      "tree_max_context_tokens": 100658,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 13,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 0,
+      "verify_calls_after_last_edit": 13,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 72071,
+        "output": 9128,
+        "reasoning": 35169,
+        "cache_read": 1504256,
+        "cache_write": 0
+      },
+      "total_tokens": 1620624,
+      "frontier_tokens": 0,
+      "flash_tokens": 1620624,
+      "offloaded_token_share_pct": 100.0,
+      "cache_hit_pct": 95.43,
+      "run_cost_usd": 0.041902,
+      "frontier_cost_usd": 0.0,
+      "flash_cost_usd": 0.041902,
+      "pre_final_review_cost_usd": 0.041902,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.041902
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "bash": 41,
+        "read": 4
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c0f9-2f74-77fd-bae6-beba5e99f3a0",
+          "is_root": true,
+          "agent": "pi-lean",
+          "model": "opencode-go/deepseek-v4.1-flash",
+          "tier": "flash",
+          "steps": 29,
+          "max_context_tokens": 100658,
+          "tokens": {
+            "input": 72071,
+            "output": 9128,
+            "reasoning": 35169,
+            "cache_read": 1504256,
+            "cache_write": 0
+          },
+          "total_tokens": 1620624,
+          "cost_usd": 0.041902
+        }
+      ]
+    }
+  },
+  {
+    "status": "done",
+    "rep": 1,
+    "short": "dask__dask_2023.6.1_2023.7.0",
+    "task_id": "dask__dask_2023.6.1_2023.7.0",
+    "dataset": "swe_evo",
+    "arm": "pi-lean-v1.4",
+    "duration_sec": 114.118,
+    "wall_total_sec": 146.334,
+    "returncode": 0,
+    "timed_out": false,
+    "changed_files": [
+      "dask/array/stats.py",
+      "dask/base.py",
+      "dask/cli.py",
+      "dask/dataframe/core.py",
+      "dask/dataframe/io/io.py",
+      "dask/dataframe/io/tests/test_io.py",
+      "dask/dataframe/partitionquantiles.py",
+      "dask/dataframe/tests/test_dataframe.py",
+      "dask/tests/test_cli.py",
+      "docs/source/array-chunks.rst",
+      "docs/source/changelog.rst"
+    ],
+    "judge": {
+      "passed": true,
+      "baseline_passed": true,
+      "oracle_passed": true,
+      "output_tail": "ame.py:3509: could not import 'cudf': No module named 'cudf'\nSKIPPED [1] dask/dataframe/tests/test_dataframe.py:4876: could not import 'cudf': No module named 'cudf'\nSKIPPED [1] dask/dataframe/tests/test_dataframe.py:6063: could not import 'cudf': No module named 'cudf'\nXFAIL dask/dataframe/tests/test_dataframe.py::test_cumulative_empty_partitions[func2] - ValueError: Can only compare identically-labeled Series objects\nXFAIL dask/dataframe/tests/test_dataframe.py::test_cumulative_empty_partitions[func3] - ValueError: Can only compare identically-labeled Series objects\nXFAIL dask/dataframe/tests/test_dataframe.py::test_map_partitions_keeps_kwargs_readable - now we use SubgraphCallables\nXFAIL dask/dataframe/tests/test_dataframe.py::test_cov_corr_mixed[False] - fails with non-numeric data\nFAILED dask/dataframe/tests/test_dataframe.py::test_quantile[tdigest-expected0]\nFAILED dask/dataframe/tests/test_dataframe.py::test_apply - TypeError: except...\nFAILED dask/dataframe/tests/test_dataframe.py::test_applymap - TypeError: exc...\nFAILED dask/dataframe/tests/test_dataframe.py::test_apply_infer_columns - Typ...\n============ 4 failed, 712 passed, 122 skipped, 4 xfailed in 28.39s ============",
+      "details": {
+        "docker_image": "xingyaoww/sweb.eval.x86_64.dask_s_dask-10380",
+        "test_cmd": "pytest -rA --tb=short --color=no dask/dataframe/io/tests/test_io.py dask/dataframe/tests/test_dataframe.py dask/tests/test_cli.py",
+        "returncode": 1,
+        "fail_to_pass_count": 5,
+        "targeted_p2p_count": 707,
+        "grade_mode": "pytest_rA_exact",
+        "fail_to_pass_passed": 5,
+        "pass_to_pass_passed": 707
+      }
+    },
+    "ledger": {
+      "source": "pi_json_stream",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "pi-lean": 1
+      },
+      "parent_steps": 23,
+      "total_tree_steps": 23,
+      "first_turn_input_tokens": 2605,
+      "parent_max_context_tokens": 76176,
+      "tree_max_context_tokens": 76176,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 2,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 1,
+      "verify_calls_after_last_edit": 1,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 71857,
+        "output": 10832,
+        "reasoning": 2967,
+        "cache_read": 1061888,
+        "cache_write": 0
+      },
+      "total_tokens": 1147544,
+      "frontier_tokens": 0,
+      "flash_tokens": 1147544,
+      "offloaded_token_share_pct": 100.0,
+      "cache_hit_pct": 93.66,
+      "run_cost_usd": 0.022244,
+      "frontier_cost_usd": 0.0,
+      "flash_cost_usd": 0.022244,
+      "pre_final_review_cost_usd": 0.022244,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.022244
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "apply_patch": 2,
+        "bash": 40,
+        "read": 14
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c105-936a-716c-ab70-136d0ab4138e",
+          "is_root": true,
+          "agent": "pi-lean",
+          "model": "opencode-go/deepseek-v4.1-flash",
+          "tier": "flash",
+          "steps": 23,
+          "max_context_tokens": 76176,
+          "tokens": {
+            "input": 71857,
+            "output": 10832,
+            "reasoning": 2967,
+            "cache_read": 1061888,
+            "cache_write": 0
+          },
+          "total_tokens": 1147544,
+          "cost_usd": 0.022244
+        }
+      ]
+    }
+  },
+  {
+    "status": "done",
+    "rep": 1,
+    "short": "iterative__dvc_3.43.1_3.44.0",
+    "task_id": "iterative__dvc_3.43.1_3.44.0",
+    "dataset": "swe_evo",
+    "arm": "pi-lean-v1.4",
+    "duration_sec": 530.231,
+    "wall_total_sec": 573.745,
+    "returncode": 0,
+    "timed_out": false,
+    "changed_files": [
+      "dvc/commands/data_sync.py",
+      "dvc/commands/status.py",
+      "dvc/repo/status.py",
+      "dvc/scm.py",
+      "pyproject.toml"
+    ],
+    "judge": {
+      "passed": false,
+      "baseline_passed": false,
+      "oracle_passed": false,
+      "output_tail": "ests/unit/repo/test_repo.py::test_find_outs_by_path[dir/subdir]\nPASSED tests/unit/repo/test_repo.py::test_find_outs_by_path[dir]\nPASSED tests/unit/repo/test_repo.py::test_find_outs_by_path_does_graph_checks\nPASSED tests/unit/repo/test_repo.py::test_used_objs[dir/subdir/file]\nPASSED tests/unit/repo/test_repo.py::test_used_objs[dir/subdir]\nPASSED tests/unit/repo/test_repo.py::test_locked\nPASSED tests/unit/repo/test_repo.py::test_skip_graph_checks\nPASSED tests/unit/repo/test_repo.py::test_branch_config\nPASSED tests/unit/repo/test_repo.py::test_dynamic_cache_initialization\nXPASS tests/func/test_data_cloud.py::TestRemote::test_stage_cache_push_pull \nXPASS tests/func/test_data_cloud.py::TestRemote::test_pull_00_prefix \nXPASS tests/func/test_data_cloud.py::TestRemote::test_pull_no_00_prefix \nFAILED tests/func/test_ls.py::test_ls_repo_with_path_file_out - AssertionErro...\nFAILED tests/func/test_ls.py::test_ls_target[False] - AssertionError: assert ...\nFAILED tests/unit/repo/test_repo.py::test_monorepo_relpath - AttributeError: ...\nFAILED tests/unit/repo/test_repo.py::test_virtual_monorepo_relpath - Attribut...\n============ 4 failed, 127 passed, 3 xpassed, 14 warnings in 34.41s ============",
+      "details": {
+        "docker_image": "xingyaoww/sweb.eval.x86_64.iterative_s_dvc-10277",
+        "test_cmd": "pytest -rA --tb=short --color=no tests/func/test_data_cloud.py tests/func/test_get.py tests/func/test_ls.py tests/func/test_status.py tests/unit/command/test_status.py tests/unit/repo/test_repo.py tests/utils/asserts.py",
+        "returncode": 1,
+        "fail_to_pass_count": 22,
+        "targeted_p2p_count": 104,
+        "grade_mode": "pytest_rA_exact",
+        "fail_to_pass_passed": 19,
+        "pass_to_pass_passed": 104
+      }
+    },
+    "ledger": {
+      "source": "pi_json_stream",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "pi-lean": 1
+      },
+      "parent_steps": 47,
+      "total_tree_steps": 47,
+      "first_turn_input_tokens": 2671,
+      "parent_max_context_tokens": 105862,
+      "tree_max_context_tokens": 105862,
+      "edit_lint_triggers": 4,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 23,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 4,
+      "verify_calls_after_last_edit": 1,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 96699,
+        "output": 11770,
+        "reasoning": 18264,
+        "cache_read": 3288064,
+        "cache_write": 0
+      },
+      "total_tokens": 3414797,
+      "frontier_tokens": 0,
+      "flash_tokens": 3414797,
+      "offloaded_token_share_pct": 100.0,
+      "cache_hit_pct": 97.14,
+      "run_cost_usd": 0.042389,
+      "frontier_cost_usd": 0.0,
+      "flash_cost_usd": 0.042389,
+      "pre_final_review_cost_usd": 0.042389,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.042389
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "apply_patch": 4,
+        "bash": 70,
+        "read": 2
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c123-25a1-74f7-97e7-2109dcf32618",
+          "is_root": true,
+          "agent": "pi-lean",
+          "model": "opencode-go/deepseek-v4.1-flash",
+          "tier": "flash",
+          "steps": 47,
+          "max_context_tokens": 105862,
+          "tokens": {
+            "input": 96699,
+            "output": 11770,
+            "reasoning": 18264,
+            "cache_read": 3288064,
+            "cache_write": 0
+          },
+          "total_tokens": 3414797,
+          "cost_usd": 0.042389
+        }
+      ]
+    }
+  },
+  {
+    "status": "done",
+    "rep": 1,
+    "short": "psf__requests_v2.4.0_v2.4.1",
+    "task_id": "psf__requests_v2.4.0_v2.4.1",
+    "dataset": "swe_evo",
+    "arm": "pi-lean-v1.4",
+    "duration_sec": 203.215,
+    "wall_total_sec": 328.581,
+    "returncode": 0,
+    "timed_out": false,
+    "changed_files": [
+      "HISTORY.rst",
+      "requests/__init__.py",
+      "requests/adapters.py",
+      "requests/sessions.py",
+      "setup.py"
+    ],
+    "judge": {
+      "passed": false,
+      "baseline_passed": false,
+      "oracle_passed": false,
+      "output_tail": "requests.py::TestMorselToCookieExpires::test_expires_none\nPASSED test_requests.py::TestMorselToCookieExpires::test_expires_valid_str\nPASSED test_requests.py::TestMorselToCookieMaxAge::test_max_age_invalid_str\nPASSED test_requests.py::TestMorselToCookieMaxAge::test_max_age_valid_int\nPASSED test_requests.py::TestTimeout::test_stream_timeout\nPASSED test_requests.py::TestTimeout::test_invalid_timeout\nPASSED test_requests.py::TestTimeout::test_none_timeout\nPASSED test_requests.py::TestTimeout::test_read_timeout\nPASSED test_requests.py::TestTimeout::test_connect_timeout\nPASSED test_requests.py::TestTimeout::test_total_timeout_connect\nPASSED test_requests.py::TestRedirects::test_requests_are_updated_each_time\nPASSED test_requests.py::test_data_argument_accepts_tuples\nPASSED test_requests.py::test_prepared_request_empty_copy\nPASSED test_requests.py::test_prepared_request_no_cookies_copy\nPASSED test_requests.py::test_prepared_request_complete_copy\nFAILED test_requests.py::RequestsTestCase::test_auth_is_stripped_on_redirect_off_host\nFAILED test_requests.py::RequestsTestCase::test_conflicting_post_params - Typ...\n============ 2 failed, 137 passed, 22 warnings in 116.20s (0:01:56) ============",
+      "details": {
+        "docker_image": "ghcr.io/epoch-research/swe-bench.eval.x86_64.psf__requests-2193",
+        "test_cmd": "pytest -rA --tb=short --color=no test_requests.py",
+        "returncode": 1,
+        "fail_to_pass_count": 2,
+        "targeted_p2p_count": 136,
+        "grade_mode": "pytest_rA_exact",
+        "fail_to_pass_passed": 2,
+        "pass_to_pass_passed": 135
+      }
+    },
+    "ledger": {
+      "source": "pi_json_stream",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "pi-lean": 1
+      },
+      "parent_steps": 29,
+      "total_tree_steps": 29,
+      "first_turn_input_tokens": 2225,
+      "parent_max_context_tokens": 61216,
+      "tree_max_context_tokens": 61216,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 7,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 1,
+      "verify_calls_after_last_edit": 6,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 43722,
+        "output": 5592,
+        "reasoning": 16935,
+        "cache_read": 1124096,
+        "cache_write": 0
+      },
+      "total_tokens": 1190345,
+      "frontier_tokens": 0,
+      "flash_tokens": 1190345,
+      "offloaded_token_share_pct": 100.0,
+      "cache_hit_pct": 96.26,
+      "run_cost_usd": 0.023447,
+      "frontier_cost_usd": 0.0,
+      "flash_cost_usd": 0.023447,
+      "pre_final_review_cost_usd": 0.023447,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.023447
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "apply_patch": 1,
+        "bash": 34,
+        "read": 6
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c100-a4be-710e-86e2-bf10a1b5670f",
+          "is_root": true,
+          "agent": "pi-lean",
+          "model": "opencode-go/deepseek-v4.1-flash",
+          "tier": "flash",
+          "steps": 29,
+          "max_context_tokens": 61216,
+          "tokens": {
+            "input": 43722,
+            "output": 5592,
+            "reasoning": 16935,
+            "cache_read": 1124096,
+            "cache_write": 0
+          },
+          "total_tokens": 1190345,
+          "cost_usd": 0.023447
+        }
+      ]
+    }
+  },
+  {
+    "status": "done",
+    "rep": 1,
+    "short": "scikit-learn__scikit-learn_0.21.1_0.21.2",
+    "task_id": "scikit-learn__scikit-learn_0.21.1_0.21.2",
+    "dataset": "swe_evo",
+    "arm": "pi-lean-v1.4",
+    "duration_sec": 537.491,
+    "wall_total_sec": 550.986,
+    "returncode": 0,
+    "timed_out": false,
+    "changed_files": [
+      "sklearn/cross_decomposition/pls_.py",
+      "sklearn/metrics/pairwise.py",
+      "sklearn/preprocessing/_encoders.py",
+      "sklearn/utils/sparsefuncs.py"
+    ],
+    "judge": {
+      "passed": false,
+      "baseline_passed": false,
+      "oracle_passed": false,
+      "output_tail": "ics/tests/test_pairwise.py::test_euclidean_distances_upcast[sparse-sparse-None]\nFAILED sklearn/metrics/tests/test_pairwise.py::test_euclidean_distances_upcast[sparse-sparse-5]\nFAILED sklearn/metrics/tests/test_pairwise.py::test_euclidean_distances_upcast[sparse-sparse-7]\nFAILED sklearn/metrics/tests/test_pairwise.py::test_euclidean_distances_upcast[sparse-sparse-101]\nFAILED sklearn/metrics/tests/test_pairwise.py::test_euclidean_distances_upcast_sym[dense-None]\nFAILED sklearn/metrics/tests/test_pairwise.py::test_euclidean_distances_upcast_sym[dense-5]\nFAILED sklearn/metrics/tests/test_pairwise.py::test_euclidean_distances_upcast_sym[dense-7]\nFAILED sklearn/metrics/tests/test_pairwise.py::test_euclidean_distances_upcast_sym[dense-101]\nFAILED sklearn/metrics/tests/test_pairwise.py::test_euclidean_distances_upcast_sym[sparse-None]\nFAILED sklearn/metrics/tests/test_pairwise.py::test_euclidean_distances_upcast_sym[sparse-5]\nFAILED sklearn/metrics/tests/test_pairwise.py::test_euclidean_distances_upcast_sym[sparse-7]\nFAILED sklearn/metrics/tests/test_pairwise.py::test_euclidean_distances_upcast_sym[sparse-101]\n============ 24 failed, 339 passed, 2 xfailed, 2 warnings in 10.44s ============",
+      "details": {
+        "docker_image": "ghcr.io/epoch-research/swe-bench.eval.x86_64.scikit-learn__scikit-learn-13915",
+        "test_cmd": "pytest -rA --tb=short --color=no sklearn/cross_decomposition/tests/test_pls.py sklearn/decomposition/tests/test_fastica.py sklearn/linear_model/tests/test_least_angle.py sklearn/metrics/tests/test_pairwise.py sklearn/preprocessing/tests/test_encoders.py sklearn/utils/tests/test_sparsefuncs.py",
+        "returncode": 1,
+        "fail_to_pass_count": 1,
+        "targeted_p2p_count": 293,
+        "grade_mode": "pytest_rA_exact",
+        "fail_to_pass_passed": 1,
+        "pass_to_pass_passed": 268
+      }
+    },
+    "ledger": {
+      "source": "pi_json_stream",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "pi-lean": 1
+      },
+      "parent_steps": 36,
+      "total_tree_steps": 36,
+      "first_turn_input_tokens": 3209,
+      "parent_max_context_tokens": 88756,
+      "tree_max_context_tokens": 88756,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 8,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 1,
+      "verify_calls_after_last_edit": 3,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 64405,
+        "output": 8496,
+        "reasoning": 22372,
+        "cache_read": 1925120,
+        "cache_write": 0
+      },
+      "total_tokens": 2020393,
+      "frontier_tokens": 0,
+      "flash_tokens": 2020393,
+      "offloaded_token_share_pct": 100.0,
+      "cache_hit_pct": 96.76,
+      "run_cost_usd": 0.033957,
+      "frontier_cost_usd": 0.0,
+      "flash_cost_usd": 0.033957,
+      "pre_final_review_cost_usd": 0.033957,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.033957
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "apply_patch": 1,
+        "bash": 53
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c0f9-2f6e-752d-b780-440d006547db",
+          "is_root": true,
+          "agent": "pi-lean",
+          "model": "opencode-go/deepseek-v4.1-flash",
+          "tier": "flash",
+          "steps": 36,
+          "max_context_tokens": 88756,
+          "tokens": {
+            "input": 64405,
+            "output": 8496,
+            "reasoning": 22372,
+            "cache_read": 1925120,
+            "cache_write": 0
+          },
+          "total_tokens": 2020393,
+          "cost_usd": 0.033957
+        }
+      ]
+    }
+  }
+]

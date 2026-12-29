@@ -1,0 +1,75 @@
+diff --git a/services/gitdiff/highlightdiff.go b/services/gitdiff/highlightdiff.go
+index e8be063..2708923 100644
+--- a/services/gitdiff/highlightdiff.go
++++ b/services/gitdiff/highlightdiff.go
+@@ -119,13 +119,9 @@ func (hcd *highlightCodeDiff) diffLineWithHighlightWrapper(lineWrapperTags []str
+ 			case diff.Type == diffmatchpatch.DiffEqual:
+ 				buf.WriteString(diff.Text)
+ 			case diff.Type == diffmatchpatch.DiffInsert && lineType == DiffLineAdd:
+-				buf.WriteRune(addedCodePrefix)
+-				buf.WriteString(diff.Text)
+-				buf.WriteRune(codeTagSuffix)
++				hcd.writeHighlightedCode(buf, diff.Text, addedCodePrefix, codeTagSuffix)
+ 			case diff.Type == diffmatchpatch.DiffDelete && lineType == DiffLineDel:
+-				buf.WriteRune(removedCodePrefix)
+-				buf.WriteString(diff.Text)
+-				buf.WriteRune(codeTagSuffix)
++				hcd.writeHighlightedCode(buf, diff.Text, removedCodePrefix, codeTagSuffix)
+ 			}
+ 		}
+ 	} else {
+@@ -143,6 +139,32 @@ func (hcd *highlightCodeDiff) diffLineWithHighlightWrapper(lineWrapperTags []str
+ 	return hcd.recoverOneDiff(buf.String())
+ }
+ 
++// writeHighlightedCode writes a diff chunk to buf and wraps its code text with the highlight span.
++// HTML tags are kept outside the highlight span, otherwise the highlight span could overlap
++// with the syntax highlighting tags and break the nesting.
++func (hcd *highlightCodeDiff) writeHighlightedCode(buf *bytes.Buffer, code string, highlightPrefix, codeTagSuffix rune) {
++	var text strings.Builder
++	flushText := func() {
++		if text.Len() == 0 {
++			return
++		}
++		buf.WriteRune(highlightPrefix)
++		buf.WriteString(text.String())
++		buf.WriteRune(codeTagSuffix)
++		text.Reset()
++	}
++	for _, r := range code {
++		token, ok := hcd.placeholderTokenMap[r]
++		if ok && strings.HasPrefix(token, "<") {
++			flushText()
++			buf.WriteRune(r)
++		} else {
++			text.WriteRune(r)
++		}
++	}
++	flushText()
++}
++
+ func (hcd *highlightCodeDiff) registerTokenAsPlaceholder(token string) rune {
+ 	placeholder, ok := hcd.tokenPlaceholderMap[token]
+ 	if !ok {
+diff --git a/services/gitdiff/highlightdiff_test.go b/services/gitdiff/highlightdiff_test.go
+index 0df2e29..0a5565e 100644
+--- a/services/gitdiff/highlightdiff_test.go
++++ b/services/gitdiff/highlightdiff_test.go
+@@ -40,6 +40,17 @@ func TestDiffWithHighlight(t *testing.T) {
+ 		assert.Equal(t, "<span></span>", string(hcd.recoverOneDiff("O")))
+ 		assert.Empty(t, string(hcd.recoverOneDiff("C")))
+ 	})
++
++	t.Run("KeepSyntaxTagsOutsideHighlight", func(t *testing.T) {
++		// Chroma output for "foo()" -> "obj.foo()": the changed text is inserted between syntax tags
++		hcd := newHighlightCodeDiff()
++		codeA := template.HTML(`<span class="n">foo</span><span class="p">(</span><span class="p">)</span>`)
++		codeB := template.HTML(`<span class="n">obj</span><span class="p">.</span><span class="na">foo</span><span class="p">(</span><span class="p">)</span>`)
++		outDel := hcd.diffLineWithHighlight(DiffLineDel, codeA, codeB)
++		assert.Equal(t, `<span class="n">foo</span><span class="p">(</span><span class="p">)</span>`, string(outDel))
++		outAdd := hcd.diffLineWithHighlight(DiffLineAdd, codeA, codeB)
++		assert.Equal(t, `<span class="n"><span class="added-code">obj</span></span><span class="p"><span class="added-code">.</span></span><span class="na">foo</span><span class="p">(</span><span class="p">)</span>`, string(outAdd))
++	})
+ }
+ 
+ func TestDiffWithHighlightPlaceholder(t *testing.T) {

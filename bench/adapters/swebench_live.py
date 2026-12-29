@@ -107,9 +107,9 @@ def build_live_test_shell(test_cmds: list[str], rebuild_cmds: list[str], test_pa
         if rc.strip():
             parts.append(rc.strip())
     raw_cmd = test_cmds[0].strip() if test_cmds else "pytest -rA"
-    # Extract unique test files from F2P node IDs + test_patch so grading runs fast and deterministic
+    # Extract unique Python test files from F2P node IDs + test_patch so pytest never receives non-.py paths (e.g. .yaml)
     tfiles = sorted(
-        set(_test_files_from_patch(test_patch))
+        {tf for tf in _test_files_from_patch(test_patch) if tf.endswith(".py")}
         | {t.split("::", 1)[0] for t in f2p if "::" in t and t.split("::", 1)[0].endswith(".py")}
     )
     if tfiles and "pytest" in raw_cmd:

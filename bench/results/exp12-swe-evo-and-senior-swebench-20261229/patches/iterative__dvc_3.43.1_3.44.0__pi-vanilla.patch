@@ -1,0 +1,884 @@
+diff --git a/dvc/api/show.py b/dvc/api/show.py
+index bbf92a2..7b91123 100644
+--- a/dvc/api/show.py
++++ b/dvc/api/show.py
+@@ -25,7 +25,7 @@ def _postprocess(results):
+                 (k if counts[k] == 1 else f"{file_name}:{k}"): v
+                 for k, v in file_data["data"].items()
+             }
+-            processed[rev] = {**processed[rev], **to_merge}
++            processed[rev] = processed[rev] | to_merge
+ 
+     if "workspace" in processed:
+         del processed["workspace"]
+diff --git a/dvc/cli/parser.py b/dvc/cli/parser.py
+index 90ef6aa..aaeca86 100644
+--- a/dvc/cli/parser.py
++++ b/dvc/cli/parser.py
+@@ -55,48 +55,48 @@ from . import DvcParserError, formatter
+ logger = logger.getChild(__name__)
+ 
+ COMMANDS = [
+-    init,
+-    queue,
+-    get,
+-    get_url,
+-    destroy,
+     add,
+-    remove,
+-    move,
+-    unprotect,
+-    repro,
++    artifacts,
++    cache,
++    check_ignore,
++    checkout,
++    commit,
++    completion,
++    config,
++    daemon,
++    dag,
++    data,
+     data_sync,
++    destroy,
++    diff,
++    du,
++    experiments,
++    freeze,
+     gc,
++    get,
++    get_url,
++    git_hook,
+     imp,
+     imp_db,
+     imp_url,
+-    config,
+-    checkout,
+-    remote,
+-    cache,
+-    metrics,
+-    params,
++    init,
+     install,
+-    root,
+     ls,
+     ls_url,
+-    freeze,
+-    dag,
+-    daemon,
+-    commit,
+-    completion,
+-    diff,
+-    version,
+-    update,
+-    git_hook,
++    metrics,
++    move,
++    params,
+     plots,
++    queue,
++    remote,
++    remove,
++    repro,
++    root,
+     stage,
+-    experiments,
+-    check_ignore,
+-    data,
+-    artifacts,
+     studio,
+-    du,
++    unprotect,
++    update,
++    version,
+ ]
+ 
+ 
+diff --git a/dvc/commands/data_sync.py b/dvc/commands/data_sync.py
+index fa05cf7..a8cae64 100644
+--- a/dvc/commands/data_sync.py
++++ b/dvc/commands/data_sync.py
+@@ -429,5 +429,11 @@ def add_parser(subparsers, _parent_parser):
+         default=False,
+         help="Show status in JSON format.",
+     )
++    status_parser.add_argument(
++        "--no-updates",
++        dest="check_updates",
++        action="store_false",
++        help="Ignore updates to imported data.",
++    )
+ 
+     status_parser.set_defaults(func=CmdDataStatus)
+diff --git a/dvc/commands/ls/__init__.py b/dvc/commands/ls/__init__.py
+index be7150b..455e3d9 100644
+--- a/dvc/commands/ls/__init__.py
++++ b/dvc/commands/ls/__init__.py
+@@ -57,6 +57,9 @@ class CmdList(CmdBaseNoRepo):
+             elif entries:
+                 show_entries(entries, with_color=True, with_size=self.args.size)
+             return 0
++        except FileNotFoundError:
++            logger.exception("")
++            return 1
+         except DvcException:
+             logger.exception("failed to list '%s'", self.args.url)
+             return 1
+diff --git a/dvc/commands/status.py b/dvc/commands/status.py
+index 93a9b03..ae90bb9 100644
+--- a/dvc/commands/status.py
++++ b/dvc/commands/status.py
+@@ -60,6 +60,7 @@ class CmdDataStatus(CmdDataBase):
+                     all_commits=self.args.all_commits,
+                     with_deps=self.args.with_deps,
+                     recursive=self.args.recursive,
++                    check_updates=self.args.check_updates,
+                 )
+             except DvcException:
+                 logger.exception("")
+diff --git a/dvc/config_schema.py b/dvc/config_schema.py
+index 206a8b6..503e90c 100644
+--- a/dvc/config_schema.py
++++ b/dvc/config_schema.py
+@@ -181,7 +181,7 @@ SCHEMA = {
+     "remote": {
+         str: ByUrl(
+             {
+-                "": {**LOCAL_COMMON, **REMOTE_COMMON},
++                "": LOCAL_COMMON | REMOTE_COMMON,
+                 "s3": {
+                     "region": str,
+                     "profile": str,
+@@ -285,10 +285,10 @@ SCHEMA = {
+                     Optional("verify", default=True): Bool,
+                     **REMOTE_COMMON,
+                 },
+-                "http": {**HTTP_COMMON, **REMOTE_COMMON},
+-                "https": {**HTTP_COMMON, **REMOTE_COMMON},
+-                "webdav": {**WEBDAV_COMMON, **REMOTE_COMMON},
+-                "webdavs": {**WEBDAV_COMMON, **REMOTE_COMMON},
++                "http": HTTP_COMMON | REMOTE_COMMON,
++                "https": HTTP_COMMON | REMOTE_COMMON,
++                "webdav": WEBDAV_COMMON | REMOTE_COMMON,
++                "webdavs": WEBDAV_COMMON | REMOTE_COMMON,
+                 "remote": {str: object},  # Any of the above options are valid
+             }
+         )
+diff --git a/dvc/fs/__init__.py b/dvc/fs/__init__.py
+index 4da05d0..5381235 100644
+--- a/dvc/fs/__init__.py
++++ b/dvc/fs/__init__.py
+@@ -158,5 +158,5 @@ def get_cloud_fs(repo_config, **kwargs):
+         fs_path = cls._strip_protocol(url)
+ 
+     extras = cls._get_kwargs_from_urls(url)
+-    conf = {**extras, **remote_conf}  # remote config takes priority
++    conf = extras | remote_conf  # remote config takes priority
+     return cls, conf, fs_path
+diff --git a/dvc/fs/callbacks.py b/dvc/fs/callbacks.py
+index aa6f7ae..364cb31 100644
+--- a/dvc/fs/callbacks.py
++++ b/dvc/fs/callbacks.py
+@@ -1,67 +1,50 @@
+ from contextlib import ExitStack
+-from typing import TYPE_CHECKING, Any, BinaryIO, Optional, Union
++from typing import TYPE_CHECKING, BinaryIO, Optional, Union
++
++import fsspec
++from fsspec.callbacks import DEFAULT_CALLBACK, Callback  # noqa: F401
+ 
+ from dvc.progress import Tqdm
+ from dvc.utils.objects import cached_property
+-from dvc_objects.fs.callbacks import DEFAULT_CALLBACK, Callback  # noqa: F401
+ 
+ if TYPE_CHECKING:
+     from rich.progress import TaskID
++    from tqdm import tqdm
+ 
+     from dvc.ui._rich_progress import RichTransferProgress
+ 
+ 
+-# NOTE: this is very similar to dvc-objects.fs.callbacks.TqdmCallback,
+-# but it works with our own Tqdm instance.
+-class TqdmCallback(Callback):
++class TqdmCallback(fsspec.callbacks.TqdmCallback):
+     def __init__(
+         self,
+         size: Optional[int] = None,
+         value: int = 0,
+-        progress_bar: Optional["Tqdm"] = None,
++        progress_bar: Optional["tqdm"] = None,
++        tqdm_cls: Optional[type["tqdm"]] = None,
+         **tqdm_kwargs,
+     ):
+-        tqdm_kwargs["total"] = size or -1
+-        self._tqdm_kwargs = tqdm_kwargs
+-        self._progress_bar = progress_bar
+-        self._stack = ExitStack()
+-        super().__init__(size=size, value=value)
+-
+-    @cached_property
+-    def progress_bar(self):
+-        progress_bar = (
+-            self._progress_bar
+-            if self._progress_bar is not None
+-            else Tqdm(**self._tqdm_kwargs)
++        tqdm_kwargs.pop("total", None)
++        super().__init__(
++            tqdm_kwargs=tqdm_kwargs, tqdm_cls=tqdm_cls or Tqdm, size=size, value=value
+         )
+-        return self._stack.enter_context(progress_bar)
+-
+-    def __enter__(self):
+-        return self
+-
+-    def close(self):
+-        self._stack.close()
+-
+-    def set_size(self, size):
+-        # Tqdm tries to be smart when to refresh,
+-        # so we try to force it to re-render.
+-        super().set_size(size)
+-        self.progress_bar.refresh()
+-
+-    def call(self, hook_name=None, **kwargs):  # noqa: ARG002
+-        self.progress_bar.update_to(self.value, total=self.size)
++        if progress_bar is not None:
++            self.tqdm = progress_bar
+ 
+     def branch(
+         self,
+         path_1: "Union[str, BinaryIO]",
+         path_2: str,
+-        kwargs: dict[str, Any],
++        kwargs: dict,
+         child: Optional[Callback] = None,
+     ):
+-        child = child or TqdmCallback(
+-            bytes=True, desc=path_1 if isinstance(path_1, str) else path_2
+-        )
+-        return super().branch(path_1, path_2, kwargs, child=child)
++        desc = path_1 if isinstance(path_1, str) else path_2
++        child = child or TqdmCallback(bytes=True, desc=desc)
++        kwargs["callback"] = child
++        return child
++
++    def branched(self, path_1: "Union[str, BinaryIO]", path_2: str, **kwargs):
++        desc = path_1 if isinstance(path_1, str) else path_2
++        return TqdmCallback(bytes=True, desc=desc)
+ 
+ 
+ class RichCallback(Callback):
+@@ -110,9 +93,6 @@ class RichCallback(Callback):
+     def task(self) -> "TaskID":
+         return self.progress.add_task(**self._task_kwargs)  # type: ignore[arg-type]
+ 
+-    def __enter__(self):
+-        return self
+-
+     def close(self):
+         if self._transient:
+             self.progress.clear_task(self.task)
+@@ -130,7 +110,7 @@ class RichCallback(Callback):
+         self,
+         path_1: Union[str, BinaryIO],
+         path_2: str,
+-        kwargs: dict[str, Any],
++        kwargs: dict,
+         child: Optional["Callback"] = None,
+     ):
+         child = child or RichCallback(
+@@ -139,4 +119,13 @@ class RichCallback(Callback):
+             bytes=True,
+             transient=self._transient,
+         )
+-        return super().branch(path_1, path_2, kwargs, child=child)
++        kwargs["callback"] = child
++        return child
++
++    def branched(self, path_1: Union[str, BinaryIO], path_2: str, **kwargs):
++        return RichCallback(
++            progress=self.progress,
++            desc=path_1 if isinstance(path_1, str) else path_2,
++            bytes=True,
++            transient=self._transient,
++        )
+diff --git a/dvc/fs/dvc.py b/dvc/fs/dvc.py
+index 6a99f08..fefb1ea 100644
+--- a/dvc/fs/dvc.py
++++ b/dvc/fs/dvc.py
+@@ -360,38 +360,47 @@ class _DVCFileSystem(AbstractFileSystem):
+         except FileNotFoundError:
+             return False
+ 
+-    def ls(self, path, detail=True, dvc_only=False, **kwargs):
++    def ls(self, path, detail=True, dvc_only=False, **kwargs):  # noqa: C901
+         key = self._get_key_from_relative(path)
+         repo, dvc_fs, subkey = self._get_subrepo_info(key)
+ 
+-        dvc_exists = False
+         dvc_infos = {}
++        dvc_info = {}
+         if dvc_fs:
+             dvc_path = _get_dvc_path(dvc_fs, subkey)
+-            with suppress(FileNotFoundError, NotADirectoryError):
+-                for info in dvc_fs.ls(dvc_path, detail=True):
+-                    dvc_infos[dvc_fs.name(info["name"])] = info
+-                dvc_exists = True
++            with suppress(FileNotFoundError):
++                dvc_info = dvc_fs.info(dvc_path)
++                if dvc_info["type"] == "file":
++                    dvc_infos[""] = dvc_info
++                else:
++                    for info in dvc_fs.ls(dvc_path, detail=True):
++                        dvc_infos[dvc_fs.name(info["name"])] = info
+ 
+-        fs_exists = False
+         fs_infos = {}
++        fs_info = {}
+         ignore_subrepos = kwargs.get("ignore_subrepos", True)
+         if not dvc_only:
+             fs = self.repo.fs
+             fs_path = self._from_key(key)
+             try:
+-                for info in repo.dvcignore.ls(
+-                    fs, fs_path, detail=True, ignore_subrepos=ignore_subrepos
+-                ):
+-                    fs_infos[fs.name(info["name"])] = info
+-                fs_exists = True
++                fs_info = fs.info(fs_path)
++                if fs_info["type"] == "file":
++                    fs_infos[""] = fs_info
++                else:
++                    for info in repo.dvcignore.ls(
++                        fs, fs_path, detail=True, ignore_subrepos=ignore_subrepos
++                    ):
++                        fs_infos[fs.name(info["name"])] = info
+             except (FileNotFoundError, NotADirectoryError):
+                 pass
+ 
+-        if not (dvc_exists or fs_exists):
++        if not (fs_info or dvc_info):
+             # broken symlink or TreeError
+             raise FileNotFoundError(errno.ENOENT, os.strerror(errno.ENOENT), path)
+ 
++        if fs_info and dvc_info and dvc_info["type"] != fs_info["type"]:
++            dvc_infos.clear()  # invalidate dvc_info if file type differs
++
+         dvcfiles = kwargs.get("dvcfiles", False)
+ 
+         infos = []
+@@ -402,7 +411,7 @@ class _DVCFileSystem(AbstractFileSystem):
+             if not dvcfiles and _is_dvc_file(name):
+                 continue
+ 
+-            entry_path = self.join(path, name)
++            entry_path = self.join(path, name) if name else path
+             info = _merge_info(
+                 repo, (*subkey, name), fs_infos.get(name), dvc_infos.get(name)
+             )
+@@ -459,7 +468,7 @@ class _DVCFileSystem(AbstractFileSystem):
+                     continue
+ 
+         if not dvc_info and not fs_info:
+-            raise FileNotFoundError
++            raise FileNotFoundError(errno.ENOENT, os.strerror(errno.ENOENT), path)
+ 
+         info = _merge_info(repo, subkey, fs_info, dvc_info)
+         info["name"] = path
+diff --git a/dvc/output.py b/dvc/output.py
+index 4ca5bd7..f2f418f 100644
+--- a/dvc/output.py
++++ b/dvc/output.py
+@@ -274,7 +274,12 @@ class OutputIsIgnoredError(DvcException):
+ 
+ class CheckoutCallback(TqdmCallback):
+     # disable branching for checkouts
+-    branch = Callback.branch  # type: ignore[assignment]
++    def branch(self, path_1, path_2, kwargs, child=None):
++        kwargs["callback"] = child or DEFAULT_CALLBACK
++        return kwargs["callback"]
++
++    def branched(self, path_1, path_2, **kwargs):
++        return DEFAULT_CALLBACK
+ 
+ 
+ class Output:
+@@ -1478,7 +1483,7 @@ META_SCHEMA = {
+     Meta.PARAM_VERSION_ID: str,
+ }
+ 
+-CLOUD_SCHEMA = vol.All({str: {**META_SCHEMA, **CHECKSUMS_SCHEMA}}, vol.Length(max=1))
++CLOUD_SCHEMA = vol.All({str: META_SCHEMA | CHECKSUMS_SCHEMA}, vol.Length(max=1))
+ 
+ ARTIFACT_SCHEMA: dict[Any, Any] = {
+     **CHECKSUMS_SCHEMA,
+diff --git a/dvc/progress.py b/dvc/progress.py
+index 81b7a9f..4ed6750 100644
+--- a/dvc/progress.py
++++ b/dvc/progress.py
+@@ -68,7 +68,7 @@ class Tqdm(tqdm):
+         """
+         kwargs = kwargs.copy()
+         if bytes:
+-            kwargs = {**self.BYTES_DEFAULTS, **kwargs}
++            kwargs = self.BYTES_DEFAULTS | kwargs
+         else:
+             kwargs.setdefault("unit_scale", total > 999 if total else True)
+         if file is None:
+diff --git a/dvc/render/converter/vega.py b/dvc/render/converter/vega.py
+index 82db62c..48f5843 100644
+--- a/dvc/render/converter/vega.py
++++ b/dvc/render/converter/vega.py
+@@ -285,7 +285,7 @@ class VegaConverter(Converter):
+         if not all_datapoints:
+             return [], {}
+ 
+-        properties = {**properties, **props_update}
++        properties = properties | props_update
+ 
+         return all_datapoints, properties
+ 
+@@ -298,7 +298,7 @@ class VegaConverter(Converter):
+         inferred_properties = self._infer_x_y()
+ 
+         datapoints = self._find_datapoints()
+-        properties = {**self.properties, **inferred_properties}
++        properties = self.properties | inferred_properties
+ 
+         properties["y_label"] = self.infer_y_label(properties)
+         properties["x_label"] = self.infer_x_label(properties)
+diff --git a/dvc/render/match.py b/dvc/render/match.py
+index dbb710b..e47d203 100644
+--- a/dvc/render/match.py
++++ b/dvc/render/match.py
+@@ -25,7 +25,7 @@ def _squash_plots_properties(data: list) -> dict:
+     configs = [last(group) for group in data]
+     resolved: dict = {}
+     for config in reversed(configs):
+-        resolved = {**resolved, **config}
++        resolved = resolved | config
+     return resolved
+ 
+ 
+diff --git a/dvc/repo/__init__.py b/dvc/repo/__init__.py
+index c10965f..36d0f56 100644
+--- a/dvc/repo/__init__.py
++++ b/dvc/repo/__init__.py
+@@ -13,6 +13,7 @@ from dvc.exceptions import (
+ )
+ from dvc.ignore import DvcIgnoreFilter
+ from dvc.log import logger
++from dvc.utils import as_posix
+ from dvc.utils.objects import cached_property
+ 
+ if TYPE_CHECKING:
+@@ -350,6 +351,16 @@ class Repo:
+         # fs.
+         self._reset()
+ 
++    @property
++    def subrepo_relpath(self) -> str:
++        from dvc.fs import GitFileSystem
++
++        scm_root_dir = "/" if isinstance(self.fs, GitFileSystem) else self.scm.root_dir
++
++        relpath = as_posix(self.fs.relpath(self.root_dir, scm_root_dir))
++
++        return "" if relpath == "." else relpath
++
+     @property
+     def data_index(self) -> "DataIndex":
+         from dvc_data.index import DataIndex
+diff --git a/dvc/repo/experiments/executor/base.py b/dvc/repo/experiments/executor/base.py
+index 0ba541c..22c7ee3 100644
+--- a/dvc/repo/experiments/executor/base.py
++++ b/dvc/repo/experiments/executor/base.py
+@@ -614,7 +614,7 @@ class BaseExecutor(ABC):
+             # set missing config options using saved config
+             # inferring repo url will fail if not set here
+             run_env_config = env_to_config(kwargs.get("run_env", {}))
+-            dvc_studio_config = {**run_env_config, **dvc_studio_config}
++            dvc_studio_config = run_env_config | dvc_studio_config
+             try:
+                 post_live_metrics(
+                     "start",
+diff --git a/dvc/repo/experiments/queue/base.py b/dvc/repo/experiments/queue/base.py
+index 0296a85..742b113 100644
+--- a/dvc/repo/experiments/queue/base.py
++++ b/dvc/repo/experiments/queue/base.py
+@@ -337,7 +337,7 @@ class BaseStashQueue(ABC):
+                     studio_config = get_studio_config(
+                         dvc_studio_config=self.repo.config.get("studio")
+                     )
+-                    run_env = {**config_to_env(studio_config), **run_env}
++                    run_env = config_to_env(studio_config) | run_env
+                     self._pack_args(*args, run_env=run_env, **kwargs)
+                     # save experiment as a stash commit
+                     msg = self._stash_msg(
+diff --git a/dvc/repo/experiments/show.py b/dvc/repo/experiments/show.py
+index 50b11be..16ab9b3 100644
+--- a/dvc/repo/experiments/show.py
++++ b/dvc/repo/experiments/show.py
+@@ -77,7 +77,7 @@ def tabulate(
+         "State",
+         "Executor",
+     ]
+-    names = {**metrics_names, **params_names}
++    names = metrics_names | params_names
+     counter = Counter(flatten_list([list(a.keys()) for a in names.values()]))
+     counter.update(headers)
+     metrics_headers = _normalize_headers(metrics_names, counter)
+diff --git a/dvc/repo/ls.py b/dvc/repo/ls.py
+index 0dd09c9..be9d04d 100644
+--- a/dvc/repo/ls.py
++++ b/dvc/repo/ls.py
+@@ -83,24 +83,24 @@ def _ls(
+     fs_path = fs.info(fs_path)["name"]
+ 
+     infos = {}
+-    for root, dirs, files in fs.walk(
+-        fs_path, dvcfiles=True, dvc_only=dvc_only, detail=True
+-    ):
+-        if not recursive:
+-            files.update(dirs)
+-
+-        parts = fs.relparts(root, fs_path)
+-        if parts == (".",):
+-            parts = ()
++    if fs.isfile(fs_path):
++        infos[os.path.basename(path)] = fs.info(fs_path)
++    else:
++        for root, dirs, files in fs.walk(
++            fs_path, dvcfiles=True, dvc_only=dvc_only, detail=True
++        ):
++            if not recursive:
++                files.update(dirs)
+ 
+-        for name, entry in files.items():
+-            infos[os.path.join(*parts, name)] = entry
++            parts = fs.relparts(root, fs_path)
++            if parts == (".",):
++                parts = ()
+ 
+-        if not recursive:
+-            break
++            for name, entry in files.items():
++                infos[os.path.join(*parts, name)] = entry
+ 
+-    if not infos and fs.isfile(fs_path):
+-        infos[os.path.basename(path)] = fs.info(fs_path)
++            if not recursive:
++                break
+ 
+     ret = {}
+     for name, info in infos.items():
+diff --git a/dvc/repo/plots/__init__.py b/dvc/repo/plots/__init__.py
+index 605a071..ee783d2 100644
+--- a/dvc/repo/plots/__init__.py
++++ b/dvc/repo/plots/__init__.py
+@@ -171,7 +171,7 @@ class Plots:
+         plots = _collect_plots(repo, targets, recursive)
+         res: dict[str, Any] = {}
+         for fs_path, rev_props in plots.items():
+-            joined_props = {**rev_props, **props}
++            joined_props = rev_props | props
+             res[fs_path] = {"props": joined_props}
+             res[fs_path].update(
+                 {
+@@ -405,7 +405,7 @@ def _collect_output_plots(repo, targets, props, onerror: Optional[Callable] = No
+             unpacked = unpack_if_dir(
+                 fs,
+                 _normpath(fs.join(wdir_relpath, plot.def_path)),
+-                props={**plot_props, **props},
++                props=plot_props | props,
+                 onerror=onerror,
+             )
+ 
+@@ -449,12 +449,12 @@ def _resolve_definitions(
+             data_path = _normpath(fs.join(config_dir, plot_id))
+             if _matches(targets, config_path, plot_id):
+                 unpacked = unpack_if_dir(
+-                    fs, data_path, props={**plot_props, **props}, onerror=onerror
++                    fs, data_path, props=plot_props | props, onerror=onerror
+                 )
+                 dpath.merge(result, unpacked)
+         elif _matches(targets, config_path, plot_id):
+             adjusted_props = _adjust_sources(fs, plot_props, config_dir)
+-            dpath.merge(result, {"data": {plot_id: {**adjusted_props, **props}}})
++            dpath.merge(result, {"data": {plot_id: adjusted_props | props}})
+ 
+     return result
+ 
+diff --git a/dvc/repo/status.py b/dvc/repo/status.py
+index 1aab0a4..f0620ad 100644
+--- a/dvc/repo/status.py
++++ b/dvc/repo/status.py
+@@ -8,7 +8,7 @@ from . import locked
+ logger = logger.getChild(__name__)
+ 
+ 
+-def _joint_status(pairs):
++def _joint_status(pairs, check_updates=True):
+     status_info = {}
+ 
+     for stage, filter_info in pairs:
+@@ -20,19 +20,23 @@ def _joint_status(pairs):
+                 ),
+                 stage,
+             )
+-        status_info.update(stage.status(check_updates=True, filter_info=filter_info))
++        status_info.update(
++            stage.status(check_updates=check_updates, filter_info=filter_info)
++        )
+ 
+     return status_info
+ 
+ 
+-def _local_status(self, targets=None, with_deps=False, recursive=False):
++def _local_status(
++    self, targets=None, with_deps=False, recursive=False, check_updates=True
++):
+     targets = targets or [None]
+     pairs = chain.from_iterable(
+         self.stage.collect_granular(t, with_deps=with_deps, recursive=recursive)
+         for t in targets
+     )
+ 
+-    return _joint_status(pairs)
++    return _joint_status(pairs, check_updates=check_updates)
+ 
+ 
+ def _cloud_status(
+@@ -100,7 +104,7 @@ def _cloud_status(
+ 
+ 
+ @locked
+-def status(
++def status(  # noqa: PLR0913
+     self,
+     targets=None,
+     jobs=None,
+@@ -111,6 +115,7 @@ def status(
+     all_tags=False,
+     all_commits=False,
+     recursive=False,
++    check_updates=True,
+ ):
+     if isinstance(targets, str):
+         targets = [targets]
+@@ -138,4 +143,10 @@ def status(
+         msg = "The following options are meaningless for local status: {}"
+         raise InvalidArgumentError(msg.format(", ".join(ignored)))
+ 
+-    return _local_status(self, targets, with_deps=with_deps, recursive=recursive)
++    return _local_status(
++        self,
++        targets,
++        with_deps=with_deps,
++        recursive=recursive,
++        check_updates=check_updates,
++    )
+diff --git a/dvc/schema.py b/dvc/schema.py
+index 5695a1b..37710ad 100644
+--- a/dvc/schema.py
++++ b/dvc/schema.py
+@@ -71,7 +71,7 @@ PLOT_PROPS = {
+     Output.PARAM_PLOT_TITLE: str,
+     Output.PARAM_PLOT_HEADER: bool,
+ }
+-PLOT_PROPS_SCHEMA = {**OUT_PSTAGE_DETAILED_SCHEMA[str], **PLOT_PROPS}
++PLOT_PROPS_SCHEMA = OUT_PSTAGE_DETAILED_SCHEMA[str] | PLOT_PROPS
+ PLOT_PSTAGE_SCHEMA = {str: vol.Any(PLOT_PROPS_SCHEMA, [PLOT_PROPS_SCHEMA])}
+ 
+ PARAM_PSTAGE_NON_DEFAULT_SCHEMA = {str: [str]}
+diff --git a/dvc/scm.py b/dvc/scm.py
+index 763f771..43b2714 100644
+--- a/dvc/scm.py
++++ b/dvc/scm.py
+@@ -6,10 +6,99 @@ from functools import partial
+ from typing import TYPE_CHECKING, Literal, Optional, Union, overload
+ 
+ from funcy import group_by
++
+ from scmrepo.base import Base  # noqa: F401
+ from scmrepo.git import Git
+ from scmrepo.noscm import NoSCM
+ 
++
++def _patch_old_scmrepo_pygit2() -> None:
++    """Keep older scmrepo versions working with newer pygit2 releases."""
++    try:
++        import pygit2
++    except ImportError:
++        return
++
++    if not hasattr(pygit2, "GIT_OBJ_COMMIT"):
++        pygit2.GIT_OBJ_COMMIT = pygit2.enums.ObjectType.COMMIT
++    if not hasattr(pygit2, "GIT_REF_SYMBOLIC"):
++        pygit2.GIT_REF_SYMBOLIC = pygit2.enums.ReferenceType.SYMBOLIC
++
++    if hasattr(pygit2.Object, "hex"):
++        return
++
++    try:
++        from importlib.metadata import version
++
++        from packaging.version import Version
++
++        if Version(version("scmrepo")).major >= 3:
++            return
++    except Exception:  # noqa: BLE001
++        return
++
++    try:
++        import scmrepo.git.backend.pygit2 as _pygit2_backend
++    except ImportError:
++        return
++
++    _pygit2_backend.Pygit2Object.sha = property(lambda self: str(self.obj.id))
++
++    def _open(self, mode="r", encoding=None, key=None, raw=True, rev=None, **kwargs):
++        import locale
++        from io import BytesIO, StringIO, TextIOWrapper
++
++        from pygit2 import BlobIO, GitError
++        from scmrepo.exceptions import SCMError
++
++        if not encoding:
++            encoding = locale.getpreferredencoding(False)
++        if self.backend is not None:
++            try:
++                if rev:
++                    # pylint: disable=protected-access
++                    commit, _ref = self.backend._resolve_refish(rev)
++                else:
++                    commit = None
++                if raw:
++                    blob_kwargs = {}
++                else:
++                    assert key is not None
++                    path = "/".join(key)
++                    blob_kwargs = {
++                        "as_path": path,
++                        "commit_id": getattr(commit, "id", None)
++                        or getattr(commit, "oid", None),
++                    }
++                blobio = BlobIO(self.obj, **blob_kwargs)
++                if mode == "rb":
++                    return blobio
++                return TextIOWrapper(blobio, encoding=encoding)
++            except GitError as exc:
++                raise SCMError("failed to read git blob") from exc
++        else:
++            data = self.obj.read_raw()
++        if mode == "rb":
++            return BytesIO(data)
++        return StringIO(data.decode(encoding))
++
++    _pygit2_backend.Pygit2Object.open = _open
++
++    try:
++        from scmrepo.git import GitBackends
++
++        backends = GitBackends.DEFAULT
++        GitBackends.DEFAULT = {
++            key: backends[key]
++            for key in ("dulwich", "gitpython", "pygit2")
++            if key in backends
++        }
++    except Exception:  # noqa: BLE001
++        pass
++
++
++_patch_old_scmrepo_pygit2()
++
+ from dvc.exceptions import DvcException
+ from dvc.progress import Tqdm
+ 
+diff --git a/pyproject.toml b/pyproject.toml
+index b133863..c0ab083 100644
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -35,7 +35,7 @@ dependencies = [
+     "configobj>=5.0.6",
+     "distro>=1.3",
+     "dpath<3,>=2.1.0",
+-    "dvc-data>=3.9,<3.10",
++    "dvc-data>=3.10,<3.12",
+     "dvc-http>=2.29.0",
+     "dvc-render>=1.0.1,<2",
+     "dvc-studio-client>=0.17.1,<1",
+@@ -59,7 +59,7 @@ dependencies = [
+     "requests>=2.22",
+     "rich>=12",
+     "ruamel.yaml>=0.17.11",
+-    "scmrepo>=2.0.2,<3",
++    "scmrepo>=3,<4",
+     "shortuuid>=0.5",
+     "shtab<2,>=1.3.4",
+     "tabulate>=0.8.7",
+@@ -71,7 +71,7 @@ dependencies = [
+ 
+ [project.optional-dependencies]
+ all = ["dvc[azure,gdrive,gs,hdfs,oss,s3,ssh,webdav,webhdfs]"]
+-azure = ["dvc-azure>=3,<4"]
++azure = ["dvc-azure>=3.1.0,<4"]
+ dev = ["dvc[azure,gdrive,gs,hdfs,lint,oss,s3,ssh,tests,webdav,webhdfs]"]
+ gdrive = ["dvc-gdrive>=3,<4"]
+ gs = ["dvc-gs>=3,<4"]
+@@ -90,8 +90,8 @@ lint = [
+ ]
+ oss = ["dvc-oss>=3,<4"]
+ s3 = ["dvc-s3>=3,<4"]
+-ssh = ["dvc-ssh>=3,<4"]
+-ssh_gssapi = ["dvc-ssh[gssapi]>=3,<4"]
++ssh = ["dvc-ssh>=4,<5"]
++ssh_gssapi = ["dvc-ssh[gssapi]>=4,<5"]
+ testing = [
+   "pytest-benchmark[histogram]",
+   "pytest-test-utils",
+@@ -103,10 +103,9 @@ tests = [
+     "dvc-ssh",
+     "filelock",
+     "flaky",
+-    "pytest<8,>=7",
++    "pytest>=7,<9",
+     "pytest-cov>=4.1.0",
+     "pytest-docker>=1,<4",
+-    "pytest-lazy-fixture",
+     "pytest-mock",
+     "pytest-test-utils",
+     "pytest-timeout>=2",
+@@ -244,19 +243,19 @@ module = [
+ ignore-words-list = "ba,datas,fo,uptodate,cachable,falsy"
+ 
+ [tool.ruff]
+-show-source = true
++output-format = "full"
+ show-fixes = true
+ 
+ [tool.ruff.lint]
+ ignore = [
+     "N818", "S101", "ISC001", "PT004", "PT007", "RET502", "RET503", "SIM105", "SIM108", "SIM117",
+-    "TRY003", "TRY200", "TRY300", "PLR2004", "PLW2901",
++    "TRY003", "TRY300", "PLR2004", "PLW2901", "LOG007",
+ ]
+ select = [
+     "F", "E", "W", "C90", "I", "N", "UP", "YTT", "ASYNC", "S", "BLE", "B", "A", "C4", "T10",
+     "EXE", "ISC", "ICN", "G", "INP", "PIE", "T20", "PYI", "PT", "Q", "RSE", "RET",
+     "SLOT", "SIM", "TID", "TCH", "ARG", "PGH", "PLC", "PLE", "PLR", "PLW", "TRY",
+-    "FLY", "PERF101", "RUF", "RUF018", "RUF019", "RUF022", "RUF023", "RUF025",
++    "FLY", "PERF101", "LOG", "RUF", "RUF022", "RUF023", "RUF024", "RUF025", "RUF026",
+ ]
+ preview = true
+ explicit-preview-rules = true
+@@ -286,7 +285,7 @@ extend-ignore-names = ["M", "SCM"]
+ [tool.ruff.lint.pylint]
+ max-args = 10
+ 
+-[tool.ruff.per-file-ignores]
++[tool.ruff.lint.per-file-ignores]
+ "dvc/commands/**" = ["N806"]
+ "dvc/testing/**" = ["ARG002"]
+ "dvc/testing/benchmarks/**" = ["ARG001"]

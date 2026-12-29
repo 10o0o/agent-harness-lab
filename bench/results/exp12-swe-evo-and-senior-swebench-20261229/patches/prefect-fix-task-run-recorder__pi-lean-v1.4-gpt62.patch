@@ -1,0 +1,352 @@
+diff --git a/src/prefect/server/services/task_run_recorder.py b/src/prefect/server/services/task_run_recorder.py
+index 6fd6539..99521be 100644
+--- a/src/prefect/server/services/task_run_recorder.py
++++ b/src/prefect/server/services/task_run_recorder.py
+@@ -1,7 +1,8 @@
+ from __future__ import annotations
+ 
+ import asyncio
+-from contextlib import asynccontextmanager
++from contextlib import asynccontextmanager, suppress
++from itertools import groupby
+ from typing import TYPE_CHECKING, Any, AsyncGenerator, NoReturn, Optional
+ from uuid import UUID
+ 
+@@ -199,28 +200,20 @@ async def record_bulk_task_run_events(events: list[ReceivedEvent]) -> None:
+         unique_task_runs_by_id.values(), key=lambda tr: tr["task_run"].id
+     )
+ 
+-    # Batch by keys to avoid column mismatches during bulk insert.
+-    # Each batch preserves the ID sort order established above for
+-    # deterministic lock acquisition, preventing deadlocks under concurrency.
+-    batches_by_keys: dict[frozenset[str], list] = {}
+-    for tr in unique_task_runs:
+-        key_signature = frozenset(tr["task_run_dict"].keys())
+-        batches_by_keys.setdefault(key_signature, []).append(tr)
+-
+-    logger.debug(
+-        f"Partitioned task runs into {len(batches_by_keys)} groups by update columns"
+-    )
+-
+     db = provide_database_interface()
+ 
++    # Only group adjacent rows with matching columns; regrouping non-adjacent
++    # rows would change the lock acquisition order across statements.
+     async with db.session_context() as session:
+-        for key_signature, batch in batches_by_keys.items():
++        for key_signature, batch in groupby(
++            unique_task_runs, key=lambda tr: frozenset(tr["task_run_dict"])
++        ):
+             update_cols = set(key_signature) - {"id", "created"}
+ 
+-            logger.debug(f"Preparing to bulk insert {len(batch)} task runs")
+             to_insert = [
+                 tr["task_run_dict"] | {"created": now, "updated": now} for tr in batch
+             ]
++            logger.debug(f"Preparing to bulk insert {len(to_insert)} task runs")
+ 
+             insert_statement = db.queries.insert(db.TaskRun).values(to_insert)
+             upsert_statement = insert_statement.on_conflict_do_update(
+@@ -239,7 +232,7 @@ async def record_bulk_task_run_events(events: list[ReceivedEvent]) -> None:
+             )
+             await session.execute(upsert_statement)
+ 
+-            logger.debug(f"Finished bulk inserting {len(batch)} task runs")
++            logger.debug(f"Finished bulk inserting {len(to_insert)} task runs")
+ 
+         # Insert all task run states - we only coalesce task run updates, not states
+         await _insert_task_run_states(session, [tr["task_run"] for tr in all_task_runs])
+@@ -254,7 +247,7 @@ class RetryableEvent(BaseModel):
+ @asynccontextmanager
+ async def consumer(
+     write_batch_size: int,
+-    flush_every: int,
++    flush_every: float,
+     max_persist_retries: int = DEFAULT_PERSIST_MAX_RETRIES,
+ ) -> AsyncGenerator[MessageHandler, None]:
+     logger.info(
+@@ -262,46 +255,64 @@ async def consumer(
+     )
+ 
+     queue: asyncio.Queue[RetryableEvent] = asyncio.Queue()
++    flush_lock = asyncio.Lock()
+ 
+-    async def flush() -> None:
+-        logger.debug(f"Persisting {queue.qsize()} events...")
+-
+-        batch: list[RetryableEvent] = []
+-
+-        while queue.qsize() > 0 and len(batch) < write_batch_size:
+-            batch.append(await queue.get())
++    async def flush(trigger: RetryableEvent | None = None) -> None:
++        async with flush_lock:
++            batch_size = min(queue.qsize(), write_batch_size)
++            if not batch_size:
++                return
+ 
+-        try:
+-            await record_bulk_task_run_events([item.event for item in batch])
+-        except Exception:
+-            dropped = 0
+-            to_retry = 0
+-            for item in batch:
+-                item.persist_attempts += 1
+-                if item.persist_attempts <= max_persist_retries:
+-                    to_retry += 1
+-                    await queue.put(item)
+-                else:
+-                    dropped += 1
++            logger.debug(f"Persisting {batch_size} events...")
++            batches = [[queue.get_nowait() for _ in range(batch_size)]]
++            trigger_error: Exception | None = None
++
++            while batches:
++                batch = batches.pop()
++                try:
++                    await record_bulk_task_run_events([item.event for item in batch])
++                except asyncio.CancelledError:
++                    # Restore uncommitted work before the shutdown drain. If the
++                    # commit raced with cancellation, replay is idempotent.
++                    for pending in [batch, *reversed(batches)]:
++                        for item in pending:
++                            queue.put_nowait(item)
++                    raise
++                except Exception as exc:
++                    if isinstance(exc, IntegrityError) and len(batch) > 1:
++                        # A constraint violation rolls back the entire batch.
++                        # Split it so unaffected events can still be persisted.
++                        mid = len(batch) // 2
++                        batches.extend((batch[mid:], batch[:mid]))
++                        continue
++
++                    to_retry = 0
++                    for item in batch:
++                        item.persist_attempts += 1
++                        if item.persist_attempts <= max_persist_retries:
++                            to_retry += 1
++                            queue.put_nowait(item)
++                        else:
++                            logger.error(
++                                f"Dropping event {item.event.id} after {item.persist_attempts} failed attempts"
++                            )
++                            if item is trigger:
++                                trigger_error = exc
+                     logger.error(
+-                        f"Dropping event {item.event.id} after {item.persist_attempts} failed attempts"
++                        f"Error flushing {len(batch)} events ({to_retry} to retry, {len(batch) - to_retry} dropped)",
++                        exc_info=True,
+                     )
+-            logger.error(
+-                f"Error flushing {len(batch)} events ({to_retry} to retry, {dropped} dropped)",
+-                exc_info=True,
+-            )
+ 
+-            if dropped > 0:
+-                raise
++            # Raising here asks the broker to retry the triggering message,
++            # not any other event that happened to share its batch.
++            if trigger_error is not None:
++                raise trigger_error
+ 
+     async def flush_periodically():
+-        try:
+-            while True:
+-                await asyncio.sleep(flush_every)
+-                if queue.qsize():
+-                    await flush()
+-        except asyncio.CancelledError:
+-            return
++        while True:
++            await asyncio.sleep(flush_every)
++            if queue.qsize():
++                await flush()
+ 
+     async def message_handler(message: Message):
+         event: ReceivedEvent = ReceivedEvent.model_validate_json(message.data)
+@@ -319,10 +330,11 @@ async def consumer(
+             event.resource.get("prefect.resource.id"),
+         )
+ 
+-        await queue.put(RetryableEvent(event=event))
++        item = RetryableEvent(event=event)
++        queue.put_nowait(item)
+ 
+         if queue.qsize() >= write_batch_size:
+-            await flush()
++            await flush(trigger=item)
+ 
+     periodic_flush = asyncio.create_task(flush_periodically())
+ 
+@@ -330,8 +342,10 @@ async def consumer(
+         yield message_handler
+     finally:
+         periodic_flush.cancel()
++        with suppress(asyncio.CancelledError):
++            await periodic_flush
+ 
+-        if queue.qsize():
++        while queue.qsize():
+             await flush()
+ 
+ 
+@@ -372,7 +386,7 @@ class TaskRunRecorder(RunInEphemeralServers, Service):
+ 
+         async with consumer(
+             write_batch_size=self.service_settings().batch_size,
+-            flush_every=int(self.service_settings().flush_interval),
++            flush_every=self.service_settings().flush_interval,
+             max_persist_retries=max_persist_retries,
+         ) as handler:
+             self.consumer_task = asyncio.create_task(self.consumer.run(handler))
+diff --git a/tests/server/services/test_task_run_recorder.py b/tests/server/services/test_task_run_recorder.py
+index 2326fa0..3ac1846 100644
+--- a/tests/server/services/test_task_run_recorder.py
++++ b/tests/server/services/test_task_run_recorder.py
+@@ -866,6 +866,38 @@ async def test_batch_record_timer_flush(
+     assert len(states) == 3
+ 
+ 
++async def test_shutdown_preserves_in_flight_periodic_flush(
++    session: AsyncSession,
++    running_event: ReceivedEvent,
++    completed_event: ReceivedEvent,
++    monkeypatch: pytest.MonkeyPatch,
++):
++    flush_started = asyncio.Event()
++    record_bulk = task_run_recorder.record_bulk_task_run_events
++
++    async def pause_first_flush(events: list[ReceivedEvent]):
++        if not flush_started.is_set():
++            flush_started.set()
++            await asyncio.Future()
++        await record_bulk(events)
++
++    monkeypatch.setattr(
++        task_run_recorder, "record_bulk_task_run_events", pause_first_flush
++    )
++
++    async with task_run_recorder.consumer(write_batch_size=2, flush_every=0) as handler:
++        await handler(message(completed_event))
++        await asyncio.wait_for(flush_started.wait(), timeout=5)
++        await handler(message(running_event))
++
++    task_run_id = running_event.resource.prefect_object_id("prefect.task-run")
++    task_run = await read_task_run(session=session, task_run_id=task_run_id)
++    assert task_run is not None
++    assert task_run.state_id == completed_event.id
++    states = await read_task_run_states(session, task_run.id)
++    assert {state.id for state in states} == {running_event.id, completed_event.id}
++
++
+ def generate_uuid_with_number(number):
+     return str(number).zfill(8) + str(__import__("uuid").uuid4())[8:]
+ 
+@@ -909,6 +941,34 @@ def make_event(
+     )
+ 
+ 
++async def test_conflicting_event_does_not_drop_other_events_in_batch(
++    session: AsyncSession,
++    running_event: ReceivedEvent,
++    completed_event: ReceivedEvent,
++):
++    await task_run_recorder.record_bulk_task_run_events([running_event])
++    # Same task and timestamp with a different event ID violates the state index.
++    conflicting_event = running_event.model_copy(update={"id": uuid4()})
++    other_task = make_event(1, running_event.occurred)
++
++    async with task_run_recorder.consumer(
++        write_batch_size=3, flush_every=60, max_persist_retries=0
++    ) as handler:
++        await handler(message(conflicting_event))
++        await handler(message(other_task))
++        await handler(message(completed_event))
++
++    task_run_id = running_event.resource.prefect_object_id("prefect.task-run")
++    task_run = await read_task_run(session=session, task_run_id=task_run_id)
++    assert task_run is not None
++    assert task_run.state_id == completed_event.id
++    assert {state.id for state in await read_task_run_states(session, task_run.id)} == {
++        running_event.id,
++        completed_event.id,
++    }
++    assert await read_task_run_state(session, other_task.id) is not None
++
++
+ async def test_record_bulk_task_run_events(session: AsyncSession):
+     """Check we can bulk record task run events and that the task runs and states are created/updated correctly."""
+ 
+@@ -1119,16 +1179,23 @@ async def test_event_retried_on_persist_failure(
+ 
+ async def test_event_dropped_after_max_retries_exceeded(
+     pending_event: ReceivedEvent,
++    running_event: ReceivedEvent,
+     monkeypatch: pytest.MonkeyPatch,
+     caplog: pytest.LogCaptureFixture,
+ ):
+-    """Test that events are dropped after exceeding max_persist_retries."""
+-    call_count = 0
+-
+-    async def mock_record_bulk(events):
+-        nonlocal call_count
+-        call_count += 1
+-        raise Exception("Simulated persistent DB failure")
++    """An exhausted event must not stop the timer from flushing later events."""
++    failed_attempts = 0
++    retries_exhausted = asyncio.Event()
++    next_event_persisted = asyncio.Event()
++
++    async def mock_record_bulk(events: list[ReceivedEvent]):
++        nonlocal failed_attempts
++        if events[0].id == pending_event.id:
++            failed_attempts += 1
++            if failed_attempts == 2:
++                retries_exhausted.set()
++            raise Exception("Simulated persistent DB failure")
++        next_event_persisted.set()
+ 
+     monkeypatch.setattr(
+         "prefect.server.services.task_run_recorder.record_bulk_task_run_events",
+@@ -1136,13 +1203,15 @@ async def test_event_dropped_after_max_retries_exceeded(
+     )
+ 
+     async with task_run_recorder.consumer(
+-        write_batch_size=1, flush_every=1, max_persist_retries=1
++        write_batch_size=2, flush_every=0, max_persist_retries=1
+     ) as handler:
+         with caplog.at_level("ERROR"):
+             await handler(message(pending_event))
+-            await asyncio.sleep(1.5)
++            await asyncio.wait_for(retries_exhausted.wait(), timeout=5)
++            await handler(message(running_event))
++            await asyncio.wait_for(next_event_persisted.wait(), timeout=5)
+ 
+-    assert call_count == 2
++    assert failed_attempts == 2
+     assert "Dropping event" in caplog.text
+     assert "after 2 failed attempts" in caplog.text
+     assert "1 dropped" in caplog.text
+@@ -1362,7 +1431,7 @@ async def test_bulk_upserts_are_sorted_by_task_run_id(
+ 
+     base_time = datetime(2024, 1, 1, 0, 0, 0, 0, tzinfo=timezone.utc)
+     flow_run_id = str(flow_run.id)
+-    task_run_ids = [str(uuid4()) for _ in range(10)]
++    task_run_ids = [str(UUID(int=i)) for i in range(10, 0, -1)]
+ 
+     events = [
+         make_event_with_flow_run(
+@@ -1375,10 +1444,12 @@ async def test_bulk_upserts_are_sorted_by_task_run_id(
+         )
+         for tid in task_run_ids
+     ]
++    for event in events[::2]:
++        event.payload["task_run"]["run_count"] = 1
+ 
+     with patch.object(Insert, "values", spy_values):
+         await task_run_recorder.record_bulk_task_run_events(events)
+ 
+     assert len(captured_id_orders) > 0
+-    for ids in captured_id_orders:
+-        assert ids == sorted(ids)
++    ids = [task_run_id for batch_ids in captured_id_orders for task_run_id in batch_ids]
++    assert ids == sorted(ids)
