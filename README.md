@@ -24,7 +24,7 @@
   - [07. 4단계 후속 실측 캠페인 (`TB-2.0 Hard` 3-Way · `Pro` 미검증 5레포 · `SWE-bench-Live` · `FeatureBench`, 누적 759트라이얼)](docs/research/07-4stage-campaign-results-2026.md)
   - [08. 단일 변인 분해 A/B 실험 사전 등록 계획서 및 신규 벤치마크 로드맵 Top 4](docs/research/08-decomposed-ablation-plan-2026.md)
   - [09. 단일 변인 분해 A/B 캠페인 최종 결산 및 Ultra-Thin 하네스 설계 확정 (누적 946트라이얼)](docs/research/09-decomposed-ablation-results-2026.md)
-  - [10. OpenCode (Vanilla · Heavy · Ultra-Thin) vs pi-lean (v1.0 · v1.1 · v1.2) 동일 8과제 정면 대조 (누적 978트라이얼)](docs/research/10-opencode-ultrathin-vs-pi-lean-2026.md)
+  - [10. OpenCode (Vanilla · Heavy · Ultra-Thin) vs Pi (Vanilla · pi-lean v1.0–v1.2) 동일 8과제 정면 대조 (누적 986트라이얼)](docs/research/10-opencode-ultrathin-vs-pi-lean-2026.md)
 - **극경량 `Pi` 프로토타입 (`prototypes/pi-lean/`)**
   - [`Oppi` I/O · 엄격 스키마 + 내장 `grep` · `$0` `repo_map` · `fatal-lint` · 실시간 `cache %` 배지 무의존성 확장](prototypes/pi-lean/README.md)
 - **재사용형 A/B 벤치마크 프레임워크**

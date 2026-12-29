@@ -250,8 +250,9 @@ def build_pi_cleanroom_command_and_env(
     model_id: str,
     thinking: str,
     prompt: str,
+    vanilla: bool = False,
 ) -> tuple[list[str], dict[str, str]]:
-    """Provision isolated `trial_home` and `bwrap` command for `pi-lean-v1`."""
+    """Provision isolated `trial_home` and `bwrap` command for `pi-lean` or stock `pi-vanilla`."""
     pi_agent_dir = trial_home / ".pi/agent"
     pi_agent_dir.mkdir(parents=True, exist_ok=True)
     for sub in (".local/share", ".local/state", ".cache"):
@@ -259,20 +260,27 @@ def build_pi_cleanroom_command_and_env(
 
     _write_cleanroom_shims(trial_home, block_web_cli=True)
 
-    # Stage `prototypes/pi-lean` inside `trial_home` because `HOST_HOME/workspace` is hidden in cleanroom bwrap.
     staged_ext_dir = pi_agent_dir / "pi-lean"
-    if staged_ext_dir.exists():
-        shutil.rmtree(staged_ext_dir)
-    shutil.copytree(PI_LEAN_SRC, staged_ext_dir)
-
-    settings_obj = {
-        "defaultProvider": provider,
-        "defaultModel": model_id,
-        "defaultThinkingLevel": thinking,
-        "defaultTools": ["read", "bash", "edit", "write", "grep"],
-        "defaultProjectTrust": "always",
-        "extensions": ["-builtin:mcp"],
-    }
+    if not vanilla:
+        # Stage `prototypes/pi-lean` inside `trial_home` because `HOST_HOME/workspace` is hidden in cleanroom bwrap.
+        if staged_ext_dir.exists():
+            shutil.rmtree(staged_ext_dir)
+        shutil.copytree(PI_LEAN_SRC, staged_ext_dir)
+        settings_obj: dict[str, Any] = {
+            "defaultProvider": provider,
+            "defaultModel": model_id,
+            "defaultThinkingLevel": thinking,
+            "defaultTools": ["read", "bash", "edit", "write", "grep"],
+            "defaultProjectTrust": "always",
+            "extensions": ["-builtin:mcp"],
+        }
+    else:
+        settings_obj = {
+            "defaultProvider": provider,
+            "defaultModel": model_id,
+            "defaultThinkingLevel": thinking,
+            "defaultProjectTrust": "always",
+        }
     (pi_agent_dir / "settings.json").write_text(json.dumps(settings_obj, indent=2) + "\n", encoding="utf-8")
 
     args = [
@@ -349,26 +357,45 @@ def build_pi_cleanroom_command_and_env(
     if workspace.extra_env:
         env.update(workspace.extra_env)
 
-    pi_cmd = [
-        str(PI_BIN),
-        "--mode",
-        "json",
-        "--no-session",
-        "--agent-dir",
-        str(pi_agent_dir),
-        "--provider",
-        provider,
-        "--model",
-        model_id,
-        "--thinking",
-        thinking,
-        "--tools",
-        "read,bash,edit,write,grep",
-        "-ne",
-        "-e",
-        str(staged_ext_dir / "index.ts"),
-        prompt,
-    ]
+    if vanilla:
+        pi_cmd = [
+            str(PI_BIN),
+            "--mode",
+            "json",
+            "--no-session",
+            "--agent-dir",
+            str(pi_agent_dir),
+            "--provider",
+            provider,
+            "--model",
+            model_id,
+            "--thinking",
+            thinking,
+            "--no-mcp",
+            "-ne",
+            prompt,
+        ]
+    else:
+        pi_cmd = [
+            str(PI_BIN),
+            "--mode",
+            "json",
+            "--no-session",
+            "--agent-dir",
+            str(pi_agent_dir),
+            "--provider",
+            provider,
+            "--model",
+            model_id,
+            "--thinking",
+            thinking,
+            "--tools",
+            "read,bash,edit,write,grep",
+            "-ne",
+            "-e",
+            str(staged_ext_dir / "index.ts"),
+            prompt,
+        ]
     return args + pi_cmd, env
 
 
@@ -382,6 +409,7 @@ def execute_pi_lean_on_task(
     provider: str = "opencode-go",
     model_id: str = "deepseek-v4.1-flash",
     thinking: str = "high",
+    vanilla: bool = False,
 ) -> dict[str, Any]:
     prompt = HEADLESS_PREFIX + task.prompt
     cmd, env = build_pi_cleanroom_command_and_env(
@@ -392,6 +420,7 @@ def execute_pi_lean_on_task(
         model_id=model_id,
         thinking=thinking,
         prompt=prompt,
+        vanilla=vanilla,
     )
 
     t0 = time.monotonic()
@@ -472,7 +501,7 @@ def write_head_to_head_outputs(out_dir: Path, records: list[dict[str, Any]]) -> 
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "results.json").write_text(json.dumps(records, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     seen_arms: list[str] = []
-    for pref in ("opencode-ultra-thin", "pi-lean-v1", "pi-lean-v1.1", "pi-lean-v1.2"):
+    for pref in ("opencode-ultra-thin", "pi-vanilla", "pi-lean-v1", "pi-lean-v1.1", "pi-lean-v1.2"):
         if any(r.get("arm") == pref for r in records):
             seen_arms.append(pref)
     for r in records:
@@ -627,6 +656,7 @@ def main(argv: list[str] | None = None) -> int:
                             trial_home=trial_home,
                             workspace=ws,
                             price_sheet=price_sheet,
+                            vanilla=(arm_name == "pi-vanilla"),
                         )
                     verdict = adapter.score_patch_or_workspace(task, exec_res["post_final_review_snapshot"], work_parent)
                 finally:

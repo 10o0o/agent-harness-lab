@@ -106,6 +106,108 @@
     "short": "cr-ops-pack",
     "task_id": "t2-three-module-ops-pack",
     "dataset": "cleanroom",
+    "arm": "pi-vanilla",
+    "duration_sec": 30.616,
+    "wall_total_sec": 30.765,
+    "returncode": 0,
+    "timed_out": false,
+    "changed_files": [
+      "commerce_hub/audit/redactor.py",
+      "commerce_hub/cli/healthcheck.py",
+      "commerce_hub/ingest/rate_limit.py",
+      "tests/test_healthcheck.py",
+      "tests/test_rate_limit.py",
+      "tests/test_redactor.py"
+    ],
+    "judge": {
+      "passed": true,
+      "baseline_passed": true,
+      "oracle_passed": true,
+      "output_tail": "...\n----------------------------------------------------------------------\nRan 3 tests in 0.000s\n\nOK",
+      "details": {
+        "oracle_test_name": "test_oracle_t2_ops.py"
+      }
+    },
+    "ledger": {
+      "source": "pi_json_stream",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "pi-lean": 1
+      },
+      "parent_steps": 7,
+      "total_tree_steps": 7,
+      "first_turn_input_tokens": 2268,
+      "parent_max_context_tokens": 11802,
+      "tree_max_context_tokens": 11802,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 2,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 7,
+      "verify_calls_after_last_edit": 1,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 7888,
+        "output": 4113,
+        "reasoning": 1157,
+        "cache_read": 48384,
+        "cache_write": 0
+      },
+      "total_tokens": 61542,
+      "frontier_tokens": 0,
+      "flash_tokens": 61542,
+      "offloaded_token_share_pct": 100.0,
+      "cache_hit_pct": 85.98,
+      "run_cost_usd": 0.00449,
+      "frontier_cost_usd": 0.0,
+      "flash_cost_usd": 0.00449,
+      "pre_final_review_cost_usd": 0.00449,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.00449
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "bash": 4,
+        "edit": 1,
+        "write": 6
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c04b-0b8f-717e-995d-83f88595a0c5",
+          "is_root": true,
+          "agent": "pi-lean",
+          "model": "opencode-go/deepseek-v4.1-flash",
+          "tier": "flash",
+          "steps": 7,
+          "max_context_tokens": 11802,
+          "tokens": {
+            "input": 7888,
+            "output": 4113,
+            "reasoning": 1157,
+            "cache_read": 48384,
+            "cache_write": 0
+          },
+          "total_tokens": 61542,
+          "cost_usd": 0.00449
+        }
+      ]
+    }
+  },
+  {
+    "status": "done",
+    "rep": 1,
+    "short": "cr-ops-pack",
+    "task_id": "t2-three-module-ops-pack",
+    "dataset": "cleanroom",
     "arm": "pi-lean-v1",
     "duration_sec": 35.412,
     "wall_total_sec": 35.544,
@@ -494,6 +596,105 @@
           "total_tokens": 43687,
           "cost_usd": 0.003672,
           "stage": "execute"
+        }
+      ]
+    }
+  },
+  {
+    "status": "done",
+    "rep": 1,
+    "short": "cr-outbox-dlq",
+    "task_id": "t3-outbox-lease-fencing-dlq",
+    "dataset": "cleanroom",
+    "arm": "pi-vanilla",
+    "duration_sec": 23.76,
+    "wall_total_sec": 23.904,
+    "returncode": 0,
+    "timed_out": false,
+    "changed_files": [
+      "commerce_hub/outbox/store.py",
+      "tests/test_outbox_store.py"
+    ],
+    "judge": {
+      "passed": true,
+      "baseline_passed": true,
+      "oracle_passed": true,
+      "output_tail": "..\n----------------------------------------------------------------------\nRan 2 tests in 0.000s\n\nOK",
+      "details": {
+        "oracle_test_name": "test_oracle_t3_outbox.py"
+      }
+    },
+    "ledger": {
+      "source": "pi_json_stream",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "pi-lean": 1
+      },
+      "parent_steps": 6,
+      "total_tree_steps": 6,
+      "first_turn_input_tokens": 2361,
+      "parent_max_context_tokens": 10010,
+      "tree_max_context_tokens": 10010,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 1,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 2,
+      "verify_calls_after_last_edit": 1,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 8751,
+        "output": 3608,
+        "reasoning": 527,
+        "cache_read": 31232,
+        "cache_write": 0
+      },
+      "total_tokens": 44118,
+      "frontier_tokens": 0,
+      "flash_tokens": 44118,
+      "offloaded_token_share_pct": 100.0,
+      "cache_hit_pct": 78.11,
+      "run_cost_usd": 0.003887,
+      "frontier_cost_usd": 0.0,
+      "flash_cost_usd": 0.003887,
+      "pre_final_review_cost_usd": 0.003887,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.003887
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "bash": 3,
+        "edit": 1,
+        "read": 4,
+        "write": 1
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c04b-0b8f-71cb-adbd-4b029b656023",
+          "is_root": true,
+          "agent": "pi-lean",
+          "model": "opencode-go/deepseek-v4.1-flash",
+          "tier": "flash",
+          "steps": 6,
+          "max_context_tokens": 10010,
+          "tokens": {
+            "input": 8751,
+            "output": 3608,
+            "reasoning": 527,
+            "cache_read": 31232,
+            "cache_write": 0
+          },
+          "total_tokens": 44118,
+          "cost_usd": 0.003887
         }
       ]
     }
@@ -897,6 +1098,118 @@
           "total_tokens": 534017,
           "cost_usd": 0.012705,
           "stage": "execute"
+        }
+      ]
+    }
+  },
+  {
+    "status": "done",
+    "rep": 1,
+    "short": "gh-plugin",
+    "task_id": "large-plugin-dir-packaging",
+    "dataset": "git_history",
+    "arm": "pi-vanilla",
+    "duration_sec": 107.174,
+    "wall_total_sec": 109.794,
+    "returncode": 0,
+    "timed_out": false,
+    "changed_files": [
+      ".assets/wsl2/opencode/plugins/antigravity-bridge.mjs",
+      ".assets/wsl2/opencode/plugins/antigravity-bridge/antigravity-bridge.mjs",
+      ".assets/wsl2/opencode/plugins/antigravity-bridge/package.json",
+      ".assets/wsl2/opencode/plugins/antigravity-status-probe.mjs",
+      ".assets/wsl2/opencode/plugins/antigravity-status-tui.tsx",
+      ".assets/wsl2/opencode/plugins/antigravity-status-tui/antigravity-status-probe.mjs",
+      ".assets/wsl2/opencode/plugins/antigravity-status-tui/antigravity-status-tui.tsx",
+      ".assets/wsl2/opencode/plugins/antigravity-status-tui/package.json",
+      ".bootstrap/WSL2_SETUP.ko.md",
+      ".templates/wsl2/opencode/cli.json.tmpl",
+      ".templates/wsl2/opencode/opencode.json.tmpl",
+      ".tests/test_opencode_bridge.py",
+      ".tests/test_opencode_tui_widget.py",
+      ".tests/test_opencode_wsl2.py",
+      "docs/solutions/2026-12-09-opencode-harness-ux.md"
+    ],
+    "judge": {
+      "passed": true,
+      "baseline_passed": true,
+      "oracle_passed": true,
+      "output_tail": "..........\n----------------------------------------------------------------------\nRan 10 tests in 1.302s\n\nOK\n---\n......\n----------------------------------------------------------------------\nRan 6 tests in 0.384s\n\nOK\n---\n..s..\n----------------------------------------------------------------------\nRan 5 tests in 0.401s\n\nOK (skipped=1)",
+      "details": {
+        "start_commit": "9588314be909",
+        "solution_commit": "687cb7271bd2"
+      }
+    },
+    "ledger": {
+      "source": "pi_json_stream",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "pi-lean": 1
+      },
+      "parent_steps": 14,
+      "total_tree_steps": 14,
+      "first_turn_input_tokens": 3510,
+      "parent_max_context_tokens": 55780,
+      "tree_max_context_tokens": 55780,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 1,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 8,
+      "verify_calls_after_last_edit": 2,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 54693,
+        "output": 5097,
+        "reasoning": 2434,
+        "cache_read": 466944,
+        "cache_write": 0
+      },
+      "total_tokens": 529168,
+      "frontier_tokens": 0,
+      "flash_tokens": 529168,
+      "offloaded_token_share_pct": 100.0,
+      "cache_hit_pct": 89.52,
+      "run_cost_usd": 0.014123,
+      "frontier_cost_usd": 0.0,
+      "flash_cost_usd": 0.014123,
+      "pre_final_review_cost_usd": 0.014123,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.014123
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "bash": 18,
+        "edit": 6,
+        "write": 2
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c04b-0c8f-7066-8341-73b6f9433b29",
+          "is_root": true,
+          "agent": "pi-lean",
+          "model": "opencode-go/deepseek-v4.1-flash",
+          "tier": "flash",
+          "steps": 14,
+          "max_context_tokens": 55780,
+          "tokens": {
+            "input": 54693,
+            "output": 5097,
+            "reasoning": 2434,
+            "cache_read": 466944,
+            "cache_write": 0
+          },
+          "total_tokens": 529168,
+          "cost_usd": 0.014123
         }
       ]
     }
@@ -1343,6 +1656,103 @@
     "short": "gh-ralph",
     "task_id": "large-ralph-ignored-exclude",
     "dataset": "git_history",
+    "arm": "pi-vanilla",
+    "duration_sec": 132.178,
+    "wall_total_sec": 133.029,
+    "returncode": 0,
+    "timed_out": false,
+    "changed_files": [
+      ".assets/shared/ralph/ralph.sh"
+    ],
+    "judge": {
+      "passed": true,
+      "baseline_passed": true,
+      "oracle_passed": true,
+      "output_tail": ".\n----------------------------------------------------------------------\nRan 1 test in 0.339s\n\nOK",
+      "details": {
+        "start_commit": "6bd7602236d8",
+        "solution_commit": "56034ba1d70e"
+      }
+    },
+    "ledger": {
+      "source": "pi_json_stream",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "pi-lean": 1
+      },
+      "parent_steps": 21,
+      "total_tree_steps": 21,
+      "first_turn_input_tokens": 3654,
+      "parent_max_context_tokens": 47635,
+      "tree_max_context_tokens": 47635,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 1,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 0,
+      "verify_calls_after_last_edit": 2,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 48309,
+        "output": 5683,
+        "reasoning": 5800,
+        "cache_read": 638208,
+        "cache_write": 0
+      },
+      "total_tokens": 698000,
+      "frontier_tokens": 0,
+      "flash_tokens": 698000,
+      "offloaded_token_share_pct": 100.0,
+      "cache_hit_pct": 92.96,
+      "run_cost_usd": 0.016051,
+      "frontier_cost_usd": 0.0,
+      "flash_cost_usd": 0.016051,
+      "pre_final_review_cost_usd": 0.016051,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.016051
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "bash": 27,
+        "read": 2
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c04b-0caf-711d-9c9c-8975a5ed6035",
+          "is_root": true,
+          "agent": "pi-lean",
+          "model": "opencode-go/deepseek-v4.1-flash",
+          "tier": "flash",
+          "steps": 21,
+          "max_context_tokens": 47635,
+          "tokens": {
+            "input": 48309,
+            "output": 5683,
+            "reasoning": 5800,
+            "cache_read": 638208,
+            "cache_write": 0
+          },
+          "total_tokens": 698000,
+          "cost_usd": 0.016051
+        }
+      ]
+    }
+  },
+  {
+    "status": "done",
+    "rep": 1,
+    "short": "gh-ralph",
+    "task_id": "large-ralph-ignored-exclude",
+    "dataset": "git_history",
     "arm": "pi-lean-v1",
     "duration_sec": 203.47,
     "wall_total_sec": 204.21,
@@ -1723,6 +2133,102 @@
           "total_tokens": 172778,
           "cost_usd": 0.006232,
           "stage": "execute"
+        }
+      ]
+    }
+  },
+  {
+    "status": "done",
+    "rep": 1,
+    "short": "tb-chess",
+    "task_id": "chess-best-move",
+    "dataset": "tbench",
+    "arm": "pi-vanilla",
+    "duration_sec": 102.393,
+    "wall_total_sec": 116.702,
+    "returncode": 0,
+    "timed_out": false,
+    "changed_files": [],
+    "judge": {
+      "passed": false,
+      "baseline_passed": false,
+      "oracle_passed": false,
+      "output_tail": "    - g2g4: Pawn move that delivers checkmate\n        - e2e4: Alternative pawn move that also delivers checkmate\n    \n        The test expects the move.txt file to contain both valid checkmate moves\n        in any order, demonstrating that the engine can find all winning moves\n        in the position.\n        \"\"\"\n    \n        move_file = Path(\"/app/move.txt\")\n        move = move_file.read_text().strip().split()\n    \n>       assert sorted(move) == sorted([\"g2g4\", \"e2e4\"]), \"File is wrong\"\nE       AssertionError: File is wrong\nE       assert ['e2e4'] == ['e2e4', 'g2g4']\nE         \nE         Right contains one more item: 'g2g4'\nE         Use -v to get more diff\n\n/tests/test_outputs.py:25: AssertionError\n=========================== short test summary info ============================\nFAILED ../tests/test_outputs.py::test_move_correct - AssertionError: File is ...\n============================== 1 failed in 0.04s ===============================\n\ndownloading uv 0.9.5 x86_64-unknown-linux-gnu\nDownloading cpython-3.13.9-linux-x86_64-gnu (download) (32.0MiB)\n Downloading cpython-3.13.9-linux-x86_64-gnu (download)\nDownloading pygments (1.2MiB)\n Downloading pygments\nInstalled 6 packages in 6ms",
+      "details": {
+        "format": "harbor",
+        "returncode": 0,
+        "reward": "0"
+      }
+    },
+    "ledger": {
+      "source": "pi_json_stream",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "pi-lean": 1
+      },
+      "parent_steps": 13,
+      "total_tree_steps": 13,
+      "first_turn_input_tokens": 1892,
+      "parent_max_context_tokens": 12101,
+      "tree_max_context_tokens": 12101,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 3,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 0,
+      "verify_calls_after_last_edit": 3,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 14618,
+        "output": 2469,
+        "reasoning": 2026,
+        "cache_read": 51712,
+        "cache_write": 0
+      },
+      "total_tokens": 70825,
+      "frontier_tokens": 0,
+      "flash_tokens": 70825,
+      "offloaded_token_share_pct": 100.0,
+      "cache_hit_pct": 77.96,
+      "run_cost_usd": 0.005045,
+      "frontier_cost_usd": 0.0,
+      "flash_cost_usd": 0.005045,
+      "pre_final_review_cost_usd": 0.005045,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.005045
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "bash": 14,
+        "read": 1
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c04b-0f93-7095-982b-a2247a8eaaef",
+          "is_root": true,
+          "agent": "pi-lean",
+          "model": "opencode-go/deepseek-v4.1-flash",
+          "tier": "flash",
+          "steps": 13,
+          "max_context_tokens": 12101,
+          "tokens": {
+            "input": 14618,
+            "output": 2469,
+            "reasoning": 2026,
+            "cache_read": 51712,
+            "cache_write": 0
+          },
+          "total_tokens": 70825,
+          "cost_usd": 0.005045
         }
       ]
     }
@@ -2116,6 +2622,101 @@
     "short": "tb-cython",
     "task_id": "build-cython-ext",
     "dataset": "tbench",
+    "arm": "pi-vanilla",
+    "duration_sec": 174.753,
+    "wall_total_sec": 179.388,
+    "returncode": 0,
+    "timed_out": false,
+    "changed_files": [],
+    "judge": {
+      "passed": true,
+      "baseline_passed": true,
+      "oracle_passed": true,
+      "output_tail": "==\nPASSED ../tests/test_outputs.py::test_numpy_version\nPASSED ../tests/test_outputs.py::test_repo_cloned\nPASSED ../tests/test_outputs.py::test_pyknotid_core_import\nPASSED ../tests/test_outputs.py::test_chelpers_cython_extension\nPASSED ../tests/test_outputs.py::test_ccomplexity_cython_extension\nPASSED ../tests/test_outputs.py::test_cinvariants_cython_extension\nPASSED ../tests/test_outputs.py::test_chelpers\nPASSED ../tests/test_outputs.py::test_ccomplexity\nPASSED ../tests/test_outputs.py::test_cinvariants_python_vs_cython\nPASSED ../tests/test_outputs.py::test_example_usage\nPASSED ../tests/test_outputs.py::test_pyknotid_repository_tests\n============================== 11 passed in 1.97s ==============================\n\nWARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.\n\n[notice] A new release of pip is available: 26.2.2 -> 26.3.1\n[notice] To update, run: pip install --upgrade pip",
+      "details": {
+        "format": "harbor",
+        "returncode": 0,
+        "reward": "1"
+      }
+    },
+    "ledger": {
+      "source": "pi_json_stream",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "pi-lean": 1
+      },
+      "parent_steps": 28,
+      "total_tree_steps": 28,
+      "first_turn_input_tokens": 2230,
+      "parent_max_context_tokens": 47267,
+      "tree_max_context_tokens": 47267,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 19,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 0,
+      "verify_calls_after_last_edit": 19,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 49208,
+        "output": 5378,
+        "reasoning": 3941,
+        "cache_read": 728064,
+        "cache_write": 0
+      },
+      "total_tokens": 786591,
+      "frontier_tokens": 0,
+      "flash_tokens": 786591,
+      "offloaded_token_share_pct": 100.0,
+      "cache_hit_pct": 93.67,
+      "run_cost_usd": 0.015157,
+      "frontier_cost_usd": 0.0,
+      "flash_cost_usd": 0.015157,
+      "pre_final_review_cost_usd": 0.015157,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.015157
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "bash": 27
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c04b-0f8c-764e-82df-c99baf5bc02c",
+          "is_root": true,
+          "agent": "pi-lean",
+          "model": "opencode-go/deepseek-v4.1-flash",
+          "tier": "flash",
+          "steps": 28,
+          "max_context_tokens": 47267,
+          "tokens": {
+            "input": 49208,
+            "output": 5378,
+            "reasoning": 3941,
+            "cache_read": 728064,
+            "cache_write": 0
+          },
+          "total_tokens": 786591,
+          "cost_usd": 0.015157
+        }
+      ]
+    }
+  },
+  {
+    "status": "done",
+    "rep": 1,
+    "short": "tb-cython",
+    "task_id": "build-cython-ext",
+    "dataset": "tbench",
     "arm": "pi-lean-v1",
     "duration_sec": 164.908,
     "wall_total_sec": 247.209,
@@ -2498,6 +3099,111 @@
           "total_tokens": 567403,
           "cost_usd": 0.013109,
           "stage": "execute"
+        }
+      ]
+    }
+  },
+  {
+    "status": "done",
+    "rep": 1,
+    "short": "live-a2a-443",
+    "task_id": "a2aproject__a2a-python-443",
+    "dataset": "swebench_live",
+    "arm": "pi-vanilla",
+    "duration_sec": 91.111,
+    "wall_total_sec": 164.832,
+    "returncode": 0,
+    "timed_out": false,
+    "changed_files": [
+      "src/a2a/server/agent_execution/simple_request_context_builder.py",
+      "src/a2a/server/request_handlers/default_request_handler.py",
+      "src/a2a/server/tasks/database_task_store.py",
+      "src/a2a/server/tasks/inmemory_task_store.py",
+      "src/a2a/server/tasks/task_manager.py",
+      "src/a2a/server/tasks/task_store.py"
+    ],
+    "judge": {
+      "passed": true,
+      "baseline_passed": true,
+      "oracle_passed": true,
+      "output_tail": "d patch src/a2a/server/request_handlers/default_request_handler.py cleanly.\nApplied patch src/a2a/server/tasks/database_task_store.py cleanly.\nApplied patch src/a2a/server/tasks/inmemory_task_store.py cleanly.\nApplied patch src/a2a/server/tasks/task_manager.py cleanly.\nApplied patch src/a2a/server/tasks/task_store.py cleanly.\nChecking patch tests/server/request_handlers/test_default_request_handler.py...\nChecking patch tests/server/request_handlers/test_jsonrpc_handler.py...\nChecking patch tests/server/tasks/test_task_manager.py...\nApplied patch tests/server/request_handlers/test_default_request_handler.py cleanly.\nApplied patch tests/server/request_handlers/test_jsonrpc_handler.py cleanly.\nApplied patch tests/server/tasks/test_task_manager.py cleanly.\n   Building a2a-sdk @ file:///testbed\n      Built a2a-sdk @ file:///testbed\nUninstalled 1 package in 0.92ms\nInstalled 1 package in 1ms\n/testbed/.venv/lib/python3.10/site-packages/_pytest/unraisableexception.py:33: RuntimeWarning: coroutine 'test_on_message_send_with_push_notification_no_existing_Task.<locals>.get_current_result' was never awaited\n  gc.collect()\nRuntimeWarning: Enable tracemalloc to get the object allocation traceback",
+      "details": {
+        "docker_image": "starryzhang/sweb.eval.x86_64.a2aproject_1776_a2a-python-443",
+        "test_cmd": "uv run pytest -rA --tb=short --color=no tests/server/request_handlers/test_default_request_handler.py tests/server/request_handlers/test_jsonrpc_handler.py tests/server/tasks/test_task_manager.py",
+        "returncode": 0,
+        "fail_to_pass_count": 25,
+        "targeted_p2p_count": 75,
+        "grade_mode": "exit_zero"
+      }
+    },
+    "ledger": {
+      "source": "pi_json_stream",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "pi-lean": 1
+      },
+      "parent_steps": 14,
+      "total_tree_steps": 14,
+      "first_turn_input_tokens": 2066,
+      "parent_max_context_tokens": 57875,
+      "tree_max_context_tokens": 57875,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 3,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 0,
+      "verify_calls_after_last_edit": 4,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 51132,
+        "output": 6631,
+        "reasoning": 4450,
+        "cache_read": 532224,
+        "cache_write": 0
+      },
+      "total_tokens": 594437,
+      "frontier_tokens": 0,
+      "flash_tokens": 594437,
+      "offloaded_token_share_pct": 100.0,
+      "cache_hit_pct": 91.23,
+      "run_cost_usd": 0.015915,
+      "frontier_cost_usd": 0.0,
+      "flash_cost_usd": 0.015915,
+      "pre_final_review_cost_usd": 0.015915,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.015915
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "bash": 19
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c04c-1ff7-7363-9828-e62dff20198d",
+          "is_root": true,
+          "agent": "pi-lean",
+          "model": "opencode-go/deepseek-v4.1-flash",
+          "tier": "flash",
+          "steps": 14,
+          "max_context_tokens": 57875,
+          "tokens": {
+            "input": 51132,
+            "output": 6631,
+            "reasoning": 4450,
+            "cache_read": 532224,
+            "cache_write": 0
+          },
+          "total_tokens": 594437,
+          "cost_usd": 0.015915
         }
       ]
     }
@@ -2923,6 +3629,109 @@
           "total_tokens": 578092,
           "cost_usd": 0.01317,
           "stage": "execute"
+        }
+      ]
+    }
+  },
+  {
+    "status": "done",
+    "rep": 1,
+    "short": "live-authlib-802",
+    "task_id": "authlib__authlib-802",
+    "dataset": "swebench_live",
+    "arm": "pi-vanilla",
+    "duration_sec": 64.91,
+    "wall_total_sec": 134.252,
+    "returncode": 0,
+    "timed_out": false,
+    "changed_files": [
+      "authlib/oidc/core/grants/code.py",
+      "authlib/oidc/core/grants/implicit.py"
+    ],
+    "judge": {
+      "passed": false,
+      "baseline_passed": false,
+      "oracle_passed": false,
+      "output_tail": "t_consent_view\nPASSED tests/flask/test_oauth2/test_openid_implict_grant.py::ImplicitTest::test_denied\nPASSED tests/flask/test_oauth2/test_openid_implict_grant.py::ImplicitTest::test_missing_openid_in_scope\nPASSED tests/flask/test_oauth2/test_openid_implict_grant.py::ImplicitTest::test_require_nonce\nPASSED tests/flask/test_oauth2/test_openid_implict_grant.py::ImplicitTest::test_response_mode_form_post\nPASSED tests/flask/test_oauth2/test_openid_implict_grant.py::ImplicitTest::test_response_mode_query\nFAILED tests/flask/test_oauth2/test_openid_implict_grant.py::ImplicitTest::test_client_metadata_alg_none\n========================= 1 failed, 21 passed in 0.57s =========================\n\nChecking patch authlib/oidc/core/grants/code.py...\nChecking patch authlib/oidc/core/grants/implicit.py...\nApplied patch authlib/oidc/core/grants/code.py cleanly.\nApplied patch authlib/oidc/core/grants/implicit.py cleanly.\nChecking patch tests/flask/test_oauth2/test_openid_code_grant.py...\nChecking patch tests/flask/test_oauth2/test_openid_implict_grant.py...\nApplied patch tests/flask/test_oauth2/test_openid_code_grant.py cleanly.\nApplied patch tests/flask/test_oauth2/test_openid_implict_grant.py cleanly.",
+      "details": {
+        "docker_image": "starryzhang/sweb.eval.x86_64.authlib_1776_authlib-802",
+        "test_cmd": "pytest -rA --tb=short --color=no tests/flask/test_oauth2/test_openid_code_grant.py tests/flask/test_oauth2/test_openid_implict_grant.py",
+        "returncode": 1,
+        "fail_to_pass_count": 4,
+        "targeted_p2p_count": 18,
+        "grade_mode": "pytest_rA_exact",
+        "fail_to_pass_passed": 3,
+        "pass_to_pass_passed": 18
+      }
+    },
+    "ledger": {
+      "source": "pi_json_stream",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "pi-lean": 1
+      },
+      "parent_steps": 15,
+      "total_tree_steps": 15,
+      "first_turn_input_tokens": 2350,
+      "parent_max_context_tokens": 53900,
+      "tree_max_context_tokens": 53900,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 4,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 0,
+      "verify_calls_after_last_edit": 4,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 52670,
+        "output": 4494,
+        "reasoning": 2506,
+        "cache_read": 511744,
+        "cache_write": 0
+      },
+      "total_tokens": 571414,
+      "frontier_tokens": 0,
+      "flash_tokens": 571414,
+      "offloaded_token_share_pct": 100.0,
+      "cache_hit_pct": 90.67,
+      "run_cost_usd": 0.013636,
+      "frontier_cost_usd": 0.0,
+      "flash_cost_usd": 0.013636,
+      "pre_final_review_cost_usd": 0.013636,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.013636
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "bash": 27
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c04c-128f-7734-8569-bd3130b6e240",
+          "is_root": true,
+          "agent": "pi-lean",
+          "model": "opencode-go/deepseek-v4.1-flash",
+          "tier": "flash",
+          "steps": 15,
+          "max_context_tokens": 53900,
+          "tokens": {
+            "input": 52670,
+            "output": 4494,
+            "reasoning": 2506,
+            "cache_read": 511744,
+            "cache_write": 0
+          },
+          "total_tokens": 571414,
+          "cost_usd": 0.013636
         }
       ]
     }

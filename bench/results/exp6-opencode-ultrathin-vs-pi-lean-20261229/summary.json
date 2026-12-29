@@ -67,6 +67,72 @@
         "mean": 16.0
       }
     },
+    "pi-vanilla": {
+      "scheduled_runs": 8,
+      "quota_censored_runs": 0,
+      "runs": 8,
+      "passed": 6,
+      "pass_rate_pct": 75.0,
+      "regressions": 2,
+      "total_cost_usd": 0.088304,
+      "cost_of_pass_usd": 0.014717,
+      "run_cost_usd": {
+        "median": 0.0139,
+        "q25": 0.0049,
+        "q75": 0.0153,
+        "iqr": 0.0104,
+        "p90": 0.016,
+        "mean": 0.011
+      },
+      "wall_clock_sec": {
+        "median": 96.752,
+        "q25": 56.3365,
+        "q75": 113.425,
+        "iqr": 57.0885,
+        "p90": 144.9505,
+        "mean": 90.8619
+      },
+      "total_tokens": {
+        "median": 550291.0,
+        "q25": 68504.25,
+        "q75": 620327.75,
+        "iqr": 551823.5,
+        "p90": 724577.3,
+        "mean": 419511.875
+      },
+      "offloaded_token_share_pct": {
+        "median": 100.0,
+        "q25": 100.0,
+        "q75": 100.0,
+        "iqr": 0.0,
+        "p90": 100.0,
+        "mean": 100.0
+      },
+      "parent_max_context_tokens": {
+        "median": 47451.0,
+        "q25": 12026.25,
+        "q75": 54370.0,
+        "iqr": 42343.75,
+        "p90": 56408.5,
+        "mean": 37046.25
+      },
+      "cache_hit_pct": {
+        "median": 90.095,
+        "q25": 84.0125,
+        "q75": 91.6625,
+        "iqr": 7.65,
+        "p90": 93.173,
+        "mean": 87.5125
+      },
+      "total_tree_steps": {
+        "median": 14.0,
+        "q25": 11.5,
+        "q75": 16.5,
+        "iqr": 5.0,
+        "p90": 23.1,
+        "mean": 14.75
+      }
+    },
     "pi-lean-v1": {
       "scheduled_runs": 8,
       "quota_censored_runs": 0,
@@ -267,6 +333,37 @@
     }
   },
   "comparisons": {
+    "pi-vanilla_vs_opencode-ultra-thin": {
+      "cost_saving_pct": {
+        "paired_tasks": 8,
+        "saving_pct_point": 6.48,
+        "ci95_low": -9.95,
+        "ci95_high": 23.95
+      },
+      "cop_saving_pct": {
+        "paired_tasks": 8,
+        "rescued": 0,
+        "regressed": 0,
+        "net_rescued": 0,
+        "mcnemar_p": 1.0,
+        "cop_saving_pct_point": 6.48,
+        "ci95_low": -9.95,
+        "ci95_high": 23.95,
+        "valid_draw_ratio": 1.0
+      },
+      "wall_clock_saving_pct": {
+        "paired_tasks": 8,
+        "saving_pct_point": 7.5,
+        "ci95_low": -24.26,
+        "ci95_high": 31.55
+      },
+      "parent_context_reduction_pct": {
+        "paired_tasks": 8,
+        "saving_pct_point": 2.89,
+        "ci95_low": -7.24,
+        "ci95_high": 16.67
+      }
+    },
     "pi-lean-v1_vs_opencode-ultra-thin": {
       "cost_saving_pct": {
         "paired_tasks": 8,
@@ -362,6 +459,14 @@
     }
   },
   "occam_verdicts": {
+    "pi-vanilla_vs_opencode-ultra-thin": {
+      "verdict": "KEEP_SIMPLER",
+      "reason": "복잡도 대비 실익 미충족 (해결률 차이 +0.0%p, 순구제 +0건, Cost-of-Pass 절감 +6.5%)",
+      "pass_rate_delta_pp": 0.0,
+      "cop_saving_pct": 6.48,
+      "net_rescued": 0,
+      "mcnemar_p": 1.0
+    },
     "pi-lean-v1_vs_opencode-ultra-thin": {
       "verdict": "INCONCLUSIVE",
       "reason": "양(+)의 순구제(+1건, +12.5%p) 관찰되었으나 검정력 임계값(순구제>=3 또는 p<0.10) 미달 (McNemar p=1.000)",
@@ -388,7 +493,7 @@
     }
   },
   "evaluator_2x2": null,
-  "total_runs": 32,
-  "valid_runs": 32,
+  "total_runs": 40,
+  "valid_runs": 40,
   "quota_censored_runs": 0
 }

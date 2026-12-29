@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import json
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -13,7 +14,8 @@ if str(BENCH_DIR) not in sys.path:
     sys.path.insert(0, str(BENCH_DIR))
 
 from core.ledger import load_price_sheet
-from run_opencode_vs_pi_lean import parse_pi_json_ledger
+from core.models import WorkspaceHandle
+from run_opencode_vs_pi_lean import build_pi_cleanroom_command_and_env, parse_pi_json_ledger
 
 
 class PiLeanLedgerTests(unittest.TestCase):
@@ -93,6 +95,45 @@ class PiLeanLedgerTests(unittest.TestCase):
         self.assertEqual(lg["parent_direct_test_runs"], 1)
         self.assertEqual(lg["verify_calls_after_last_edit"], 1)
         self.assertEqual(lg["last_verify_exit_code"], 0)
+
+    def test_build_pi_cleanroom_command_supports_stock_pi_vanilla_vs_pi_lean(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            ws = WorkspaceHandle(repo_dir=root, base_commit="HEAD")
+
+            home_vanilla = root / "home_vanilla"
+            home_vanilla.mkdir()
+            cmd_v, _ = build_pi_cleanroom_command_and_env(
+                run_root=root,
+                trial_home=home_vanilla,
+                workspace=ws,
+                provider="opencode-go",
+                model_id="deepseek-v4.1-flash",
+                thinking="high",
+                prompt="solve task",
+                vanilla=True,
+            )
+            self.assertIn("-ne", cmd_v)
+            self.assertIn("--no-mcp", cmd_v)
+            self.assertNotIn("-e", cmd_v)
+            self.assertNotIn("--tools", cmd_v)
+            self.assertFalse((home_vanilla / ".pi/agent/pi-lean").exists())
+
+            home_lean = root / "home_lean"
+            home_lean.mkdir()
+            cmd_l, _ = build_pi_cleanroom_command_and_env(
+                run_root=root,
+                trial_home=home_lean,
+                workspace=ws,
+                provider="opencode-go",
+                model_id="deepseek-v4.1-flash",
+                thinking="high",
+                prompt="solve task",
+                vanilla=False,
+            )
+            self.assertIn("-e", cmd_l)
+            self.assertIn("--tools", cmd_l)
+            self.assertTrue((home_lean / ".pi/agent/pi-lean/index.ts").is_file())
 
 
 if __name__ == "__main__":
