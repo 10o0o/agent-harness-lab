@@ -2,8 +2,7 @@
 
 ## Purpose
 
-- 이 저장소는 코딩 에이전트 하네스(`OpenCode`, `Pi`, `Copilot Fusion`, `Factory Droid` 등) 비교·정량 벤치마크 조사 기록과, 향후 직접 구현할 **Rust 기반 경량 코딩 에이전트 하네스**의 아키텍처 계약을 관리합니다.
-- 현재는 **문서 기획·리서치 단계**이며, 이후 `Cargo.toml` 기반 Rust 워크스페이스로 단계적 구현을 진행합니다.
+- 이 저장소는 코딩 에이전트 하네스(`OpenCode`, `Pi`, `Copilot Fusion`, `Factory Droid`, `Codex CLI` 등) 비교·정량 벤치마크 조사 기록과, `Cargo.toml` 5크레이트 워크스페이스로 구현한 **4대 구독 통합 Rust 경량 코딩 에이전트 하네스(`ah`)** 를 관리합니다.
 
 ## Hard Invariants
 
@@ -21,7 +20,7 @@
 
 ## Verification
 
-- Fast Check (문서 무결성·링크·비대화 감사 및 벤치 단위 테스트):
-  `python3 ~/.gemini/config/skills/doc-gardening/scripts/audit_docs.py . --strict && python3 -m unittest discover -s bench/tests -p 'test_*.py'`
+- Fast Check (Rust 단위 테스트·문서 무결성 감사·벤치 단위 테스트):
+  `cargo test --workspace && python3 ~/.gemini/config/skills/doc-gardening/scripts/audit_docs.py . --strict && python3 -m unittest discover -s bench/tests -p 'test_*.py'`
 - Full Check:
-  `git diff --check && python3 ~/.gemini/config/skills/doc-gardening/scripts/audit_docs.py . --strict && python3 -m unittest discover -s bench/tests -p 'test_*.py' && python3 bench/ab.py doctor`
+  `git diff --check && cargo fmt --all -- --check && cargo clippy --workspace --all-targets -- -D warnings && cargo test --workspace && python3 ~/.gemini/config/skills/doc-gardening/scripts/audit_docs.py . --strict && python3 -m unittest discover -s bench/tests -p 'test_*.py' && python3 bench/ab.py doctor`

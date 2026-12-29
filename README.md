@@ -44,9 +44,12 @@
 ```text
 .
 ├── AGENTS.md          # 저장소 불변식, 문서 소유권, 검증 게이트
+├── Cargo.toml         # 5크레이트 Rust 경량 코딩 에이전트 하네스 워크스페이스 (바이너리 `ah`)
 ├── README.md          # 프로젝트 개요, 결론 요약, 문서 진입점
+├── configs/           # 비시크릿 2계층 YAML 설정 (`harness.yaml`, `profiles.yaml`)
+├── crates/            # `harness-protocol`, `harness-providers`, `harness-tools`, `harness-core`, `harness-cli`
 ├── bench/             # 재사용형 A/B 벤치마크 엔진(ab.py), 8종 어댑터, 5대 스위트, 원장
-├── prototypes/        # 벤치마크 검증 기반 극경량 Pi 확장 프로토타입(pi-lean v1)
+├── prototypes/        # 벤치마크 검증 기반 극경량 Pi 확장 기준선(pi-lean v1.5)
 └── docs/
     ├── README.md      # 문서 카테고리 인덱스
     ├── architecture.md# Rust 자체 하네스 4계층 설계도 및 마일스톤
@@ -55,10 +58,13 @@
 
 ## 검증 명령
 
-문서 상대 링크·위생 감사와 벤치마크 스위트 단위 테스트를 기본 검증 게이트로 실행합니다.
+Rust 워크스페이스 포맷·Clippy·단위 테스트, 문서 위생 감사, 벤치마크 단위 테스트를 기본 검증 게이트로 실행합니다.
 
 ```bash
 git diff --check
+cargo fmt --all -- --check
+cargo clippy --workspace --all-targets -- -D warnings
+cargo test --workspace
 python3 ~/.gemini/config/skills/doc-gardening/scripts/audit_docs.py . --strict
 python3 -m unittest discover -s bench/tests -p 'test_*.py'
 python3 bench/ab.py doctor

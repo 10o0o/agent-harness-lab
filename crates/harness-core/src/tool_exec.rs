@@ -1,0 +1,362 @@
+use crate::agent::AgentKernel;
+use crate::async_bash::RunOrDetachOutcome;
+use anyhow::{Context, Result};
+use futures::future::join_all;
+use harness_protocol::{HarnessConfig, JsonStreamEvent, ToolCall, ToolResultData};
+use harness_tools::{
+    BashOptions, GrepParams, ReadCache, ReadOptions, execute_apply_patch, execute_grep,
+    execute_read, is_verifiable_code_path, run_lean_bash,
+};
+use serde_json::{Value, json};
+use std::path::Path;
+use std::sync::Arc;
+use tokio::sync::{Mutex, mpsc};
+use tokio_util::sync::CancellationToken;
+
+impl AgentKernel {
+    pub(crate) async fn execute_readonly_batch(
+        &self,
+        calls: &[ToolCall],
+        json_tx: Option<&mpsc::UnboundedSender<JsonStreamEvent>>,
+    ) -> Vec<ToolResultData> {
+        let futs = calls.iter().map(|tc| {
+            let cwd = self.cwd.clone();
+            let cfg = self.cfg.clone();
+            let read_cache = Arc::clone(&self.read_cache);
+            let tc_clone = tc.clone();
+            let jtx = json_tx.cloned();
+            async move {
+                if let Some(ref j) = jtx {
+                    let _ = j.send(JsonStreamEvent::ToolExecutionStart {
+                        tool_call_id: tc_clone.id.clone(),
+                        tool_name: tc_clone.name.clone(),
+                        args: tc_clone.arguments.clone(),
+                    });
+                }
+                let res = match tc_clone.name.as_str() {
+                    "read" => run_read_tool(&tc_clone, &cwd, &cfg, &read_cache).await,
+                    "grep" => run_grep_tool(&tc_clone, &cwd, &cfg).await,
+                    _ => Err(anyhow::anyhow!("unexpected tool in readonly batch")),
+                };
+                let tr = match res {
+                    Ok(text) => ok_tool_result(&tc_clone, text, None),
+                    Err(e) => err_tool_result(&tc_clone, e.to_string()),
+                };
+                if let Some(ref j) = jtx {
+                    let _ = j.send(JsonStreamEvent::ToolExecutionEnd {
+                        tool_call_id: tr.tool_call_id.clone(),
+                        tool_name: tr.tool_name.clone(),
+                        is_error: tr.is_error,
+                        result: json!({
+                            "content": [{ "type": "text", "text": tr.content }],
+                            "details": tr.details,
+                        }),
+                    });
+                }
+                tr
+            }
+        });
+        join_all(futs).await
+    }
+
+    pub(crate) async fn execute_single_tool(
+        &mut self,
+        tc: &ToolCall,
+        json_tx: Option<&mpsc::UnboundedSender<JsonStreamEvent>>,
+        cancel: CancellationToken,
+    ) -> ToolResultData {
+        if let Some(jtx) = json_tx {
+            let _ = jtx.send(JsonStreamEvent::ToolExecutionStart {
+                tool_call_id: tc.id.clone(),
+                tool_name: tc.name.clone(),
+                args: tc.arguments.clone(),
+            });
+        }
+
+        let tr = match tc.name.as_str() {
+            "read" => match run_read_tool(tc, &self.cwd, &self.cfg, &self.read_cache).await {
+                Ok(text) => ok_tool_result(tc, text, None),
+                Err(e) => err_tool_result(tc, e.to_string()),
+            },
+            "grep" => match run_grep_tool(tc, &self.cwd, &self.cfg).await {
+                Ok(text) => ok_tool_result(tc, text, None),
+                Err(e) => err_tool_result(tc, e.to_string()),
+            },
+            "apply_patch" => self.run_apply_patch_tool(tc).await,
+            "bash" => self.run_bash_tool(tc, cancel).await,
+            other => err_tool_result(tc, format!("Unknown tool '{other}'")),
+        };
+
+        if let Some(jtx) = json_tx {
+            let _ = jtx.send(JsonStreamEvent::ToolExecutionEnd {
+                tool_call_id: tr.tool_call_id.clone(),
+                tool_name: tr.tool_name.clone(),
+                is_error: tr.is_error,
+                result: json!({
+                    "content": [{ "type": "text", "text": tr.content }],
+                    "details": tr.details,
+                }),
+            });
+        }
+        tr
+    }
+
+    async fn run_apply_patch_tool(&mut self, tc: &ToolCall) -> ToolResultData {
+        let patch_text = tc
+            .raw_input
+            .as_deref()
+            .or_else(|| tc.arguments.get("patch").and_then(|v| v.as_str()))
+            .or_else(|| tc.arguments.get("input").and_then(|v| v.as_str()))
+            .unwrap_or("");
+
+        match execute_apply_patch(
+            patch_text,
+            &self.cwd,
+            self.cfg.context.enable_fatal_syntax_check,
+            &self.cfg.sandbox.allow_env_templates,
+        ) {
+            Ok(res) => {
+                let mut cache = self.read_cache.lock().await;
+                for p in &res.touched_paths {
+                    cache.invalidate_path(p);
+                }
+                drop(cache);
+
+                let edited_code = res.raw_touched.iter().any(|p| is_verifiable_code_path(p));
+                if edited_code {
+                    self.verify_state.had_code_edit = true;
+                    self.verify_state.unverified_edits += 1;
+                    self.verify_state.edit_seq += 1;
+
+                    let shadow_opts = BashOptions {
+                        cwd: self.cwd.clone(),
+                        timeout_sec: self.cfg.bash_timeout_sec,
+                        slicer: self.cfg.output_slicer.clone(),
+                        log_dir: None,
+                    };
+                    self.shadow_verifier
+                        .on_code_edit(self.verify_state.edit_seq, shadow_opts)
+                        .await;
+                }
+                ok_tool_result(tc, res.text, Some(json!({ "touched": res.raw_touched })))
+            }
+            Err(e) => err_tool_result(tc, e.to_string()),
+        }
+    }
+
+    async fn run_bash_tool(&mut self, tc: &ToolCall, cancel: CancellationToken) -> ToolResultData {
+        let command = tc
+            .arguments
+            .get("command")
+            .or_else(|| tc.arguments.get("cmd"))
+            .and_then(|v| v.as_str())
+            .unwrap_or("");
+        if command.trim().is_empty() {
+            return err_tool_result(tc, "Missing required parameter 'command'".into());
+        }
+        let timeout_sec = tc
+            .arguments
+            .get("timeout")
+            .and_then(|v| v.as_u64())
+            .map(|t| t.clamp(1, 3600))
+            .unwrap_or(self.cfg.bash_timeout_sec);
+
+        let started_edit_seq = self.verify_state.edit_seq;
+
+        if let Some(shadow_res) = self
+            .shadow_verifier
+            .try_coalesce(command, started_edit_seq)
+            .await
+        {
+            self.shadow_verifier.observe_bash_command(command).await;
+            self.update_verify_from_bash(&shadow_res, started_edit_seq);
+            return ok_tool_result(
+                tc,
+                shadow_res.format_tool_output(),
+                Some(json!({
+                    "exitCode": shadow_res.exit_code,
+                    "timedOut": shadow_res.timed_out,
+                    "truncated": shadow_res.truncated,
+                    "shadowCoalesced": true,
+                })),
+            );
+        }
+
+        self.shadow_verifier.observe_bash_command(command).await;
+        let opts = BashOptions {
+            cwd: self.cwd.clone(),
+            timeout_sec,
+            slicer: self.cfg.output_slicer.clone(),
+            log_dir: None,
+        };
+
+        if self.cfg.async_bash.enabled {
+            match self
+                .async_bash
+                .run_or_detach(command, opts, started_edit_seq, cancel)
+                .await
+            {
+                RunOrDetachOutcome::Finished(res) => {
+                    self.update_verify_from_bash(&res, started_edit_seq);
+                    ok_tool_result(
+                        tc,
+                        res.format_tool_output(),
+                        Some(json!({
+                            "exitCode": res.exit_code,
+                            "timedOut": res.timed_out,
+                            "truncated": res.truncated,
+                        })),
+                    )
+                }
+                RunOrDetachOutcome::Backgrounded {
+                    bg_id,
+                    elapsed_sec,
+                    short_cmd,
+                    preview,
+                } => {
+                    self.telemetry.async_detaches += 1;
+                    let mut lines = vec![format!(
+                        "[bg-{bg_id} running (>{elapsed_sec:.1}s)] $ {short_cmd}"
+                    )];
+                    if !preview.is_empty() {
+                        lines.push(preview);
+                    }
+                    lines.push(
+                        "[Continuing in background. Proceed with independent read/grep/apply_patch work; completion output will be pushed automatically when finished — do NOT poll.]"
+                            .to_string(),
+                    );
+                    ok_tool_result(
+                        tc,
+                        lines.join("\n"),
+                        Some(json!({
+                            "status": "backgrounded",
+                            "bgId": bg_id,
+                        })),
+                    )
+                }
+            }
+        } else {
+            let res = run_lean_bash(command, &opts, cancel).await;
+            self.update_verify_from_bash(&res, started_edit_seq);
+            ok_tool_result(
+                tc,
+                res.format_tool_output(),
+                Some(json!({
+                    "exitCode": res.exit_code,
+                    "timedOut": res.timed_out,
+                    "truncated": res.truncated,
+                })),
+            )
+        }
+    }
+
+    fn update_verify_from_bash(&mut self, res: &harness_tools::BashResult, started_edit_seq: u64) {
+        if !res.blocked {
+            self.verify_state.last_bash_exit_code = Some(res.exit_code);
+            if res.exit_code == 0
+                && !res.timed_out
+                && !res.aborted
+                && started_edit_seq == self.verify_state.edit_seq
+            {
+                self.verify_state.unverified_edits = 0;
+            }
+        }
+    }
+}
+
+async fn run_read_tool(
+    tc: &ToolCall,
+    cwd: &Path,
+    cfg: &HarnessConfig,
+    read_cache: &Arc<Mutex<ReadCache>>,
+) -> Result<String> {
+    let raw_path = tc
+        .arguments
+        .get("path")
+        .or_else(|| tc.arguments.get("file_path"))
+        .and_then(|v| v.as_str())
+        .context("Missing required parameter 'path'")?;
+    let offset = tc
+        .arguments
+        .get("offset")
+        .and_then(|v| v.as_u64())
+        .map(|n| n as usize);
+    let limit = tc
+        .arguments
+        .get("limit")
+        .and_then(|v| v.as_u64())
+        .map(|n| n as usize);
+    let hashline = tc.arguments.get("hashline").and_then(|v| v.as_bool());
+    let opts = ReadOptions {
+        cwd: cwd.to_path_buf(),
+        enable_hashline: cfg.context.enable_hashline_read,
+        enable_dedup_guard: cfg.context.enable_duplicate_read_guard,
+        default_limit: 300,
+        max_bytes: 50 * 1024,
+        allow_env_templates: cfg.sandbox.allow_env_templates.clone(),
+    };
+    let mut cache = read_cache.lock().await;
+    execute_read(raw_path, offset, limit, hashline, &opts, Some(&mut cache))
+}
+
+async fn run_grep_tool(tc: &ToolCall, cwd: &Path, cfg: &HarnessConfig) -> Result<String> {
+    let pattern = tc
+        .arguments
+        .get("pattern")
+        .and_then(|v| v.as_str())
+        .context("Missing required parameter 'pattern'")?
+        .to_string();
+    let path = tc
+        .arguments
+        .get("path")
+        .and_then(|v| v.as_str())
+        .map(String::from);
+    let glob = tc
+        .arguments
+        .get("glob")
+        .and_then(|v| v.as_str())
+        .map(String::from);
+    let ignore_case = tc
+        .arguments
+        .get("ignore_case")
+        .and_then(|v| v.as_bool())
+        .unwrap_or(false);
+    let limit = tc
+        .arguments
+        .get("limit")
+        .and_then(|v| v.as_u64())
+        .unwrap_or(80) as usize;
+    execute_grep(
+        &GrepParams {
+            pattern,
+            path,
+            glob,
+            ignore_case,
+            limit,
+        },
+        cwd,
+        &cfg.sandbox.allow_env_templates,
+    )
+}
+
+fn ok_tool_result(tc: &ToolCall, text: String, details: Option<Value>) -> ToolResultData {
+    ToolResultData {
+        tool_call_id: tc.id.clone(),
+        tool_name: tc.name.clone(),
+        content: text,
+        is_error: false,
+        is_custom_grammar: tc.is_custom_grammar,
+        details,
+    }
+}
+
+fn err_tool_result(tc: &ToolCall, err: String) -> ToolResultData {
+    ToolResultData {
+        tool_call_id: tc.id.clone(),
+        tool_name: tc.name.clone(),
+        content: format!("Error: {err}"),
+        is_error: true,
+        is_custom_grammar: tc.is_custom_grammar,
+        details: None,
+    }
+}

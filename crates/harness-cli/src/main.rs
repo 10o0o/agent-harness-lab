@@ -1,0 +1,472 @@
+mod tui;
+
+use anyhow::{Context, Result};
+use clap::{Parser, Subcommand, ValueEnum};
+use harness_core::AgentKernel;
+use harness_protocol::{
+    EvalStreamEvent, HarnessConfig, JsonStreamEvent, ProfilesConfig, StreamDelta, TransportMode,
+};
+use harness_providers::{AuthStore, OpenAiPkceClient, SubscriptionRouter, is_in_peak_window};
+use std::io::{self, Write};
+use std::path::{Path, PathBuf};
+use std::sync::Arc;
+use tokio::sync::mpsc;
+use tokio_util::sync::CancellationToken;
+use uuid::Uuid;
+
+#[derive(Debug, Clone, Copy, ValueEnum)]
+enum OutputMode {
+    Text,
+    Json,
+}
+
+#[derive(Debug, Clone, Copy, ValueEnum)]
+enum CliTransport {
+    Auto,
+    Sse,
+    Websocket,
+}
+
+impl From<CliTransport> for TransportMode {
+    fn from(v: CliTransport) -> Self {
+        match v {
+            CliTransport::Auto => TransportMode::Auto,
+            CliTransport::Sse => TransportMode::Sse,
+            CliTransport::Websocket => TransportMode::Websocket,
+        }
+    }
+}
+
+#[derive(Debug, Parser)]
+#[command(
+    name = "ah",
+    version,
+    about = "Agent Harness Lab — 4-subscription lightweight Rust coding agent harness"
+)]
+struct Cli {
+    /// Non-interactive prompt text (runs headless and exits).
+    #[arg(short = 'p', long = "prompt")]
+    prompt: Option<String>,
+
+    /// Output format for headless mode (`text` or Pi-compatible `json`).
+    #[arg(long = "mode", value_enum, default_value_t = OutputMode::Text)]
+    mode: OutputMode,
+
+    /// Subscription routing profile from `configs/profiles.yaml`.
+    #[arg(long = "profile")]
+    profile: Option<String>,
+
+    /// Explicit `<provider>/<model_id>[#<thinking>]` override (pins session model).
+    #[arg(short = 'm', long = "model")]
+    model: Option<String>,
+
+    /// Use the profile's frontier model instead of worker_default.
+    #[arg(long = "frontier")]
+    frontier: bool,
+
+    /// Override transport mode (`auto`, `sse`, `websocket`).
+    #[arg(long = "transport", value_enum)]
+    transport: Option<CliTransport>,
+
+    /// Disable zero-poll async bash auto-detach (for OFAT A/B benchmarking).
+    #[arg(long = "no-async-bash")]
+    no_async_bash: bool,
+
+    /// Disable speculative Shadow Verification prefetch (for OFAT A/B benchmarking).
+    #[arg(long = "no-shadow-verify")]
+    no_shadow_verify: bool,
+
+    /// Run isolated Claude CLI (`stream-json`) diff evaluation after completion (or standalone when `-p` is omitted).
+    #[arg(long = "eval")]
+    eval_spec: Option<Option<String>>,
+
+    /// Path to `configs/harness.yaml`.
+    #[arg(long = "config")]
+    config_path: Option<PathBuf>,
+
+    /// Path to `configs/profiles.yaml`.
+    #[arg(long = "profiles")]
+    profiles_path: Option<PathBuf>,
+
+    /// Path to `.jsonl` session file (resumes if it exists).
+    #[arg(long = "session")]
+    session_path: Option<PathBuf>,
+
+    /// Workspace directory (defaults to current working directory).
+    #[arg(long = "cwd")]
+    cwd: Option<PathBuf>,
+
+    /// Maximum turns per prompt.
+    #[arg(long = "max-steps", default_value_t = 120)]
+    max_steps: usize,
+
+    #[command(subcommand)]
+    command: Option<Commands>,
+}
+
+#[derive(Debug, Subcommand)]
+enum Commands {
+    /// Authenticate a subscription via official sanctioned OAuth flows.
+    Login {
+        /// Provider to authenticate (`openai`).
+        provider: String,
+        /// Use headless device-code login instead of localhost browser callback.
+        #[arg(long = "device-code")]
+        device_code: bool,
+    },
+    /// Inspect configured profiles and active KST peak routing status.
+    Profiles,
+    /// Check config schema, auth presence (variable names only, zero secret output), and external CLIs.
+    Doctor,
+}
+
+fn find_default_config_file(rel: &str) -> PathBuf {
+    let local = PathBuf::from(rel);
+    if local.is_file() {
+        return local;
+    }
+    if let Ok(exe) = std::env::current_exe() {
+        for anc in exe.ancestors().skip(1).take(4) {
+            let cand = anc.join(rel);
+            if cand.is_file() {
+                return cand;
+            }
+        }
+    }
+    local
+}
+
+fn load_configs(cli: &Cli) -> Result<(HarnessConfig, ProfilesConfig)> {
+    let h_path = cli
+        .config_path
+        .clone()
+        .unwrap_or_else(|| find_default_config_file("configs/harness.yaml"));
+    let p_path = cli
+        .profiles_path
+        .clone()
+        .unwrap_or_else(|| find_default_config_file("configs/profiles.yaml"));
+
+    let mut h = if h_path.is_file() {
+        HarnessConfig::load(&h_path)?
+    } else {
+        HarnessConfig::default()
+    };
+    if let Some(tr) = cli.transport {
+        h.transport = tr.into();
+    }
+    if cli.no_async_bash {
+        h.async_bash.enabled = false;
+    }
+    if cli.no_shadow_verify {
+        h.shadow_verify.enabled = false;
+    }
+
+    let p = ProfilesConfig::load(&p_path).with_context(|| {
+        format!(
+            "failed to load profiles config from {} (pass --profiles <path>)",
+            p_path.display()
+        )
+    })?;
+    Ok((h, p))
+}
+
+fn default_session_path(cwd: &Path) -> PathBuf {
+    let base = dirs::state_dir()
+        .or_else(dirs::data_local_dir)
+        .unwrap_or_else(std::env::temp_dir)
+        .join("agent-harness")
+        .join("sessions");
+    let tag = cwd
+        .file_name()
+        .and_then(|s| s.to_str())
+        .unwrap_or("workspace");
+    base.join(format!("{tag}-{}.jsonl", Uuid::now_v7().simple()))
+}
+
+#[tokio::main]
+async fn main() -> Result<()> {
+    let cli = Cli::parse();
+    let (harness_cfg, profiles_cfg) = load_configs(&cli)?;
+    let cwd = cli
+        .cwd
+        .clone()
+        .unwrap_or_else(|| std::env::current_dir().unwrap_or_else(|_| PathBuf::from(".")));
+    let auth_store = AuthStore::new(AuthStore::default_path()).with_dotenv_search(&cwd);
+
+    if let Some(cmd) = &cli.command {
+        return match cmd {
+            Commands::Login {
+                provider,
+                device_code,
+            } => run_login(provider, *device_code, &harness_cfg, &auth_store).await,
+            Commands::Profiles => run_profiles(&harness_cfg, &profiles_cfg),
+            Commands::Doctor => run_doctor(&harness_cfg, &profiles_cfg, &auth_store),
+        };
+    }
+
+    let router = Arc::new(SubscriptionRouter::new(
+        harness_cfg.clone(),
+        profiles_cfg.clone(),
+        auth_store.clone(),
+    ));
+    let route = router.resolve_initial_route(
+        cli.profile.as_deref(),
+        cli.model.as_deref(),
+        cli.frontier,
+        chrono::Utc::now(),
+    )?;
+    let session_path = cli
+        .session_path
+        .clone()
+        .unwrap_or_else(|| default_session_path(&cwd));
+
+    // Standalone `--eval` mode without a main prompt: runs isolated Claude CLI evaluator directly.
+    if cli.prompt.is_none()
+        && let Some(spec_opt) = &cli.eval_spec
+    {
+        let evaluator = router.build_evaluator(&route);
+        let spec = spec_opt
+            .as_deref()
+            .unwrap_or("Review current working tree git diff against repository conventions.");
+        let diff_out = std::process::Command::new("git")
+            .args(["-C", &cwd.to_string_lossy(), "diff", "HEAD"])
+            .output()?;
+        let git_diff = String::from_utf8_lossy(&diff_out.stdout).to_string();
+        let (etx, mut erx) = mpsc::unbounded_channel();
+        let printer = tokio::spawn(async move {
+            while let Some(ev) = erx.recv().await {
+                if let EvalStreamEvent::Text(t) = ev {
+                    println!("{t}");
+                }
+            }
+        });
+        let verdict = evaluator
+            .evaluate_diff(
+                &cwd,
+                spec,
+                &git_diff,
+                "standalone --eval",
+                etx,
+                CancellationToken::new(),
+            )
+            .await?;
+        let _ = printer.await;
+        println!(
+            "\n[claude evaluator ({})] {}",
+            verdict.model,
+            if verdict.passed { "PASS" } else { "FAIL" }
+        );
+        if !verdict.passed {
+            std::process::exit(1);
+        }
+        return Ok(());
+    }
+
+    let mut kernel = AgentKernel::new(&cwd, harness_cfg, router, route, &session_path)?;
+    kernel.set_max_steps(cli.max_steps);
+
+    if let Some(prompt_text) = &cli.prompt {
+        let cancel = CancellationToken::new();
+        let cancel_sig = cancel.clone();
+        tokio::spawn(async move {
+            let _ = tokio::signal::ctrl_c().await;
+            cancel_sig.cancel();
+        });
+
+        let (dtx, mut drx) = mpsc::unbounded_channel();
+        let (jtx_opt, json_printer) = match cli.mode {
+            OutputMode::Json => {
+                let (jtx, mut jrx) = mpsc::unbounded_channel::<JsonStreamEvent>();
+                let handle = tokio::spawn(async move {
+                    while let Some(ev) = jrx.recv().await {
+                        if let Ok(line) = serde_json::to_string(&ev) {
+                            let stdout = io::stdout();
+                            let mut lock = stdout.lock();
+                            let _ = writeln!(lock, "{line}");
+                            let _ = lock.flush();
+                        }
+                    }
+                });
+                let drain_d = tokio::spawn(async move { while drx.recv().await.is_some() {} });
+                (Some(jtx), Some((handle, drain_d)))
+            }
+            OutputMode::Text => {
+                let handle = tokio::spawn(async move {
+                    while let Some(delta) = drx.recv().await {
+                        match delta {
+                            StreamDelta::TextDelta(t) => {
+                                let stdout = io::stdout();
+                                let mut lock = stdout.lock();
+                                let _ = write!(lock, "{t}");
+                                let _ = lock.flush();
+                            }
+                            StreamDelta::ToolCallStart { name, .. } => {
+                                let _ = writeln!(io::stderr(), "\n[tool] {name}");
+                            }
+                            StreamDelta::BackgroundNotice(msg) => {
+                                let _ = writeln!(io::stderr(), "\n[bg-push] {msg}");
+                            }
+                            StreamDelta::Status(s) => {
+                                let _ = writeln!(io::stderr(), "[status] {s}");
+                            }
+                            _ => {}
+                        }
+                    }
+                    println!();
+                });
+                (None, Some((handle, tokio::spawn(async {}))))
+            }
+        };
+
+        let report = kernel
+            .run_prompt(prompt_text, dtx, jtx_opt, cancel.clone())
+            .await;
+        if let Some((h1, h2)) = json_printer {
+            let _ = h1.await;
+            let _ = h2.await;
+        }
+
+        if let (Ok(_), Some(spec_opt)) = (&report, &cli.eval_spec) {
+            let spec = spec_opt.as_deref().unwrap_or(prompt_text.as_str());
+            let (etx, mut erx) = mpsc::unbounded_channel();
+            let ep = tokio::spawn(async move {
+                while let Some(EvalStreamEvent::Text(t)) = erx.recv().await {
+                    eprintln!("[claude-eval] {t}");
+                }
+            });
+            if let Ok(verdict) = kernel.evaluate_with_claude(spec, etx, cancel).await {
+                let _ = ep.await;
+                eprintln!(
+                    "[claude-eval verdict] {}",
+                    if verdict.passed { "PASS" } else { "FAIL" }
+                );
+            }
+        }
+
+        kernel.shutdown().await;
+        report?;
+        return Ok(());
+    }
+
+    // Interactive ratatui Viewport::Inline TUI
+    let res = tui::run_inline_tui(&mut kernel, &auth_store).await;
+    kernel.shutdown().await;
+    res
+}
+
+async fn run_login(
+    provider: &str,
+    device_code: bool,
+    cfg: &HarnessConfig,
+    store: &AuthStore,
+) -> Result<()> {
+    match provider.to_ascii_lowercase().as_str() {
+        "openai" | "openai-codex" => {
+            let pkce = OpenAiPkceClient::new(cfg.oauth.clone(), store.clone());
+            let creds = if device_code {
+                pkce.login_device_code().await?
+            } else {
+                pkce.login_browser().await?
+            };
+            println!(
+                "OpenAI PKCE login succeeded (account_id={}..., saved with 0600 to {}).",
+                &creds.account_id[..creds.account_id.len().min(8)],
+                store.path().display()
+            );
+            Ok(())
+        }
+        "claude" => {
+            println!(
+                "Claude Pro/Max subscription uses the official Claude CLI session.\n\
+                 Run `claude auth login` in your terminal; `ah` delegates `/eval` strictly via `claude -p --output-format stream-json` without extracting tokens."
+            );
+            Ok(())
+        }
+        other => anyhow::bail!(
+            "unsupported login provider '{other}' (use `ah login openai [--device-code]` or export OPENCODE_API_KEY / AI_GATEWAY_API_KEY)"
+        ),
+    }
+}
+
+fn run_profiles(h: &HarnessConfig, p: &ProfilesConfig) -> Result<()> {
+    let peak = is_in_peak_window(&h.peak_routing, chrono::Utc::now());
+    println!(
+        "Default profile: {} | Peak window ({}): {}",
+        h.default_profile,
+        h.peak_routing.timezone,
+        if peak {
+            "ACTIVE (Go -> Vercel)"
+        } else {
+            "off-peak"
+        }
+    );
+    for (name, entry) in &p.profiles {
+        println!(
+            "- {name:14} worker={} | peak={} | frontier={} | eval={}:{}",
+            entry.worker_default,
+            entry.peak_worker,
+            entry.frontier_default,
+            entry.evaluator_cmd,
+            entry.evaluator_model
+        );
+    }
+    Ok(())
+}
+
+fn run_doctor(h: &HarnessConfig, p: &ProfilesConfig, store: &AuthStore) -> Result<()> {
+    println!(
+        "[PASS] configs/harness.yaml   schema_v={} async_bash={} shadow_verify={}",
+        h.schema_version, h.async_bash.enabled, h.shadow_verify.enabled
+    );
+    println!(
+        "[PASS] configs/profiles.yaml  {} profiles loaded",
+        p.profiles.len()
+    );
+
+    let auth_data = store.load().unwrap_or_default();
+    let openai_oauth = auth_data.openai_codex.is_some();
+    let openai_env = store
+        .resolve_api_key("openai", &["OPENAI_API_KEY"])
+        .is_some();
+    let go_key = store
+        .resolve_api_key("opencode-go", &["OPENCODE_API_KEY"])
+        .is_some();
+    let vercel_key = store
+        .resolve_api_key("vercel", &["AI_GATEWAY_API_KEY"])
+        .is_some();
+
+    println!(
+        "[{}] openai                 oauth={} env(OPENAI_API_KEY)={} store={}",
+        if openai_oauth || openai_env {
+            "PASS"
+        } else {
+            "WARN"
+        },
+        openai_oauth,
+        openai_env,
+        store.path().display()
+    );
+    println!(
+        "[{}] opencode-go            env/store(OPENCODE_API_KEY)={}",
+        if go_key { "PASS" } else { "WARN" },
+        go_key
+    );
+    println!(
+        "[{}] vercel-token-pass      env/store(AI_GATEWAY_API_KEY)={}",
+        if vercel_key { "PASS" } else { "WARN" },
+        vercel_key
+    );
+
+    for bin in ["claude", "bwrap", "git", "rg"] {
+        let ok = std::process::Command::new("which")
+            .arg(bin)
+            .output()
+            .map(|o| o.status.success())
+            .unwrap_or(false);
+        println!(
+            "[{}] cli:{bin:18} available={ok}",
+            if ok { "PASS" } else { "WARN" }
+        );
+    }
+    Ok(())
+}

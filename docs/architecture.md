@@ -82,14 +82,17 @@ flowchart TD
 
 ---
 
-## 4. 단계별 구현 로드맵 (Milestones)
+## 4. 구현 완료 워크스페이스 및 단계별 로드맵 (Milestones)
 
-1. **Milestone 1 — 최소 코어 루프 & `Hashline` (약 500–800줄, 반나절)**
-   - TUI 없이 `Vercel Token Pass` 및 로컬 `PolyStrata Qwen4` 대상 SSE 스트리밍, `read` / `write` / `Hashline edit` / 기본 `bash` 4툴 에이전트 루프와 단위 테스트 완성.
-2. **Milestone 2 — 세션 트리, 커널 샌드박스 & 선택적 Script Mode**
-   - `.jsonl` `parentId` 분기(`/fork`), 토큰 예산 자동 컴팩션, `SKILL.md` 지연 로더, `landlock`/`bwrap` 격리 적용.
-   - *(1,050트라이얼 `exp9`·`exp10` 실증 반영)* 기본 `bash`는 병렬성과 무오염이 입증된 **무상태 프로세스 실행**을 유지(영속 PTY는 대화형 `!vim`·명시적 REPL 전용으로 격하)하고, `Script Mode`는 순수 로컬 4툴에서는 OFF(`mode: "only"` 포함 기각)·**멀티-MCP(10툴+) 연동 시 기본 ON(`exposure: "codemode"`)** 으로 이원화.
-3. **Milestone 3 — 5종 구독 라우터 & 이종 `Cascade` 검증**
-   - OpenAI PKCE OAuth 추가, 피크 시간 쿼터 라우팅, 공식 `agy`/`claude` `stream-json` 기반 격리 Judge(`Cascade` 승격) 연결.
-4. **Milestone 4 — 실전 벤치마크 & 선택적 `ratatui` UI**
-   - 기존 `OpenCode` 워커와 동일 티켓 3–5개(또는 `Harbor` 어댑터) A/B 실측 비교 후, 필요 시 `ratatui` 스플릿 UI 부착.
+`1,130`회 클린룸 벤치마크 교훈을 반영해 루트 `Cargo.toml` 5크레이트 워크스페이스(`crates/harness-protocol`, `crates/harness-providers`, `crates/harness-tools`, `crates/harness-core`, `crates/harness-cli` → 바이너리 `ah`)와 `configs/harness.yaml` · `configs/profiles.yaml` 2계층 설정으로 구현을 완료했다.
+
+1. **Milestone 1 (구현 완료) — 코어 커널, 3대 네이티브 와이어 프로바이더 & 단일 4툴**
+   - `OpenAiResponses`(WebSocket `previous_response_id` + 0ms 즉시 소켓 종료 + SSE 폴백 + Lark Grammar), `OpenAiCompletions`(`x-opencode-session` + DeepSeek `reasoning_content`), `AnthropicMessages`(`Vercel Token Pass` `ephemeral` 캐시 브레이크포인트).
+   - 전 모델 단일 4툴(`read`, 인프로세스 `ripgrep` `grep`, 0ms `stdin` EOF·`&` 보호·Pass-Quiet `bash`, 4-pass 퍼지 `apply_patch`) + `$0` Cold Repo Map + `--mode json` 벤치 호환 스트림.
+2. **Milestone 2 (구현 완료) — 커널 무폴링 비동기 오버랩, `Shadow Verification`, `Landlock` & 벤치 러너**
+   - `tokio::select!` 커널 내장 `15s` 무폴링 백그라운드 `bash`(종료 배리어 포함) 및 `apply_patch` 직후 읽기전용 테스트 선제 실행·In-Flight 합류(`ShadowVerifier`), 리눅스 `landlock` 옵트인 격리, `bench/run_exp18_rust_harness_vs_pi_and_codex.py` 4자 교차 러너.
+3. **Milestone 3 (구현 완료) — 4대 구독 완결(PKCE·피크/429 폴백·Claude 격리 심판) & 세션 트리**
+   - `ah login openai` 공식 PKCE 브라우저/Device Code 로그인(`~/.config/agent-harness/auth.json` `0600`), KST 평일 피크(`Go ↔ Vercel`) + 단말 429 쿼터 자동 폴백 라우터, `.jsonl` `parentId` 분기(`/fork`, `/tree`)·자동 컴팩션, `SKILL.md` 지연 로더, 공식 `claude -p --output-format stream-json` 격리 심판(`/eval`, `--eval`).
+4. **Milestone 4 (구현 완료 + 선택 확장) — `ratatui` `Viewport::Inline` TUI**
+   - `codex-tui` 패턴의 `Viewport::Inline` + `insert_before` 네이티브 스크롤백, `unicode-width` 한글 CJK 멀티라인 입력기, 캐시 적중률·검증 상태줄 배지, 슬래시 명령(`/model`, `/fork`, `/tree`, `/compact`, `/eval`, `/skills`, `!<cmd>`).
+   - *(후속 선택 확장 4b)*: `--acp` 에디터 JSON-RPC 서버 및 10툴+ 멀티-MCP 연결 시 옵트인 `Script Mode`.

@@ -1,0 +1,458 @@
+use crate::traits::{NativeProvider, ProviderError, TurnRequest};
+use async_trait::async_trait;
+use eventsource_stream::Eventsource;
+use futures::StreamExt;
+use harness_protocol::{
+    AssistantTurn, ContentBlock, Message, Role, StopReason, StreamDelta, ThinkingLevel, TokenUsage,
+    ToolDef,
+};
+use serde_json::{Value, json};
+use std::collections::BTreeMap;
+use tokio::sync::mpsc;
+use tokio_util::sync::CancellationToken;
+
+const ANTHROPIC_VERSION: &str = "2023-06-01";
+
+/// Anthropic Messages SSE adapter powering `Vercel Token Pass` (`https://ai-gateway.vercel.sh`),
+/// `OpenCode Go` Anthropic models (`https://opencode.ai/inference/go/anthropic`),
+/// and direct `ANTHROPIC_API_KEY`.
+pub struct AnthropicMessagesProvider {
+    provider_id: String,
+    base_url: String,
+    api_key: String,
+    send_opencode_session: bool,
+    http: reqwest::Client,
+}
+
+impl AnthropicMessagesProvider {
+    pub fn new(
+        provider_id: impl Into<String>,
+        base_url: impl Into<String>,
+        api_key: impl Into<String>,
+        send_opencode_session: bool,
+    ) -> Self {
+        Self {
+            provider_id: provider_id.into(),
+            base_url: base_url.into(),
+            api_key: api_key.into(),
+            send_opencode_session,
+            http: reqwest::Client::new(),
+        }
+    }
+
+    pub fn build_request_body(&self, req: &TurnRequest) -> Value {
+        let messages = serialize_anthropic_messages(&req.messages);
+        let tools = serialize_anthropic_tools(&req.tools);
+        let max_tokens = req.max_tokens.unwrap_or(16_384);
+
+        let mut body = json!({
+            "model": req.model_id,
+            "max_tokens": max_tokens,
+            "stream": true,
+            "messages": messages,
+        });
+        if !req.system_prompt.trim().is_empty() {
+            body["system"] = json!([{
+                "type": "text",
+                "text": req.system_prompt,
+                "cache_control": { "type": "ephemeral" },
+            }]);
+        }
+        if !tools.is_empty() {
+            body["tools"] = Value::Array(tools);
+        }
+        if let Some(thinking) = req.thinking
+            && !matches!(thinking, ThinkingLevel::Off)
+        {
+            let budget = match thinking {
+                ThinkingLevel::Minimal => 1024,
+                ThinkingLevel::Low => 2048,
+                ThinkingLevel::Medium => 6144,
+                ThinkingLevel::High => 12288,
+                ThinkingLevel::Xhigh | ThinkingLevel::Max => 24576,
+                ThinkingLevel::Off => 0,
+            };
+            let capped_budget = budget.min(max_tokens.saturating_sub(1024).max(1024));
+            body["thinking"] = json!({
+                "type": "enabled",
+                "budget_tokens": capped_budget,
+            });
+        }
+        body
+    }
+}
+
+#[async_trait]
+impl NativeProvider for AnthropicMessagesProvider {
+    fn provider_id(&self) -> &str {
+        &self.provider_id
+    }
+
+    fn supports_openai_lark_grammar(&self, _model_id: &str) -> bool {
+        false
+    }
+
+    async fn stream_turn(
+        &self,
+        req: &TurnRequest,
+        delta_tx: mpsc::UnboundedSender<StreamDelta>,
+        cancel: CancellationToken,
+    ) -> Result<AssistantTurn, ProviderError> {
+        let base = self.base_url.trim_end_matches('/');
+        let url = if base.ends_with("/v1/messages") {
+            base.to_string()
+        } else if base.ends_with("/v1") {
+            format!("{base}/messages")
+        } else {
+            format!("{base}/v1/messages")
+        };
+
+        let body = self.build_request_body(req);
+        let mut rb = self
+            .http
+            .post(&url)
+            .header("x-api-key", &self.api_key)
+            .header("anthropic-version", ANTHROPIC_VERSION)
+            .header("content-type", "application/json")
+            .header("accept", "text/event-stream");
+        if self.send_opencode_session {
+            rb = rb.header("x-opencode-session", &req.session_id);
+        }
+
+        let resp = tokio::select! {
+            _ = cancel.cancelled() => return Err(ProviderError::Cancelled),
+            r = rb.json(&body).send() => r.map_err(|e| ProviderError::Transport(e.to_string()))?,
+        };
+        if !resp.status().is_success() {
+            let status = resp.status().as_u16();
+            let text = resp.text().await.unwrap_or_default();
+            return Err(ProviderError::classify_http(
+                &self.provider_id,
+                status,
+                &text,
+            ));
+        }
+
+        let mut sse = resp.bytes_stream().eventsource();
+        let mut blocks: BTreeMap<usize, AnthBlock> = BTreeMap::new();
+        let mut usage = TokenUsage::default();
+        let mut stop_reason_raw = String::new();
+
+        loop {
+            let ev = tokio::select! {
+                _ = cancel.cancelled() => return Err(ProviderError::Cancelled),
+                item = sse.next() => item,
+            };
+            let Some(item) = ev else { break };
+            let msg =
+                item.map_err(|e| ProviderError::Transport(format!("Anthropic SSE error: {e}")))?;
+            let data = msg.data.trim();
+            if data.is_empty() || data == "[DONE]" {
+                continue;
+            }
+            let parsed: Value = serde_json::from_str(data)
+                .map_err(|e| ProviderError::Protocol(format!("invalid Anthropic SSE JSON: {e}")))?;
+            let etype = parsed["type"].as_str().unwrap_or("");
+            match etype {
+                "error" => {
+                    let emsg = parsed["error"]["message"]
+                        .as_str()
+                        .unwrap_or("Anthropic stream error");
+                    return Err(ProviderError::classify_http(&self.provider_id, 429, emsg));
+                }
+                "message_start" => {
+                    if let Some(u) = parsed["message"].get("usage") {
+                        usage.input = u["input_tokens"].as_u64().unwrap_or(0);
+                        usage.cache_read = u["cache_read_input_tokens"].as_u64().unwrap_or(0);
+                        usage.cache_write = u["cache_creation_input_tokens"].as_u64().unwrap_or(0);
+                    }
+                }
+                "content_block_start" => {
+                    let idx = parsed["index"].as_u64().unwrap_or(0) as usize;
+                    let cb = &parsed["content_block"];
+                    match cb["type"].as_str().unwrap_or("") {
+                        "text" => {
+                            blocks.insert(idx, AnthBlock::Text(String::new()));
+                        }
+                        "thinking" => {
+                            blocks.insert(idx, AnthBlock::Thinking(String::new(), None));
+                        }
+                        "tool_use" => {
+                            let id = cb["id"].as_str().unwrap_or("").to_string();
+                            let name = cb["name"].as_str().unwrap_or("").to_string();
+                            let _ = delta_tx.send(StreamDelta::ToolCallStart {
+                                id: id.clone(),
+                                name: name.clone(),
+                            });
+                            blocks.insert(
+                                idx,
+                                AnthBlock::ToolUse {
+                                    id,
+                                    name,
+                                    args: String::new(),
+                                },
+                            );
+                        }
+                        _ => {}
+                    }
+                }
+                "content_block_delta" => {
+                    let idx = parsed["index"].as_u64().unwrap_or(0) as usize;
+                    let delta = &parsed["delta"];
+                    match delta["type"].as_str().unwrap_or("") {
+                        "text_delta" => {
+                            if let Some(t) = delta["text"].as_str() {
+                                if let Some(AnthBlock::Text(buf)) = blocks.get_mut(&idx) {
+                                    buf.push_str(t);
+                                }
+                                let _ = delta_tx.send(StreamDelta::TextDelta(t.to_string()));
+                            }
+                        }
+                        "thinking_delta" => {
+                            if let Some(t) = delta["thinking"].as_str() {
+                                if let Some(AnthBlock::Thinking(buf, _)) = blocks.get_mut(&idx) {
+                                    buf.push_str(t);
+                                }
+                                let _ = delta_tx.send(StreamDelta::ThinkingDelta(t.to_string()));
+                            }
+                        }
+                        "signature_delta" => {
+                            if let Some(sig) = delta["signature"].as_str()
+                                && let Some(AnthBlock::Thinking(_, s)) = blocks.get_mut(&idx)
+                            {
+                                s.get_or_insert_with(String::new).push_str(sig);
+                            }
+                        }
+                        "input_json_delta" => {
+                            if let Some(pj) = delta["partial_json"].as_str()
+                                && let Some(AnthBlock::ToolUse { id, args, .. }) =
+                                    blocks.get_mut(&idx)
+                            {
+                                args.push_str(pj);
+                                let _ = delta_tx.send(StreamDelta::ToolCallDelta {
+                                    id: id.clone(),
+                                    args_delta: pj.to_string(),
+                                });
+                            }
+                        }
+                        _ => {}
+                    }
+                }
+                "message_delta" => {
+                    if let Some(sr) = parsed["delta"]["stop_reason"].as_str() {
+                        stop_reason_raw = sr.to_string();
+                    }
+                    if let Some(out) = parsed["usage"]["output_tokens"].as_u64() {
+                        usage.output = out;
+                    }
+                }
+                "message_stop" => break,
+                _ => {}
+            }
+        }
+
+        let mut content = Vec::new();
+        for (_, b) in blocks {
+            match b {
+                AnthBlock::Text(t) if !t.is_empty() => content.push(ContentBlock::Text { text: t }),
+                AnthBlock::Thinking(t, sig) => content.push(ContentBlock::Thinking {
+                    thinking: t,
+                    signature: sig,
+                    encrypted_content: None,
+                    item_id: None,
+                }),
+                AnthBlock::ToolUse { id, name, args } => {
+                    let parsed_args = if args.trim().is_empty() {
+                        json!({})
+                    } else {
+                        serde_json::from_str(&args).unwrap_or_else(|_| json!({ "raw": args }))
+                    };
+                    content.push(ContentBlock::ToolCall {
+                        id,
+                        name,
+                        arguments: parsed_args,
+                        raw_input: None,
+                        is_custom_grammar: false,
+                    });
+                }
+                _ => {}
+            }
+        }
+        let stop_reason = match stop_reason_raw.as_str() {
+            "tool_use" => StopReason::ToolUse,
+            "max_tokens" => StopReason::Length,
+            _ if content
+                .iter()
+                .any(|c| matches!(c, ContentBlock::ToolCall { .. })) =>
+            {
+                StopReason::ToolUse
+            }
+            _ => StopReason::Stop,
+        };
+        let message = Message {
+            role: Role::Assistant,
+            content,
+            tool_result: None,
+            custom_type: None,
+            usage: Some(usage.clone()),
+            stop_reason: Some(stop_reason),
+            response_id: None,
+            timestamp_ms: chrono::Utc::now().timestamp_millis(),
+        };
+        Ok(AssistantTurn {
+            message,
+            usage,
+            stop_reason,
+            response_id: None,
+            error_message: None,
+        })
+    }
+}
+
+enum AnthBlock {
+    Text(String),
+    Thinking(String, Option<String>),
+    ToolUse {
+        id: String,
+        name: String,
+        args: String,
+    },
+}
+
+fn serialize_anthropic_tools(tools: &[ToolDef]) -> Vec<Value> {
+    let mut out: Vec<Value> = tools
+        .iter()
+        .map(|t| {
+            json!({
+                "name": t.name,
+                "description": t.description,
+                "input_schema": t.parameters,
+            })
+        })
+        .collect();
+    if let Some(last) = out.last_mut() {
+        last["cache_control"] = json!({ "type": "ephemeral" });
+    }
+    out
+}
+
+/// Converts harness messages to strictly alternating `user`/`assistant` Anthropic Messages
+/// with an ephemeral prompt-cache breakpoint on the latest user/tool_result turn.
+pub fn serialize_anthropic_messages(messages: &[Message]) -> Vec<Value> {
+    let mut out: Vec<Value> = Vec::new();
+    for msg in messages {
+        match msg.role {
+            Role::System => {}
+            Role::User | Role::Custom => {
+                let block = json!({ "type": "text", "text": msg.plain_text() });
+                push_merged_role(&mut out, "user", block);
+            }
+            Role::ToolResult => {
+                if let Some(tr) = &msg.tool_result {
+                    let block = json!({
+                        "type": "tool_result",
+                        "tool_use_id": tr.tool_call_id,
+                        "content": tr.content,
+                        "is_error": tr.is_error,
+                    });
+                    push_merged_role(&mut out, "user", block);
+                }
+            }
+            Role::Assistant => {
+                for b in &msg.content {
+                    match b {
+                        ContentBlock::Thinking {
+                            thinking,
+                            signature,
+                            ..
+                        } => {
+                            let mut obj = json!({ "type": "thinking", "thinking": thinking });
+                            if let Some(sig) = signature {
+                                obj["signature"] = json!(sig);
+                            }
+                            push_merged_role(&mut out, "assistant", obj);
+                        }
+                        ContentBlock::Text { text } if !text.is_empty() => {
+                            push_merged_role(
+                                &mut out,
+                                "assistant",
+                                json!({ "type": "text", "text": text }),
+                            );
+                        }
+                        ContentBlock::ToolCall {
+                            id,
+                            name,
+                            arguments,
+                            ..
+                        } => {
+                            push_merged_role(
+                                &mut out,
+                                "assistant",
+                                json!({
+                                    "type": "tool_use",
+                                    "id": id,
+                                    "name": name,
+                                    "input": arguments,
+                                }),
+                            );
+                        }
+                        _ => {}
+                    }
+                }
+            }
+        }
+    }
+    if let Some(last_user) = out.iter_mut().rev().find(|m| m["role"] == "user")
+        && let Some(arr) = last_user["content"].as_array_mut()
+        && let Some(last_block) = arr.last_mut()
+    {
+        last_block["cache_control"] = json!({ "type": "ephemeral" });
+    }
+    out
+}
+
+fn push_merged_role(out: &mut Vec<Value>, role: &str, block: Value) {
+    if let Some(prev) = out.last_mut()
+        && prev["role"] == role
+        && let Some(arr) = prev["content"].as_array_mut()
+    {
+        arr.push(block);
+        return;
+    }
+    out.push(json!({
+        "role": role,
+        "content": [block],
+    }));
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use harness_protocol::ToolResultData;
+
+    #[test]
+    fn merges_consecutive_tool_results_and_marks_cache_breakpoint() {
+        let m1 = Message::tool_result(ToolResultData {
+            tool_call_id: "t1".into(),
+            tool_name: "read".into(),
+            content: "a".into(),
+            is_error: false,
+            is_custom_grammar: false,
+            details: None,
+        });
+        let m2 = Message::tool_result(ToolResultData {
+            tool_call_id: "t2".into(),
+            tool_name: "grep".into(),
+            content: "b".into(),
+            is_error: false,
+            is_custom_grammar: false,
+            details: None,
+        });
+        let serialized = serialize_anthropic_messages(&[m1, m2]);
+        assert_eq!(serialized.len(), 1);
+        assert_eq!(serialized[0]["role"], "user");
+        let blocks = serialized[0]["content"].as_array().unwrap();
+        assert_eq!(blocks.len(), 2);
+        assert_eq!(blocks[1]["cache_control"]["type"], "ephemeral");
+    }
+}

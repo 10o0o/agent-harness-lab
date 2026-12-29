@@ -1,0 +1,57 @@
+schema_version: 1
+profiles:
+  canonical:
+    description: "4대 구독 정석 배정 (OpenCode Go Flash 주력 + Vercel/OpenAI 폴백 + Claude 공식 CLI 격리 심판)"
+    worker_default: "opencode-go/deepseek-v4.1-flash#high"
+    peak_worker: "vercel/deepseek/deepseek-v4.1-flash-1214#high"
+    frontier_default: "openai-codex/gpt-6.2-sol#medium"
+    evaluator_cmd: "claude"
+    evaluator_model: "opus"
+    fallback_chain:
+      - "opencode-go/deepseek-v4.1-flash#high"
+      - "vercel/deepseek/deepseek-v4.1-flash-1214#high"
+      - "openai-codex/gpt-6.2-sol#medium"
+
+  openai-go:
+    description: "ChatGPT Plus(GPT-6.2/6.3) 주력 + OpenCode Go Flash 폴백"
+    worker_default: "openai-codex/gpt-6.2-sol#medium"
+    peak_worker: "openai-codex/gpt-6.2-sol#medium"
+    frontier_default: "openai-codex/gpt-6.3-astra#medium"
+    evaluator_cmd: "claude"
+    evaluator_model: "sonnet"
+    fallback_chain:
+      - "openai-codex/gpt-6.2-sol#medium"
+      - "opencode-go/deepseek-v4.1-flash#high"
+      - "vercel/deepseek/deepseek-v4.1-flash-1214#high"
+
+  openai-vercel:
+    description: "ChatGPT Plus(GPT-6.2/6.3) + Vercel Token Pass 조합"
+    worker_default: "vercel/deepseek/deepseek-v4.1-flash-1214#high"
+    peak_worker: "vercel/deepseek/deepseek-v4.1-flash-1214#high"
+    frontier_default: "openai-codex/gpt-6.2-sol#medium"
+    evaluator_cmd: "claude"
+    evaluator_model: "opus"
+    fallback_chain:
+      - "vercel/deepseek/deepseek-v4.1-flash-1214#high"
+      - "openai-codex/gpt-6.2-sol#medium"
+
+  vercel-only:
+    description: "Vercel Token Pass 전용 (DeepSeek Flash + GLM-5.3 / Anthropic Claude 네이티브 직결)"
+    worker_default: "vercel/deepseek/deepseek-v4.1-flash-1214#high"
+    peak_worker: "vercel/deepseek/deepseek-v4.1-flash-1214#high"
+    frontier_default: "vercel/anthropic/claude-sonnet-5.6#medium"
+    evaluator_cmd: "claude"
+    evaluator_model: "opus"
+    fallback_chain:
+      - "vercel/deepseek/deepseek-v4.1-flash-1214#high"
+      - "vercel/zai/glm-5.3-flash#high"
+
+  local-qwen:
+    description: "로컬 PolyStrata Qwen4-35B-A3B (127.0.0.1:8080/v1, Hashline 권장)"
+    worker_default: "local-polystrata/qwen4-35b-a3b#medium"
+    peak_worker: "local-polystrata/qwen4-35b-a3b#medium"
+    frontier_default: "local-polystrata/qwen4-35b-a3b#high"
+    evaluator_cmd: "claude"
+    evaluator_model: "sonnet"
+    fallback_chain:
+      - "local-polystrata/qwen4-35b-a3b#medium"
