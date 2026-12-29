@@ -23,6 +23,10 @@
   - [06. 701트라이얼 벤치마크 포트폴리오 전수 재감사 — 스펙 확정형 벤치의 중복 기획 세금과 살아남은 하네스 부품](docs/research/06-benchmark-portfolio-re-audit-2026.md)
   - [07. 4단계 후속 실측 캠페인 (`TB-2.0 Hard` 3-Way · `Pro` 미검증 5레포 · `SWE-bench-Live` · `FeatureBench`, 누적 759트라이얼)](docs/research/07-4stage-campaign-results-2026.md)
   - [08. 단일 변인 분해 A/B 실험 사전 등록 계획서 및 신규 벤치마크 로드맵 Top 4](docs/research/08-decomposed-ablation-plan-2026.md)
+  - [09. 단일 변인 분해 A/B 캠페인 최종 결산 및 Ultra-Thin 하네스 설계 확정 (누적 946트라이얼)](docs/research/09-decomposed-ablation-results-2026.md)
+  - [10. OpenCode (Vanilla · Heavy · Ultra-Thin) vs pi-lean v1 동일 8과제 정면 대조 (누적 962트라이얼)](docs/research/10-opencode-ultrathin-vs-pi-lean-2026.md)
+- **극경량 `Pi` 프로토타입 (`prototypes/pi-lean/`)**
+  - [`Oppi` 4툴 I/O · `$0` `repo_map` · `fatal-lint` · 실시간 `cache %` 배지 무의존성 확장](prototypes/pi-lean/README.md)
 - **재사용형 A/B 벤치마크 프레임워크**
   - [다중 데이터셋(SWE-bench · Polyglot · Terminal-Bench) · 부품 분해 `bench/ab.py` 및 원장 (`bench/`)](bench/README.md)
 
@@ -33,10 +37,11 @@
 ├── AGENTS.md          # 저장소 불변식, 문서 소유권, 검증 게이트
 ├── README.md          # 프로젝트 개요, 결론 요약, 문서 진입점
 ├── bench/             # 재사용형 A/B 벤치마크 엔진(ab.py), 8종 어댑터, 5대 스위트, 원장
+├── prototypes/        # 벤치마크 검증 기반 극경량 Pi 확장 프로토타입(pi-lean v1)
 └── docs/
     ├── README.md      # 문서 카테고리 인덱스
     ├── architecture.md# Rust 자체 하네스 4계층 설계도 및 마일스톤
-    └── research/      # 하네스 비교·정량 벤치마크·약관 조사·실측·결함/분해 실험 계획서 8편
+    └── research/      # 하네스 비교·정량 벤치마크·약관 조사·실측·분해 결산 리포트 10편
 ```
 
 ## 검증 명령

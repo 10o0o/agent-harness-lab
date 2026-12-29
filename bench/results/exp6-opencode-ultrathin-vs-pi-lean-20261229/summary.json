@@ -1,0 +1,184 @@
+{
+  "baseline_arm": "opencode-ultra-thin",
+  "arms": {
+    "opencode-ultra-thin": {
+      "scheduled_runs": 8,
+      "quota_censored_runs": 0,
+      "runs": 8,
+      "passed": 6,
+      "pass_rate_pct": 75.0,
+      "regressions": 2,
+      "total_cost_usd": 0.094425,
+      "cost_of_pass_usd": 0.015737,
+      "run_cost_usd": {
+        "median": 0.0129,
+        "q25": 0.0064,
+        "q75": 0.0137,
+        "iqr": 0.0073,
+        "p90": 0.0178,
+        "mean": 0.0118
+      },
+      "wall_clock_sec": {
+        "median": 76.204,
+        "q25": 48.1917,
+        "q75": 134.1058,
+        "iqr": 85.914,
+        "p90": 200.7299,
+        "mean": 98.2327
+      },
+      "total_tokens": {
+        "median": 524718.5,
+        "q25": 149092.0,
+        "q75": 570075.25,
+        "iqr": 420983.25,
+        "p90": 838940.5,
+        "mean": 492127.25
+      },
+      "offloaded_token_share_pct": {
+        "median": 100.0,
+        "q25": 100.0,
+        "q75": 100.0,
+        "iqr": 0.0,
+        "p90": 100.0,
+        "mean": 100.0
+      },
+      "parent_max_context_tokens": {
+        "median": 47821.5,
+        "q25": 16969.5,
+        "q75": 50965.0,
+        "iqr": 33995.5,
+        "p90": 54792.4,
+        "mean": 38148.375
+      },
+      "cache_hit_pct": {
+        "median": 90.36,
+        "q25": 85.6075,
+        "q75": 90.8425,
+        "iqr": 5.235,
+        "p90": 92.212,
+        "mean": 87.32
+      },
+      "total_tree_steps": {
+        "median": 15.5,
+        "q25": 12.0,
+        "q75": 16.25,
+        "iqr": 4.25,
+        "p90": 23.9,
+        "mean": 16.0
+      }
+    },
+    "pi-lean-v1": {
+      "scheduled_runs": 8,
+      "quota_censored_runs": 0,
+      "runs": 8,
+      "passed": 7,
+      "pass_rate_pct": 87.5,
+      "regressions": 1,
+      "total_cost_usd": 0.114275,
+      "cost_of_pass_usd": 0.016325,
+      "run_cost_usd": {
+        "median": 0.0141,
+        "q25": 0.0093,
+        "q75": 0.02,
+        "iqr": 0.0106,
+        "p90": 0.0238,
+        "mean": 0.0143
+      },
+      "wall_clock_sec": {
+        "median": 131.57,
+        "q25": 49.4865,
+        "q75": 251.1558,
+        "iqr": 201.6693,
+        "p90": 425.0167,
+        "mean": 183.7176
+      },
+      "total_tokens": {
+        "median": 436577.5,
+        "q25": 315568.25,
+        "q75": 827786.0,
+        "iqr": 512217.75,
+        "p90": 1100488.1,
+        "mean": 579764.5
+      },
+      "offloaded_token_share_pct": {
+        "median": 100.0,
+        "q25": 100.0,
+        "q75": 100.0,
+        "iqr": 0.0,
+        "p90": 100.0,
+        "mean": 100.0
+      },
+      "parent_max_context_tokens": {
+        "median": 46877.5,
+        "q25": 34871.5,
+        "q75": 52165.25,
+        "iqr": 17293.75,
+        "p90": 63274.7,
+        "mean": 43292.875
+      },
+      "cache_hit_pct": {
+        "median": 91.42,
+        "q25": 89.62,
+        "q75": 93.47,
+        "iqr": 3.85,
+        "p90": 95.039,
+        "mean": 90.2613
+      },
+      "total_tree_steps": {
+        "median": 17.5,
+        "q25": 12.5,
+        "q75": 25.5,
+        "iqr": 13.0,
+        "p90": 27.3,
+        "mean": 17.75
+      }
+    }
+  },
+  "comparisons": {
+    "pi-lean-v1_vs_opencode-ultra-thin": {
+      "cost_saving_pct": {
+        "paired_tasks": 8,
+        "saving_pct_point": -21.02,
+        "ci95_low": -82.35,
+        "ci95_high": 18.02
+      },
+      "cop_saving_pct": {
+        "paired_tasks": 8,
+        "rescued": 1,
+        "regressed": 0,
+        "net_rescued": 1,
+        "mcnemar_p": 1.0,
+        "cop_saving_pct_point": -3.73,
+        "ci95_low": -36.0,
+        "ci95_high": 22.34,
+        "valid_draw_ratio": 1.0
+      },
+      "wall_clock_saving_pct": {
+        "paired_tasks": 8,
+        "saving_pct_point": -87.02,
+        "ci95_low": -253.19,
+        "ci95_high": -0.27
+      },
+      "parent_context_reduction_pct": {
+        "paired_tasks": 8,
+        "saving_pct_point": -13.49,
+        "ci95_low": -53.7,
+        "ci95_high": 14.41
+      }
+    }
+  },
+  "occam_verdicts": {
+    "pi-lean-v1_vs_opencode-ultra-thin": {
+      "verdict": "INCONCLUSIVE",
+      "reason": "양(+)의 순구제(+1건, +12.5%p) 관찰되었으나 검정력 임계값(순구제>=3 또는 p<0.10) 미달 (McNemar p=1.000)",
+      "pass_rate_delta_pp": 12.5,
+      "cop_saving_pct": -3.74,
+      "net_rescued": 1,
+      "mcnemar_p": 1.0
+    }
+  },
+  "evaluator_2x2": null,
+  "total_runs": 16,
+  "valid_runs": 16,
+  "quota_censored_runs": 0
+}

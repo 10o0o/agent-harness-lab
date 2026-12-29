@@ -1,0 +1,43 @@
+{
+  "$schema": "https://pi.dev/schemas/settings.schema.json",
+  "defaultProvider": "opencode-go",
+  "defaultModel": "deepseek-v4.1-flash",
+  "defaultThinkingLevel": "high",
+  "modelThinkingLevels": {
+    "opencode-go/deepseek-v4.1-flash": "high",
+    "opencode-go/glm-5.3-flash": "high",
+    "vercel-ai-gateway/deepseek/deepseek-v4.1-flash-1214": "high",
+    "vercel-ai-gateway/zai/glm-5.3-flash": "high",
+    "openai/gpt-6.2-sol": "medium",
+    "openai/gpt-6.3-astra": "medium",
+    "openai-codex/gpt-6.2-sol": "medium",
+    "openai-codex/gpt-6.3-astra": "medium"
+  },
+  "enabledModels": [
+    "opencode-go/deepseek-v4.1-flash",
+    "vercel-ai-gateway/deepseek/deepseek-v4.1-flash-1214",
+    "openai*/gpt-6.2-sol",
+    "openai*/gpt-6.3-astra"
+  ],
+  "defaultTools": [
+    "read",
+    "bash",
+    "edit",
+    "write"
+  ],
+  "extensions": [
+    "-builtin:mcp",
+    "~/workspace/projects/agent-harness-lab/prototypes/pi-lean/index.ts",
+    "~/.local/lib/node_modules/@earendil-works/pi-coding-agent/examples/extensions/handoff.ts",
+    "~/.local/lib/node_modules/@earendil-works/pi-coding-agent/examples/extensions/plan-mode/index.ts",
+    "~/.local/lib/node_modules/@earendil-works/pi-coding-agent/examples/extensions/interactive-shell.ts",
+    "~/.local/lib/node_modules/@earendil-works/pi-coding-agent/examples/extensions/notify.ts"
+  ],
+  "enableSkillCommands": true,
+  "cacheWarming": "idle",
+  "notices": {
+    "cacheMisses": true,
+    "compactionCosts": true,
+    "reasoningDrops": true
+  }
+}
