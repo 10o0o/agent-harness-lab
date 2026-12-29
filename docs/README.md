@@ -16,3 +16,4 @@
 - [08-decomposed-ablation-plan-2026.md](research/08-decomposed-ablation-plan-2026.md): `Carbon High` 독립 감사 기반 단일 변인 분해 A/B 사전 등록 계획서(Phase 0·실험 1–5) 및 실전 공백 보완 신규 벤치마크 로드맵 Top 4.
 - [09-decomposed-ablation-results-2026.md](research/09-decomposed-ablation-results-2026.md): 단일 변인 분해 A/B 1차 캠페인(`187` 신규 트라이얼, 누적 `946`회) 최종 결산, 하네스 부품별 `KEEP`/`ADOPT`/`TRIM`/`DROP` 판정표 및 실전 `dotfiles` Ultra-Thin 개편안.
 - [10-opencode-ultrathin-vs-pi-lean-2026.md](research/10-opencode-ultrathin-vs-pi-lean-2026.md): `OpenCode`(`Vanilla` · `Heavy` · `Ultra-Thin`) 대 순정 `Pi Vanilla` 및 극경량 `pi-lean`(`v1.0`–`v1.2`) 동일 8과제 7자 정면 실측(`40` 신규 트라이얼, 누적 `986`회) 기록.
+- [11-frontier-pi-lean-and-handoff-2026.md](research/11-frontier-pi-lean-and-handoff-2026.md): 프론티어 `GPT-6.2-sol#medium` × `pi-lean v1.2` 대조 및 실패 승격 `Warm /handoff` 대 `Clean Solo` A/B(`6` 신규 트라이얼, 누적 `992`회) 기록.

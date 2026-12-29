@@ -15,6 +15,7 @@ if str(BENCH_DIR) not in sys.path:
 
 from core.ledger import load_price_sheet
 from core.models import WorkspaceHandle
+from run_exp7_frontier_pi_lean import extract_pi_conversation_digest
 from run_opencode_vs_pi_lean import build_pi_cleanroom_command_and_env, parse_pi_json_ledger
 
 
@@ -134,6 +135,25 @@ class PiLeanLedgerTests(unittest.TestCase):
             self.assertIn("-e", cmd_l)
             self.assertIn("--tools", cmd_l)
             self.assertTrue((home_lean / ".pi/agent/pi-lean/index.ts").is_file())
+
+    def test_openai_codex_gpt62_pricing_and_handoff_digest(self) -> None:
+        price_sheet = load_price_sheet()
+        self.assertEqual(price_sheet["openai-codex/gpt-6.2-sol"], price_sheet["openai/gpt-6.2-sol"])
+        ev = {
+            "type": "message_end",
+            "message": {
+                "role": "assistant",
+                "content": [{"type": "text", "text": "Checked authlib header validation in jose/jws.py"}],
+                "usage": {"input": 2500, "output": 1000, "reasoning": 400, "cacheRead": 20000, "cacheWrite": 0},
+            },
+        }
+        raw = json.dumps(ev) + "\n"
+        lg = parse_pi_json_ledger(raw, price_sheet, model_key="openai-codex/gpt-6.2-sol")
+        # 2500*2 + 1000*10 + 20000*0.10 = 5000 + 10000 + 2000 = 17000 / 1M = $0.017
+        self.assertEqual(lg["run_cost_usd"], 0.017)
+        digest = extract_pi_conversation_digest(raw, ["jose/jws.py"], "diff --git a/jose/jws.py b/jose/jws.py")
+        self.assertIn("jose/jws.py", digest)
+        self.assertIn("header validation", digest)
 
 
 if __name__ == "__main__":

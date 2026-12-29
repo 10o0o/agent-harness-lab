@@ -1,0 +1,184 @@
+{
+  "baseline_arm": "pi-lean-v1.2-gpt62-solo",
+  "arms": {
+    "pi-lean-v1.2-gpt62-solo": {
+      "scheduled_runs": 4,
+      "quota_censored_runs": 0,
+      "runs": 4,
+      "passed": 2,
+      "pass_rate_pct": 50.0,
+      "regressions": 2,
+      "total_cost_usd": 0.773489,
+      "cost_of_pass_usd": 0.386744,
+      "run_cost_usd": {
+        "median": 0.1885,
+        "q25": 0.1725,
+        "q75": 0.2093,
+        "iqr": 0.0368,
+        "p90": 0.2283,
+        "mean": 0.1934
+      },
+      "wall_clock_sec": {
+        "median": 203.8315,
+        "q25": 181.765,
+        "q75": 298.256,
+        "iqr": 116.491,
+        "p90": 443.3252,
+        "mean": 276.1895
+      },
+      "total_tokens": {
+        "median": 548068.5,
+        "q25": 456720.75,
+        "q75": 650172.5,
+        "iqr": 193451.75,
+        "p90": 778142.6,
+        "mean": 558824.75
+      },
+      "offloaded_token_share_pct": {
+        "median": 0.0,
+        "q25": 0.0,
+        "q75": 0.0,
+        "iqr": 0.0,
+        "p90": 0.0,
+        "mean": 0.0
+      },
+      "parent_max_context_tokens": {
+        "median": 43398.0,
+        "q25": 36834.5,
+        "q75": 48329.5,
+        "iqr": 11495.0,
+        "p90": 49824.4,
+        "mean": 41766.0
+      },
+      "cache_hit_pct": {
+        "median": 92.015,
+        "q25": 91.045,
+        "q75": 92.75,
+        "iqr": 1.705,
+        "p90": 93.542,
+        "mean": 91.78
+      },
+      "total_tree_steps": {
+        "median": 20.0,
+        "q25": 17.75,
+        "q75": 21.75,
+        "iqr": 4.0,
+        "p90": 23.1,
+        "mean": 19.5
+      }
+    },
+    "pi-lean-v1.2-warm-handoff": {
+      "scheduled_runs": 2,
+      "quota_censored_runs": 0,
+      "runs": 2,
+      "passed": 1,
+      "pass_rate_pct": 50.0,
+      "regressions": 1,
+      "total_cost_usd": 0.909133,
+      "cost_of_pass_usd": 0.909133,
+      "run_cost_usd": {
+        "median": 0.4546,
+        "q25": 0.351,
+        "q75": 0.5581,
+        "iqr": 0.2071,
+        "p90": 0.6202,
+        "mean": 0.4546
+      },
+      "wall_clock_sec": {
+        "median": 555.863,
+        "q25": 379.8875,
+        "q75": 731.8385,
+        "iqr": 351.951,
+        "p90": 837.4238,
+        "mean": 555.863
+      },
+      "total_tokens": {
+        "median": 1752441.0,
+        "q25": 1312055.5,
+        "q75": 2192826.5,
+        "iqr": 880771.0,
+        "p90": 2457057.8,
+        "mean": 1752441.0
+      },
+      "offloaded_token_share_pct": {
+        "median": 0.0,
+        "q25": 0.0,
+        "q75": 0.0,
+        "iqr": 0.0,
+        "p90": 0.0,
+        "mean": 0.0
+      },
+      "parent_max_context_tokens": {
+        "median": 69051.5,
+        "q25": 60287.25,
+        "q75": 77815.75,
+        "iqr": 17528.5,
+        "p90": 83074.3,
+        "mean": 69051.5
+      },
+      "cache_hit_pct": {
+        "median": 95.36,
+        "q25": 94.7,
+        "q75": 96.02,
+        "iqr": 1.32,
+        "p90": 96.416,
+        "mean": 95.36
+      },
+      "total_tree_steps": {
+        "median": 35.0,
+        "q25": 28.5,
+        "q75": 41.5,
+        "iqr": 13.0,
+        "p90": 45.4,
+        "mean": 35.0
+      }
+    }
+  },
+  "comparisons": {
+    "pi-lean-v1.2-warm-handoff_vs_pi-lean-v1.2-gpt62-solo": {
+      "cost_saving_pct": {
+        "paired_tasks": 1,
+        "saving_pct_point": -2.68,
+        "ci95_low": -2.68,
+        "ci95_high": -2.68
+      },
+      "cop_saving_pct": {
+        "paired_tasks": 1,
+        "rescued": 0,
+        "regressed": 0,
+        "net_rescued": 0,
+        "mcnemar_p": 1.0,
+        "cop_saving_pct_point": null,
+        "ci95_low": null,
+        "ci95_high": null,
+        "valid_draw_ratio": 0.0
+      },
+      "wall_clock_saving_pct": {
+        "paired_tasks": 1,
+        "saving_pct_point": -7.32,
+        "ci95_low": -7.32,
+        "ci95_high": -7.32
+      },
+      "parent_context_reduction_pct": {
+        "paired_tasks": 1,
+        "saving_pct_point": -1.38,
+        "ci95_low": -1.38,
+        "ci95_high": -1.38
+      }
+    }
+  },
+  "occam_verdicts": {
+    "pi-lean-v1.2-warm-handoff_vs_pi-lean-v1.2-gpt62-solo": {
+      "verdict": "KEEP_SIMPLER",
+      "reason": "복잡도 대비 실익 미충족 (해결률 차이 +0.0%p, 순구제 +0건, Cost-of-Pass 절감 -135.1%)",
+      "pass_rate_delta_pp": 0.0,
+      "cop_saving_pct": -135.07,
+      "net_rescued": 0,
+      "mcnemar_p": 1.0
+    }
+  },
+  "evaluator_2x2": null,
+  "total_runs": 6,
+  "valid_runs": 6,
+  "quota_censored_runs": 0
+}
