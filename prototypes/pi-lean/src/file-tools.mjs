@@ -1,8 +1,37 @@
 import fs from "node:fs";
 import path from "node:path";
 import { checkFatalSyntax } from "./fatal-lint.mjs";
+import {
+  buildHashlineEditRescue,
+  detectImageMimeType,
+  extractRemainingSymbolOutline,
+  isLikelyBinaryBuffer,
+  loadImageContentBlocks,
+} from "./read-intelligence.mjs";
 
 const ALLOWED_ENV_TEMPLATES = new Set([".env.example", ".env.sample", ".env.template"]);
+const DEFAULT_READ_MAX_BYTES = 50 * 1024;
+const MAX_IN_MEMORY_TEXT_BYTES = 4 * 1024 * 1024;
+const HEADER_SNIFF_BYTES = 4100;
+
+function isProtectedSecretEnvFile(fullPath) {
+  const normalized = fullPath.replace(/\\/g, "/");
+  const base = path.basename(normalized);
+  return (base === ".env" || base.startsWith(".env.")) && !ALLOWED_ENV_TEMPLATES.has(base);
+}
+
+/**
+ * 0ms read protection for `.env*` secret files (active even when running `pi` outside `bwrap`).
+ * @param {string} rawPath
+ * @param {string} fullPath
+ */
+export function assertReadableTarget(rawPath, fullPath) {
+  if (isProtectedSecretEnvFile(fullPath)) {
+    throw new Error(
+      `Blocked read of protected secret file '${rawPath}'. Inspect .env.example or ask the user to manage secrets directly.`
+    );
+  }
+}
 
 /**
  * 0ms write/edit protection for `.env*`, `.git/`, and `node_modules/` paths
@@ -12,8 +41,7 @@ const ALLOWED_ENV_TEMPLATES = new Set([".env.example", ".env.sample", ".env.temp
  */
 export function assertWritableTarget(rawPath, fullPath) {
   const normalized = fullPath.replace(/\\/g, "/");
-  const base = path.basename(normalized);
-  if ((base === ".env" || base.startsWith(".env.")) && !ALLOWED_ENV_TEMPLATES.has(base)) {
+  if (isProtectedSecretEnvFile(fullPath)) {
     throw new Error(`Blocked write to protected secret file '${rawPath}'. Ask the user to edit .env* directly.`);
   }
   if (normalized.includes("/.git/") || normalized.endsWith("/.git")) {
@@ -83,16 +111,24 @@ function formatNumberedSnippet(lines, startIdx, endIdx, withHash = false) {
   return out.join("\n");
 }
 
-/**
- * Lean `read` implementation with offset/limit windowing and optional Hashline anchors.
- *
- * @param {Record<string, unknown>} params
- * @param {{ cwd?: string, enableHashlineRead?: boolean, defaultLimit?: number }} [options]
- */
-export function executeLeanRead(params, options = {}) {
+function sniffFileHeader(fullPath, fileSize) {
+  const toRead = Math.min(HEADER_SNIFF_BYTES, Math.max(0, fileSize));
+  if (toRead === 0) return Buffer.alloc(0);
+  const fd = fs.openSync(fullPath, "r");
+  try {
+    const buf = Buffer.alloc(toRead);
+    const bytesRead = fs.readSync(fd, buf, 0, toRead, 0);
+    return buf.subarray(0, bytesRead);
+  } finally {
+    fs.closeSync(fd);
+  }
+}
+
+function prepareLeanReadInspection(params, options = {}) {
   const cwd = options.cwd ?? process.cwd();
-  const rawPath = resolveParamAlias(params, ["path", "file_path", "filepath", "filePath"], "path");
-  const fullPath = resolveWorkspacePath(String(rawPath), cwd);
+  const rawPath = String(resolveParamAlias(params, ["path", "file_path", "filepath", "filePath"], "path"));
+  const fullPath = resolveWorkspacePath(rawPath, cwd);
+  assertReadableTarget(rawPath, fullPath);
 
   if (!fs.existsSync(fullPath)) {
     throw new Error(`File not found: ${rawPath}`);
@@ -102,26 +138,139 @@ export function executeLeanRead(params, options = {}) {
     const entries = fs.readdirSync(fullPath, { withFileTypes: true })
       .slice(0, 200)
       .map((d) => (d.isDirectory() ? `${d.name}/` : d.name));
-    return `Directory ${rawPath} (${entries.length} entries shown):\n${entries.join("\n")}`;
+    return {
+      kind: "text",
+      text: `Directory ${rawPath} (${entries.length} entries shown):\n${entries.join("\n")}`,
+    };
+  }
+
+  const headerBuf = sniffFileHeader(fullPath, stat.size);
+  const imageMime = detectImageMimeType(headerBuf);
+  if (imageMime) {
+    return { kind: "image", fullPath, rawPath, mimeType: imageMime, fileSize: stat.size };
+  }
+  if (isLikelyBinaryBuffer(headerBuf)) {
+    return {
+      kind: "text",
+      text: `[Binary file ${rawPath} (${stat.size} bytes) omitted from text read. Inspect metadata via bash if needed.]`,
+    };
+  }
+
+  const maxBytes = Math.max(1024, Number(options.maxBytes ?? DEFAULT_READ_MAX_BYTES));
+  const offsetRaw = resolveParamAlias(params, ["offset", "start_line", "startLine"], "offset", false);
+  const limitRaw = resolveParamAlias(params, ["limit", "max_lines", "maxLines"], "limit", false);
+  const startLine = Math.max(1, Number(offsetRaw ?? 1));
+  const limit = Math.max(1, Math.min(2000, Number(limitRaw ?? options.defaultLimit ?? 300)));
+  const startIdx = startLine - 1;
+
+  // OOM guard for multi-megabyte log/data files (>4MB): read bounded prefix around target window.
+  if (stat.size > MAX_IN_MEMORY_TEXT_BYTES && startLine === 1) {
+    const fd = fs.openSync(fullPath, "r");
+    let headSample = "";
+    try {
+      const capBuf = Buffer.alloc(Math.min(stat.size, maxBytes * 2));
+      const readLen = fs.readSync(fd, capBuf, 0, capBuf.length, 0);
+      headSample = capBuf.subarray(0, readLen).toString("utf8").replace(/\r\n/g, "\n");
+    } finally {
+      fs.closeSync(fd);
+    }
+    const sampleLines = headSample.split("\n");
+    if (Buffer.byteLength(sampleLines[0] ?? "", "utf8") > maxBytes) {
+      const preview = (sampleLines[0] ?? "").slice(0, 220);
+      return {
+        kind: "text",
+        text: `[${rawPath}: line 1 alone exceeds ${maxBytes} byte cap in ${stat.size}-byte file. Preview: ${preview}... Use bash (head -c / jq / rg) to inspect slices.]`,
+      };
+    }
+    const safeCap = Math.max(1, Math.min(limit, sampleLines.length - 1));
+    let endIdx = 0;
+    let used = 0;
+    while (endIdx < safeCap) {
+      const lb = Buffer.byteLength(sampleLines[endIdx], "utf8") + 12;
+      if (endIdx > 0 && used + lb > maxBytes) break;
+      used += lb;
+      endIdx += 1;
+    }
+    const useHash = Boolean(params?.hashline ?? options.enableHashlineRead);
+    const body = formatNumberedSnippet(sampleLines, 0, endIdx, useHash);
+    return {
+      kind: "text",
+      text: `[${rawPath}: showing lines 1-${endIdx} of large ${stat.size}-byte file]\n${body}\n[... large file truncated at ${maxBytes} byte cap; use grep or read with offset=${endIdx + 1} ...]`,
+    };
   }
 
   const content = fs.readFileSync(fullPath, "utf8").replace(/\r\n/g, "\n");
   const lines = content.split("\n");
-  const offsetRaw = resolveParamAlias(params, ["offset", "start_line", "startLine"], "offset", false);
-  const limitRaw = resolveParamAlias(params, ["limit", "max_lines", "maxLines"], "limit", false);
+  if (startIdx >= lines.length) {
+    throw new Error(`Offset ${startLine} is beyond end of file ${rawPath} (${lines.length} lines total)`);
+  }
 
-  const startLine = Math.max(1, Number(offsetRaw ?? 1));
-  const limit = Math.max(1, Math.min(2000, Number(limitRaw ?? options.defaultLimit ?? 300)));
-  const startIdx = startLine - 1;
-  const endIdx = Math.min(lines.length, startIdx + limit);
+  const firstLineBytes = Buffer.byteLength(lines[startIdx], "utf8");
+  if (firstLineBytes > maxBytes) {
+    const preview = lines[startIdx].slice(0, 220);
+    return {
+      kind: "text",
+      text: `[${rawPath}: line ${startLine} alone is ${firstLineBytes} bytes (exceeds ${maxBytes} byte cap; likely minified or single-line data). Preview: ${preview}... Use bash (e.g. head -c 4096 or python/jq) to inspect slices.]`,
+    };
+  }
+
+  const targetEnd = Math.min(lines.length, startIdx + limit);
+  let endIdx = startIdx;
+  let usedBytes = 0;
+  while (endIdx < targetEnd) {
+    const lineBytes = Buffer.byteLength(lines[endIdx], "utf8") + 12;
+    if (endIdx > startIdx && usedBytes + lineBytes > maxBytes) {
+      break;
+    }
+    usedBytes += lineBytes;
+    endIdx += 1;
+  }
+  const hitByteCap = endIdx < targetEnd;
   const useHash = Boolean(params?.hashline ?? options.enableHashlineRead);
 
-  const header = `[${rawPath}: showing lines ${Math.min(startLine, lines.length)}-${endIdx} of ${lines.length}]`;
+  const header = `[${rawPath}: showing lines ${startLine}-${endIdx} of ${lines.length}]`;
   const body = formatNumberedSnippet(lines, startIdx, endIdx, useHash);
-  const footer = endIdx < lines.length
-    ? `\n[... ${lines.length - endIdx} more lines; call read with offset=${endIdx + 1} to continue ...]`
-    : "";
-  return `${header}\n${body}${footer}`;
+  let footer = "";
+  if (endIdx < lines.length) {
+    const capNote = hitByteCap ? ` (${maxBytes} byte cap reached)` : "";
+    footer = `\n[... ${lines.length - endIdx} more lines${capNote}; call read with offset=${endIdx + 1} to continue ...]`;
+    const outline = extractRemainingSymbolOutline(lines, endIdx, path.extname(fullPath).toLowerCase());
+    if (outline.length > 0) {
+      footer += `\n[Outline of remaining lines ${endIdx + 1}-${lines.length}:\n${outline.join("\n")}]`;
+    }
+  }
+  return { kind: "text", text: `${header}\n${body}${footer}` };
+}
+
+/**
+ * Lean `read` implementation with secret guard, 50KB byte cap, binary defense,
+ * large-file truncated symbol outline, and optional Hashline anchors.
+ *
+ * @param {Record<string, unknown>} params
+ * @param {{ cwd?: string, enableHashlineRead?: boolean, defaultLimit?: number, maxBytes?: number }} [options]
+ */
+export function executeLeanRead(params, options = {}) {
+  const res = prepareLeanReadInspection(params, options);
+  if (res.kind === "image") {
+    return `[Image file ${res.rawPath} (${res.mimeType}, ${res.fileSize} bytes) — use multimodal read tool in Pi session]`;
+  }
+  return res.text;
+}
+
+/**
+ * Async Pi tool content wrapper for `read` supporting native multimodal image blocks (`[text, image]`)
+ * alongside all text/byte-cap/symbol-outline guardrails.
+ *
+ * @param {Record<string, unknown>} params
+ * @param {{ cwd?: string, enableHashlineRead?: boolean, defaultLimit?: number, maxBytes?: number }} [options]
+ */
+export async function executeLeanReadContent(params, options = {}) {
+  const res = prepareLeanReadInspection(params, options);
+  if (res.kind === "image") {
+    const content = await loadImageContentBlocks(res.fullPath, res.rawPath, res.mimeType, res.fileSize);
+    return { content };
+  }
+  return { content: [{ type: "text", text: res.text }] };
 }
 
 /**
@@ -150,9 +299,21 @@ export function executeLeanWrite(params, options = {}) {
   return `Wrote ${rawPath} (${lines.length} lines, ${Buffer.byteLength(normalized, "utf8")} bytes).\nPreview:\n${preview}${extra}${diagSuffix}`;
 }
 
+function formatMissingOldTextError(label, rawPath, workingContent, target) {
+  const rescue = buildHashlineEditRescue(workingContent.split("\n"), target, computeLineHash);
+  if (rescue) {
+    return (
+      `Exact match for ${label} not found in ${rawPath} (whitespace or stale-line drift).\n` +
+      `Closest region with Hashline anchors (retry edit using startAnchor/endAnchor or exact oldText below):\n${rescue}`
+    );
+  }
+  return `Exact match for ${label} not found in ${rawPath}. Read the target line range to inspect exact whitespace.`;
+}
+
 /**
- * Lean `edit` implementation supporting exact-text replacement (with argument aliases) and Hashline anchors,
- * returning immediate surrounding context + optional 0-byte-when-clean fatal syntax diagnostics.
+ * Lean `edit` implementation supporting exact-text replacement (with argument aliases and automatic
+ * on-failure Hashline anchor rescue) plus native Hashline anchors, returning immediate surrounding
+ * context + optional 0-byte-when-clean fatal syntax diagnostics.
  *
  * @param {Record<string, unknown>} params
  * @param {{ cwd?: string, contextLines?: number, enableHashlineRead?: boolean, enableFatalSyntaxCheck?: boolean }} [options]
@@ -195,7 +356,7 @@ export function executeLeanEdit(params, options = {}) {
       }
       const matchIdx = working.indexOf(target);
       if (matchIdx === -1) {
-        throw new Error(`Exact match for edits[${idx}].oldText not found in ${rawPath}. Read target lines first.`);
+        throw new Error(formatMissingOldTextError(`edits[${idx}].oldText`, rawPath, working, target));
       }
       if (working.indexOf(target, matchIdx + target.length) !== -1) {
         throw new Error(`edits[${idx}].oldText matched multiple locations in ${rawPath}. Include more context lines.`);
@@ -256,7 +417,7 @@ export function executeLeanEdit(params, options = {}) {
 
     const firstIdx = original.indexOf(target);
     if (firstIdx === -1) {
-      throw new Error(`Exact match for 'oldText' not found in ${rawPath}. Read the target line range to inspect exact whitespace.`);
+      throw new Error(formatMissingOldTextError("'oldText'", rawPath, original, target));
     }
     const secondIdx = original.indexOf(target, firstIdx + target.length);
     if (secondIdx !== -1) {

@@ -2,7 +2,7 @@ import path from "node:path";
 import { runLeanBash } from "./bash-runner.mjs";
 import { CacheMeter } from "./cache-meter.mjs";
 import { DEFAULT_CONFIG_PATH, loadConfig } from "./config.mjs";
-import { executeLeanEdit, executeLeanRead, executeLeanWrite, resolveParamAlias } from "./file-tools.mjs";
+import { executeLeanEdit, executeLeanReadContent, executeLeanWrite, resolveParamAlias } from "./file-tools.mjs";
 import { getCachedColdRepoMap, runOneShotColdScout } from "./repo-map.mjs";
 
 const DOC_ONLY_EXTS = new Set([".md", ".txt", ".rst", ".adoc"]);
@@ -182,8 +182,7 @@ export function registerPiLeanExtension(pi, initOptions = {}) {
     },
     async execute(_toolCallId, params, arg3, arg4, arg5) {
       const { cwd } = extractExecutionContext(arg3, arg4, arg5);
-      const text = executeLeanRead(params, { cwd, enableHashlineRead: cfg.enableHashlineRead });
-      return { content: [{ type: "text", text }] };
+      return executeLeanReadContent(params, { cwd, enableHashlineRead: cfg.enableHashlineRead });
     },
   });
 

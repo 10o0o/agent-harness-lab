@@ -11,7 +11,13 @@ import { CacheMeter } from "../src/cache-meter.mjs";
 import { loadConfig, validateConfig } from "../src/config.mjs";
 import registerPiLeanExtension, { stripAutoInjectedSkills } from "../src/extension.mjs";
 import { checkFatalSyntax } from "../src/fatal-lint.mjs";
-import { computeLineHash, executeLeanEdit, executeLeanRead, executeLeanWrite } from "../src/file-tools.mjs";
+import {
+  computeLineHash,
+  executeLeanEdit,
+  executeLeanRead,
+  executeLeanReadContent,
+  executeLeanWrite,
+} from "../src/file-tools.mjs";
 import { normalizeTerminalNoise, sliceCommandOutput } from "../src/output-slicer.mjs";
 import { clearRepoMapCache } from "../src/repo-map.mjs";
 
@@ -218,6 +224,137 @@ test("file tools protect .env*/.git/node_modules, emit 0-byte-when-clean fatal s
     const badJs = path.join(tmp, "bad.mjs");
     fs.writeFileSync(badJs, "export const x = (\n", "utf8");
     assert.match(checkFatalSyntax(badJs), /\[fatal-syntax\]/);
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test("lean read/edit v1.2: blocks .env* reads, caps minified/binary/image payloads, emits large-file symbol outline, and rescues failed edits with Hashline", async () => {
+  const tmp = makeTempDir("read-v12");
+  try {
+    // 1. Secret read protection (.env & .env.local blocked; .env.example allowed).
+    fs.writeFileSync(path.join(tmp, ".env"), "OPENAI_API_KEY=sk-live-secret\n", "utf8");
+    fs.writeFileSync(path.join(tmp, ".env.production"), "DB_PASS=topsecret\n", "utf8");
+    fs.writeFileSync(path.join(tmp, ".env.example"), "OPENAI_API_KEY=\n", "utf8");
+
+    assert.throws(
+      () => executeLeanRead({ path: ".env" }, { cwd: tmp }),
+      /Blocked read of protected secret file/
+    );
+    assert.throws(
+      () => executeLeanRead({ path: ".env.production" }, { cwd: tmp }),
+      /Blocked read of protected secret file/
+    );
+    assert.match(executeLeanRead({ path: ".env.example" }, { cwd: tmp }), /OPENAI_API_KEY=/);
+
+    // 2. Single-line minified bomb (>50KB on line 1) & multi-line byte cap & binary NUL guard.
+    const giantLine = `window.__DATA__=${"x".repeat(80_000)};`;
+    fs.writeFileSync(path.join(tmp, "bundle.min.js"), giantLine, "utf8");
+    const minOut = executeLeanRead({ path: "bundle.min.js" }, { cwd: tmp });
+    assert.ok(Buffer.byteLength(minOut, "utf8") < 4096, "minified 1-line bomb must never dump 80KB into context");
+    assert.match(minOut, /exceeds .* byte cap/i);
+
+    // Multi-line 50KB byte cap stops cleanly before 300 lines when lines are wide (~1KB each).
+    const wideMulti = Array.from({ length: 120 }, (_, idx) => `const row_${idx + 1} = "${"a".repeat(1000)}";`).join("\n");
+    fs.writeFileSync(path.join(tmp, "wide.ts"), wideMulti, "utf8");
+    const wideOut = executeLeanRead({ path: "wide.ts" }, { cwd: tmp });
+    assert.match(wideOut, /byte cap reached/);
+    assert.ok(Buffer.byteLength(wideOut, "utf8") < 60_000);
+
+    const binBuf = Buffer.from([0x7f, 0x45, 0x4c, 0x46, 0x00, 0x01, 0x02, 0x00, 0xff]);
+    fs.writeFileSync(path.join(tmp, "libnative.so"), binBuf);
+    const binOut = executeLeanRead({ path: "libnative.so" }, { cwd: tmp });
+    assert.match(binOut, /Binary file .* omitted/i);
+
+    // Valid 1x1 transparent PNG -> executeLeanReadContent returns structured image block.
+    const png1x1 = Buffer.from(
+      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
+      "base64"
+    );
+    fs.writeFileSync(path.join(tmp, "ui.png"), png1x1);
+    const imgRes = await executeLeanReadContent({ path: "ui.png" }, { cwd: tmp });
+    assert.equal(imgRes.content.length, 2);
+    assert.equal(imgRes.content[0].type, "text");
+    assert.match(imgRes.content[0].text, /ui\.png/);
+    assert.equal(imgRes.content[1].type, "image");
+    assert.equal(imgRes.content[1].mimeType, "image/png");
+    assert.ok(imgRes.content[1].data.length > 20);
+
+    // 3. Large file (>300 lines) gets a structural symbol outline of truncated remainder; small file gets 0 outline tax.
+    const smallPy = ["def alpha():", "    return 1", "", "def beta():", "    return 2"].join("\n");
+    fs.writeFileSync(path.join(tmp, "small.py"), smallPy, "utf8");
+    const smallRead = executeLeanRead({ path: "small.py" }, { cwd: tmp });
+    assert.doesNotMatch(smallRead, /Outline of lines/);
+
+    const largeLines = [];
+    for (let i = 1; i <= 420; i += 1) {
+      if (i === 10) largeLines.push("def early_helper(x):");
+      else if (i === 342) largeLines.push("async def refresh_access_token(client, refresh_tok):");
+      else if (i === 388) largeLines.push("class OAuthSessionStore:");
+      else if (i === 395) largeLines.push("    def revoke_session(self, sid: str) -> bool:");
+      else largeLines.push(`    # filler line ${i}`);
+    }
+    fs.writeFileSync(path.join(tmp, "big_auth.py"), largeLines.join("\n"), "utf8");
+    const bigRead = executeLeanRead({ path: "big_auth.py" }, { cwd: tmp });
+    assert.match(bigRead, /Outline of remaining lines 301-420:/);
+    assert.match(bigRead, /L342: async def refresh_access_token/);
+    assert.match(bigRead, /L388: class OAuthSessionStore/);
+    assert.match(bigRead, /L395:   def revoke_session/);
+
+    // Rust & TypeScript large-file structural outline support.
+    const bigRs = Array.from({ length: 350 }, (_, idx) => {
+      const ln = idx + 1;
+      if (ln === 315) return "pub struct HarnessKernel {";
+      if (ln === 330) return "pub async fn run_turn(prompt: &str) -> Result<(), Error> {";
+      return `// line ${ln}`;
+    }).join("\n");
+    fs.writeFileSync(path.join(tmp, "kernel.rs"), bigRs, "utf8");
+    const rsRead = executeLeanRead({ path: "kernel.rs" }, { cwd: tmp });
+    assert.match(rsRead, /L315: pub struct HarnessKernel/);
+    assert.match(rsRead, /L330: pub async fn run_turn/);
+
+    // 4. Zero-tax Hashline rescue on failed `oldText` edit (wrong indentation -> returns Hashline anchors -> 1-shot anchor fix!).
+    const authPy = [
+      "def verify_token(raw: str) -> bool:",
+      "    cleaned = raw.strip()",
+      "    if not cleaned:",
+      "        return False",
+      "    return len(cleaned) > 10",
+    ].join("\n");
+    fs.writeFileSync(path.join(tmp, "verify.py"), authPy, "utf8");
+
+    let errText = "";
+    try {
+      executeLeanEdit(
+        {
+          path: "verify.py",
+          // Wrong 2-space indentation instead of 4-space indentation
+          oldText: "  cleaned = raw.strip()\n  if not cleaned:\n    return False",
+          newText: "    cleaned = raw.strip()\n    if len(cleaned) < 4:\n        return False",
+        },
+        { cwd: tmp }
+      );
+    } catch (err) {
+      errText = String(err.message || err);
+    }
+    const line2Hash = computeLineHash("    cleaned = raw.strip()");
+    const line4Hash = computeLineHash("        return False");
+    assert.match(errText, /Closest region with Hashline anchors/);
+    assert.match(errText, new RegExp(`2:${line2Hash}\\|    cleaned = raw\\.strip\\(\\)`));
+    assert.match(errText, new RegExp(`4:${line4Hash}\\|        return False`));
+
+    // Immediately recover in 1 turn using the rescued Hashline anchors without calling `read`!
+    const rescued = executeLeanEdit(
+      {
+        path: "verify.py",
+        startAnchor: `2:${line2Hash}`,
+        endAnchor: `4:${line4Hash}`,
+        newText: "    cleaned = raw.strip()\n    if len(cleaned) < 4:\n        return False",
+      },
+      { cwd: tmp }
+    );
+    assert.match(rescued, /if len\(cleaned\) < 4:/);
+    assert.doesNotMatch(rescued, /\[fatal-syntax\]/);
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }
