@@ -90,6 +90,7 @@ def parse_pi_json_ledger(
     last_verify_rc: int | None = None
     tool_counts: dict[str, int] = {}
     tool_args_by_id: dict[str, dict[str, Any]] = {}
+    quota_errors: list[str] = []
     session_id = "pi-ephemeral"
 
     for raw_line in (stdout or "").splitlines():
@@ -110,6 +111,10 @@ def parse_pi_json_ledger(
             msg = ev.get("message")
             if not isinstance(msg, dict) or msg.get("role") != "assistant":
                 continue
+            stop_reason = str(msg.get("stopReason") or "")
+            err_msg = str(msg.get("errorMessage") or "").strip()
+            if stop_reason == "error" or err_msg:
+                quota_errors.append(err_msg or f"stopReason={stop_reason}")
             usage = msg.get("usage")
             if not isinstance(usage, dict):
                 continue
@@ -222,7 +227,7 @@ def parse_pi_json_ledger(
         "final_review_incremental_cost_usd": 0.0,
         "stage_costs_usd": {"single": cost_usd},
         "unpriced_models": [] if p_entry else [model_key],
-        "quota_errors": [],
+        "quota_errors": quota_errors,
         "tool_counts": dict(sorted(tool_counts.items())),
         "sessions": [
             {
@@ -252,6 +257,7 @@ def build_pi_cleanroom_command_and_env(
     prompt: str,
     vanilla: bool = False,
     extra_env: dict[str, str] | None = None,
+    enable_codemode: bool = False,
 ) -> tuple[list[str], dict[str, str]]:
     """Provision isolated `trial_home` and `bwrap` command for `pi-lean` or stock `pi-vanilla`."""
     pi_agent_dir = trial_home / ".pi/agent"
@@ -267,11 +273,14 @@ def build_pi_cleanroom_command_and_env(
         if staged_ext_dir.exists():
             shutil.rmtree(staged_ext_dir)
         shutil.copytree(PI_LEAN_SRC, staged_ext_dir)
+        default_tools = ["read", "bash", "grep", "apply_patch"]
+        if enable_codemode:
+            default_tools.append("codemode")
         settings_obj: dict[str, Any] = {
             "defaultProvider": provider,
             "defaultModel": model_id,
             "defaultThinkingLevel": thinking,
-            "defaultTools": ["read", "bash", "edit", "write", "grep"],
+            "defaultTools": default_tools,
             "defaultProjectTrust": "always",
             "extensions": ["-builtin:mcp"],
         }
@@ -394,10 +403,10 @@ def build_pi_cleanroom_command_and_env(
             thinking,
             "--no-mcp",
             "-ne",
-            "-e",
-            str(staged_ext_dir / "index.ts"),
-            prompt,
         ]
+        if enable_codemode:
+            pi_cmd += ["-e", "builtin:codemode"]
+        pi_cmd += ["-e", str(staged_ext_dir / "index.ts"), prompt]
     return args + pi_cmd, env
 
 
@@ -413,6 +422,7 @@ def execute_pi_lean_on_task(
     thinking: str = "high",
     vanilla: bool = False,
     extra_env: dict[str, str] | None = None,
+    enable_codemode: bool = False,
 ) -> dict[str, Any]:
     prompt = HEADLESS_PREFIX + task.prompt
     cmd, env = build_pi_cleanroom_command_and_env(
@@ -425,6 +435,7 @@ def execute_pi_lean_on_task(
         prompt=prompt,
         vanilla=vanilla,
         extra_env=extra_env,
+        enable_codemode=enable_codemode,
     )
 
     t0 = time.monotonic()

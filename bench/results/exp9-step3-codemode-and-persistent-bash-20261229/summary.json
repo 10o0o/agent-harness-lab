@@ -1,0 +1,184 @@
+{
+  "baseline_arm": "pi-lean-v1.4-codemode",
+  "arms": {
+    "pi-lean-v1.4-codemode": {
+      "scheduled_runs": 8,
+      "quota_censored_runs": 0,
+      "runs": 8,
+      "passed": 7,
+      "pass_rate_pct": 87.5,
+      "regressions": 1,
+      "total_cost_usd": 0.096031,
+      "cost_of_pass_usd": 0.013719,
+      "run_cost_usd": {
+        "median": 0.0148,
+        "q25": 0.0084,
+        "q75": 0.0158,
+        "iqr": 0.0074,
+        "p90": 0.0168,
+        "mean": 0.012
+      },
+      "wall_clock_sec": {
+        "median": 136.2845,
+        "q25": 96.3605,
+        "q75": 234.4963,
+        "iqr": 138.1358,
+        "p90": 318.9122,
+        "mean": 173.0302
+      },
+      "total_tokens": {
+        "median": 480918.5,
+        "q25": 252174.0,
+        "q75": 607878.25,
+        "iqr": 355704.25,
+        "p90": 776761.3,
+        "mean": 448836.375
+      },
+      "offloaded_token_share_pct": {
+        "median": 100.0,
+        "q25": 100.0,
+        "q75": 100.0,
+        "iqr": 0.0,
+        "p90": 100.0,
+        "mean": 100.0
+      },
+      "parent_max_context_tokens": {
+        "median": 37246.5,
+        "q25": 20746.25,
+        "q75": 54399.5,
+        "iqr": 33653.25,
+        "p90": 61509.2,
+        "mean": 36105.375
+      },
+      "cache_hit_pct": {
+        "median": 91.95,
+        "q25": 85.6025,
+        "q75": 94.675,
+        "iqr": 9.0725,
+        "p90": 95.116,
+        "mean": 83.7537
+      },
+      "total_tree_steps": {
+        "median": 16.0,
+        "q25": 12.25,
+        "q75": 23.5,
+        "iqr": 11.25,
+        "p90": 25.3,
+        "mean": 15.875
+      }
+    },
+    "pi-lean-v1.4-persistent-bash": {
+      "scheduled_runs": 8,
+      "quota_censored_runs": 0,
+      "runs": 8,
+      "passed": 6,
+      "pass_rate_pct": 75.0,
+      "regressions": 2,
+      "total_cost_usd": 0.11115,
+      "cost_of_pass_usd": 0.018525,
+      "run_cost_usd": {
+        "median": 0.0147,
+        "q25": 0.0089,
+        "q75": 0.0184,
+        "iqr": 0.0095,
+        "p90": 0.024,
+        "mean": 0.0139
+      },
+      "wall_clock_sec": {
+        "median": 128.1815,
+        "q25": 57.2995,
+        "q75": 290.884,
+        "iqr": 233.5845,
+        "p90": 648.0832,
+        "mean": 252.9842
+      },
+      "total_tokens": {
+        "median": 603707.0,
+        "q25": 300941.5,
+        "q75": 860121.25,
+        "iqr": 559179.75,
+        "p90": 1228942.0,
+        "mean": 670337.375
+      },
+      "offloaded_token_share_pct": {
+        "median": 100.0,
+        "q25": 100.0,
+        "q75": 100.0,
+        "iqr": 0.0,
+        "p90": 100.0,
+        "mean": 100.0
+      },
+      "parent_max_context_tokens": {
+        "median": 42335.0,
+        "q25": 30403.75,
+        "q75": 57819.25,
+        "iqr": 27415.5,
+        "p90": 64208.2,
+        "mean": 40829.875
+      },
+      "cache_hit_pct": {
+        "median": 92.61,
+        "q25": 87.34,
+        "q75": 95.76,
+        "iqr": 8.42,
+        "p90": 96.081,
+        "mean": 84.825
+      },
+      "total_tree_steps": {
+        "median": 18.0,
+        "q25": 11.5,
+        "q75": 29.25,
+        "iqr": 17.75,
+        "p90": 39.6,
+        "mean": 20.25
+      }
+    }
+  },
+  "comparisons": {
+    "pi-lean-v1.4-persistent-bash_vs_pi-lean-v1.4-codemode": {
+      "cost_saving_pct": {
+        "paired_tasks": 8,
+        "saving_pct_point": -15.74,
+        "ci95_low": -38.1,
+        "ci95_high": 8.18
+      },
+      "cop_saving_pct": {
+        "paired_tasks": 8,
+        "rescued": 0,
+        "regressed": 1,
+        "net_rescued": -1,
+        "mcnemar_p": 1.0,
+        "cop_saving_pct_point": -35.03,
+        "ci95_low": -130.34,
+        "ci95_high": 7.89,
+        "valid_draw_ratio": 1.0
+      },
+      "wall_clock_saving_pct": {
+        "paired_tasks": 8,
+        "saving_pct_point": -46.21,
+        "ci95_low": -205.72,
+        "ci95_high": 53.77
+      },
+      "parent_context_reduction_pct": {
+        "paired_tasks": 8,
+        "saving_pct_point": -13.09,
+        "ci95_low": -51.47,
+        "ci95_high": 12.07
+      }
+    }
+  },
+  "occam_verdicts": {
+    "pi-lean-v1.4-persistent-bash_vs_pi-lean-v1.4-codemode": {
+      "verdict": "KEEP_SIMPLER",
+      "reason": "복잡도 대비 실익 미충족 (해결률 차이 -12.5%p, 순구제 -1건, Cost-of-Pass 절감 -35.0%)",
+      "pass_rate_delta_pp": -12.5,
+      "cop_saving_pct": -35.03,
+      "net_rescued": -1,
+      "mcnemar_p": 1.0
+    }
+  },
+  "evaluator_2x2": null,
+  "total_runs": 16,
+  "valid_runs": 16,
+  "quota_censored_runs": 0
+}

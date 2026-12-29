@@ -13,9 +13,11 @@ const ALLOWED_KEYS = new Set([
   "editContextLines",
   "enableHashlineRead",
   "enableFatalSyntaxCheck",
+  "enableUnifiedApplyPatch",
   "enableCodexApplyPatch",
   "enablePassQuietTestSlice",
   "enableDuplicateReadGuard",
+  "enablePersistentBash",
   "stripAutoSkillsFromPrompt",
   "injectColdRepoMap",
   "repoMapMaxEntries",
@@ -32,9 +34,11 @@ export const DEFAULT_CONFIG = Object.freeze({
   editContextLines: 3,
   enableHashlineRead: false,
   enableFatalSyntaxCheck: true,
+  enableUnifiedApplyPatch: true,
   enableCodexApplyPatch: true,
   enablePassQuietTestSlice: true,
   enableDuplicateReadGuard: true,
+  enablePersistentBash: false,
   stripAutoSkillsFromPrompt: true,
   injectColdRepoMap: true,
   repoMapMaxEntries: 40,
@@ -78,9 +82,11 @@ export function validateConfig(raw) {
   assertPositiveInt("editContextLines", merged.editContextLines, 0, 30);
   assertBoolean("enableHashlineRead", merged.enableHashlineRead);
   assertBoolean("enableFatalSyntaxCheck", merged.enableFatalSyntaxCheck);
+  assertBoolean("enableUnifiedApplyPatch", merged.enableUnifiedApplyPatch);
   assertBoolean("enableCodexApplyPatch", merged.enableCodexApplyPatch);
   assertBoolean("enablePassQuietTestSlice", merged.enablePassQuietTestSlice);
   assertBoolean("enableDuplicateReadGuard", merged.enableDuplicateReadGuard);
+  assertBoolean("enablePersistentBash", merged.enablePersistentBash);
   assertBoolean("stripAutoSkillsFromPrompt", merged.stripAutoSkillsFromPrompt);
   assertBoolean("injectColdRepoMap", merged.injectColdRepoMap);
   assertPositiveInt("repoMapMaxEntries", merged.repoMapMaxEntries, 5, 300);

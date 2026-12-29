@@ -20,6 +20,7 @@ import {
   executeLeanWrite,
 } from "../src/file-tools.mjs";
 import { normalizeTerminalNoise, sliceCommandOutput } from "../src/output-slicer.mjs";
+import { PersistentBashSession } from "../src/persistent-bash.mjs";
 import { clearRepoMapCache } from "../src/repo-map.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -551,7 +552,7 @@ test("pi-lean v1.3: Pass-Quiet test slice, tab Read format, Codex apply_patch sw
       },
     };
     registerPiLeanExtension(mockPi, { overrides: { enableDuplicateReadGuard: true } });
-    assert.equal(tools.get("apply_patch").defaultActive, false);
+    assert.equal(tools.get("apply_patch").defaultActive, true);
 
     const codexCtx = { cwd: tmp, model: { provider: "openai-codex", id: "gpt-6.2-sol" } };
     await hooks.get("session_start")({}, codexCtx);
@@ -561,32 +562,29 @@ test("pi-lean v1.3: Pass-Quiet test slice, tab Read format, Codex apply_patch sw
     assert.match(codexPrompt.systemPrompt, /apply_patch/);
     assert.match(codexPrompt.systemPrompt, /full affected test file\(s\)\/module suite/);
 
-    // Switch model back to Flash -> restores edit + write, removes apply_patch, uses fast targeted test rule.
+    // Unified 4-tool apply_patch stays active for Flash too, while using Flash's fast targeted test rule!
     const flashModel = { provider: "opencode-go", id: "deepseek-v4.1-flash" };
     await hooks.get("model_select")({ model: flashModel }, codexCtx);
-    assert.deepEqual([...activeTools].sort(), ["bash", "edit", "grep", "read", "write"]);
+    assert.deepEqual([...activeTools].sort(), ["apply_patch", "bash", "grep", "read"]);
     const flashPrompt = await hooks.get("before_agent_start")({ systemPrompt: "Base" }, { cwd: tmp, model: flashModel });
+    assert.match(flashPrompt.systemPrompt, /apply_patch/);
     assert.match(flashPrompt.systemPrompt, /Run targeted test files\/cases first/);
 
-    // PI_LEAN_FORCE_APPLY_PATCH=1 forces 4-tool apply_patch even for non-Codex models while keeping Flash verify rule.
-    process.env.PI_LEAN_FORCE_APPLY_PATCH = "1";
-    try {
-      let forcedTools = ["read", "bash", "edit", "write", "grep"];
-      const forcedHooks = new Map();
-      registerPiLeanExtension({
+    // Tiny local model opting into enableHashlineRead=true falls back to edit+write 5-tool mode.
+    let localTools = ["read", "bash", "grep", "apply_patch"];
+    const localHooks = new Map();
+    registerPiLeanExtension(
+      {
         registerTool() {},
         registerCommand() {},
-        on(ev, fn) { forcedHooks.set(ev, fn); },
-        getActiveTools: () => [...forcedTools],
-        setActiveTools: (n) => { forcedTools = [...n]; },
-      });
-      const forcedPrompt = await forcedHooks.get("before_agent_start")({ systemPrompt: "Base" }, { cwd: tmp, model: flashModel });
-      assert.deepEqual([...forcedTools].sort(), ["apply_patch", "bash", "grep", "read"]);
-      assert.match(forcedPrompt.systemPrompt, /apply_patch/);
-      assert.match(forcedPrompt.systemPrompt, /Run targeted test files\/cases first/);
-    } finally {
-      delete process.env.PI_LEAN_FORCE_APPLY_PATCH;
-    }
+        on(ev, fn) { localHooks.set(ev, fn); },
+        getActiveTools: () => [...localTools],
+        setActiveTools: (n) => { localTools = [...n]; },
+      },
+      { overrides: { enableHashlineRead: true } }
+    );
+    await localHooks.get("before_agent_start")({ systemPrompt: "Base" }, { cwd: tmp, model: flashModel });
+    assert.deepEqual([...localTools].sort(), ["bash", "edit", "grep", "read", "write"]);
 
     // Duplicate Read Guard: 1st full -> 2nd 1-line stub -> 3rd insist full -> apply_patch invalidates cache.
     const r1 = await tools.get("read").execute("r1", { path: "sample.py" }, undefined, undefined, codexCtx);
@@ -606,6 +604,41 @@ test("pi-lean v1.3: Pass-Quiet test slice, tab Read format, Codex apply_patch sw
     const r4 = await tools.get("read").execute("r4", { path: "sample.py" }, undefined, undefined, codexCtx);
     assert.match(r4.content[0].text, /2\t    return 3/);
   } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test("PersistentBashSession preserves cd and exported env vars across calls, blocks destructive commands, and recovers from timeout", async () => {
+  const tmp = makeTempDir("pbash");
+  const sub = path.join(tmp, "subdir");
+  fs.mkdirSync(sub, { recursive: true });
+  const shell = new PersistentBashSession({ cwd: tmp });
+  try {
+    const blocked = await shell.run("git reset --hard HEAD~1");
+    assert.equal(blocked.blocked, true);
+    assert.equal(blocked.exitCode, 126);
+
+    const r1 = await shell.run("cd subdir && export PI_TEST_TOKEN=alpha_42 && pwd");
+    assert.equal(r1.exitCode, 0);
+    assert.match(r1.output, /subdir/);
+
+    const r2 = await shell.run('printf "%s|%s" "$(pwd)" "$PI_TEST_TOKEN"');
+    assert.equal(r2.exitCode, 0);
+    assert.match(r2.output, /subdir\|alpha_42/);
+
+    const rErr = await shell.run("false");
+    assert.equal(rErr.exitCode, 1);
+
+    const rTo = await shell.run("sleep 5", { timeoutSec: 1 });
+    assert.equal(rTo.timedOut, true);
+    assert.equal(rTo.exitCode, 124);
+
+    // After timeout reset, shell respawns cleanly for subsequent calls.
+    const rAfter = await shell.run("echo recovered");
+    assert.equal(rAfter.exitCode, 0);
+    assert.match(rAfter.output, /recovered/);
+  } finally {
+    shell.close();
     fs.rmSync(tmp, { recursive: true, force: true });
   }
 });

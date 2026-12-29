@@ -5,6 +5,7 @@ import { runLeanBash } from "./bash-runner.mjs";
 import { CacheMeter } from "./cache-meter.mjs";
 import { DEFAULT_CONFIG_PATH, loadConfig } from "./config.mjs";
 import { executeLeanEdit, executeLeanReadContent, executeLeanWrite, resolveParamAlias } from "./file-tools.mjs";
+import { PersistentBashSession } from "./persistent-bash.mjs";
 import { getCachedColdRepoMap, runOneShotColdScout } from "./repo-map.mjs";
 
 const DOC_ONLY_EXTS = new Set([".md", ".txt", ".rst", ".adoc"]);
@@ -25,13 +26,16 @@ export function isCodexPatchModel(model) {
   return false;
 }
 
-function buildLeanGuidelines(useApplyPatch, isCodex) {
+function buildLeanGuidelines(useApplyPatch, isCodex, usePersistentBash = false) {
   const editLine = useApplyPatch
     ? "- Work directly in a single session to preserve prompt cache: prefer fast in-process `grep`, `read`, and multi-file `apply_patch` over spawning `bash` `cat`/`sed`/`python` for file inspection or edits."
     : "- Work directly in a single session to preserve prompt cache: prefer fast in-process `grep`, `read`, and `edit`/`write` over spawning `bash` `cat`/`sed`/`python` for file inspection or edits.";
   const postEditLine = useApplyPatch
     ? "- `apply_patch` atomically updates/creates/deletes multiple files in one call and immediately reports `[fatal-syntax]` errors if any — batch related file changes in one patch and avoid redundant re-reads."
     : "- `edit` and `write` already return surrounding updated lines (plus `[fatal-syntax]` errors if any) — do not waste a turn re-reading a file solely to confirm your edit saved.";
+  const bashLine = usePersistentBash
+    ? "- `bash` runs in a persistent shell session (preserving `cd`, exported env vars, and activated virtualenvs across calls); failing outputs use 1/3+2/3 slicing and passing `exit=0` test logs keep the final summary lines."
+    : "- Long failing `bash` outputs are sliced to 1/3 head + 2/3 tail (and passing `exit=0` test logs to the final summary lines) with the full log path attached.";
 
   const verifyLine = isCodex
     ? "- During iteration run narrow targeted tests for speed, then BEFORE finishing run the full affected test file(s)/module suite (not just a single `-k` filter) via `bash` and confirm exit code 0 with zero sibling regressions."
@@ -41,7 +45,7 @@ function buildLeanGuidelines(useApplyPatch, isCodex) {
     "<pi_lean_rules>",
     editLine,
     postEditLine,
-    "- Long failing `bash` outputs are sliced to 1/3 head + 2/3 tail (and passing `exit=0` test logs to the final summary lines) with the full log path attached.",
+    bashLine,
     verifyLine,
     "</pi_lean_rules>",
   ].join("\n");
@@ -89,11 +93,32 @@ export function registerPiLeanExtension(pi, initOptions = {}) {
   if (process.env.PI_LEAN_CODEX_APPLY_PATCH === "0" || process.env.PI_LEAN_CODEX_APPLY_PATCH === "false") {
     envOverrides.enableCodexApplyPatch = false;
   }
+  if (process.env.PI_LEAN_UNIFIED_APPLY_PATCH === "0" || process.env.PI_LEAN_UNIFIED_APPLY_PATCH === "false") {
+    envOverrides.enableUnifiedApplyPatch = false;
+  } else if (process.env.PI_LEAN_UNIFIED_APPLY_PATCH === "1" || process.env.PI_LEAN_UNIFIED_APPLY_PATCH === "true") {
+    envOverrides.enableUnifiedApplyPatch = true;
+  }
+  if (process.env.PI_LEAN_PERSISTENT_BASH === "1" || process.env.PI_LEAN_PERSISTENT_BASH === "true") {
+    envOverrides.enablePersistentBash = true;
+  } else if (process.env.PI_LEAN_PERSISTENT_BASH === "0" || process.env.PI_LEAN_PERSISTENT_BASH === "false") {
+    envOverrides.enablePersistentBash = false;
+  }
   const cfg = loadConfig(
     initOptions.configPath ?? process.env.PI_LEAN_CONFIG ?? DEFAULT_CONFIG_PATH,
     { ...envOverrides, ...(initOptions.overrides ?? {}) }
   );
   const cacheMeter = new CacheMeter();
+  /** @type {PersistentBashSession | null} */
+  let persistentShell = null;
+  let persistentShellCwd = "";
+
+  const closePersistentShell = () => {
+    if (persistentShell) {
+      persistentShell.close();
+      persistentShell = null;
+      persistentShellCwd = "";
+    }
+  };
 
   const verifyState = {
     unverifiedEdits: 0,
@@ -117,9 +142,16 @@ export function registerPiLeanExtension(pi, initOptions = {}) {
   const forceApplyPatchAll =
     process.env.PI_LEAN_FORCE_APPLY_PATCH === "1" || process.env.PI_LEAN_FORCE_APPLY_PATCH === "true";
 
+  const shouldUseApplyPatch = (model) => {
+    if (forceApplyPatchAll) return true;
+    // Tiny local models opting into always-on Hashline read keep `edit` + `write` fallback.
+    if (cfg.enableHashlineRead) return false;
+    if (cfg.enableUnifiedApplyPatch) return true;
+    return Boolean(cfg.enableCodexApplyPatch && isCodexPatchModel(model));
+  };
+
   const syncActiveToolsForModel = (model) => {
-    const usePatch = forceApplyPatchAll || (cfg.enableCodexApplyPatch && isCodexPatchModel(model));
-    if (!forceApplyPatchAll && (!cfg.enableCodexApplyPatch || !model)) return false;
+    const usePatch = shouldUseApplyPatch(model);
     if (typeof pi.getActiveTools !== "function" || typeof pi.setActiveTools !== "function") {
       return usePatch;
     }
@@ -161,6 +193,7 @@ export function registerPiLeanExtension(pi, initOptions = {}) {
     verifyState.lastBashExitCode = null;
     verifyState.hadCodeEditInSession = false;
     readDedupCache.clear();
+    closePersistentShell();
     syncActiveToolsForModel(ctx?.model);
     const branch = typeof ctx?.sessionManager?.getBranch === "function"
       ? ctx.sessionManager.getBranch()
@@ -171,6 +204,7 @@ export function registerPiLeanExtension(pi, initOptions = {}) {
 
   pi.on("session_start", async (_event, ctx) => syncFromSessionBranch(ctx));
   pi.on("session_tree", async (_event, ctx) => syncFromSessionBranch(ctx));
+  pi.on("session_shutdown", async () => closePersistentShell());
   pi.on("session_compact", async () => {
     readDedupCache.clear();
   });
@@ -194,7 +228,7 @@ export function registerPiLeanExtension(pi, initOptions = {}) {
     const repoMap = cfg.injectColdRepoMap
       ? getCachedColdRepoMap(cwd, { maxEntries: cfg.repoMapMaxEntries })
       : "";
-    const guidelines = buildLeanGuidelines(useApplyPatch, isCodex);
+    const guidelines = buildLeanGuidelines(useApplyPatch, isCodex, cfg.enablePersistentBash);
     const appendix = repoMap ? `${guidelines}\n\n${repoMap}` : guidelines;
     return {
       systemPrompt: basePrompt.includes("<pi_lean_rules>") ? basePrompt : `${basePrompt}\n\n${appendix}`.trim(),
@@ -221,7 +255,7 @@ export function registerPiLeanExtension(pi, initOptions = {}) {
       const command = String(resolveParamAlias(params, ["command", "cmd"], "command"));
       const timeoutSec = params?.timeout ? Math.max(1, Math.min(3600, Number(params.timeout))) : cfg.bashTimeoutSec;
 
-      const res = await runLeanBash(command, {
+      const bashOpts = {
         cwd,
         timeoutSec,
         signal,
@@ -229,7 +263,18 @@ export function registerPiLeanExtension(pi, initOptions = {}) {
         maxBytes: cfg.outputMaxBytes,
         headRatio: cfg.headRatio,
         enablePassQuietTestSlice: cfg.enablePassQuietTestSlice,
-      });
+      };
+      let res;
+      if (cfg.enablePersistentBash) {
+        if (!persistentShell || persistentShellCwd !== cwd) {
+          closePersistentShell();
+          persistentShell = new PersistentBashSession({ cwd });
+          persistentShellCwd = cwd;
+        }
+        res = await persistentShell.run(command, bashOpts);
+      } else {
+        res = await runLeanBash(command, bashOpts);
+      }
 
       if (!res.blocked) {
         verifyState.lastBashExitCode = res.exitCode;
@@ -394,8 +439,8 @@ export function registerPiLeanExtension(pi, initOptions = {}) {
 
   pi.registerTool({
     name: "apply_patch",
-    label: "Codex Apply Patch",
-    defaultActive: false,
+    label: "Unified Apply Patch",
+    defaultActive: cfg.enableUnifiedApplyPatch && !cfg.enableHashlineRead,
     promptSnippet: "Atomically create, update, move, or delete one or more files using *** Begin Patch format",
     description:
       "Apply a multi-file patch in Codex format (`*** Begin Patch`, `*** Add File:`, `*** Update File:` with `@@` hunks, `*** Move to:`, `*** Delete File:`, `*** End Patch`). Atomically validates before writing and reports `[fatal-syntax]` errors if any.",

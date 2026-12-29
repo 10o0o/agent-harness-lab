@@ -3,8 +3,8 @@
 # 978트라이얼 단일 변인 분해 실험(`exp1`–`exp5`) 및 극경량 `pi-lean` (`v1.0`–`v1.2`) 구축·검증 로그
 
 - **일자:** 2026-12-29
-- **누적 트라이얼:** 총 **`1,018`회** (기존 `759`회 + `exp1`–`exp5` `187`회 + `exp6` `40`회 + `exp7` `6`회 + `exp8` 효율화·모델 친화도·`apply_patch` 통일 `26`회)
-- **관련 커밋:** `ce68805` (`exp1`–`exp5` 결산), `3323bcb` (`pi-lean v1.0`), `a2a5297` (`pi-lean v1.1` 스키마·내장 `grep`), `803bde9` (`pi-lean v1.2` `Read` 아웃라인·`Hashline` 구조대), `3f7dea8` (`pi-lean v1.2` 8과제 병렬 실측)
+- **누적 트라이얼:** 총 **`1,034`회** (기존 `759`회 + `exp1`–`exp5` `187`회 + `exp6` `40`회 + `exp7` `6`회 + `exp8` `26`회 + `exp9` 3단계 `codemode`·영속 셸 `16`회)
+- **관련 커밋:** `ce68805` (`exp1`–`exp5` 결산), `3323bcb` (`pi-lean v1.0`), `a2a5297` (`pi-lean v1.1` 스키마·내장 `grep`), `803bde9` (`pi-lean v1.2` `Read` 아웃라인·`Hashline` 구조대), `3f7dea8` (`pi-lean v1.2` 8과제 병렬 실측), `140a84b` (1단계 `Pi Vanilla`), `9fdb625` (2단계 `GPT-6.2` · `Warm /handoff`), `a7303a6` (2.5단계 `pi-lean v1.3` 4대 레버), `1fffc89` (`8E` `DeepSeek Flash` `apply_patch` 통일 실측)
 
 ---
 
@@ -72,9 +72,14 @@
      - **무스키마 중복 `Read` 가드 (`ADOPT`, 기본 ON):** 대응 4과제 **`4/4` 전승**, 비용 **`-13.6%`**(`95% CI [+5.06%, +21.73%]`), 중앙 시간 **`-61.9%`**(`260.6s → 99.3s`), 회귀 `0`건.
      - **모델별 검증 규율 분리 (`SPLIT ADOPT`):** 전체 모듈 테스트 회귀 문구는 `Codex`에만 적용하고 `Flash`는 기존 빠른 표적 테스트 유지.
      - **`GPT-6.2` `thinking: high` (`DROP`):** `medium` 대비 `f2p`/`p2p` 개선 `0`건에 비용만 `+26.0%` 증가 → `medium` 고정.
-     - **`DeepSeek Flash` `apply_patch` 4툴 통일 (`8E`, `8`런 — 누적 `1,018`트라이얼):** `edit`+`write` 대신 4툴 `apply_patch` 통일 시 파싱 오류 `0`건, 피크 컨텍스트 **`-16.2%`**(`41.4K`), **중앙 비용 `$0.0096`**, **중앙 시간 `80.3s`**, 11파일 `gh-plugin` **`apply_patch` 1회 `$0.0085 / 89.2s` 역대 최저가** 달성(`live-authlib-802`도 `21/22` 통과하며 미달 1건이 `ImplicitTest::test_client_metadata_alg_none`임을 확정).
-3. **[3단계] 차기 Rust 하네스(`docs/architecture.md`) 미검증 2대 부품 선행 A/B (`Script Mode / codemode` & `영속 PTY`)**
-   - **목적:** `tb-cython`·`tb-chess`·`swebench_live` 등 셸·도구 왕복이 25–50턴 발생하는 다중 스텝 과제에서 ① 다중 탐색·도구 호출을 단일 스크립트 1턴으로 묶는 `Script Mode`(`Pi` 내장 `codemode` 확장 활용)와 ② 디렉터리·환경·REPL 상태를 유지하는 `영속 PTY`가 실제로 턴 수와 벽시계 시간을 단축하는지 검증해 Rust 하네스 Milestone 2–3 채택 여부를 확정한다.
+     - **`DeepSeek Flash` `apply_patch` 4툴 통일 (`8E`, `8`런 — 누적 `1,018`트라이얼) 및 `pi-lean v1.4` 전 모델 단일화 결정:**
+       - **실측 성적:** `edit`+`write` 대신 4툴(`read`·`bash`·`grep`·`apply_patch`)로 통일해도 오픈 모델(`deepseek-v4.1-flash#high`)의 `apply_patch` **문법·파싱 오류 `0`건**, 1턴 스키마 `-250` tok(`1,994–3,121` tok), 피크 컨텍스트 **`-16.2%`**(`49.4K → 41.4K`), **중앙 비용 `$0.0096`**(최초 `$0.01` 돌파), **중앙 시간 `80.3s`**(`v1.2` `88.8s` 대비 `-9.6%`)로 전면 개선됐다. 특히 11파일 일괄 생성 과제 `gh-plugin`은 **`apply_patch` 단 1회 호출로 `$0.0085` / `89.2s` 역대 최저가**를 기록했다.
+       - **단일화 채택 근거 (`tb-chess` 실패 포렌식):** `8E`의 표면 통과율은 `6/8`이었으나, 미통과 2건 중 `live-authlib-802`는 모든 `Flash` 하네스(`OpenCode`·`Pi Vanilla`·`v1.0`–`v1.3`)가 공통 실패하는 체급 한계 과제(`21/22` 통과, 미달 1건 `ImplicitTest::test_client_metadata_alg_none`)이며, `tb-chess`는 에이전트가 **`apply_patch`·`edit`·`write`를 `0`회 호출**하고 `bash` 체스 엔진 탐색 중 `assert ['e2e4'] == ['e2e4', 'g2g4']` 수순 1개를 누락한 **순수 모델 추론 분산**이었다(`Pi Vanilla`도 동일 실패). 즉 **실제 코드 편집이 발생한 6개 과제 전부 `6/6 (100%)` 무오류 통과**했다.
+       - **최종 결정 (`pi-lean v1.4`):** 모델별로 `edit`+`write` / `apply_patch`를 분기하는 복잡도를 제거하고 **전 모델 기본 4툴(`read`, `bash`, `grep`, `apply_patch`)로 단일화**한다(`enableUnifiedApplyPatch: true`). 단, 4단계 로컬 소형 양자화 모델(`PolyStrata Qwen4`)이 `apply_patch` 포맷에 취약할 경우를 대비해 `enableHashlineRead: true` 설정 시에만 자동으로 `edit`+`write`+`Hashline` 폴백이 켜지는 안전장치를 유지한다.
+3. **[3단계 — 완료 (누적 `1,034`트라이얼)] 차기 Rust 하네스(`docs/architecture.md`) 미검증 2대 부품 선행 A/B (`Script Mode / codemode` & `영속 셸`, `docs/research/12-step3-codemode-and-persistent-bash-2026.md`)**
+   - **실측 결과 (`16`런 전수 `quota_errors = 0건`):**
+     - **`3B` 영속 셸 (`PersistentBashSession`) → `DROP` (기본 OFF 확정):** `6/8 (75.0%)`, 총비용 `$0.1112`(`8E` 대비 `+23.2%`), `CoP $0.0185`(`+23.2%`), 평균 시간 `253.0s`(`8E` `122.4s` 대비 `2.07`배, `v1.2` 대비 `-42.1%` 95% CI `[-190.26%, -0.44%]` 통계적 유의 악화). 직렬 큐 병목과 `cd`/환경 상태 오염으로 `live-a2a-443`(`540.1s`)·`tb-chess`(`900.1s`) 지연·타임아웃을 유발해 기본 탑재 기각.
+     - **`3A` `builtin:codemode` (Script Mode) → `OPT-IN ONLY` (기본 4툴 OFF 유지):** `7/8 (87.5%)`, **역대 최저 `CoP $0.0137`**, 피크 컨텍스트 `37.2K`를 달성했고 특히 `tb-chess`에서 5회 호출해 `795.6s / $0.0245 → 222.0s / $0.0153`(`-72.1%` 시간, `-37.6%` 비용)로 극적 단축했다. 그러나 나머지 `6/8` 과제에서는 `0`회 호출되며 1턴 `+441` tok 고정 세금과 중앙 시간 지연(`80.3s → 136.3s`)을 유발해, 일상 기본값은 4툴(`codemode` OFF)로 유지하고 계산·반복 탐색 특화 세션에서만 `-e builtin:codemode` 수동 활성화로 확정.
 4. **[4단계] 로컬 GPU / 소형 양자화 모델(`PolyStrata Qwen4`) `Hashline` 상시 ON(`enableHashlineRead: true`) vs 기본(실패 시 구조대) A/B**
    - **목적:** 8GB VRAM 프리필 제약과 문자열 재타이핑 오차가 큰 로컬 소형 모델 환경에서 `prototypes/pi-lean/configs/pi-lean.json`의 상시 `Hashline` 모드가 온디맨드 구조대 대비 편집 성공률과 TTFT에 주는 순이득을 검증한다.
 5. **[5단계] 모호한 1줄 요구사항(`Blank Spec`) vs 완성 이슈(`Complete Spec`) `Twin-Spec` 실험 (`docs/research/08-decomposed-ablation-plan-2026.md` `§8 P0-1 · P0-2`)**

@@ -136,7 +136,24 @@ class PiLeanLedgerTests(unittest.TestCase):
             self.assertNotIn("--tools", cmd_l)
             self.assertTrue((home_lean / ".pi/agent/pi-lean/index.ts").is_file())
             settings_l = json.loads((home_lean / ".pi/agent/settings.json").read_text(encoding="utf-8"))
-            self.assertEqual(settings_l["defaultTools"], ["read", "bash", "edit", "write", "grep"])
+            self.assertEqual(settings_l["defaultTools"], ["read", "bash", "grep", "apply_patch"])
+
+            home_cm = root / "home_codemode"
+            home_cm.mkdir()
+            cmd_cm, _ = build_pi_cleanroom_command_and_env(
+                run_root=root,
+                trial_home=home_cm,
+                workspace=ws,
+                provider="opencode-go",
+                model_id="deepseek-v4.1-flash",
+                thinking="high",
+                prompt="solve task",
+                vanilla=False,
+                enable_codemode=True,
+            )
+            self.assertIn("builtin:codemode", cmd_cm)
+            settings_cm = json.loads((home_cm / ".pi/agent/settings.json").read_text(encoding="utf-8"))
+            self.assertEqual(settings_cm["defaultTools"], ["read", "bash", "grep", "apply_patch", "codemode"])
 
     def test_openai_codex_gpt62_pricing_and_handoff_digest(self) -> None:
         price_sheet = load_price_sheet()
@@ -156,6 +173,18 @@ class PiLeanLedgerTests(unittest.TestCase):
         digest = extract_pi_conversation_digest(raw, ["jose/jws.py"], "diff --git a/jose/jws.py b/jose/jws.py")
         self.assertIn("jose/jws.py", digest)
         self.assertIn("header validation", digest)
+
+        err_ev = {
+            "type": "message_end",
+            "message": {
+                "role": "assistant",
+                "stopReason": "error",
+                "errorMessage": "429 Too Many Requests",
+                "usage": {"input": 0, "output": 0, "reasoning": 0, "cacheRead": 0, "cacheWrite": 0},
+            },
+        }
+        lg_err = parse_pi_json_ledger(json.dumps(err_ev) + "\n", price_sheet, model_key="opencode-go/deepseek-v4.1-flash")
+        self.assertEqual(lg_err["quota_errors"], ["429 Too Many Requests"])
 
 
 if __name__ == "__main__":
