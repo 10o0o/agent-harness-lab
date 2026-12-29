@@ -18,3 +18,4 @@
 - [10-opencode-ultrathin-vs-pi-lean-2026.md](research/10-opencode-ultrathin-vs-pi-lean-2026.md): `OpenCode`(`Vanilla` · `Heavy` · `Ultra-Thin`) 대 순정 `Pi Vanilla` 및 극경량 `pi-lean`(`v1.0`–`v1.2`) 동일 8과제 7자 정면 실측(`40` 신규 트라이얼, 누적 `986`회) 기록.
 - [11-frontier-pi-lean-and-handoff-2026.md](research/11-frontier-pi-lean-and-handoff-2026.md): 프론티어 `GPT-6.2` × `pi-lean`(`v1.2`–`v1.3`), `Warm /handoff` 대 `Clean Solo` 및 `apply_patch` 통일·중복 `Read`·추론 강도 5대 레버 분해(`32` 신규 트라이얼, 누적 `1,018`회) 기록.
 - [12-step3-codemode-and-persistent-bash-2026.md](research/12-step3-codemode-and-persistent-bash-2026.md): 3단계·3.5단계 `codemode`(로컬 `on`/`only` & 24툴 멀티-MCP) · 영속 셸 A/B(`32` 신규 트라이얼, 누적 `1,050`회) 및 `MCP ADOPT / 로컬 OFF / 영속 셸 DROP` 판정 기록.
+- [13-step5-twin-spec-plan-threshold-2026.md](research/13-step5-twin-spec-plan-threshold-2026.md): 5단계 `Twin-Spec`(`Complete` vs `Blank` 1줄 모호 지시 × `Direct` vs `/plan`) 2×2 팩토리얼(`24` 신규 트라이얼, 누적 `1,074`회) 및 자동 `/plan` 기각·사람 합의 전용 경계선 확정 기록.

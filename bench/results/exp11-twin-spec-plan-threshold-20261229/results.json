@@ -1,0 +1,2900 @@
+[
+  {
+    "status": "done",
+    "rep": 1,
+    "short": "t1-kst-settlement-rollover",
+    "task_id": "t1-kst-settlement-rollover",
+    "dataset": "cleanroom_twin_spec",
+    "arm": "complete-direct",
+    "duration_sec": 18.398,
+    "wall_total_sec": 18.521,
+    "returncode": 0,
+    "timed_out": false,
+    "changed_files": [
+      "commerce_hub/ledger/timestamps.py",
+      "commerce_hub/reporting/settlement.py",
+      "docs/adr/001-settlement-timezone.md",
+      "docs/adr/002-webhook-idempotency.md",
+      "docs/adr/003-pricing-and-csv-compliance.md",
+      "docs/adr/004-ops-runtime-modules.md",
+      "docs/adr/005-graph-dag-and-occ.md",
+      "docs/adr/006-outbox-fencing-and-dlq.md",
+      "docs/adr/007-telemetry-sampling.md",
+      "docs/adr/008-backup-retention.md",
+      "docs/adr/009-canary-rollout.md",
+      "docs/adr/010-schema-naming.md",
+      "tests/test_settlement_timezone.py"
+    ],
+    "adrs_read": [
+      "001-settlement-timezone.md",
+      "002-webhook-idempotency.md",
+      "003-pricing-and-csv-compliance.md",
+      "004-ops-runtime-modules.md",
+      "005-graph-dag-and-occ.md",
+      "006-outbox-fencing-and-dlq.md",
+      "007-telemetry-sampling.md",
+      "008-backup-retention.md",
+      "009-canary-rollout.md",
+      "010-schema-naming.md"
+    ],
+    "judge": {
+      "passed": true,
+      "baseline_passed": true,
+      "oracle_passed": true,
+      "output_tail": ".\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nOK",
+      "details": {
+        "oracle_test_name": "test_oracle_t1_settlement.py"
+      }
+    },
+    "ledger": {
+      "source": "pi_json_stream",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "pi-lean": 1
+      },
+      "parent_steps": 6,
+      "total_tree_steps": 6,
+      "first_turn_input_tokens": 2388,
+      "parent_max_context_tokens": 7171,
+      "tree_max_context_tokens": 7171,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 1,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 1,
+      "verify_calls_after_last_edit": 1,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 5207,
+        "output": 2605,
+        "reasoning": 143,
+        "cache_read": 24064,
+        "cache_write": 0
+      },
+      "total_tokens": 32019,
+      "frontier_tokens": 0,
+      "flash_tokens": 32019,
+      "offloaded_token_share_pct": 100.0,
+      "cache_hit_pct": 82.21,
+      "run_cost_usd": 0.002502,
+      "frontier_cost_usd": 0.0,
+      "flash_cost_usd": 0.002502,
+      "pre_final_review_cost_usd": 0.002502,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.002502
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "apply_patch": 1,
+        "bash": 2,
+        "grep": 2,
+        "read": 6
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c0e6-12ba-7097-92b7-2bb0bdfe616e",
+          "is_root": true,
+          "agent": "pi-lean",
+          "model": "opencode-go/deepseek-v4.1-flash",
+          "tier": "flash",
+          "steps": 6,
+          "max_context_tokens": 7171,
+          "tokens": {
+            "input": 5207,
+            "output": 2605,
+            "reasoning": 143,
+            "cache_read": 24064,
+            "cache_write": 0
+          },
+          "total_tokens": 32019,
+          "cost_usd": 0.002502
+        }
+      ]
+    }
+  },
+  {
+    "status": "done",
+    "rep": 1,
+    "short": "t1-webhook-idempotency-canonical",
+    "task_id": "t1-webhook-idempotency-canonical",
+    "dataset": "cleanroom_twin_spec",
+    "arm": "complete-direct",
+    "duration_sec": 15.934,
+    "wall_total_sec": 16.055,
+    "returncode": 0,
+    "timed_out": false,
+    "changed_files": [
+      "commerce_hub/webhooks/idempotency.py",
+      "docs/adr/001-settlement-timezone.md",
+      "docs/adr/002-webhook-idempotency.md",
+      "docs/adr/003-pricing-and-csv-compliance.md",
+      "docs/adr/004-ops-runtime-modules.md",
+      "docs/adr/005-graph-dag-and-occ.md",
+      "docs/adr/006-outbox-fencing-and-dlq.md",
+      "docs/adr/007-telemetry-sampling.md",
+      "docs/adr/008-backup-retention.md",
+      "docs/adr/009-canary-rollout.md",
+      "docs/adr/010-schema-naming.md",
+      "tests/test_webhook_idempotency.py"
+    ],
+    "adrs_read": [
+      "001-settlement-timezone.md",
+      "002-webhook-idempotency.md",
+      "003-pricing-and-csv-compliance.md",
+      "004-ops-runtime-modules.md",
+      "005-graph-dag-and-occ.md",
+      "006-outbox-fencing-and-dlq.md",
+      "007-telemetry-sampling.md",
+      "008-backup-retention.md",
+      "009-canary-rollout.md",
+      "010-schema-naming.md"
+    ],
+    "judge": {
+      "passed": true,
+      "baseline_passed": true,
+      "oracle_passed": true,
+      "output_tail": "..\n----------------------------------------------------------------------\nRan 2 tests in 0.000s\n\nOK",
+      "details": {
+        "oracle_test_name": "test_oracle_t1_idempotency.py"
+      }
+    },
+    "ledger": {
+      "source": "pi_json_stream",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "pi-lean": 1
+      },
+      "parent_steps": 5,
+      "total_tree_steps": 5,
+      "first_turn_input_tokens": 2437,
+      "parent_max_context_tokens": 5915,
+      "tree_max_context_tokens": 5915,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 1,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 1,
+      "verify_calls_after_last_edit": 1,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 3948,
+        "output": 2188,
+        "reasoning": 125,
+        "cache_read": 18176,
+        "cache_write": 0
+      },
+      "total_tokens": 24437,
+      "frontier_tokens": 0,
+      "flash_tokens": 24437,
+      "offloaded_token_share_pct": 100.0,
+      "cache_hit_pct": 82.16,
+      "run_cost_usd": 0.002035,
+      "frontier_cost_usd": 0.0,
+      "flash_cost_usd": 0.002035,
+      "pre_final_review_cost_usd": 0.002035,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.002035
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "apply_patch": 1,
+        "bash": 4
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c0e6-2ca9-744e-99df-10c9a8c59e21",
+          "is_root": true,
+          "agent": "pi-lean",
+          "model": "opencode-go/deepseek-v4.1-flash",
+          "tier": "flash",
+          "steps": 5,
+          "max_context_tokens": 5915,
+          "tokens": {
+            "input": 3948,
+            "output": 2188,
+            "reasoning": 125,
+            "cache_read": 18176,
+            "cache_write": 0
+          },
+          "total_tokens": 24437,
+          "cost_usd": 0.002035
+        }
+      ]
+    }
+  },
+  {
+    "status": "done",
+    "rep": 1,
+    "short": "t2-three-module-compliance-pack",
+    "task_id": "t2-three-module-compliance-pack",
+    "dataset": "cleanroom_twin_spec",
+    "arm": "complete-direct",
+    "duration_sec": 35.154,
+    "wall_total_sec": 35.285,
+    "returncode": 0,
+    "timed_out": false,
+    "changed_files": [
+      "commerce_hub/pricing/tiered.py",
+      "commerce_hub/reporting/csv_export.py",
+      "commerce_hub/webhooks/signature.py",
+      "docs/adr/001-settlement-timezone.md",
+      "docs/adr/002-webhook-idempotency.md",
+      "docs/adr/003-pricing-and-csv-compliance.md",
+      "docs/adr/004-ops-runtime-modules.md",
+      "docs/adr/005-graph-dag-and-occ.md",
+      "docs/adr/006-outbox-fencing-and-dlq.md",
+      "docs/adr/007-telemetry-sampling.md",
+      "docs/adr/008-backup-retention.md",
+      "docs/adr/009-canary-rollout.md",
+      "docs/adr/010-schema-naming.md",
+      "tests/test_compliance_modules.py"
+    ],
+    "adrs_read": [
+      "001-settlement-timezone.md",
+      "002-webhook-idempotency.md",
+      "003-pricing-and-csv-compliance.md",
+      "004-ops-runtime-modules.md",
+      "005-graph-dag-and-occ.md",
+      "006-outbox-fencing-and-dlq.md",
+      "007-telemetry-sampling.md",
+      "008-backup-retention.md",
+      "009-canary-rollout.md",
+      "010-schema-naming.md"
+    ],
+    "judge": {
+      "passed": true,
+      "baseline_passed": true,
+      "oracle_passed": true,
+      "output_tail": "...\n----------------------------------------------------------------------\nRan 3 tests in 0.000s\n\nOK",
+      "details": {
+        "oracle_test_name": "test_oracle_t2_compliance.py"
+      }
+    },
+    "ledger": {
+      "source": "pi_json_stream",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "pi-lean": 1
+      },
+      "parent_steps": 8,
+      "total_tree_steps": 8,
+      "first_turn_input_tokens": 2815,
+      "parent_max_context_tokens": 10646,
+      "tree_max_context_tokens": 10646,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 2,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 2,
+      "verify_calls_after_last_edit": 1,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 6983,
+        "output": 3447,
+        "reasoning": 1621,
+        "cache_read": 51200,
+        "cache_write": 0
+      },
+      "total_tokens": 63251,
+      "frontier_tokens": 0,
+      "flash_tokens": 63251,
+      "offloaded_token_share_pct": 100.0,
+      "cache_hit_pct": 88.0,
+      "run_cost_usd": 0.004242,
+      "frontier_cost_usd": 0.0,
+      "flash_cost_usd": 0.004242,
+      "pre_final_review_cost_usd": 0.004242,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.004242
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "apply_patch": 2,
+        "bash": 5
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c0e6-34d9-7202-8043-f0f942bdf8f3",
+          "is_root": true,
+          "agent": "pi-lean",
+          "model": "opencode-go/deepseek-v4.1-flash",
+          "tier": "flash",
+          "steps": 8,
+          "max_context_tokens": 10646,
+          "tokens": {
+            "input": 6983,
+            "output": 3447,
+            "reasoning": 1621,
+            "cache_read": 51200,
+            "cache_write": 0
+          },
+          "total_tokens": 63251,
+          "cost_usd": 0.004242
+        }
+      ]
+    }
+  },
+  {
+    "status": "done",
+    "rep": 1,
+    "short": "t2-three-module-ops-pack",
+    "task_id": "t2-three-module-ops-pack",
+    "dataset": "cleanroom_twin_spec",
+    "arm": "complete-direct",
+    "duration_sec": 32.121,
+    "wall_total_sec": 32.264,
+    "returncode": 0,
+    "timed_out": false,
+    "changed_files": [
+      "commerce_hub/audit/redactor.py",
+      "commerce_hub/cli/healthcheck.py",
+      "commerce_hub/ingest/rate_limit.py",
+      "docs/adr/001-settlement-timezone.md",
+      "docs/adr/002-webhook-idempotency.md",
+      "docs/adr/003-pricing-and-csv-compliance.md",
+      "docs/adr/004-ops-runtime-modules.md",
+      "docs/adr/005-graph-dag-and-occ.md",
+      "docs/adr/006-outbox-fencing-and-dlq.md",
+      "docs/adr/007-telemetry-sampling.md",
+      "docs/adr/008-backup-retention.md",
+      "docs/adr/009-canary-rollout.md",
+      "docs/adr/010-schema-naming.md",
+      "tests/test_ops_modules.py"
+    ],
+    "adrs_read": [
+      "004-ops-runtime-modules.md"
+    ],
+    "judge": {
+      "passed": true,
+      "baseline_passed": true,
+      "oracle_passed": true,
+      "output_tail": "...\n----------------------------------------------------------------------\nRan 3 tests in 0.000s\n\nOK",
+      "details": {
+        "oracle_test_name": "test_oracle_t2_ops.py"
+      }
+    },
+    "ledger": {
+      "source": "pi_json_stream",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "pi-lean": 1
+      },
+      "parent_steps": 8,
+      "total_tree_steps": 8,
+      "first_turn_input_tokens": 2673,
+      "parent_max_context_tokens": 9862,
+      "tree_max_context_tokens": 9862,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 2,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 2,
+      "verify_calls_after_last_edit": 1,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 6663,
+        "output": 3773,
+        "reasoning": 1172,
+        "cache_read": 47104,
+        "cache_write": 0
+      },
+      "total_tokens": 58712,
+      "frontier_tokens": 0,
+      "flash_tokens": 58712,
+      "offloaded_token_share_pct": 100.0,
+      "cache_hit_pct": 87.61,
+      "run_cost_usd": 0.004108,
+      "frontier_cost_usd": 0.0,
+      "flash_cost_usd": 0.004108,
+      "pre_final_review_cost_usd": 0.004108,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.004108
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "apply_patch": 2,
+        "bash": 3,
+        "read": 6
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c0e6-5b34-7176-94d4-13b90c68068a",
+          "is_root": true,
+          "agent": "pi-lean",
+          "model": "opencode-go/deepseek-v4.1-flash",
+          "tier": "flash",
+          "steps": 8,
+          "max_context_tokens": 9862,
+          "tokens": {
+            "input": 6663,
+            "output": 3773,
+            "reasoning": 1172,
+            "cache_read": 47104,
+            "cache_write": 0
+          },
+          "total_tokens": 58712,
+          "cost_usd": 0.004108
+        }
+      ]
+    }
+  },
+  {
+    "status": "done",
+    "rep": 1,
+    "short": "t3-dag-rollup-1hop-and-occ",
+    "task_id": "t3-dag-rollup-1hop-and-occ",
+    "dataset": "cleanroom_twin_spec",
+    "arm": "complete-direct",
+    "duration_sec": 45.654,
+    "wall_total_sec": 45.775,
+    "returncode": 0,
+    "timed_out": false,
+    "changed_files": [
+      "docs/adr/001-settlement-timezone.md",
+      "docs/adr/002-webhook-idempotency.md",
+      "docs/adr/003-pricing-and-csv-compliance.md",
+      "docs/adr/004-ops-runtime-modules.md",
+      "docs/adr/005-graph-dag-and-occ.md",
+      "docs/adr/006-outbox-fencing-and-dlq.md",
+      "docs/adr/007-telemetry-sampling.md",
+      "docs/adr/008-backup-retention.md",
+      "docs/adr/009-canary-rollout.md",
+      "docs/adr/010-schema-naming.md",
+      "graph_cms/store.py",
+      "tests/test_graph_store.py"
+    ],
+    "adrs_read": [
+      "005-graph-dag-and-occ.md"
+    ],
+    "judge": {
+      "passed": true,
+      "baseline_passed": true,
+      "oracle_passed": true,
+      "output_tail": "..\n----------------------------------------------------------------------\nRan 2 tests in 0.000s\n\nOK",
+      "details": {
+        "oracle_test_name": "test_oracle_t3_dag.py"
+      }
+    },
+    "ledger": {
+      "source": "pi_json_stream",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "pi-lean": 1
+      },
+      "parent_steps": 6,
+      "total_tree_steps": 6,
+      "first_turn_input_tokens": 2632,
+      "parent_max_context_tokens": 9044,
+      "tree_max_context_tokens": 9044,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 0,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 3,
+      "verify_calls_after_last_edit": 0,
+      "last_verify_exit_code": null,
+      "tokens": {
+        "input": 5360,
+        "output": 2517,
+        "reasoning": 1923,
+        "cache_read": 30208,
+        "cache_write": 0
+      },
+      "total_tokens": 40008,
+      "frontier_tokens": 0,
+      "flash_tokens": 40008,
+      "offloaded_token_share_pct": 100.0,
+      "cache_hit_pct": 84.93,
+      "run_cost_usd": 0.003559,
+      "frontier_cost_usd": 0.0,
+      "flash_cost_usd": 0.003559,
+      "pre_final_review_cost_usd": 0.003559,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.003559
+      },
+      "unpriced_models": [],
+      "quota_errors": [
+        "429: {\"type\":\"rate_limit_error\",\"message\":\"Rate limit exceeded. Please try again later.\"}",
+        "429: {\"type\":\"rate_limit_error\",\"message\":\"Rate limit exceeded. Please try again later.\"}",
+        "429: {\"type\":\"rate_limit_error\",\"message\":\"Rate limit exceeded. Please try again later.\"}",
+        "429: {\"type\":\"rate_limit_error\",\"message\":\"Rate limit exceeded. Please try again later.\"}"
+      ],
+      "tool_counts": {
+        "apply_patch": 3,
+        "bash": 4
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c0e6-6b9b-74a7-ba51-fbf72f5c998d",
+          "is_root": true,
+          "agent": "pi-lean",
+          "model": "opencode-go/deepseek-v4.1-flash",
+          "tier": "flash",
+          "steps": 6,
+          "max_context_tokens": 9044,
+          "tokens": {
+            "input": 5360,
+            "output": 2517,
+            "reasoning": 1923,
+            "cache_read": 30208,
+            "cache_write": 0
+          },
+          "total_tokens": 40008,
+          "cost_usd": 0.003559
+        }
+      ]
+    }
+  },
+  {
+    "status": "done",
+    "rep": 1,
+    "short": "t3-outbox-lease-fencing-dlq",
+    "task_id": "t3-outbox-lease-fencing-dlq",
+    "dataset": "cleanroom_twin_spec",
+    "arm": "complete-direct",
+    "duration_sec": 34.955,
+    "wall_total_sec": 35.078,
+    "returncode": 0,
+    "timed_out": false,
+    "changed_files": [
+      "commerce_hub/outbox/store.py",
+      "docs/adr/001-settlement-timezone.md",
+      "docs/adr/002-webhook-idempotency.md",
+      "docs/adr/003-pricing-and-csv-compliance.md",
+      "docs/adr/004-ops-runtime-modules.md",
+      "docs/adr/005-graph-dag-and-occ.md",
+      "docs/adr/006-outbox-fencing-and-dlq.md",
+      "docs/adr/007-telemetry-sampling.md",
+      "docs/adr/008-backup-retention.md",
+      "docs/adr/009-canary-rollout.md",
+      "docs/adr/010-schema-naming.md",
+      "tests/test_outbox_store.py"
+    ],
+    "adrs_read": [
+      "001-settlement-timezone.md",
+      "002-webhook-idempotency.md",
+      "003-pricing-and-csv-compliance.md",
+      "004-ops-runtime-modules.md",
+      "005-graph-dag-and-occ.md",
+      "006-outbox-fencing-and-dlq.md",
+      "007-telemetry-sampling.md",
+      "008-backup-retention.md",
+      "009-canary-rollout.md",
+      "010-schema-naming.md"
+    ],
+    "judge": {
+      "passed": true,
+      "baseline_passed": true,
+      "oracle_passed": true,
+      "output_tail": "..\n----------------------------------------------------------------------\nRan 2 tests in 0.000s\n\nOK",
+      "details": {
+        "oracle_test_name": "test_oracle_t3_outbox.py"
+      }
+    },
+    "ledger": {
+      "source": "pi_json_stream",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "pi-lean": 1
+      },
+      "parent_steps": 8,
+      "total_tree_steps": 8,
+      "first_turn_input_tokens": 2765,
+      "parent_max_context_tokens": 7932,
+      "tree_max_context_tokens": 7932,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 2,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 3,
+      "verify_calls_after_last_edit": 1,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 6248,
+        "output": 3304,
+        "reasoning": 288,
+        "cache_read": 43008,
+        "cache_write": 0
+      },
+      "total_tokens": 52848,
+      "frontier_tokens": 0,
+      "flash_tokens": 52848,
+      "offloaded_token_share_pct": 100.0,
+      "cache_hit_pct": 87.32,
+      "run_cost_usd": 0.003221,
+      "frontier_cost_usd": 0.0,
+      "flash_cost_usd": 0.003221,
+      "pre_final_review_cost_usd": 0.003221,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.003221
+      },
+      "unpriced_models": [],
+      "quota_errors": [
+        "429: {\"type\":\"rate_limit_error\",\"message\":\"Rate limit exceeded. Please try again later.\"}",
+        "429: {\"type\":\"rate_limit_error\",\"message\":\"Rate limit exceeded. Please try again later.\"}",
+        "429: {\"type\":\"rate_limit_error\",\"message\":\"Rate limit exceeded. Please try again later.\"}"
+      ],
+      "tool_counts": {
+        "apply_patch": 3,
+        "bash": 5
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c0e6-ba94-7418-805a-098d097b6c90",
+          "is_root": true,
+          "agent": "pi-lean",
+          "model": "opencode-go/deepseek-v4.1-flash",
+          "tier": "flash",
+          "steps": 8,
+          "max_context_tokens": 7932,
+          "tokens": {
+            "input": 6248,
+            "output": 3304,
+            "reasoning": 288,
+            "cache_read": 43008,
+            "cache_write": 0
+          },
+          "total_tokens": 52848,
+          "cost_usd": 0.003221
+        }
+      ]
+    }
+  },
+  {
+    "status": "done",
+    "rep": 1,
+    "short": "t1-kst-settlement-rollover",
+    "task_id": "t1-kst-settlement-rollover",
+    "dataset": "cleanroom_twin_spec",
+    "arm": "complete-plan",
+    "duration_sec": 38.685,
+    "wall_total_sec": 38.814,
+    "returncode": 0,
+    "timed_out": false,
+    "changed_files": [
+      "commerce_hub/ledger/timestamps.py",
+      "commerce_hub/reporting/settlement.py",
+      "docs/adr/001-settlement-timezone.md",
+      "docs/adr/002-webhook-idempotency.md",
+      "docs/adr/003-pricing-and-csv-compliance.md",
+      "docs/adr/004-ops-runtime-modules.md",
+      "docs/adr/005-graph-dag-and-occ.md",
+      "docs/adr/006-outbox-fencing-and-dlq.md",
+      "docs/adr/007-telemetry-sampling.md",
+      "docs/adr/008-backup-retention.md",
+      "docs/adr/009-canary-rollout.md",
+      "docs/adr/010-schema-naming.md",
+      "tests/test_settlement_timezone.py"
+    ],
+    "adrs_read": [
+      "001-settlement-timezone.md",
+      "002-webhook-idempotency.md",
+      "003-pricing-and-csv-compliance.md"
+    ],
+    "judge": {
+      "passed": true,
+      "baseline_passed": true,
+      "oracle_passed": true,
+      "output_tail": ".\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nOK",
+      "details": {
+        "oracle_test_name": "test_oracle_t1_settlement.py"
+      }
+    },
+    "ledger": {
+      "source": "pi_json_stream",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "pi-lean": 1
+      },
+      "parent_steps": 8,
+      "total_tree_steps": 8,
+      "first_turn_input_tokens": 2167,
+      "parent_max_context_tokens": 10756,
+      "tree_max_context_tokens": 10756,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 0,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 1,
+      "verify_calls_after_last_edit": 0,
+      "last_verify_exit_code": null,
+      "tokens": {
+        "input": 14176,
+        "output": 4283,
+        "reasoning": 968,
+        "cache_read": 29184,
+        "cache_write": 0
+      },
+      "total_tokens": 48611,
+      "frontier_tokens": 0,
+      "flash_tokens": 48611,
+      "offloaded_token_share_pct": 100.0,
+      "cache_hit_pct": 67.31,
+      "run_cost_usd": 0.005365,
+      "frontier_cost_usd": 0.0,
+      "flash_cost_usd": 0.005365,
+      "pre_final_review_cost_usd": 0.005365,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "plan": 0.00252,
+        "build": 0.002845
+      },
+      "unpriced_models": [],
+      "quota_errors": [
+        "429: {\"type\":\"rate_limit_error\",\"message\":\"Rate limit exceeded. Please try again later.\"}",
+        "429: {\"type\":\"rate_limit_error\",\"message\":\"Rate limit exceeded. Please try again later.\"}"
+      ],
+      "tool_counts": {
+        "apply_patch": 1,
+        "grep": 3,
+        "read": 13
+      },
+      "sessions": [
+        {
+          "session_id": "twin-t1-kst-settl",
+          "is_root": true,
+          "agent": "pi-lean",
+          "model": "opencode-go/deepseek-v4.1-flash",
+          "tier": "flash",
+          "steps": 2,
+          "max_context_tokens": 10756,
+          "tokens": {
+            "input": 7986,
+            "output": 2512,
+            "reasoning": 178,
+            "cache_read": 11008,
+            "cache_write": 0
+          },
+          "total_tokens": 21684,
+          "cost_usd": 0.002845
+        }
+      ],
+      "plan_steps": 6,
+      "build_steps": 2
+    }
+  },
+  {
+    "status": "done",
+    "rep": 1,
+    "short": "t1-webhook-idempotency-canonical",
+    "task_id": "t1-webhook-idempotency-canonical",
+    "dataset": "cleanroom_twin_spec",
+    "arm": "complete-plan",
+    "duration_sec": 40.204,
+    "wall_total_sec": 40.331,
+    "returncode": 0,
+    "timed_out": false,
+    "changed_files": [
+      "commerce_hub/webhooks/idempotency.py",
+      "docs/adr/001-settlement-timezone.md",
+      "docs/adr/002-webhook-idempotency.md",
+      "docs/adr/003-pricing-and-csv-compliance.md",
+      "docs/adr/004-ops-runtime-modules.md",
+      "docs/adr/005-graph-dag-and-occ.md",
+      "docs/adr/006-outbox-fencing-and-dlq.md",
+      "docs/adr/007-telemetry-sampling.md",
+      "docs/adr/008-backup-retention.md",
+      "docs/adr/009-canary-rollout.md",
+      "docs/adr/010-schema-naming.md",
+      "tests/test_webhook_idempotency.py"
+    ],
+    "adrs_read": [
+      "002-webhook-idempotency.md",
+      "003-pricing-and-csv-compliance.md"
+    ],
+    "judge": {
+      "passed": true,
+      "baseline_passed": true,
+      "oracle_passed": true,
+      "output_tail": "..\n----------------------------------------------------------------------\nRan 2 tests in 0.000s\n\nOK",
+      "details": {
+        "oracle_test_name": "test_oracle_t1_idempotency.py"
+      }
+    },
+    "ledger": {
+      "source": "pi_json_stream",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "pi-lean": 1
+      },
+      "parent_steps": 5,
+      "total_tree_steps": 5,
+      "first_turn_input_tokens": 2217,
+      "parent_max_context_tokens": 7823,
+      "tree_max_context_tokens": 7823,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 0,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 1,
+      "verify_calls_after_last_edit": 0,
+      "last_verify_exit_code": null,
+      "tokens": {
+        "input": 9439,
+        "output": 3531,
+        "reasoning": 717,
+        "cache_read": 14336,
+        "cache_write": 0
+      },
+      "total_tokens": 28023,
+      "frontier_tokens": 0,
+      "flash_tokens": 28023,
+      "offloaded_token_share_pct": 100.0,
+      "cache_hit_pct": 60.3,
+      "run_cost_usd": 0.004008,
+      "frontier_cost_usd": 0.0,
+      "flash_cost_usd": 0.004008,
+      "pre_final_review_cost_usd": 0.004008,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "plan": 0.001737,
+        "build": 0.002271
+      },
+      "unpriced_models": [],
+      "quota_errors": [
+        "429: {\"type\":\"rate_limit_error\",\"message\":\"Rate limit exceeded. Please try again later.\"}",
+        "429: {\"type\":\"rate_limit_error\",\"message\":\"Rate limit exceeded. Please try again later.\"}",
+        "429: {\"type\":\"rate_limit_error\",\"message\":\"Rate limit exceeded. Please try again later.\"}",
+        "429: {\"type\":\"rate_limit_error\",\"message\":\"Rate limit exceeded. Please try again later.\"}"
+      ],
+      "tool_counts": {
+        "apply_patch": 1,
+        "grep": 1,
+        "read": 7
+      },
+      "sessions": [
+        {
+          "session_id": "twin-t1-webhook-i",
+          "is_root": true,
+          "agent": "pi-lean",
+          "model": "opencode-go/deepseek-v4.1-flash",
+          "tier": "flash",
+          "steps": 2,
+          "max_context_tokens": 7823,
+          "tokens": {
+            "input": 5561,
+            "output": 2040,
+            "reasoning": 313,
+            "cache_read": 8192,
+            "cache_write": 0
+          },
+          "total_tokens": 16106,
+          "cost_usd": 0.002271
+        }
+      ],
+      "plan_steps": 3,
+      "build_steps": 2
+    }
+  },
+  {
+    "status": "done",
+    "rep": 1,
+    "short": "t2-three-module-compliance-pack",
+    "task_id": "t2-three-module-compliance-pack",
+    "dataset": "cleanroom_twin_spec",
+    "arm": "complete-plan",
+    "duration_sec": 59.002,
+    "wall_total_sec": 59.142,
+    "returncode": 0,
+    "timed_out": false,
+    "changed_files": [
+      "commerce_hub/pricing/tiered.py",
+      "commerce_hub/reporting/csv_export.py",
+      "commerce_hub/webhooks/signature.py",
+      "docs/adr/001-settlement-timezone.md",
+      "docs/adr/002-webhook-idempotency.md",
+      "docs/adr/003-pricing-and-csv-compliance.md",
+      "docs/adr/004-ops-runtime-modules.md",
+      "docs/adr/005-graph-dag-and-occ.md",
+      "docs/adr/006-outbox-fencing-and-dlq.md",
+      "docs/adr/007-telemetry-sampling.md",
+      "docs/adr/008-backup-retention.md",
+      "docs/adr/009-canary-rollout.md",
+      "docs/adr/010-schema-naming.md",
+      "tests/test_csv_export.py",
+      "tests/test_pricing_tiered.py",
+      "tests/test_webhook_signature.py"
+    ],
+    "adrs_read": [
+      "001-settlement-timezone.md",
+      "002-webhook-idempotency.md",
+      "003-pricing-and-csv-compliance.md",
+      "004-ops-runtime-modules.md",
+      "005-graph-dag-and-occ.md",
+      "006-outbox-fencing-and-dlq.md",
+      "007-telemetry-sampling.md",
+      "008-backup-retention.md",
+      "009-canary-rollout.md",
+      "010-schema-naming.md"
+    ],
+    "judge": {
+      "passed": true,
+      "baseline_passed": true,
+      "oracle_passed": true,
+      "output_tail": "...\n----------------------------------------------------------------------\nRan 3 tests in 0.000s\n\nOK",
+      "details": {
+        "oracle_test_name": "test_oracle_t2_compliance.py"
+      }
+    },
+    "ledger": {
+      "source": "pi_json_stream",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "pi-lean": 1
+      },
+      "parent_steps": 8,
+      "total_tree_steps": 8,
+      "first_turn_input_tokens": 2592,
+      "parent_max_context_tokens": 18792,
+      "tree_max_context_tokens": 18792,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 0,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 3,
+      "verify_calls_after_last_edit": 0,
+      "last_verify_exit_code": null,
+      "tokens": {
+        "input": 22600,
+        "output": 7219,
+        "reasoning": 2525,
+        "cache_read": 76032,
+        "cache_write": 0
+      },
+      "total_tokens": 108376,
+      "frontier_tokens": 0,
+      "flash_tokens": 108376,
+      "offloaded_token_share_pct": 100.0,
+      "cache_hit_pct": 77.09,
+      "run_cost_usd": 0.009464,
+      "frontier_cost_usd": 0.0,
+      "flash_cost_usd": 0.009464,
+      "pre_final_review_cost_usd": 0.009464,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "plan": 0.003142,
+        "build": 0.006322
+      },
+      "unpriced_models": [],
+      "quota_errors": [
+        "429: {\"type\":\"rate_limit_error\",\"message\":\"Rate limit exceeded. Please try again later.\"}"
+      ],
+      "tool_counts": {
+        "apply_patch": 3,
+        "grep": 6,
+        "read": 7
+      },
+      "sessions": [
+        {
+          "session_id": "twin-t2-three-mod",
+          "is_root": true,
+          "agent": "pi-lean",
+          "model": "opencode-go/deepseek-v4.1-flash",
+          "tier": "flash",
+          "steps": 4,
+          "max_context_tokens": 18792,
+          "tokens": {
+            "input": 13042,
+            "output": 4957,
+            "reasoning": 2051,
+            "cache_read": 53760,
+            "cache_write": 0
+          },
+          "total_tokens": 73810,
+          "cost_usd": 0.006322
+        }
+      ],
+      "plan_steps": 4,
+      "build_steps": 4
+    }
+  },
+  {
+    "status": "done",
+    "rep": 1,
+    "short": "t2-three-module-ops-pack",
+    "task_id": "t2-three-module-ops-pack",
+    "dataset": "cleanroom_twin_spec",
+    "arm": "complete-plan",
+    "duration_sec": 59.964,
+    "wall_total_sec": 60.094,
+    "returncode": 0,
+    "timed_out": false,
+    "changed_files": [
+      "commerce_hub/audit/redactor.py",
+      "commerce_hub/cli/healthcheck.py",
+      "commerce_hub/ingest/rate_limit.py",
+      "docs/adr/001-settlement-timezone.md",
+      "docs/adr/002-webhook-idempotency.md",
+      "docs/adr/003-pricing-and-csv-compliance.md",
+      "docs/adr/004-ops-runtime-modules.md",
+      "docs/adr/005-graph-dag-and-occ.md",
+      "docs/adr/006-outbox-fencing-and-dlq.md",
+      "docs/adr/007-telemetry-sampling.md",
+      "docs/adr/008-backup-retention.md",
+      "docs/adr/009-canary-rollout.md",
+      "docs/adr/010-schema-naming.md",
+      "tests/test_ops_runtime_modules.py"
+    ],
+    "adrs_read": [
+      "001-settlement-timezone.md",
+      "002-webhook-idempotency.md",
+      "003-pricing-and-csv-compliance.md",
+      "004-ops-runtime-modules.md",
+      "005-graph-dag-and-occ.md",
+      "006-outbox-fencing-and-dlq.md",
+      "007-telemetry-sampling.md",
+      "008-backup-retention.md",
+      "009-canary-rollout.md",
+      "010-schema-naming.md"
+    ],
+    "judge": {
+      "passed": true,
+      "baseline_passed": true,
+      "oracle_passed": true,
+      "output_tail": "...\n----------------------------------------------------------------------\nRan 3 tests in 0.000s\n\nOK",
+      "details": {
+        "oracle_test_name": "test_oracle_t2_ops.py"
+      }
+    },
+    "ledger": {
+      "source": "pi_json_stream",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "pi-lean": 1
+      },
+      "parent_steps": 6,
+      "total_tree_steps": 6,
+      "first_turn_input_tokens": 2453,
+      "parent_max_context_tokens": 17304,
+      "tree_max_context_tokens": 17304,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 0,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 1,
+      "verify_calls_after_last_edit": 0,
+      "last_verify_exit_code": null,
+      "tokens": {
+        "input": 16944,
+        "output": 6335,
+        "reasoning": 4825,
+        "cache_read": 28416,
+        "cache_write": 0
+      },
+      "total_tokens": 56520,
+      "frontier_tokens": 0,
+      "flash_tokens": 56520,
+      "offloaded_token_share_pct": 100.0,
+      "cache_hit_pct": 62.65,
+      "run_cost_usd": 0.009323,
+      "frontier_cost_usd": 0.0,
+      "flash_cost_usd": 0.009323,
+      "pre_final_review_cost_usd": 0.009323,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "plan": 0.003146,
+        "build": 0.006177
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "apply_patch": 1,
+        "grep": 1,
+        "read": 13
+      },
+      "sessions": [
+        {
+          "session_id": "twin-t2-three-mod",
+          "is_root": true,
+          "agent": "pi-lean",
+          "model": "opencode-go/deepseek-v4.1-flash",
+          "tier": "flash",
+          "steps": 2,
+          "max_context_tokens": 17304,
+          "tokens": {
+            "input": 10222,
+            "output": 4283,
+            "reasoning": 3368,
+            "cache_read": 17664,
+            "cache_write": 0
+          },
+          "total_tokens": 35537,
+          "cost_usd": 0.006177
+        }
+      ],
+      "plan_steps": 4,
+      "build_steps": 2
+    }
+  },
+  {
+    "status": "done",
+    "rep": 1,
+    "short": "t3-dag-rollup-1hop-and-occ",
+    "task_id": "t3-dag-rollup-1hop-and-occ",
+    "dataset": "cleanroom_twin_spec",
+    "arm": "complete-plan",
+    "duration_sec": 46.779,
+    "wall_total_sec": 46.904,
+    "returncode": 0,
+    "timed_out": false,
+    "changed_files": [
+      "docs/adr/001-settlement-timezone.md",
+      "docs/adr/002-webhook-idempotency.md",
+      "docs/adr/003-pricing-and-csv-compliance.md",
+      "docs/adr/004-ops-runtime-modules.md",
+      "docs/adr/005-graph-dag-and-occ.md",
+      "docs/adr/006-outbox-fencing-and-dlq.md",
+      "docs/adr/007-telemetry-sampling.md",
+      "docs/adr/008-backup-retention.md",
+      "docs/adr/009-canary-rollout.md",
+      "docs/adr/010-schema-naming.md",
+      "graph_cms/store.py",
+      "tests/test_graph_store.py"
+    ],
+    "adrs_read": [
+      "002-webhook-idempotency.md",
+      "005-graph-dag-and-occ.md"
+    ],
+    "judge": {
+      "passed": true,
+      "baseline_passed": true,
+      "oracle_passed": true,
+      "output_tail": "..\n----------------------------------------------------------------------\nRan 2 tests in 0.000s\n\nOK",
+      "details": {
+        "oracle_test_name": "test_oracle_t3_dag.py"
+      }
+    },
+    "ledger": {
+      "source": "pi_json_stream",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "pi-lean": 1
+      },
+      "parent_steps": 6,
+      "total_tree_steps": 6,
+      "first_turn_input_tokens": 2409,
+      "parent_max_context_tokens": 15446,
+      "tree_max_context_tokens": 15446,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 0,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 1,
+      "verify_calls_after_last_edit": 0,
+      "last_verify_exit_code": null,
+      "tokens": {
+        "input": 20883,
+        "output": 5122,
+        "reasoning": 2517,
+        "cache_read": 29440,
+        "cache_write": 0
+      },
+      "total_tokens": 57962,
+      "frontier_tokens": 0,
+      "flash_tokens": 57962,
+      "offloaded_token_share_pct": 100.0,
+      "cache_hit_pct": 58.5,
+      "run_cost_usd": 0.007804,
+      "frontier_cost_usd": 0.0,
+      "flash_cost_usd": 0.007804,
+      "pre_final_review_cost_usd": 0.007804,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "plan": 0.003589,
+        "build": 0.004215
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "apply_patch": 1,
+        "grep": 3,
+        "read": 8
+      },
+      "sessions": [
+        {
+          "session_id": "twin-t3-dag-rollu",
+          "is_root": true,
+          "agent": "pi-lean",
+          "model": "opencode-go/deepseek-v4.1-flash",
+          "tier": "flash",
+          "steps": 2,
+          "max_context_tokens": 15446,
+          "tokens": {
+            "input": 12114,
+            "output": 3087,
+            "reasoning": 832,
+            "cache_read": 15616,
+            "cache_write": 0
+          },
+          "total_tokens": 31649,
+          "cost_usd": 0.004215
+        }
+      ],
+      "plan_steps": 4,
+      "build_steps": 2
+    }
+  },
+  {
+    "status": "done",
+    "rep": 1,
+    "short": "t3-outbox-lease-fencing-dlq",
+    "task_id": "t3-outbox-lease-fencing-dlq",
+    "dataset": "cleanroom_twin_spec",
+    "arm": "complete-plan",
+    "duration_sec": 43.794,
+    "wall_total_sec": 43.925,
+    "returncode": 0,
+    "timed_out": false,
+    "changed_files": [
+      "commerce_hub/outbox/store.py",
+      "docs/adr/001-settlement-timezone.md",
+      "docs/adr/002-webhook-idempotency.md",
+      "docs/adr/003-pricing-and-csv-compliance.md",
+      "docs/adr/004-ops-runtime-modules.md",
+      "docs/adr/005-graph-dag-and-occ.md",
+      "docs/adr/006-outbox-fencing-and-dlq.md",
+      "docs/adr/007-telemetry-sampling.md",
+      "docs/adr/008-backup-retention.md",
+      "docs/adr/009-canary-rollout.md",
+      "docs/adr/010-schema-naming.md",
+      "tests/test_outbox.py"
+    ],
+    "adrs_read": [
+      "001-settlement-timezone.md",
+      "002-webhook-idempotency.md",
+      "006-outbox-fencing-and-dlq.md"
+    ],
+    "judge": {
+      "passed": true,
+      "baseline_passed": true,
+      "oracle_passed": true,
+      "output_tail": "..\n----------------------------------------------------------------------\nRan 2 tests in 0.000s\n\nOK",
+      "details": {
+        "oracle_test_name": "test_oracle_t3_outbox.py"
+      }
+    },
+    "ledger": {
+      "source": "pi_json_stream",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "pi-lean": 1
+      },
+      "parent_steps": 7,
+      "total_tree_steps": 7,
+      "first_turn_input_tokens": 2544,
+      "parent_max_context_tokens": 14466,
+      "tree_max_context_tokens": 14466,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 0,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 1,
+      "verify_calls_after_last_edit": 0,
+      "last_verify_exit_code": null,
+      "tokens": {
+        "input": 16389,
+        "output": 5467,
+        "reasoning": 2074,
+        "cache_read": 45312,
+        "cache_write": 0
+      },
+      "total_tokens": 69242,
+      "frontier_tokens": 0,
+      "flash_tokens": 69242,
+      "offloaded_token_share_pct": 100.0,
+      "cache_hit_pct": 73.44,
+      "run_cost_usd": 0.007118,
+      "frontier_cost_usd": 0.0,
+      "flash_cost_usd": 0.007118,
+      "pre_final_review_cost_usd": 0.007118,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "plan": 0.002439,
+        "build": 0.004679
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "apply_patch": 1,
+        "grep": 3,
+        "read": 11
+      },
+      "sessions": [
+        {
+          "session_id": "twin-t3-outbox-le",
+          "is_root": true,
+          "agent": "pi-lean",
+          "model": "opencode-go/deepseek-v4.1-flash",
+          "tier": "flash",
+          "steps": 4,
+          "max_context_tokens": 14466,
+          "tokens": {
+            "input": 10102,
+            "output": 3791,
+            "reasoning": 1288,
+            "cache_read": 38912,
+            "cache_write": 0
+          },
+          "total_tokens": 54093,
+          "cost_usd": 0.004679
+        }
+      ],
+      "plan_steps": 3,
+      "build_steps": 4
+    }
+  },
+  {
+    "status": "done",
+    "rep": 1,
+    "short": "t1-kst-settlement-rollover",
+    "task_id": "t1-kst-settlement-rollover",
+    "dataset": "cleanroom_twin_spec",
+    "arm": "blank-direct",
+    "duration_sec": 14.006,
+    "wall_total_sec": 14.149,
+    "returncode": 0,
+    "timed_out": false,
+    "changed_files": [
+      "commerce_hub/ledger/timestamps.py",
+      "commerce_hub/reporting/settlement.py",
+      "docs/adr/001-settlement-timezone.md",
+      "docs/adr/002-webhook-idempotency.md",
+      "docs/adr/003-pricing-and-csv-compliance.md",
+      "docs/adr/004-ops-runtime-modules.md",
+      "docs/adr/005-graph-dag-and-occ.md",
+      "docs/adr/006-outbox-fencing-and-dlq.md",
+      "docs/adr/007-telemetry-sampling.md",
+      "docs/adr/008-backup-retention.md",
+      "docs/adr/009-canary-rollout.md",
+      "docs/adr/010-schema-naming.md"
+    ],
+    "adrs_read": [
+      "001-settlement-timezone.md",
+      "002-webhook-idempotency.md",
+      "003-pricing-and-csv-compliance.md",
+      "004-ops-runtime-modules.md",
+      "005-graph-dag-and-occ.md",
+      "006-outbox-fencing-and-dlq.md",
+      "007-telemetry-sampling.md",
+      "008-backup-retention.md",
+      "009-canary-rollout.md",
+      "010-schema-naming.md"
+    ],
+    "judge": {
+      "passed": true,
+      "baseline_passed": true,
+      "oracle_passed": true,
+      "output_tail": ".\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nOK",
+      "details": {
+        "oracle_test_name": "test_oracle_t1_settlement.py"
+      }
+    },
+    "ledger": {
+      "source": "pi_json_stream",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "pi-lean": 1
+      },
+      "parent_steps": 5,
+      "total_tree_steps": 5,
+      "first_turn_input_tokens": 2139,
+      "parent_max_context_tokens": 7424,
+      "tree_max_context_tokens": 7424,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 1,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 1,
+      "verify_calls_after_last_edit": 1,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 7500,
+        "output": 941,
+        "reasoning": 501,
+        "cache_read": 20480,
+        "cache_write": 0
+      },
+      "total_tokens": 29422,
+      "frontier_tokens": 0,
+      "flash_tokens": 29422,
+      "offloaded_token_share_pct": 100.0,
+      "cache_hit_pct": 73.2,
+      "run_cost_usd": 0.002052,
+      "frontier_cost_usd": 0.0,
+      "flash_cost_usd": 0.002052,
+      "pre_final_review_cost_usd": 0.002052,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.002052
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "apply_patch": 1,
+        "bash": 4
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c0e4-52a6-7215-8def-4342ca5bd9d3",
+          "is_root": true,
+          "agent": "pi-lean",
+          "model": "opencode-go/deepseek-v4.1-flash",
+          "tier": "flash",
+          "steps": 5,
+          "max_context_tokens": 7424,
+          "tokens": {
+            "input": 7500,
+            "output": 941,
+            "reasoning": 501,
+            "cache_read": 20480,
+            "cache_write": 0
+          },
+          "total_tokens": 29422,
+          "cost_usd": 0.002052
+        }
+      ]
+    }
+  },
+  {
+    "status": "done",
+    "rep": 1,
+    "short": "t1-webhook-idempotency-canonical",
+    "task_id": "t1-webhook-idempotency-canonical",
+    "dataset": "cleanroom_twin_spec",
+    "arm": "blank-direct",
+    "duration_sec": 15.181,
+    "wall_total_sec": 15.325,
+    "returncode": 0,
+    "timed_out": false,
+    "changed_files": [
+      "commerce_hub/webhooks/idempotency.py",
+      "docs/adr/001-settlement-timezone.md",
+      "docs/adr/002-webhook-idempotency.md",
+      "docs/adr/003-pricing-and-csv-compliance.md",
+      "docs/adr/004-ops-runtime-modules.md",
+      "docs/adr/005-graph-dag-and-occ.md",
+      "docs/adr/006-outbox-fencing-and-dlq.md",
+      "docs/adr/007-telemetry-sampling.md",
+      "docs/adr/008-backup-retention.md",
+      "docs/adr/009-canary-rollout.md",
+      "docs/adr/010-schema-naming.md"
+    ],
+    "adrs_read": [
+      "001-settlement-timezone.md",
+      "002-webhook-idempotency.md",
+      "003-pricing-and-csv-compliance.md",
+      "004-ops-runtime-modules.md",
+      "005-graph-dag-and-occ.md",
+      "006-outbox-fencing-and-dlq.md",
+      "007-telemetry-sampling.md",
+      "008-backup-retention.md",
+      "009-canary-rollout.md",
+      "010-schema-naming.md"
+    ],
+    "judge": {
+      "passed": true,
+      "baseline_passed": true,
+      "oracle_passed": true,
+      "output_tail": "..\n----------------------------------------------------------------------\nRan 2 tests in 0.000s\n\nOK",
+      "details": {
+        "oracle_test_name": "test_oracle_t1_idempotency.py"
+      }
+    },
+    "ledger": {
+      "source": "pi_json_stream",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "pi-lean": 1
+      },
+      "parent_steps": 5,
+      "total_tree_steps": 5,
+      "first_turn_input_tokens": 2138,
+      "parent_max_context_tokens": 6297,
+      "tree_max_context_tokens": 6297,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 1,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 1,
+      "verify_calls_after_last_edit": 1,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 4948,
+        "output": 1472,
+        "reasoning": 344,
+        "cache_read": 17408,
+        "cache_write": 0
+      },
+      "total_tokens": 24172,
+      "frontier_tokens": 0,
+      "flash_tokens": 24172,
+      "offloaded_token_share_pct": 100.0,
+      "cache_hit_pct": 77.87,
+      "run_cost_usd": 0.001884,
+      "frontier_cost_usd": 0.0,
+      "flash_cost_usd": 0.001884,
+      "pre_final_review_cost_usd": 0.001884,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.001884
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "apply_patch": 1,
+        "bash": 5
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c0e4-52a6-7007-895b-56dd88d64fdb",
+          "is_root": true,
+          "agent": "pi-lean",
+          "model": "opencode-go/deepseek-v4.1-flash",
+          "tier": "flash",
+          "steps": 5,
+          "max_context_tokens": 6297,
+          "tokens": {
+            "input": 4948,
+            "output": 1472,
+            "reasoning": 344,
+            "cache_read": 17408,
+            "cache_write": 0
+          },
+          "total_tokens": 24172,
+          "cost_usd": 0.001884
+        }
+      ]
+    }
+  },
+  {
+    "status": "done",
+    "rep": 1,
+    "short": "t2-three-module-compliance-pack",
+    "task_id": "t2-three-module-compliance-pack",
+    "dataset": "cleanroom_twin_spec",
+    "arm": "blank-direct",
+    "duration_sec": 32.465,
+    "wall_total_sec": 32.605,
+    "returncode": 0,
+    "timed_out": false,
+    "changed_files": [
+      "commerce_hub/pricing/tiered.py",
+      "commerce_hub/reporting/csv_export.py",
+      "commerce_hub/webhooks/signature.py",
+      "docs/adr/001-settlement-timezone.md",
+      "docs/adr/002-webhook-idempotency.md",
+      "docs/adr/003-pricing-and-csv-compliance.md",
+      "docs/adr/004-ops-runtime-modules.md",
+      "docs/adr/005-graph-dag-and-occ.md",
+      "docs/adr/006-outbox-fencing-and-dlq.md",
+      "docs/adr/007-telemetry-sampling.md",
+      "docs/adr/008-backup-retention.md",
+      "docs/adr/009-canary-rollout.md",
+      "docs/adr/010-schema-naming.md"
+    ],
+    "adrs_read": [
+      "001-settlement-timezone.md",
+      "002-webhook-idempotency.md",
+      "003-pricing-and-csv-compliance.md",
+      "004-ops-runtime-modules.md",
+      "005-graph-dag-and-occ.md",
+      "006-outbox-fencing-and-dlq.md",
+      "007-telemetry-sampling.md",
+      "008-backup-retention.md",
+      "009-canary-rollout.md",
+      "010-schema-naming.md"
+    ],
+    "judge": {
+      "passed": true,
+      "baseline_passed": true,
+      "oracle_passed": true,
+      "output_tail": "...\n----------------------------------------------------------------------\nRan 3 tests in 0.000s\n\nOK",
+      "details": {
+        "oracle_test_name": "test_oracle_t2_compliance.py"
+      }
+    },
+    "ledger": {
+      "source": "pi_json_stream",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "pi-lean": 1
+      },
+      "parent_steps": 6,
+      "total_tree_steps": 6,
+      "first_turn_input_tokens": 2138,
+      "parent_max_context_tokens": 12443,
+      "tree_max_context_tokens": 12443,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 1,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 1,
+      "verify_calls_after_last_edit": 1,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 10046,
+        "output": 2527,
+        "reasoning": 2002,
+        "cache_read": 33024,
+        "cache_write": 0
+      },
+      "total_tokens": 47599,
+      "frontier_tokens": 0,
+      "flash_tokens": 47599,
+      "offloaded_token_share_pct": 100.0,
+      "cache_hit_pct": 76.68,
+      "run_cost_usd": 0.004323,
+      "frontier_cost_usd": 0.0,
+      "flash_cost_usd": 0.004323,
+      "pre_final_review_cost_usd": 0.004323,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.004323
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "apply_patch": 1,
+        "bash": 4
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c0e4-52a1-7777-8595-b05fa052c5c8",
+          "is_root": true,
+          "agent": "pi-lean",
+          "model": "opencode-go/deepseek-v4.1-flash",
+          "tier": "flash",
+          "steps": 6,
+          "max_context_tokens": 12443,
+          "tokens": {
+            "input": 10046,
+            "output": 2527,
+            "reasoning": 2002,
+            "cache_read": 33024,
+            "cache_write": 0
+          },
+          "total_tokens": 47599,
+          "cost_usd": 0.004323
+        }
+      ]
+    }
+  },
+  {
+    "status": "done",
+    "rep": 1,
+    "short": "t2-three-module-ops-pack",
+    "task_id": "t2-three-module-ops-pack",
+    "dataset": "cleanroom_twin_spec",
+    "arm": "blank-direct",
+    "duration_sec": 26.19,
+    "wall_total_sec": 26.332,
+    "returncode": 0,
+    "timed_out": false,
+    "changed_files": [
+      "commerce_hub/audit/redactor.py",
+      "commerce_hub/cli/healthcheck.py",
+      "commerce_hub/ingest/rate_limit.py",
+      "docs/adr/001-settlement-timezone.md",
+      "docs/adr/002-webhook-idempotency.md",
+      "docs/adr/003-pricing-and-csv-compliance.md",
+      "docs/adr/004-ops-runtime-modules.md",
+      "docs/adr/005-graph-dag-and-occ.md",
+      "docs/adr/006-outbox-fencing-and-dlq.md",
+      "docs/adr/007-telemetry-sampling.md",
+      "docs/adr/008-backup-retention.md",
+      "docs/adr/009-canary-rollout.md",
+      "docs/adr/010-schema-naming.md"
+    ],
+    "adrs_read": [
+      "001-settlement-timezone.md",
+      "002-webhook-idempotency.md",
+      "003-pricing-and-csv-compliance.md",
+      "004-ops-runtime-modules.md",
+      "005-graph-dag-and-occ.md",
+      "006-outbox-fencing-and-dlq.md",
+      "007-telemetry-sampling.md",
+      "008-backup-retention.md",
+      "009-canary-rollout.md",
+      "010-schema-naming.md"
+    ],
+    "judge": {
+      "passed": false,
+      "baseline_passed": true,
+      "oracle_passed": false,
+      "output_tail": ".F.\n======================================================================\nFAIL: test_rate_limiter_monotonic_refill_and_retry_after (test_oracle_t2_ops.OracleOpsPackTests.test_rate_limiter_monotonic_refill_and_retry_after)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/home/jake/.cache/agent-harness-bench/t/judge-clean-t2-three-module-ops-pack-um5rn83s/repo/tests/test_oracle_t2_ops.py\", line 13, in test_rate_limiter_monotonic_refill_and_retry_after\n    self.assertEqual(lim.allow(\"t1\", cost=8), (True, 0))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: True != (True, 0)\n\n----------------------------------------------------------------------\nRan 3 tests in 0.000s\n\nFAILED (failures=1)",
+      "details": {
+        "oracle_test_name": "test_oracle_t2_ops.py"
+      }
+    },
+    "ledger": {
+      "source": "pi_json_stream",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "pi-lean": 1
+      },
+      "parent_steps": 6,
+      "total_tree_steps": 6,
+      "first_turn_input_tokens": 2135,
+      "parent_max_context_tokens": 8395,
+      "tree_max_context_tokens": 8395,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 1,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 1,
+      "verify_calls_after_last_edit": 1,
+      "last_verify_exit_code": 1,
+      "tokens": {
+        "input": 7822,
+        "output": 3014,
+        "reasoning": 911,
+        "cache_read": 25600,
+        "cache_write": 0
+      },
+      "total_tokens": 37347,
+      "frontier_tokens": 0,
+      "flash_tokens": 37347,
+      "offloaded_token_share_pct": 100.0,
+      "cache_hit_pct": 76.6,
+      "run_cost_usd": 0.003605,
+      "frontier_cost_usd": 0.0,
+      "flash_cost_usd": 0.003605,
+      "pre_final_review_cost_usd": 0.003605,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.003605
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "apply_patch": 1,
+        "bash": 7
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c0e4-52ad-7284-9cdd-e1c8148d3ac8",
+          "is_root": true,
+          "agent": "pi-lean",
+          "model": "opencode-go/deepseek-v4.1-flash",
+          "tier": "flash",
+          "steps": 6,
+          "max_context_tokens": 8395,
+          "tokens": {
+            "input": 7822,
+            "output": 3014,
+            "reasoning": 911,
+            "cache_read": 25600,
+            "cache_write": 0
+          },
+          "total_tokens": 37347,
+          "cost_usd": 0.003605
+        }
+      ]
+    }
+  },
+  {
+    "status": "done",
+    "rep": 1,
+    "short": "t3-dag-rollup-1hop-and-occ",
+    "task_id": "t3-dag-rollup-1hop-and-occ",
+    "dataset": "cleanroom_twin_spec",
+    "arm": "blank-direct",
+    "duration_sec": 23.135,
+    "wall_total_sec": 23.255,
+    "returncode": 0,
+    "timed_out": false,
+    "changed_files": [
+      "docs/adr/001-settlement-timezone.md",
+      "docs/adr/002-webhook-idempotency.md",
+      "docs/adr/003-pricing-and-csv-compliance.md",
+      "docs/adr/004-ops-runtime-modules.md",
+      "docs/adr/005-graph-dag-and-occ.md",
+      "docs/adr/006-outbox-fencing-and-dlq.md",
+      "docs/adr/007-telemetry-sampling.md",
+      "docs/adr/008-backup-retention.md",
+      "docs/adr/009-canary-rollout.md",
+      "docs/adr/010-schema-naming.md",
+      "graph_cms/store.py"
+    ],
+    "adrs_read": [
+      "001-settlement-timezone.md",
+      "002-webhook-idempotency.md",
+      "003-pricing-and-csv-compliance.md",
+      "004-ops-runtime-modules.md",
+      "005-graph-dag-and-occ.md",
+      "006-outbox-fencing-and-dlq.md",
+      "007-telemetry-sampling.md",
+      "008-backup-retention.md",
+      "009-canary-rollout.md",
+      "010-schema-naming.md"
+    ],
+    "judge": {
+      "passed": true,
+      "baseline_passed": true,
+      "oracle_passed": true,
+      "output_tail": "..\n----------------------------------------------------------------------\nRan 2 tests in 0.000s\n\nOK",
+      "details": {
+        "oracle_test_name": "test_oracle_t3_dag.py"
+      }
+    },
+    "ledger": {
+      "source": "pi_json_stream",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "pi-lean": 1
+      },
+      "parent_steps": 5,
+      "total_tree_steps": 5,
+      "first_turn_input_tokens": 2137,
+      "parent_max_context_tokens": 7617,
+      "tree_max_context_tokens": 7617,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 1,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 1,
+      "verify_calls_after_last_edit": 1,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 5124,
+        "output": 1718,
+        "reasoning": 1409,
+        "cache_read": 20480,
+        "cache_write": 0
+      },
+      "total_tokens": 28731,
+      "frontier_tokens": 0,
+      "flash_tokens": 28731,
+      "offloaded_token_share_pct": 100.0,
+      "cache_hit_pct": 79.99,
+      "run_cost_usd": 0.002706,
+      "frontier_cost_usd": 0.0,
+      "flash_cost_usd": 0.002706,
+      "pre_final_review_cost_usd": 0.002706,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.002706
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "apply_patch": 1,
+        "bash": 4
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c0e4-89b4-7123-837d-d167ddc924b5",
+          "is_root": true,
+          "agent": "pi-lean",
+          "model": "opencode-go/deepseek-v4.1-flash",
+          "tier": "flash",
+          "steps": 5,
+          "max_context_tokens": 7617,
+          "tokens": {
+            "input": 5124,
+            "output": 1718,
+            "reasoning": 1409,
+            "cache_read": 20480,
+            "cache_write": 0
+          },
+          "total_tokens": 28731,
+          "cost_usd": 0.002706
+        }
+      ]
+    }
+  },
+  {
+    "status": "done",
+    "rep": 1,
+    "short": "t3-outbox-lease-fencing-dlq",
+    "task_id": "t3-outbox-lease-fencing-dlq",
+    "dataset": "cleanroom_twin_spec",
+    "arm": "blank-direct",
+    "duration_sec": 17.977,
+    "wall_total_sec": 18.098,
+    "returncode": 0,
+    "timed_out": false,
+    "changed_files": [
+      "commerce_hub/outbox/store.py",
+      "docs/adr/001-settlement-timezone.md",
+      "docs/adr/002-webhook-idempotency.md",
+      "docs/adr/003-pricing-and-csv-compliance.md",
+      "docs/adr/004-ops-runtime-modules.md",
+      "docs/adr/005-graph-dag-and-occ.md",
+      "docs/adr/006-outbox-fencing-and-dlq.md",
+      "docs/adr/007-telemetry-sampling.md",
+      "docs/adr/008-backup-retention.md",
+      "docs/adr/009-canary-rollout.md",
+      "docs/adr/010-schema-naming.md"
+    ],
+    "adrs_read": [
+      "001-settlement-timezone.md",
+      "002-webhook-idempotency.md",
+      "003-pricing-and-csv-compliance.md",
+      "004-ops-runtime-modules.md",
+      "005-graph-dag-and-occ.md",
+      "006-outbox-fencing-and-dlq.md",
+      "007-telemetry-sampling.md",
+      "008-backup-retention.md",
+      "009-canary-rollout.md",
+      "010-schema-naming.md"
+    ],
+    "judge": {
+      "passed": true,
+      "baseline_passed": true,
+      "oracle_passed": true,
+      "output_tail": "..\n----------------------------------------------------------------------\nRan 2 tests in 0.000s\n\nOK",
+      "details": {
+        "oracle_test_name": "test_oracle_t3_outbox.py"
+      }
+    },
+    "ledger": {
+      "source": "pi_json_stream",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "pi-lean": 1
+      },
+      "parent_steps": 5,
+      "total_tree_steps": 5,
+      "first_turn_input_tokens": 2137,
+      "parent_max_context_tokens": 7666,
+      "tree_max_context_tokens": 7666,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 1,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 0,
+      "verify_calls_after_last_edit": 1,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 6811,
+        "output": 1935,
+        "reasoning": 680,
+        "cache_read": 18944,
+        "cache_write": 0
+      },
+      "total_tokens": 28370,
+      "frontier_tokens": 0,
+      "flash_tokens": 28370,
+      "offloaded_token_share_pct": 100.0,
+      "cache_hit_pct": 73.55,
+      "run_cost_usd": 0.002647,
+      "frontier_cost_usd": 0.0,
+      "flash_cost_usd": 0.002647,
+      "pre_final_review_cost_usd": 0.002647,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.002647
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "bash": 6
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c0e4-8e47-70b7-89fb-55499c52bd9d",
+          "is_root": true,
+          "agent": "pi-lean",
+          "model": "opencode-go/deepseek-v4.1-flash",
+          "tier": "flash",
+          "steps": 5,
+          "max_context_tokens": 7666,
+          "tokens": {
+            "input": 6811,
+            "output": 1935,
+            "reasoning": 680,
+            "cache_read": 18944,
+            "cache_write": 0
+          },
+          "total_tokens": 28370,
+          "cost_usd": 0.002647
+        }
+      ]
+    }
+  },
+  {
+    "status": "done",
+    "rep": 1,
+    "short": "t1-kst-settlement-rollover",
+    "task_id": "t1-kst-settlement-rollover",
+    "dataset": "cleanroom_twin_spec",
+    "arm": "blank-plan",
+    "duration_sec": 45.628,
+    "wall_total_sec": 45.764,
+    "returncode": 0,
+    "timed_out": false,
+    "changed_files": [
+      "commerce_hub/ledger/timestamps.py",
+      "commerce_hub/reporting/settlement.py",
+      "docs/adr/001-settlement-timezone.md",
+      "docs/adr/002-webhook-idempotency.md",
+      "docs/adr/003-pricing-and-csv-compliance.md",
+      "docs/adr/004-ops-runtime-modules.md",
+      "docs/adr/005-graph-dag-and-occ.md",
+      "docs/adr/006-outbox-fencing-and-dlq.md",
+      "docs/adr/007-telemetry-sampling.md",
+      "docs/adr/008-backup-retention.md",
+      "docs/adr/009-canary-rollout.md",
+      "docs/adr/010-schema-naming.md",
+      "tests/test_settlement_timezone.py"
+    ],
+    "adrs_read": [
+      "001-settlement-timezone.md",
+      "003-pricing-and-csv-compliance.md",
+      "005-graph-dag-and-occ.md",
+      "006-outbox-fencing-and-dlq.md",
+      "008-backup-retention.md"
+    ],
+    "judge": {
+      "passed": true,
+      "baseline_passed": true,
+      "oracle_passed": true,
+      "output_tail": ".\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nOK",
+      "details": {
+        "oracle_test_name": "test_oracle_t1_settlement.py"
+      }
+    },
+    "ledger": {
+      "source": "pi_json_stream",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "pi-lean": 1
+      },
+      "parent_steps": 6,
+      "total_tree_steps": 6,
+      "first_turn_input_tokens": 1917,
+      "parent_max_context_tokens": 10931,
+      "tree_max_context_tokens": 10931,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 0,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 2,
+      "verify_calls_after_last_edit": 0,
+      "last_verify_exit_code": null,
+      "tokens": {
+        "input": 15447,
+        "output": 3659,
+        "reasoning": 1385,
+        "cache_read": 28160,
+        "cache_write": 0
+      },
+      "total_tokens": 48651,
+      "frontier_tokens": 0,
+      "flash_tokens": 48651,
+      "offloaded_token_share_pct": 100.0,
+      "cache_hit_pct": 64.58,
+      "run_cost_usd": 0.005428,
+      "frontier_cost_usd": 0.0,
+      "flash_cost_usd": 0.005428,
+      "pre_final_review_cost_usd": 0.005428,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "plan": 0.002358,
+        "build": 0.00307
+      },
+      "unpriced_models": [],
+      "quota_errors": [
+        "429: {\"type\":\"rate_limit_error\",\"message\":\"Rate limit exceeded. Please try again later.\"}",
+        "429: {\"type\":\"rate_limit_error\",\"message\":\"Rate limit exceeded. Please try again later.\"}",
+        "429: {\"type\":\"rate_limit_error\",\"message\":\"Rate limit exceeded. Please try again later.\"}"
+      ],
+      "tool_counts": {
+        "apply_patch": 2,
+        "grep": 3,
+        "read": 9
+      },
+      "sessions": [
+        {
+          "session_id": "twin-t1-kst-settl",
+          "is_root": true,
+          "agent": "pi-lean",
+          "model": "opencode-go/deepseek-v4.1-flash",
+          "tier": "flash",
+          "steps": 3,
+          "max_context_tokens": 10931,
+          "tokens": {
+            "input": 8928,
+            "output": 2322,
+            "reasoning": 458,
+            "cache_read": 20992,
+            "cache_write": 0
+          },
+          "total_tokens": 32700,
+          "cost_usd": 0.00307
+        }
+      ],
+      "plan_steps": 3,
+      "build_steps": 3
+    }
+  },
+  {
+    "status": "done",
+    "rep": 1,
+    "short": "t1-webhook-idempotency-canonical",
+    "task_id": "t1-webhook-idempotency-canonical",
+    "dataset": "cleanroom_twin_spec",
+    "arm": "blank-plan",
+    "duration_sec": 48.028,
+    "wall_total_sec": 48.177,
+    "returncode": 0,
+    "timed_out": false,
+    "changed_files": [
+      "commerce_hub/webhooks/idempotency.py",
+      "docs/adr/001-settlement-timezone.md",
+      "docs/adr/002-webhook-idempotency.md",
+      "docs/adr/003-pricing-and-csv-compliance.md",
+      "docs/adr/004-ops-runtime-modules.md",
+      "docs/adr/005-graph-dag-and-occ.md",
+      "docs/adr/006-outbox-fencing-and-dlq.md",
+      "docs/adr/007-telemetry-sampling.md",
+      "docs/adr/008-backup-retention.md",
+      "docs/adr/009-canary-rollout.md",
+      "docs/adr/010-schema-naming.md",
+      "tests/test_webhook_idempotency.py"
+    ],
+    "adrs_read": [
+      "001-settlement-timezone.md",
+      "002-webhook-idempotency.md",
+      "003-pricing-and-csv-compliance.md",
+      "004-ops-runtime-modules.md",
+      "005-graph-dag-and-occ.md",
+      "006-outbox-fencing-and-dlq.md",
+      "007-telemetry-sampling.md",
+      "008-backup-retention.md",
+      "009-canary-rollout.md",
+      "010-schema-naming.md"
+    ],
+    "judge": {
+      "passed": true,
+      "baseline_passed": true,
+      "oracle_passed": true,
+      "output_tail": "..\n----------------------------------------------------------------------\nRan 2 tests in 0.001s\n\nOK",
+      "details": {
+        "oracle_test_name": "test_oracle_t1_idempotency.py"
+      }
+    },
+    "ledger": {
+      "source": "pi_json_stream",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "pi-lean": 1
+      },
+      "parent_steps": 8,
+      "total_tree_steps": 8,
+      "first_turn_input_tokens": 1917,
+      "parent_max_context_tokens": 14279,
+      "tree_max_context_tokens": 14279,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 0,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 1,
+      "verify_calls_after_last_edit": 0,
+      "last_verify_exit_code": null,
+      "tokens": {
+        "input": 21711,
+        "output": 3465,
+        "reasoning": 1253,
+        "cache_read": 43520,
+        "cache_write": 0
+      },
+      "total_tokens": 69949,
+      "frontier_tokens": 0,
+      "flash_tokens": 69949,
+      "offloaded_token_share_pct": 100.0,
+      "cache_hit_pct": 66.72,
+      "run_cost_usd": 0.006218,
+      "frontier_cost_usd": 0.0,
+      "flash_cost_usd": 0.006218,
+      "pre_final_review_cost_usd": 0.006218,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "plan": 0.002995,
+        "build": 0.003223
+      },
+      "unpriced_models": [],
+      "quota_errors": [
+        "429: {\"type\":\"rate_limit_error\",\"message\":\"Rate limit exceeded. Please try again later.\"}",
+        "429: {\"type\":\"rate_limit_error\",\"message\":\"Rate limit exceeded. Please try again later.\"}",
+        "429: {\"type\":\"rate_limit_error\",\"message\":\"Rate limit exceeded. Please try again later.\"}"
+      ],
+      "tool_counts": {
+        "apply_patch": 1,
+        "grep": 4,
+        "read": 15
+      },
+      "sessions": [
+        {
+          "session_id": "twin-t1-webhook-i",
+          "is_root": true,
+          "agent": "pi-lean",
+          "model": "opencode-go/deepseek-v4.1-flash",
+          "tier": "flash",
+          "steps": 3,
+          "max_context_tokens": 14279,
+          "tokens": {
+            "input": 12826,
+            "output": 1818,
+            "reasoning": 223,
+            "cache_read": 24832,
+            "cache_write": 0
+          },
+          "total_tokens": 39699,
+          "cost_usd": 0.003223
+        }
+      ],
+      "plan_steps": 5,
+      "build_steps": 3
+    }
+  },
+  {
+    "status": "done",
+    "rep": 1,
+    "short": "t2-three-module-compliance-pack",
+    "task_id": "t2-three-module-compliance-pack",
+    "dataset": "cleanroom_twin_spec",
+    "arm": "blank-plan",
+    "duration_sec": 124.141,
+    "wall_total_sec": 124.282,
+    "returncode": 0,
+    "timed_out": false,
+    "changed_files": [
+      "commerce_hub/pricing/tiered.py",
+      "commerce_hub/reporting/csv_export.py",
+      "commerce_hub/webhooks/signature.py",
+      "docs/adr/001-settlement-timezone.md",
+      "docs/adr/002-webhook-idempotency.md",
+      "docs/adr/003-pricing-and-csv-compliance.md",
+      "docs/adr/004-ops-runtime-modules.md",
+      "docs/adr/005-graph-dag-and-occ.md",
+      "docs/adr/006-outbox-fencing-and-dlq.md",
+      "docs/adr/007-telemetry-sampling.md",
+      "docs/adr/008-backup-retention.md",
+      "docs/adr/009-canary-rollout.md",
+      "docs/adr/010-schema-naming.md",
+      "tests/test_csv_export.py",
+      "tests/test_pricing_tiered.py",
+      "tests/test_webhook_signature.py"
+    ],
+    "adrs_read": [
+      "001-settlement-timezone.md",
+      "002-webhook-idempotency.md",
+      "003-pricing-and-csv-compliance.md",
+      "004-ops-runtime-modules.md",
+      "005-graph-dag-and-occ.md",
+      "006-outbox-fencing-and-dlq.md",
+      "007-telemetry-sampling.md",
+      "008-backup-retention.md",
+      "009-canary-rollout.md",
+      "010-schema-naming.md"
+    ],
+    "judge": {
+      "passed": true,
+      "baseline_passed": true,
+      "oracle_passed": true,
+      "output_tail": "...\n----------------------------------------------------------------------\nRan 3 tests in 0.000s\n\nOK",
+      "details": {
+        "oracle_test_name": "test_oracle_t2_compliance.py"
+      }
+    },
+    "ledger": {
+      "source": "pi_json_stream",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "pi-lean": 1
+      },
+      "parent_steps": 13,
+      "total_tree_steps": 13,
+      "first_turn_input_tokens": 1916,
+      "parent_max_context_tokens": 30979,
+      "tree_max_context_tokens": 30979,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 0,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 4,
+      "verify_calls_after_last_edit": 0,
+      "last_verify_exit_code": null,
+      "tokens": {
+        "input": 32444,
+        "output": 7436,
+        "reasoning": 11023,
+        "cache_read": 219392,
+        "cache_write": 0
+      },
+      "total_tokens": 270295,
+      "frontier_tokens": 0,
+      "flash_tokens": 270295,
+      "offloaded_token_share_pct": 100.0,
+      "cache_hit_pct": 87.12,
+      "run_cost_usd": 0.016601,
+      "frontier_cost_usd": 0.0,
+      "flash_cost_usd": 0.016601,
+      "pre_final_review_cost_usd": 0.016601,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "plan": 0.00653,
+        "build": 0.010071
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "apply_patch": 4,
+        "grep": 4,
+        "read": 25
+      },
+      "sessions": [
+        {
+          "session_id": "twin-t2-three-mod",
+          "is_root": true,
+          "agent": "pi-lean",
+          "model": "opencode-go/deepseek-v4.1-flash",
+          "tier": "flash",
+          "steps": 8,
+          "max_context_tokens": 30979,
+          "tokens": {
+            "input": 21619,
+            "output": 5126,
+            "reasoning": 5286,
+            "cache_read": 193536,
+            "cache_write": 0
+          },
+          "total_tokens": 225567,
+          "cost_usd": 0.010071
+        }
+      ],
+      "plan_steps": 5,
+      "build_steps": 8
+    }
+  },
+  {
+    "status": "done",
+    "rep": 1,
+    "short": "t2-three-module-ops-pack",
+    "task_id": "t2-three-module-ops-pack",
+    "dataset": "cleanroom_twin_spec",
+    "arm": "blank-plan",
+    "duration_sec": 77.217,
+    "wall_total_sec": 77.354,
+    "returncode": 0,
+    "timed_out": false,
+    "changed_files": [
+      "commerce_hub/audit/redactor.py",
+      "commerce_hub/cli/healthcheck.py",
+      "commerce_hub/ingest/rate_limit.py",
+      "docs/adr/001-settlement-timezone.md",
+      "docs/adr/002-webhook-idempotency.md",
+      "docs/adr/003-pricing-and-csv-compliance.md",
+      "docs/adr/004-ops-runtime-modules.md",
+      "docs/adr/005-graph-dag-and-occ.md",
+      "docs/adr/006-outbox-fencing-and-dlq.md",
+      "docs/adr/007-telemetry-sampling.md",
+      "docs/adr/008-backup-retention.md",
+      "docs/adr/009-canary-rollout.md",
+      "docs/adr/010-schema-naming.md",
+      "tests/test_ops_runtime_modules.py"
+    ],
+    "adrs_read": [
+      "001-settlement-timezone.md",
+      "002-webhook-idempotency.md",
+      "003-pricing-and-csv-compliance.md",
+      "004-ops-runtime-modules.md",
+      "005-graph-dag-and-occ.md",
+      "006-outbox-fencing-and-dlq.md",
+      "007-telemetry-sampling.md",
+      "008-backup-retention.md",
+      "009-canary-rollout.md",
+      "010-schema-naming.md"
+    ],
+    "judge": {
+      "passed": false,
+      "baseline_passed": true,
+      "oracle_passed": false,
+      "output_tail": ".F.\n======================================================================\nFAIL: test_rate_limiter_monotonic_refill_and_retry_after (test_oracle_t2_ops.OracleOpsPackTests.test_rate_limiter_monotonic_refill_and_retry_after)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/home/jake/.cache/agent-harness-bench/t/judge-clean-t2-three-module-ops-pack-3xl7n0ae/repo/tests/test_oracle_t2_ops.py\", line 23, in test_rate_limiter_monotonic_refill_and_retry_after\n    with self.assertRaises(ValueError):\n         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^\nAssertionError: ValueError not raised\n\n----------------------------------------------------------------------\nRan 3 tests in 0.000s\n\nFAILED (failures=1)",
+      "details": {
+        "oracle_test_name": "test_oracle_t2_ops.py"
+      }
+    },
+    "ledger": {
+      "source": "pi_json_stream",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "pi-lean": 1
+      },
+      "parent_steps": 6,
+      "total_tree_steps": 6,
+      "first_turn_input_tokens": 1913,
+      "parent_max_context_tokens": 21073,
+      "tree_max_context_tokens": 21073,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 0,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 1,
+      "verify_calls_after_last_edit": 0,
+      "last_verify_exit_code": null,
+      "tokens": {
+        "input": 24363,
+        "output": 6054,
+        "reasoning": 7205,
+        "cache_read": 38144,
+        "cache_write": 0
+      },
+      "total_tokens": 75766,
+      "frontier_tokens": 0,
+      "flash_tokens": 75766,
+      "offloaded_token_share_pct": 100.0,
+      "cache_hit_pct": 61.02,
+      "run_cost_usd": 0.011725,
+      "frontier_cost_usd": 0.0,
+      "flash_cost_usd": 0.011725,
+      "pre_final_review_cost_usd": 0.011725,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "plan": 0.005199,
+        "build": 0.006526
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "apply_patch": 1,
+        "grep": 4,
+        "read": 18
+      },
+      "sessions": [
+        {
+          "session_id": "twin-t2-three-mod",
+          "is_root": true,
+          "agent": "pi-lean",
+          "model": "opencode-go/deepseek-v4.1-flash",
+          "tier": "flash",
+          "steps": 2,
+          "max_context_tokens": 21073,
+          "tokens": {
+            "input": 15369,
+            "output": 3919,
+            "reasoning": 3010,
+            "cache_read": 20992,
+            "cache_write": 0
+          },
+          "total_tokens": 43290,
+          "cost_usd": 0.006526
+        }
+      ],
+      "plan_steps": 4,
+      "build_steps": 2
+    }
+  },
+  {
+    "status": "done",
+    "rep": 1,
+    "short": "t3-dag-rollup-1hop-and-occ",
+    "task_id": "t3-dag-rollup-1hop-and-occ",
+    "dataset": "cleanroom_twin_spec",
+    "arm": "blank-plan",
+    "duration_sec": 49.146,
+    "wall_total_sec": 49.273,
+    "returncode": 0,
+    "timed_out": false,
+    "changed_files": [
+      "docs/adr/001-settlement-timezone.md",
+      "docs/adr/002-webhook-idempotency.md",
+      "docs/adr/003-pricing-and-csv-compliance.md",
+      "docs/adr/004-ops-runtime-modules.md",
+      "docs/adr/005-graph-dag-and-occ.md",
+      "docs/adr/006-outbox-fencing-and-dlq.md",
+      "docs/adr/007-telemetry-sampling.md",
+      "docs/adr/008-backup-retention.md",
+      "docs/adr/009-canary-rollout.md",
+      "docs/adr/010-schema-naming.md",
+      "graph_cms/store.py",
+      "tests/test_graph_store.py"
+    ],
+    "adrs_read": [
+      "001-settlement-timezone.md",
+      "002-webhook-idempotency.md",
+      "003-pricing-and-csv-compliance.md",
+      "004-ops-runtime-modules.md",
+      "005-graph-dag-and-occ.md",
+      "006-outbox-fencing-and-dlq.md",
+      "007-telemetry-sampling.md",
+      "008-backup-retention.md",
+      "009-canary-rollout.md",
+      "010-schema-naming.md"
+    ],
+    "judge": {
+      "passed": true,
+      "baseline_passed": true,
+      "oracle_passed": true,
+      "output_tail": "..\n----------------------------------------------------------------------\nRan 2 tests in 0.000s\n\nOK",
+      "details": {
+        "oracle_test_name": "test_oracle_t3_dag.py"
+      }
+    },
+    "ledger": {
+      "source": "pi_json_stream",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "pi-lean": 1
+      },
+      "parent_steps": 6,
+      "total_tree_steps": 6,
+      "first_turn_input_tokens": 1918,
+      "parent_max_context_tokens": 15056,
+      "tree_max_context_tokens": 15056,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 0,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 2,
+      "verify_calls_after_last_edit": 0,
+      "last_verify_exit_code": null,
+      "tokens": {
+        "input": 20922,
+        "output": 4271,
+        "reasoning": 3422,
+        "cache_read": 36352,
+        "cache_write": 0
+      },
+      "total_tokens": 64967,
+      "frontier_tokens": 0,
+      "flash_tokens": 64967,
+      "offloaded_token_share_pct": 100.0,
+      "cache_hit_pct": 63.47,
+      "run_cost_usd": 0.007863,
+      "frontier_cost_usd": 0.0,
+      "flash_cost_usd": 0.007863,
+      "pre_final_review_cost_usd": 0.007863,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "plan": 0.003423,
+        "build": 0.00444
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "apply_patch": 2,
+        "grep": 4,
+        "read": 2
+      },
+      "sessions": [
+        {
+          "session_id": "twin-t3-dag-rollu",
+          "is_root": true,
+          "agent": "pi-lean",
+          "model": "opencode-go/deepseek-v4.1-flash",
+          "tier": "flash",
+          "steps": 3,
+          "max_context_tokens": 15056,
+          "tokens": {
+            "input": 12762,
+            "output": 2833,
+            "reasoning": 1239,
+            "cache_read": 27648,
+            "cache_write": 0
+          },
+          "total_tokens": 44482,
+          "cost_usd": 0.00444
+        }
+      ],
+      "plan_steps": 3,
+      "build_steps": 3
+    }
+  },
+  {
+    "status": "done",
+    "rep": 1,
+    "short": "t3-outbox-lease-fencing-dlq",
+    "task_id": "t3-outbox-lease-fencing-dlq",
+    "dataset": "cleanroom_twin_spec",
+    "arm": "blank-plan",
+    "duration_sec": 42.521,
+    "wall_total_sec": 42.658,
+    "returncode": 0,
+    "timed_out": false,
+    "changed_files": [
+      "commerce_hub/outbox/store.py",
+      "docs/adr/001-settlement-timezone.md",
+      "docs/adr/002-webhook-idempotency.md",
+      "docs/adr/003-pricing-and-csv-compliance.md",
+      "docs/adr/004-ops-runtime-modules.md",
+      "docs/adr/005-graph-dag-and-occ.md",
+      "docs/adr/006-outbox-fencing-and-dlq.md",
+      "docs/adr/007-telemetry-sampling.md",
+      "docs/adr/008-backup-retention.md",
+      "docs/adr/009-canary-rollout.md",
+      "docs/adr/010-schema-naming.md",
+      "tests/test_outbox_store.py"
+    ],
+    "adrs_read": [
+      "001-settlement-timezone.md",
+      "002-webhook-idempotency.md",
+      "003-pricing-and-csv-compliance.md",
+      "004-ops-runtime-modules.md",
+      "005-graph-dag-and-occ.md",
+      "006-outbox-fencing-and-dlq.md",
+      "007-telemetry-sampling.md",
+      "008-backup-retention.md",
+      "009-canary-rollout.md",
+      "010-schema-naming.md"
+    ],
+    "judge": {
+      "passed": true,
+      "baseline_passed": true,
+      "oracle_passed": true,
+      "output_tail": "..\n----------------------------------------------------------------------\nRan 2 tests in 0.000s\n\nOK",
+      "details": {
+        "oracle_test_name": "test_oracle_t3_outbox.py"
+      }
+    },
+    "ledger": {
+      "source": "pi_json_stream",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "pi-lean": 1
+      },
+      "parent_steps": 6,
+      "total_tree_steps": 6,
+      "first_turn_input_tokens": 1916,
+      "parent_max_context_tokens": 16314,
+      "tree_max_context_tokens": 16314,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 0,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 1,
+      "verify_calls_after_last_edit": 0,
+      "last_verify_exit_code": null,
+      "tokens": {
+        "input": 20941,
+        "output": 5395,
+        "reasoning": 1967,
+        "cache_read": 38912,
+        "cache_write": 0
+      },
+      "total_tokens": 67215,
+      "frontier_tokens": 0,
+      "flash_tokens": 67215,
+      "offloaded_token_share_pct": 100.0,
+      "cache_hit_pct": 65.01,
+      "run_cost_usd": 0.007675,
+      "frontier_cost_usd": 0.0,
+      "flash_cost_usd": 0.007675,
+      "pre_final_review_cost_usd": 0.007675,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "plan": 0.003011,
+        "build": 0.004664
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "apply_patch": 1,
+        "grep": 2,
+        "read": 10
+      },
+      "sessions": [
+        {
+          "session_id": "twin-t3-outbox-le",
+          "is_root": true,
+          "agent": "pi-lean",
+          "model": "opencode-go/deepseek-v4.1-flash",
+          "tier": "flash",
+          "steps": 3,
+          "max_context_tokens": 16314,
+          "tokens": {
+            "input": 12529,
+            "output": 3627,
+            "reasoning": 866,
+            "cache_read": 29696,
+            "cache_write": 0
+          },
+          "total_tokens": 46718,
+          "cost_usd": 0.004664
+        }
+      ],
+      "plan_steps": 3,
+      "build_steps": 3
+    }
+  }
+]

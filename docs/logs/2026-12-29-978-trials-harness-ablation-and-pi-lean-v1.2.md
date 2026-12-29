@@ -3,7 +3,7 @@
 # 978트라이얼 단일 변인 분해 실험(`exp1`–`exp5`) 및 극경량 `pi-lean` (`v1.0`–`v1.2`) 구축·검증 로그
 
 - **일자:** 2026-12-29
-- **누적 트라이얼:** 총 **`1,050`회** (기존 `759`회 + `exp1`–`exp5` `187`회 + `exp6` `40`회 + `exp7` `6`회 + `exp8` `26`회 + `exp9` `16`회 + `exp10` `codemode only`·24툴 MCP `16`회)
+- **누적 트라이얼:** 총 **`1,074`회** (기존 `759`회 + `exp1`–`exp5` `187`회 + `exp6` `40`회 + `exp7` `6`회 + `exp8` `26`회 + `exp9` `16`회 + `exp10` `16`회 + `exp11` 5단계 `Twin-Spec` `24`회)
 - **관련 커밋:** `ce68805` (`exp1`–`exp5` 결산), `3323bcb` (`pi-lean v1.0`), `a2a5297` (`pi-lean v1.1` 스키마·내장 `grep`), `803bde9` (`pi-lean v1.2` `Read` 아웃라인·`Hashline` 구조대), `3f7dea8` (`pi-lean v1.2` 8과제 병렬 실측), `140a84b` (1단계 `Pi Vanilla`), `9fdb625` (2단계 `GPT-6.2` · `Warm /handoff`), `a7303a6` (2.5단계 `pi-lean v1.3` 4대 레버), `1fffc89` (`8E` `DeepSeek Flash` `apply_patch` 통일 실측)
 
 ---
@@ -83,7 +83,10 @@
    - **[3.5단계 — 완료 (`exp10`, 16런 — 누적 `1,050`트라이얼)] `codemode` 공정 대결 (`3C` 로컬 `mode: "only"` & `3D` 24툴 멀티-MCP):**
      - **`3C` 로컬 8과제 `codemode.mode = "only"` → `DROP`:** 1턴 스키마는 `-369` tok(`3,115 → 2,746` tok) 줄였으나 JS 래퍼 출력·스텝 증가로 `8E` 대비 총비용 `+10.1%`(`$0.0902 → $0.0992`), 중앙 비용 `+31.3%`(`$0.0096 → $0.0126`), 통과율 `6/8` 동률 → 순수 로컬 4툴에서는 직접 호출(`8E`) 완승 확정.
      - **`3D` 24툴 멀티-MCP (`mcp-direct` vs `mcp-codemode`, 4과제) → `ADOPT FOR MCP`:** `mcp-codemode`가 1턴 스키마 **`-40.6%`**(`4,139 → 2,460` tok), 정확도 **`3/4 → 4/4 (+25.0%p)`**, 총비용 **`-9.5%`**, **`CoP -32.1%`**(`$0.0056 → $0.0038`), 대용량 웹훅 폭풍 피크 컨텍스트 **`-34.8%`**(`32.3K → 21.1K`)로 압승 → **로컬 4툴은 `codemode OFF`, 멀티-MCP 연동 시 `exposure: "codemode"` 기본 ON** 분기 법칙 최종 확정.
-4. **[4단계] 로컬 GPU / 소형 양자화 모델(`PolyStrata Qwen4`) `Hashline` 상시 ON(`enableHashlineRead: true`) vs 기본(실패 시 구조대) A/B**
-   - **목적:** 8GB VRAM 프리필 제약과 문자열 재타이핑 오차가 큰 로컬 소형 모델 환경에서 `prototypes/pi-lean/configs/pi-lean.json`의 상시 `Hashline` 모드가 온디맨드 구조대 대비 편집 성공률과 TTFT에 주는 순이득을 검증한다.
-5. **[5단계] 모호한 1줄 요구사항(`Blank Spec`) vs 완성 이슈(`Complete Spec`) `Twin-Spec` 실험 (`docs/research/08-decomposed-ablation-plan-2026.md` `§8 P0-1 · P0-2`)**
-   - **목적:** 요구사항이 완비된 공개 벤치마크와 달리 현업형 1줄 모호 지시(`Twin-Spec Git-History`, `Fullstack Idempotency Cleanroom v2`, Docker `0 GB`)에서 수동 `/plan` 토글이 순이득으로 전환되는 스펙 모호성 임계점을 규명한다.
+4. **[4단계 — 보류 (로컬 GPU 서버 미가동, 온디맨드 대기)] 로컬 GPU / 소형 양자화 모델(`PolyStrata Qwen4`) `Hashline` 상시 ON(`enableHashlineRead: true`) vs 기본(실패 시 구조대) A/B**
+   - **상태:** `enableHashlineRead: true` 폴백 안전장치는 `pi-lean v1.4`에 구현·단위 테스트 완료. 로컬 GPU 서버(`127.0.0.1:8080` / `11434`) 가동 시 온디맨드로 검증 예정.
+5. **[5단계 — 완료 (누적 `1,074`트라이얼)] 모호한 1줄 요구사항(`Blank Spec`) vs 완성 이슈(`Complete Spec`) `Twin-Spec` 2×2 팩토리얼 (`docs/research/13-step5-twin-spec-plan-threshold-2026.md`)**
+   - **실측 결과 (`24`런, `docs/adr/` 10종 산재 ADR 통제):**
+     - `Complete Spec`: `complete-plan` vs `complete-direct` — 통과율 `6/6` 동률, 비용 **`+119.1%`**(`95% CI [+111.3%, +123.7%]`), 시간 **`+58.3%`**, KV-Cache `86.1% → 65.0%`(`-21.1%p` 하락).
+     - `Blank Spec`(1줄 모호 지시): `blank-plan` vs `blank-direct` — 통과율 `5/6` 동률(정합 5과제 모두 `5/5`), 비용 **`+222.4%`**(`$0.0172 → $0.0555`, `95% CI [+187.9%, +255.1%]`), 시간 **`+199.9%`**(`20.6s → 48.6s`).
+     - **확정 결론:** 레포 안에 문서/코드 근거가 있는 모호 지시는 `$0 <repo_map>` + `Direct Build`가 즉시 탐색·해결하며, 도구 목록을 바꾸는 기계적 2단계 `/plan`은 KV-Cache 무효화로 비용을 2.2–3.2배 키운다. 따라서 **비대화형·자동 `/plan`은 전면 기각(`DROP`)**, `/plan`은 오직 **사람의 머릿속 요구사항을 코드 작성 전 합의(Human-in-the-Loop)하는 수동 대화형 토글**로만 유지한다.

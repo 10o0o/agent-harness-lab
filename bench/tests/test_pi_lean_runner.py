@@ -177,6 +177,25 @@ class PiLeanLedgerTests(unittest.TestCase):
             self.assertEqual(settings_only["codemode"], {"mode": "only"})
             self.assertTrue((home_only / ".pi/agent/mcp.json").is_file())
 
+            home_plan = root / "home_plan"
+            home_plan.mkdir()
+            cmd_plan, _ = build_pi_cleanroom_command_and_env(
+                run_root=root,
+                trial_home=home_plan,
+                workspace=ws,
+                provider="opencode-go",
+                model_id="deepseek-v4.1-flash",
+                thinking="high",
+                prompt="plan task",
+                vanilla=False,
+                session_args=["--session-id", "twin-1"],
+                read_only_plan=True,
+            )
+            self.assertIn("--session-id", cmd_plan)
+            self.assertIn("--tools", cmd_plan)
+            self.assertIn("read,grep", cmd_plan)
+            self.assertNotIn("--no-session", cmd_plan)
+
     def test_openai_codex_gpt62_pricing_and_handoff_digest(self) -> None:
         price_sheet = load_price_sheet()
         self.assertEqual(price_sheet["openai-codex/gpt-6.2-sol"], price_sheet["openai/gpt-6.2-sol"])

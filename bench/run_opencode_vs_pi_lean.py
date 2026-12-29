@@ -260,6 +260,8 @@ def build_pi_cleanroom_command_and_env(
     enable_codemode: bool = False,
     codemode_mode: str | None = None,
     mcp_servers: dict[str, Any] | None = None,
+    session_args: list[str] | None = None,
+    read_only_plan: bool = False,
 ) -> tuple[list[str], dict[str, str]]:
     """Provision isolated `trial_home` and `bwrap` command for `pi-lean` or stock `pi-vanilla`."""
     pi_agent_dir = trial_home / ".pi/agent"
@@ -276,8 +278,8 @@ def build_pi_cleanroom_command_and_env(
         if staged_ext_dir.exists():
             shutil.rmtree(staged_ext_dir)
         shutil.copytree(PI_LEAN_SRC, staged_ext_dir)
-        default_tools = ["read", "bash", "grep", "apply_patch"]
-        if enable_codemode:
+        default_tools = ["read", "grep"] if read_only_plan else ["read", "bash", "grep", "apply_patch"]
+        if enable_codemode and not read_only_plan:
             default_tools.append("codemode")
         settings_obj: dict[str, Any] = {
             "defaultProvider": provider,
@@ -399,11 +401,12 @@ def build_pi_cleanroom_command_and_env(
             prompt,
         ]
     else:
+        sess_flags = list(session_args) if session_args else ["--no-session"]
         pi_cmd = [
             str(PI_BIN),
             "--mode",
             "json",
-            "--no-session",
+            *sess_flags,
             "--agent-dir",
             str(pi_agent_dir),
             "--provider",
@@ -414,9 +417,11 @@ def build_pi_cleanroom_command_and_env(
             thinking,
             "-ne",
         ]
+        if read_only_plan:
+            pi_cmd += ["--tools", "read,grep"]
         if not use_mcp:
             pi_cmd.append("--no-mcp")
-        if enable_codemode:
+        if enable_codemode and not read_only_plan:
             pi_cmd += ["-e", "builtin:codemode"]
         if use_mcp:
             pi_cmd += ["-e", "builtin:mcp"]
@@ -439,6 +444,8 @@ def execute_pi_lean_on_task(
     enable_codemode: bool = False,
     codemode_mode: str | None = None,
     mcp_servers: dict[str, Any] | None = None,
+    session_args: list[str] | None = None,
+    read_only_plan: bool = False,
 ) -> dict[str, Any]:
     prompt = HEADLESS_PREFIX + task.prompt
     cmd, env = build_pi_cleanroom_command_and_env(
@@ -454,6 +461,8 @@ def execute_pi_lean_on_task(
         enable_codemode=enable_codemode,
         codemode_mode=codemode_mode,
         mcp_servers=mcp_servers,
+        session_args=session_args,
+        read_only_plan=read_only_plan,
     )
 
     t0 = time.monotonic()
