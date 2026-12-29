@@ -1,4 +1,4 @@
-# `pi-lean` v1.2 — 970트라이얼 실증 기반 극경량 Pi 하네스
+# `pi-lean` v1.2 — 978트라이얼 실증 기반 극경량 Pi 하네스
 
 [09-decomposed-ablation-results-2026.md](../../docs/research/09-decomposed-ablation-results-2026.md) 단일 변인 분해 실험(`exp1`–`exp5`) 최종 판정, `/grill-me` 5대 합의, [10-opencode-ultrathin-vs-pi-lean-2026.md](../../docs/research/10-opencode-ultrathin-vs-pi-lean-2026.md) 헤드투헤드 포렌식(`v1.0 → v1.1`)에 맞춰 확정한 **무의존성(`node_modules` 0개) `Pi` 코어 확장 및 프리셋 패키지**입니다.
 

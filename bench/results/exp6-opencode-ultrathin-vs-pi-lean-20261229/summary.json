@@ -198,6 +198,72 @@
         "p90": 29.0,
         "mean": 17.125
       }
+    },
+    "pi-lean-v1.2": {
+      "scheduled_runs": 8,
+      "quota_censored_runs": 0,
+      "runs": 8,
+      "passed": 7,
+      "pass_rate_pct": 87.5,
+      "regressions": 1,
+      "total_cost_usd": 0.103275,
+      "cost_of_pass_usd": 0.014754,
+      "run_cost_usd": {
+        "median": 0.0138,
+        "q25": 0.01,
+        "q75": 0.015,
+        "iqr": 0.005,
+        "p90": 0.0199,
+        "mean": 0.0129
+      },
+      "wall_clock_sec": {
+        "median": 88.759,
+        "q25": 67.0682,
+        "q75": 161.819,
+        "iqr": 94.7507,
+        "p90": 351.9944,
+        "mean": 178.0711
+      },
+      "total_tokens": {
+        "median": 661201.5,
+        "q25": 340892.25,
+        "q75": 748258.0,
+        "iqr": 407365.75,
+        "p90": 860617.0,
+        "mean": 538169.75
+      },
+      "offloaded_token_share_pct": {
+        "median": 100.0,
+        "q25": 100.0,
+        "q75": 100.0,
+        "iqr": 0.0,
+        "p90": 100.0,
+        "mean": 100.0
+      },
+      "parent_max_context_tokens": {
+        "median": 50131.5,
+        "q25": 36921.25,
+        "q75": 52177.75,
+        "iqr": 15256.5,
+        "p90": 53382.7,
+        "mean": 40485.375
+      },
+      "cache_hit_pct": {
+        "median": 92.675,
+        "q25": 87.37,
+        "q75": 94.5725,
+        "iqr": 7.2025,
+        "p90": 95.18,
+        "mean": 90.0362
+      },
+      "total_tree_steps": {
+        "median": 20.0,
+        "q25": 10.75,
+        "q75": 25.5,
+        "iqr": 14.75,
+        "p90": 30.6,
+        "mean": 18.625
+      }
     }
   },
   "comparisons": {
@@ -262,6 +328,37 @@
         "ci95_low": -33.75,
         "ci95_high": 8.38
       }
+    },
+    "pi-lean-v1.2_vs_opencode-ultra-thin": {
+      "cost_saving_pct": {
+        "paired_tasks": 8,
+        "saving_pct_point": -9.37,
+        "ci95_low": -72.4,
+        "ci95_high": 24.76
+      },
+      "cop_saving_pct": {
+        "paired_tasks": 8,
+        "rescued": 1,
+        "regressed": 0,
+        "net_rescued": 1,
+        "mcnemar_p": 1.0,
+        "cop_saving_pct_point": 6.25,
+        "ci95_low": -12.92,
+        "ci95_high": 26.48,
+        "valid_draw_ratio": 1.0
+      },
+      "wall_clock_saving_pct": {
+        "paired_tasks": 8,
+        "saving_pct_point": -81.27,
+        "ci95_low": -183.57,
+        "ci95_high": 4.55
+      },
+      "parent_context_reduction_pct": {
+        "paired_tasks": 8,
+        "saving_pct_point": -6.13,
+        "ci95_low": -42.4,
+        "ci95_high": 14.77
+      }
     }
   },
   "occam_verdicts": {
@@ -280,10 +377,18 @@
       "cop_saving_pct": -0.37,
       "net_rescued": 1,
       "mcnemar_p": 1.0
+    },
+    "pi-lean-v1.2_vs_opencode-ultra-thin": {
+      "verdict": "INCONCLUSIVE",
+      "reason": "양(+)의 순구제(+1건, +12.5%p) 관찰되었으나 검정력 임계값(순구제>=3 또는 p<0.10) 미달 (McNemar p=1.000)",
+      "pass_rate_delta_pp": 12.5,
+      "cop_saving_pct": 6.25,
+      "net_rescued": 1,
+      "mcnemar_p": 1.0
     }
   },
   "evaluator_2x2": null,
-  "total_runs": 24,
-  "valid_runs": 24,
+  "total_runs": 32,
+  "valid_runs": 32,
   "quota_censored_runs": 0
 }

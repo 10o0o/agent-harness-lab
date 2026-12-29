@@ -313,6 +313,17 @@ test("lean read/edit v1.2: blocks .env* reads, caps minified/binary/image payloa
     assert.match(rsRead, /L315: pub struct HarnessKernel/);
     assert.match(rsRead, /L330: pub async fn run_turn/);
 
+    const bigSh = Array.from({ length: 340 }, (_, idx) => {
+      const ln = idx + 1;
+      if (ln === 312) return "stage0_local_commit() {";
+      if (ln === 328) return "function fallback_cloud_runner {";
+      return `# sh line ${ln}`;
+    }).join("\n");
+    fs.writeFileSync(path.join(tmp, "ralph.sh"), bigSh, "utf8");
+    const shRead = executeLeanRead({ path: "ralph.sh" }, { cwd: tmp });
+    assert.match(shRead, /L312: stage0_local_commit\(\)/);
+    assert.match(shRead, /L328: function fallback_cloud_runner/);
+
     // 4. Zero-tax Hashline rescue on failed `oldText` edit (wrong indentation -> returns Hashline anchors -> 1-shot anchor fix!).
     const authPy = [
       "def verify_token(raw: str) -> bool:",

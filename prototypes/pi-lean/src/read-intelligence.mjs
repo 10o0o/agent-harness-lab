@@ -8,6 +8,7 @@ const INLINE_IMAGE_FALLBACK_MAX_BYTES = 5 * 1024 * 1024;
 
 const JS_TS_EXTS = new Set([".js", ".mjs", ".cjs", ".jsx", ".ts", ".mts", ".cts", ".tsx"]);
 const C_LIKE_EXTS = new Set([".c", ".h", ".cc", ".cpp", ".cxx", ".hpp", ".java", ".cs", ".kt", ".swift"]);
+const SH_EXTS = new Set([".sh", ".bash", ".zsh"]);
 const MD_EXTS = new Set([".md", ".mdx", ".markdown"]);
 const CONTROL_WORDS = new Set(["if", "for", "while", "switch", "catch", "return", "else", "do", "try"]);
 
@@ -175,6 +176,13 @@ function matchStructuralSymbol(line, ext) {
 
   if (MD_EXTS.has(ext)) {
     return /^#{1,3}\s+\S/.test(trimmed) ? trimmed : null;
+  }
+
+  if (SH_EXTS.has(ext)) {
+    if (/^(?:function\s+)?[A-Za-z_][\w-]*\s*\(\)\s*\{?/.test(trimmed) || /^function\s+[A-Za-z_][\w-]*\s*\{?/.test(trimmed)) {
+      return trimmed.replace(/\s*\{$/, "");
+    }
+    return null;
   }
 
   const leadingSpaces = line.match(/^[ \t]*/)?.[0] ?? "";

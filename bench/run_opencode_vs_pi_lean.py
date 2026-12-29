@@ -472,7 +472,7 @@ def write_head_to_head_outputs(out_dir: Path, records: list[dict[str, Any]]) -> 
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "results.json").write_text(json.dumps(records, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     seen_arms: list[str] = []
-    for pref in ("opencode-ultra-thin", "pi-lean-v1", "pi-lean-v1.1"):
+    for pref in ("opencode-ultra-thin", "pi-lean-v1", "pi-lean-v1.1", "pi-lean-v1.2"):
         if any(r.get("arm") == pref for r in records):
             seen_arms.append(pref)
     for r in records:
