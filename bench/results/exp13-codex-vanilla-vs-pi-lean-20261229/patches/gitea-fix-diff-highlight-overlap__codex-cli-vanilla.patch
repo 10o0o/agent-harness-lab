@@ -1,0 +1,233 @@
+diff --git a/services/gitdiff/highlightdiff.go b/services/gitdiff/highlightdiff.go
+index e8be063..d982202 100644
+--- a/services/gitdiff/highlightdiff.go
++++ b/services/gitdiff/highlightdiff.go
+@@ -4,7 +4,6 @@
+ package gitdiff
+ 
+ import (
+-	"bytes"
+ 	"html/template"
+ 	"strings"
+ 
+@@ -35,9 +34,8 @@ func extractHTMLToken(s string) (before, token, after string, valid bool) {
+ // highlightCodeDiff is used to do diff with highlighted HTML code.
+ // It totally depends on Chroma's valid HTML output and its structure, do not use these functions for other purposes.
+ // The HTML tags and entities will be replaced by Unicode placeholders: "<span>{TEXT}</span>" => "\uE000{TEXT}\uE001"
+-// These Unicode placeholders are friendly to the diff.
+-// Then after diff, the placeholders in diff result will be recovered to the HTML tags and entities.
+-// It's guaranteed that the tags in final diff result are paired correctly.
++// Only text and entity placeholders participate in the diff. Syntax tags are restored
++// on each side independently, so diff highlighting cannot overlap syntax highlighting.
+ type highlightCodeDiff struct {
+ 	placeholderBegin    rune
+ 	placeholderMaxCount int
+@@ -46,8 +44,6 @@ type highlightCodeDiff struct {
+ 	tokenPlaceholderMap map[string]rune
+ 
+ 	placeholderOverflowCount int
+-
+-	lineWrapperTags []string
+ }
+ 
+ func newHighlightCodeDiff() *highlightCodeDiff {
+@@ -98,51 +94,77 @@ func (hcd *highlightCodeDiff) diffLineWithHighlightWrapper(lineWrapperTags []str
+ 	convertedCodeA := hcd.convertToPlaceholders(codeA)
+ 	convertedCodeB := hcd.convertToPlaceholders(codeB)
+ 
++	// Compute the diff on visible text only. Syntax tags may change even when
++	// the corresponding text is unchanged (for example, when adding a qualifier).
+ 	dmp := defaultDiffMatchPatch()
+-	diffs := dmp.DiffMain(convertedCodeA, convertedCodeB, true)
++	diffs := dmp.DiffMain(hcd.withoutTags(convertedCodeA), hcd.withoutTags(convertedCodeB), true)
+ 	diffs = dmp.DiffCleanupSemantic(diffs)
+ 
+-	buf := bytes.NewBuffer(nil)
++	code, operation, prefix := convertedCodeB, diffmatchpatch.DiffInsert, `<span class="added-code">`
++	if lineType == DiffLineDel {
++		code, operation, prefix = convertedCodeA, diffmatchpatch.DiffDelete, `<span class="removed-code">`
++	}
++
++	// Map the diff back to the selected line, counting each entity as one rune.
++	var changed []bool
++	for _, diff := range diffs {
++		if diff.Type == diffmatchpatch.DiffEqual || diff.Type == operation {
++			for range diff.Text {
++				changed = append(changed, diff.Type == operation)
++			}
++		}
++	}
+ 
+-	// restore the line wrapper tags <span class="line"> and <span class="cl">, if necessary
++	buf := strings.Builder{}
+ 	for _, tag := range lineWrapperTags {
+ 		buf.WriteString(tag)
+ 	}
+ 
+-	addedCodePrefix := hcd.registerTokenAsPlaceholder(`<span class="added-code">`)
+-	removedCodePrefix := hcd.registerTokenAsPlaceholder(`<span class="removed-code">`)
++	codeTagPrefix := hcd.registerTokenAsPlaceholder(prefix)
+ 	codeTagSuffix := hcd.registerTokenAsPlaceholder(`</span>`)
++	canHighlight := codeTagPrefix != 0 && codeTagSuffix != 0
+ 
+-	if codeTagSuffix != 0 {
+-		for _, diff := range diffs {
+-			switch {
+-			case diff.Type == diffmatchpatch.DiffEqual:
+-				buf.WriteString(diff.Text)
+-			case diff.Type == diffmatchpatch.DiffInsert && lineType == DiffLineAdd:
+-				buf.WriteRune(addedCodePrefix)
+-				buf.WriteString(diff.Text)
+-				buf.WriteRune(codeTagSuffix)
+-			case diff.Type == diffmatchpatch.DiffDelete && lineType == DiffLineDel:
+-				buf.WriteRune(removedCodePrefix)
+-				buf.WriteString(diff.Text)
+-				buf.WriteRune(codeTagSuffix)
+-			}
++	// Keep change spans inside syntax spans by closing them before every tag.
++	// Reopen them only if the following text is also changed.
++	pos := 0
++	inChange := false
++	for _, r := range code {
++		isTag := hcd.isTag(r)
++		shouldHighlight := canHighlight && !isTag && changed[pos]
++		if inChange && !shouldHighlight {
++			buf.WriteRune(codeTagSuffix)
++		} else if !inChange && shouldHighlight {
++			buf.WriteRune(codeTagPrefix)
+ 		}
+-	} else {
+-		// placeholder map space is exhausted
+-		for _, diff := range diffs {
+-			take := diff.Type == diffmatchpatch.DiffEqual || (diff.Type == diffmatchpatch.DiffInsert && lineType == DiffLineAdd) || (diff.Type == diffmatchpatch.DiffDelete && lineType == DiffLineDel)
+-			if take {
+-				buf.WriteString(diff.Text)
+-			}
++		inChange = shouldHighlight
++		buf.WriteRune(r)
++		if !isTag {
++			pos++
+ 		}
+ 	}
++	if inChange {
++		buf.WriteRune(codeTagSuffix)
++	}
+ 	for range lineWrapperTags {
+ 		buf.WriteString("</span>")
+ 	}
+ 	return hcd.recoverOneDiff(buf.String())
+ }
+ 
++func (hcd *highlightCodeDiff) isTag(r rune) bool {
++	return strings.HasPrefix(hcd.placeholderTokenMap[r], "<")
++}
++
++func (hcd *highlightCodeDiff) withoutTags(code string) string {
++	var result strings.Builder
++	for _, r := range code {
++		if !hcd.isTag(r) {
++			result.WriteRune(r)
++		}
++	}
++	return result.String()
++}
++
+ func (hcd *highlightCodeDiff) registerTokenAsPlaceholder(token string) rune {
+ 	placeholder, ok := hcd.tokenPlaceholderMap[token]
+ 	if !ok {
+@@ -157,11 +179,8 @@ func (hcd *highlightCodeDiff) registerTokenAsPlaceholder(token string) rune {
+ 
+ // convertToPlaceholders totally depends on Chroma's valid HTML output and its structure, do not use these functions for other purposes.
+ func (hcd *highlightCodeDiff) convertToPlaceholders(htmlContent template.HTML) string {
+-	var tagStack []string
+ 	res := strings.Builder{}
+ 
+-	firstRunForLineTags := hcd.lineWrapperTags == nil
+-
+ 	var beforeToken, token string
+ 	var valid bool
+ 
+@@ -175,34 +194,8 @@ func (hcd *highlightCodeDiff) convertToPlaceholders(htmlContent template.HTML) s
+ 		// write the content before the token into result string, and consume the token in the string
+ 		res.WriteString(beforeToken)
+ 
+-		// the line wrapper tags should be removed before diff
+-		if strings.HasPrefix(token, `<span class="line`) || strings.HasPrefix(token, `<span class="cl"`) {
+-			if firstRunForLineTags {
+-				// if this is the first run for converting, save the line wrapper tags for later use, they should be added back
+-				hcd.lineWrapperTags = append(hcd.lineWrapperTags, token)
+-			}
+-			htmlCode = strings.TrimSuffix(htmlCode, "</span>")
+-			continue
+-		}
+-
+-		var tokenInMap string
+-		if strings.HasSuffix(token, "</") { // for closing tag
+-			if len(tagStack) == 0 {
+-				break // invalid diff result, no opening tag but see closing tag
+-			}
+-			// make sure the closing tag in map is related to the open tag, to make the diff algorithm can match the opening/closing tags
+-			// the closing tag will be recorded in the map by key "</span><!-- <span the-opening> -->" for "<span the-opening>"
+-			tokenInMap = token + "<!-- " + tagStack[len(tagStack)-1] + "-->"
+-			tagStack = tagStack[:len(tagStack)-1]
+-		} else if token[0] == '<' { // for opening tag
+-			tokenInMap = token
+-			tagStack = append(tagStack, token)
+-		} else if token[0] == '&' { // for html entity
+-			tokenInMap = token
+-		} // else: impossible
+-
+-		// remember the placeholder and token in the map
+-		placeholder := hcd.registerTokenAsPlaceholder(tokenInMap)
++		// Keep both syntax tags and line wrappers for rendering the original line.
++		placeholder := hcd.registerTokenAsPlaceholder(token)
+ 
+ 		if placeholder != 0 {
+ 			res.WriteRune(placeholder) // use the placeholder to replace the token
+@@ -235,8 +228,7 @@ func (hcd *highlightCodeDiff) recoverOneDiff(str string) template.HTML {
+ 		}
+ 		var tokenToRecover string
+ 		if strings.HasPrefix(token, "</") { // for closing tag
+-			// only get the tag itself, ignore the trailing comment (for how the comment is generated, see the code in `convert` function)
+-			tokenToRecover = token[:strings.IndexByte(token, '>')+1]
++			tokenToRecover = token
+ 			if len(tagStack) == 0 {
+ 				continue // if no opening tag in stack yet, skip the closing tag
+ 			}
+diff --git a/services/gitdiff/highlightdiff_test.go b/services/gitdiff/highlightdiff_test.go
+index 0df2e29..b353de9 100644
+--- a/services/gitdiff/highlightdiff_test.go
++++ b/services/gitdiff/highlightdiff_test.go
+@@ -33,6 +33,32 @@ func TestDiffWithHighlight(t *testing.T) {
+ 		assert.Equal(t, `<span class="cm">this is <span class="added-code">updated</span> comment</span>`, string(outAdd))
+ 	})
+ 
++	t.Run("MethodPrefix", func(t *testing.T) {
++		hcd := newHighlightCodeDiff()
++		codeA := template.HTML(`<span class="line"><span class="cl"><span class="n">method</span><span class="p">()</span></span></span>`)
++		codeB := template.HTML(`<span class="line"><span class="cl"><span class="n">obj</span><span class="p">.</span><span class="n">method</span><span class="p">()</span></span></span>`)
++		assert.Equal(t, codeA, hcd.diffLineWithHighlight(DiffLineDel, codeA, codeB))
++		assert.Equal(t, template.HTML(`<span class="line"><span class="cl"><span class="n"><span class="added-code">obj</span></span><span class="p"><span class="added-code">.</span></span><span class="n">method</span><span class="p">()</span></span></span>`), hcd.diffLineWithHighlight(DiffLineAdd, codeA, codeB))
++		assert.Equal(t, codeA, hcd.diffLineWithHighlight(DiffLineAdd, codeB, codeA))
++		assert.Equal(t, template.HTML(`<span class="line"><span class="cl"><span class="n"><span class="removed-code">obj</span></span><span class="p"><span class="removed-code">.</span></span><span class="n">method</span><span class="p">()</span></span></span>`), hcd.diffLineWithHighlight(DiffLineDel, codeB, codeA))
++	})
++
++	t.Run("SyntaxChange", func(t *testing.T) {
++		hcd := newHighlightCodeDiff()
++		codeA := template.HTML(`<span class="n">call</span>()`)
++		codeB := template.HTML(`<span class="nf">call</span>()`)
++		assert.Equal(t, codeA, hcd.diffLineWithHighlight(DiffLineDel, codeA, codeB))
++		assert.Equal(t, codeB, hcd.diffLineWithHighlight(DiffLineAdd, codeA, codeB))
++	})
++
++	t.Run("UnicodeAndEntities", func(t *testing.T) {
++		hcd := newHighlightCodeDiff()
++		codeA := template.HTML(`<span class="s">世界 &lt; a</span>`)
++		codeB := template.HTML(`<span class="s">世界 &gt; a</span>`)
++		assert.Equal(t, template.HTML(`<span class="s">世界 <span class="removed-code">&lt;</span> a</span>`), hcd.diffLineWithHighlight(DiffLineDel, codeA, codeB))
++		assert.Equal(t, template.HTML(`<span class="s">世界 <span class="added-code">&gt;</span> a</span>`), hcd.diffLineWithHighlight(DiffLineAdd, codeA, codeB))
++	})
++
+ 	t.Run("OpenCloseTags", func(t *testing.T) {
+ 		hcd := newHighlightCodeDiff()
+ 		hcd.placeholderTokenMap['O'], hcd.placeholderTokenMap['C'] = "<span>", "</span>"

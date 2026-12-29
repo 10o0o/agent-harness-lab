@@ -16,6 +16,7 @@ if str(BENCH_DIR) not in sys.path:
 from core.ledger import load_price_sheet
 from core.models import WorkspaceHandle
 from run_exp7_frontier_pi_lean import extract_pi_conversation_digest
+from run_exp13_codex_vanilla_vs_pi_lean import parse_codex_json_ledger
 from run_opencode_vs_pi_lean import build_pi_cleanroom_command_and_env, parse_pi_json_ledger
 
 
@@ -226,6 +227,29 @@ class PiLeanLedgerTests(unittest.TestCase):
         }
         lg_err = parse_pi_json_ledger(json.dumps(err_ev) + "\n", price_sheet, model_key="opencode-go/deepseek-v4.1-flash")
         self.assertEqual(lg_err["quota_errors"], ["429 Too Many Requests"])
+
+    def test_codex_cli_json_ledger_deduplicates_cached_and_reasoning_tokens(self) -> None:
+        price_sheet = load_price_sheet()
+        events = [
+            {"type": "thread.started", "thread_id": "t-1"},
+            {"type": "item.completed", "item": {"type": "tool_call", "tool": "exec"}},
+            {"type": "item.completed", "item": {"type": "file_change"}},
+            {
+                "type": "turn.completed",
+                "usage": {
+                    "input_tokens": 36256,
+                    "cached_input_tokens": 28573,
+                    "cache_write_input_tokens": 0,
+                    "output_tokens": 1000,
+                    "reasoning_output_tokens": 400,
+                },
+            },
+        ]
+        lg = parse_codex_json_ledger("\n".join(json.dumps(e) for e in events) + "\n", price_sheet)
+        self.assertEqual(lg["tokens"], {"input": 7683, "output": 600, "reasoning": 400, "cache_read": 28573, "cache_write": 0})
+        self.assertEqual(lg["tool_counts"], {"exec": 1, "file_change": 1})
+        # 7683*2 + 1000*10 + 28573*0.10 = 15366 + 10000 + 2857.3 = 28223.3 / 1M = $0.028223
+        self.assertEqual(lg["run_cost_usd"], 0.028223)
 
 
 if __name__ == "__main__":

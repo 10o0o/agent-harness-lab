@@ -1,0 +1,201 @@
+diff --git a/authlib/oidc/core/grants/code.py b/authlib/oidc/core/grants/code.py
+index e34d19d..3e6d3d1 100644
+--- a/authlib/oidc/core/grants/code.py
++++ b/authlib/oidc/core/grants/code.py
+@@ -35,6 +35,9 @@ class OpenIDToken:
+ 
+         :param grant: AuthorizationCodeGrant instance
+         :return: dict
++
++        The client's registered ``id_token_signed_response_alg`` overrides
++        ``alg``. The configured key must be suitable for that algorithm.
+         """
+         raise NotImplementedError()
+ 
+@@ -74,7 +77,13 @@ class OpenIDToken:
+         request: OAuth2Request = grant.request
+         authorization_code = request.authorization_code
+ 
+-        config = self.get_jwt_config(grant)
++        config = self.get_jwt_config(grant).copy()
++        metadata = getattr(request.client, "client_metadata", {})
++        config["alg"] = metadata.get("id_token_signed_response_alg") or config.get(
++            "alg", "RS256"
++        )
++        if config["alg"] == "none":
++            config["key"] = None
+         config["aud"] = self.get_audiences(request)
+ 
+         if authorization_code:
+diff --git a/authlib/oidc/core/grants/implicit.py b/authlib/oidc/core/grants/implicit.py
+index 398367d..3a5ee26 100644
+--- a/authlib/oidc/core/grants/implicit.py
++++ b/authlib/oidc/core/grants/implicit.py
+@@ -2,6 +2,7 @@ import logging
+ 
+ from authlib.oauth2.rfc6749 import AccessDeniedError
+ from authlib.oauth2.rfc6749 import ImplicitGrant
++from authlib.oauth2.rfc6749 import InvalidRequestError
+ from authlib.oauth2.rfc6749 import InvalidScopeError
+ from authlib.oauth2.rfc6749 import OAuth2Error
+ from authlib.oauth2.rfc6749.hooks import hooked
+@@ -49,6 +50,9 @@ class OpenIDImplicitGrant(ImplicitGrant):
+                 }
+ 
+         :return: dict
++
++        The client's registered ``id_token_signed_response_alg`` overrides
++        ``alg``. The configured key must be suitable for that algorithm.
+         """
+         raise NotImplementedError()
+ 
+@@ -142,7 +146,15 @@ class OpenIDImplicitGrant(ImplicitGrant):
+         return params
+ 
+     def process_implicit_token(self, token, code=None):
+-        config = self.get_jwt_config()
++        config = self.get_jwt_config().copy()
++        metadata = getattr(self.request.client, "client_metadata", {})
++        config["alg"] = metadata.get("id_token_signed_response_alg") or config.get(
++            "alg", "RS256"
++        )
++        if config["alg"] == "none":
++            raise InvalidRequestError(
++                "Unsigned ID tokens are not allowed at the authorization endpoint."
++            )
+         config["aud"] = self.get_audiences(self.request)
+         config["nonce"] = self.request.payload.data.get("nonce")
+         if code is not None:
+diff --git a/authlib/oidc/registration/claims.py b/authlib/oidc/registration/claims.py
+index b9c7dbf..ffc6ec7 100644
+--- a/authlib/oidc/registration/claims.py
++++ b/authlib/oidc/registration/claims.py
+@@ -159,10 +159,12 @@ class ClientMetadataClaims(BaseClaims):
+         the JWK Set referenced by the jwks_uri element from OpenID Connect Discovery 1.0
+         [OpenID.Discovery].
+         """
+-        if self.get(
+-            "id_token_signed_response_alg"
+-        ) == "none" and "id_token" in self.get("response_type", ""):
+-            raise InvalidClaimError("id_token_signed_response_alg")
++        if self.get("id_token_signed_response_alg") == "none":
++            response_types = self.get("response_types") or []
++            if "id_token" in self.get("response_type", "") or any(
++                "id_token" in response_type.split() for response_type in response_types
++            ):
++                raise InvalidClaimError("id_token_signed_response_alg")
+ 
+         self.setdefault("id_token_signed_response_alg", "RS256")
+         self._validate_claim_value("id_token_signed_response_alg")
+diff --git a/tests/flask/test_oauth2/test_client_registration_endpoint.py b/tests/flask/test_oauth2/test_client_registration_endpoint.py
+index 08a3668..60d4a76 100644
+--- a/tests/flask/test_oauth2/test_client_registration_endpoint.py
++++ b/tests/flask/test_oauth2/test_client_registration_endpoint.py
+@@ -379,6 +379,15 @@ class OIDCClientRegistrationTest(TestCase):
+         resp = json.loads(rv.data)
+         assert resp["error"] == "invalid_client_metadata"
+ 
++        body = {
++            "id_token_signed_response_alg": "none",
++            "client_name": "Authlib",
++            "response_types": ["code", "code id_token"],
++        }
++        rv = self.client.post("/create_client", json=body, headers=self.headers)
++        resp = json.loads(rv.data)
++        assert resp["error"] == "invalid_client_metadata"
++
+     def test_id_token_encryption_alg_values_supported(self):
+         metadata = {"id_token_encryption_alg_values_supported": ["RS256", "ES256"]}
+         self.prepare_data(metadata)
+diff --git a/tests/flask/test_oauth2/test_openid_code_grant.py b/tests/flask/test_oauth2/test_openid_code_grant.py
+index 04715b0..d3d51ae 100644
+--- a/tests/flask/test_oauth2/test_openid_code_grant.py
++++ b/tests/flask/test_oauth2/test_openid_code_grant.py
+@@ -83,7 +83,22 @@ class BaseTestCase(TestCase):
+ 
+ class OpenIDCodeTest(BaseTestCase):
+     def test_authorize_token(self):
++        self.assert_authorize_token("HS256")
++
++    def test_unsigned_id_token(self):
++        self.assert_authorize_token("none", "none")
++
++    def test_registered_signing_algorithm(self):
++        self.assert_authorize_token("HS512", "HS512")
++
++    def assert_authorize_token(self, expected_alg, registered_alg=None):
+         self.prepare_data()
++        if registered_alg:
++            client = Client.query.filter_by(client_id="code-client").first()
++            client.set_client_metadata(
++                dict(client.client_metadata, id_token_signed_response_alg=registered_alg)
++            )
++            db.session.commit()
+         auth_request_time = time.time()
+         rv = self.client.post(
+             "/oauth/authorize",
+@@ -123,6 +138,10 @@ class OpenIDCodeTest(BaseTestCase):
+             claims_options={"iss": {"value": "Authlib"}},
+         )
+         claims.validate()
++        assert claims.header["alg"] == expected_alg
++        if expected_alg == "none":
++            assert resp["id_token"].endswith(".")
++            assert "at_hash" not in claims
+         assert claims["auth_time"] >= int(auth_request_time)
+         assert claims["acr"] == "urn:mace:incommon:iap:silver"
+         assert claims["amr"] == ["pwd", "otp"]
+diff --git a/tests/flask/test_oauth2/test_openid_implict_grant.py b/tests/flask/test_oauth2/test_openid_implict_grant.py
+index e7b4cda..4cca8c0 100644
+--- a/tests/flask/test_oauth2/test_openid_implict_grant.py
++++ b/tests/flask/test_oauth2/test_openid_implict_grant.py
+@@ -51,8 +51,8 @@ class ImplicitTest(TestCase):
+         db.session.add(client)
+         db.session.commit()
+ 
+-    def validate_claims(self, id_token, params):
+-        jwt = JsonWebToken(["HS256"])
++    def validate_claims(self, id_token, params, alg="HS256"):
++        jwt = JsonWebToken([alg])
+         claims = jwt.decode(
+             id_token, "secret", claims_cls=ImplicitIDToken, claims_params=params
+         )
+@@ -144,7 +144,22 @@ class ImplicitTest(TestCase):
+         self.validate_claims(params["id_token"], params)
+ 
+     def test_authorize_id_token(self):
++        self.assert_authorize_id_token("HS256")
++
++    def test_registered_signing_algorithm(self):
++        self.assert_authorize_id_token("HS512", "HS512")
++
++    def test_unsigned_id_token(self):
++        self.assert_authorize_id_token("none", "none")
++
++    def assert_authorize_id_token(self, expected_alg, registered_alg=None):
+         self.prepare_data()
++        if registered_alg:
++            client = Client.query.filter_by(client_id="implicit-client").first()
++            client.set_client_metadata(
++                dict(client.client_metadata, id_token_signed_response_alg=registered_alg)
++            )
++            db.session.commit()
+         rv = self.client.post(
+             "/oauth/authorize",
+             data={
+@@ -157,10 +172,14 @@ class ImplicitTest(TestCase):
+                 "user_id": "1",
+             },
+         )
++        if expected_alg == "none":
++            assert rv.status_code == 400
++            assert rv.json["error"] == "invalid_request"
++            return
+         assert "id_token=" in rv.location
+         assert "state=bar" in rv.location
+         params = dict(url_decode(urlparse.urlparse(rv.location).fragment))
+-        self.validate_claims(params["id_token"], params)
++        self.validate_claims(params["id_token"], params, expected_alg)
+ 
+     def test_response_mode_query(self):
+         self.prepare_data()

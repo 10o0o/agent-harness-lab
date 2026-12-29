@@ -1,0 +1,269 @@
+diff --git a/src/prefect/server/services/task_run_recorder.py b/src/prefect/server/services/task_run_recorder.py
+index 6fd6539..e1424f5 100644
+--- a/src/prefect/server/services/task_run_recorder.py
++++ b/src/prefect/server/services/task_run_recorder.py
+@@ -1,7 +1,7 @@
+ from __future__ import annotations
+ 
+ import asyncio
+-from contextlib import asynccontextmanager
++from contextlib import asynccontextmanager, suppress
+ from typing import TYPE_CHECKING, Any, AsyncGenerator, NoReturn, Optional
+ from uuid import UUID
+ 
+@@ -262,37 +262,75 @@ async def consumer(
+     )
+ 
+     queue: asyncio.Queue[RetryableEvent] = asyncio.Queue()
++    flush_lock = asyncio.Lock()
+ 
+-    async def flush() -> None:
+-        logger.debug(f"Persisting {queue.qsize()} events...")
++    async def flush(handling_event: ReceivedEvent | None = None) -> None:
++        async with flush_lock:
++            if queue.empty():
++                return
+ 
+-        batch: list[RetryableEvent] = []
++            logger.debug(f"Persisting {queue.qsize()} events...")
+ 
+-        while queue.qsize() > 0 and len(batch) < write_batch_size:
+-            batch.append(await queue.get())
++            batch: list[RetryableEvent] = []
++            while not queue.empty() and len(batch) < write_batch_size:
++                batch.append(queue.get_nowait())
++
++            failures: list[tuple[RetryableEvent, Exception]] = []
++            try:
++                try:
++                    await record_bulk_task_run_events([item.event for item in batch])
++                except Exception as exc:
++                    if len(batch) == 1:
++                        failures.append((batch[0], exc))
++                    else:
++                        # A single invalid event can roll back the entire transaction.
++                        # Isolate failures so valid events can still be persisted.
++                        logger.warning(
++                            "Bulk persistence failed; retrying events individually",
++                            exc_info=True,
++                        )
++                        for item in batch:
++                            try:
++                                await record_bulk_task_run_events([item.event])
++                            except Exception as exc:
++                                failures.append((item, exc))
++            except asyncio.CancelledError:
++                # The transaction may have been interrupted after dequeueing.
++                # Replaying already committed events is safe.
++                for item in batch:
++                    queue.put_nowait(item)
++                raise
+ 
+-        try:
+-            await record_bulk_task_run_events([item.event for item in batch])
+-        except Exception:
+             dropped = 0
+             to_retry = 0
+-            for item in batch:
++            handler_error: Exception | None = None
++            for item, exc in failures:
+                 item.persist_attempts += 1
+                 if item.persist_attempts <= max_persist_retries:
+                     to_retry += 1
+-                    await queue.put(item)
++                    queue.put_nowait(item)
+                 else:
+                     dropped += 1
+                     logger.error(
+-                        f"Dropping event {item.event.id} after {item.persist_attempts} failed attempts"
++                        f"Dropping event {item.event.id} after {item.persist_attempts} failed attempts",
++                        exc_info=exc,
+                     )
+-            logger.error(
+-                f"Error flushing {len(batch)} events ({to_retry} to retry, {dropped} dropped)",
+-                exc_info=True,
+-            )
++                    if (
++                        handling_event is not None
++                        and item.event.id == handling_event.id
++                    ):
++                        handler_error = exc
++
++            if failures:
++                logger.error(
++                    f"Error flushing {len(batch)} events ({to_retry} to retry, {dropped} dropped)",
++                    exc_info=failures[0][1],
++                )
+ 
+-            if dropped > 0:
+-                raise
++            # Only ask the broker to retry the message that actually failed.
++            # Periodic flushes must keep running after an exhausted retry.
++            if handler_error is not None:
++                raise handler_error
+ 
+     async def flush_periodically():
+         try:
+@@ -322,7 +360,7 @@ async def consumer(
+         await queue.put(RetryableEvent(event=event))
+ 
+         if queue.qsize() >= write_batch_size:
+-            await flush()
++            await flush(event)
+ 
+     periodic_flush = asyncio.create_task(flush_periodically())
+ 
+@@ -330,8 +368,10 @@ async def consumer(
+         yield message_handler
+     finally:
+         periodic_flush.cancel()
++        with suppress(asyncio.CancelledError):
++            await periodic_flush
+ 
+-        if queue.qsize():
++        while not queue.empty():
+             await flush()
+ 
+ 
+diff --git a/tests/server/services/test_task_run_recorder.py b/tests/server/services/test_task_run_recorder.py
+index 2326fa0..4ca53c5 100644
+--- a/tests/server/services/test_task_run_recorder.py
++++ b/tests/server/services/test_task_run_recorder.py
+@@ -10,6 +10,7 @@ import pytest
+ from sqlalchemy.ext.asyncio import AsyncSession
+ from sqlalchemy.sql.dml import Insert
+ 
++from prefect.server.database import orm_models
+ from prefect.server.events.schemas.events import ReceivedEvent
+ from prefect.server.models.flow_runs import create_flow_run
+ from prefect.server.models.task_run_states import (
+@@ -1382,3 +1383,129 @@ async def test_bulk_upserts_are_sorted_by_task_run_id(
+     assert len(captured_id_orders) > 0
+     for ids in captured_id_orders:
+         assert ids == sorted(ids)
++
++
++async def test_failed_batch_does_not_drop_unrelated_task_runs(
++    session: AsyncSession,
++    flow_run: orm_models.FlowRun,
++):
++    base_time = now("UTC")
++    first = make_event_with_flow_run(
++        str(uuid4()), str(flow_run.id), "conflicting-task", "0", base_time
++    )
++    await task_run_recorder.record_bulk_task_run_events([first])
++    conflict = make_event_with_flow_run(
++        str(uuid4()), str(flow_run.id), "conflicting-task", "0", base_time
++    )
++    running = make_event(1, base_time)
++    await task_run_recorder.record_bulk_task_run_events([running])
++    completed = running.model_copy(deep=True)
++    completed.id = uuid4()
++    completed.occurred += timedelta(seconds=1)
++    completed.payload["validated_state"] = {
++        "type": "COMPLETED",
++        "name": "Completed",
++    }
++    new_task = make_event(2, base_time, StateType.COMPLETED)
++
++    async with task_run_recorder.consumer(
++        write_batch_size=3, flush_every=60, max_persist_retries=1
++    ) as handler:
++        await handler(message(conflict))
++        await handler(message(completed))
++        await handler(message(new_task))
++
++    for event in (completed, new_task):
++        task_run = await read_task_run(
++            session, event.resource.prefect_object_id("prefect.task-run")
++        )
++        assert task_run is not None
++        assert task_run.state_id == event.id
++        assert task_run.state_type == StateType.COMPLETED
++
++
++async def test_shutdown_preserves_batch_in_flight(
++    monkeypatch: pytest.MonkeyPatch,
++    pending_event: ReceivedEvent,
++):
++    started = asyncio.Event()
++    persisted: list[ReceivedEvent] = []
++
++    async def record(events: list[ReceivedEvent]) -> None:
++        if not started.is_set():
++            started.set()
++            await asyncio.Future()
++        persisted.extend(events)
++
++    monkeypatch.setattr(task_run_recorder, "record_bulk_task_run_events", record)
++
++    async with task_run_recorder.consumer(
++        write_batch_size=2, flush_every=0, max_persist_retries=1
++    ) as handler:
++        await handler(message(pending_event))
++        await started.wait()
++
++    assert persisted == [pending_event]
++
++
++async def test_periodic_flush_continues_after_exhausted_retries(
++    monkeypatch: pytest.MonkeyPatch,
++    pending_event: ReceivedEvent,
++    completed_event: ReceivedEvent,
++):
++    failed = asyncio.Event()
++    persisted = asyncio.Event()
++
++    async def record(events: list[ReceivedEvent]) -> None:
++        if events == [pending_event]:
++            failed.set()
++            raise ValueError("Invalid event")
++        assert events == [completed_event]
++        persisted.set()
++
++    monkeypatch.setattr(task_run_recorder, "record_bulk_task_run_events", record)
++
++    async with task_run_recorder.consumer(
++        write_batch_size=2, flush_every=0, max_persist_retries=0
++    ) as handler:
++        await handler(message(pending_event))
++        await asyncio.wait_for(failed.wait(), timeout=5)
++        await handler(message(completed_event))
++        await asyncio.wait_for(persisted.wait(), timeout=5)
++
++
++async def test_concurrent_handlers_do_not_flush_concurrently(
++    monkeypatch: pytest.MonkeyPatch,
++    pending_event: ReceivedEvent,
++    completed_event: ReceivedEvent,
++):
++    started = asyncio.Event()
++    release = asyncio.Event()
++    persisted: list[ReceivedEvent] = []
++    active_flushes = 0
++    max_active_flushes = 0
++
++    async def record(events: list[ReceivedEvent]) -> None:
++        nonlocal active_flushes, max_active_flushes
++        active_flushes += 1
++        max_active_flushes = max(max_active_flushes, active_flushes)
++        if events == [pending_event]:
++            started.set()
++            await release.wait()
++        persisted.extend(events)
++        active_flushes -= 1
++
++    monkeypatch.setattr(task_run_recorder, "record_bulk_task_run_events", record)
++
++    async with task_run_recorder.consumer(
++        write_batch_size=1, flush_every=60
++    ) as handler:
++        first = asyncio.create_task(handler(message(pending_event)))
++        await started.wait()
++        second = asyncio.create_task(handler(message(completed_event)))
++        await asyncio.sleep(0)
++        release.set()
++        await asyncio.gather(first, second)
++
++    assert max_active_flushes == 1
++    assert persisted == [pending_event, completed_event]

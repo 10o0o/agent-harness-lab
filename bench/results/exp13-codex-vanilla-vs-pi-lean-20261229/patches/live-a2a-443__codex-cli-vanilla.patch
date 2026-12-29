@@ -1,0 +1,852 @@
+diff --git a/src/a2a/server/agent_execution/simple_request_context_builder.py b/src/a2a/server/agent_execution/simple_request_context_builder.py
+index 3eca443..90bf84c 100644
+--- a/src/a2a/server/agent_execution/simple_request_context_builder.py
++++ b/src/a2a/server/agent_execution/simple_request_context_builder.py
+@@ -61,7 +61,7 @@ class SimpleRequestContextBuilder(RequestContextBuilder):
+         ):
+             tasks = await asyncio.gather(
+                 *[
+-                    self._task_store.get(task_id)
++                    self._task_store.get(task_id, context)
+                     for task_id in params.message.reference_task_ids
+                 ]
+             )
+diff --git a/src/a2a/server/request_handlers/default_request_handler.py b/src/a2a/server/request_handlers/default_request_handler.py
+index 6a38933..b069f80 100644
+--- a/src/a2a/server/request_handlers/default_request_handler.py
++++ b/src/a2a/server/request_handlers/default_request_handler.py
+@@ -109,7 +109,7 @@ class DefaultRequestHandler(RequestHandler):
+         context: ServerCallContext | None = None,
+     ) -> Task | None:
+         """Default handler for 'tasks/get'."""
+-        task: Task | None = await self.task_store.get(params.id)
++        task: Task | None = await self.task_store.get(params.id, context)
+         if not task:
+             raise ServerError(error=TaskNotFoundError())
+ 
+@@ -141,7 +141,7 @@ class DefaultRequestHandler(RequestHandler):
+ 
+         Attempts to cancel the task managed by the `AgentExecutor`.
+         """
+-        task: Task | None = await self.task_store.get(params.id)
++        task: Task | None = await self.task_store.get(params.id, context)
+         if not task:
+             raise ServerError(error=TaskNotFoundError())
+ 
+@@ -158,6 +158,7 @@ class DefaultRequestHandler(RequestHandler):
+             context_id=task.context_id,
+             task_store=self.task_store,
+             initial_message=None,
++            context=context,
+         )
+         result_aggregator = ResultAggregator(task_manager)
+ 
+@@ -171,6 +172,7 @@ class DefaultRequestHandler(RequestHandler):
+                 task_id=task.id,
+                 context_id=task.context_id,
+                 task=task,
++                call_context=context,
+             ),
+             queue,
+         )
+@@ -224,6 +226,7 @@ class DefaultRequestHandler(RequestHandler):
+             context_id=params.message.context_id,
+             task_store=self.task_store,
+             initial_message=params.message,
++            context=context,
+         )
+         task: Task | None = await task_manager.get_task()
+ 
+@@ -424,7 +427,7 @@ class DefaultRequestHandler(RequestHandler):
+         if not self._push_config_store:
+             raise ServerError(error=UnsupportedOperationError())
+ 
+-        task: Task | None = await self.task_store.get(params.task_id)
++        task: Task | None = await self.task_store.get(params.task_id, context)
+         if not task:
+             raise ServerError(error=TaskNotFoundError())
+ 
+@@ -447,7 +450,7 @@ class DefaultRequestHandler(RequestHandler):
+         if not self._push_config_store:
+             raise ServerError(error=UnsupportedOperationError())
+ 
+-        task: Task | None = await self.task_store.get(params.id)
++        task: Task | None = await self.task_store.get(params.id, context)
+         if not task:
+             raise ServerError(error=TaskNotFoundError())
+ 
+@@ -476,7 +479,7 @@ class DefaultRequestHandler(RequestHandler):
+         Allows a client to re-attach to a running streaming task's event stream.
+         Requires the task and its queue to still be active.
+         """
+-        task: Task | None = await self.task_store.get(params.id)
++        task: Task | None = await self.task_store.get(params.id, context)
+         if not task:
+             raise ServerError(error=TaskNotFoundError())
+ 
+@@ -492,6 +495,7 @@ class DefaultRequestHandler(RequestHandler):
+             context_id=task.context_id,
+             task_store=self.task_store,
+             initial_message=None,
++            context=context,
+         )
+ 
+         result_aggregator = ResultAggregator(task_manager)
+@@ -516,7 +520,7 @@ class DefaultRequestHandler(RequestHandler):
+         if not self._push_config_store:
+             raise ServerError(error=UnsupportedOperationError())
+ 
+-        task: Task | None = await self.task_store.get(params.id)
++        task: Task | None = await self.task_store.get(params.id, context)
+         if not task:
+             raise ServerError(error=TaskNotFoundError())
+ 
+@@ -543,7 +547,7 @@ class DefaultRequestHandler(RequestHandler):
+         if not self._push_config_store:
+             raise ServerError(error=UnsupportedOperationError())
+ 
+-        task: Task | None = await self.task_store.get(params.id)
++        task: Task | None = await self.task_store.get(params.id, context)
+         if not task:
+             raise ServerError(error=TaskNotFoundError())
+ 
+diff --git a/src/a2a/server/tasks/database_task_store.py b/src/a2a/server/tasks/database_task_store.py
+index b46d719..07ba7e9 100644
+--- a/src/a2a/server/tasks/database_task_store.py
++++ b/src/a2a/server/tasks/database_task_store.py
+@@ -19,6 +19,7 @@ except ImportError as e:
+         "or 'pip install a2a-sdk[sql]'"
+     ) from e
+ 
++from a2a.server.context import ServerCallContext
+ from a2a.server.models import Base, TaskModel, create_task_model
+ from a2a.server.tasks.task_store import TaskStore
+ from a2a.types import Task  # Task is the Pydantic model
+@@ -119,7 +120,9 @@ class DatabaseTaskStore(TaskStore):
+         # Pydantic's model_validate will parse the nested dicts/lists from JSON
+         return Task.model_validate(task_data_from_db)
+ 
+-    async def save(self, task: Task) -> None:
++    async def save(
++        self, task: Task, context: ServerCallContext | None = None
++    ) -> None:
+         """Saves or updates a task in the database."""
+         await self._ensure_initialized()
+         db_task = self._to_orm(task)
+@@ -127,7 +130,9 @@ class DatabaseTaskStore(TaskStore):
+             await session.merge(db_task)
+             logger.debug('Task %s saved/updated successfully.', task.id)
+ 
+-    async def get(self, task_id: str) -> Task | None:
++    async def get(
++        self, task_id: str, context: ServerCallContext | None = None
++    ) -> Task | None:
+         """Retrieves a task from the database by ID."""
+         await self._ensure_initialized()
+         async with self.async_session_maker() as session:
+@@ -142,7 +147,9 @@ class DatabaseTaskStore(TaskStore):
+             logger.debug('Task %s not found in store.', task_id)
+             return None
+ 
+-    async def delete(self, task_id: str) -> None:
++    async def delete(
++        self, task_id: str, context: ServerCallContext | None = None
++    ) -> None:
+         """Deletes a task from the database by ID."""
+         await self._ensure_initialized()
+ 
+diff --git a/src/a2a/server/tasks/inmemory_task_store.py b/src/a2a/server/tasks/inmemory_task_store.py
+index 26c0982..4e192af 100644
+--- a/src/a2a/server/tasks/inmemory_task_store.py
++++ b/src/a2a/server/tasks/inmemory_task_store.py
+@@ -1,6 +1,7 @@
+ import asyncio
+ import logging
+ 
++from a2a.server.context import ServerCallContext
+ from a2a.server.tasks.task_store import TaskStore
+ from a2a.types import Task
+ 
+@@ -21,13 +22,17 @@ class InMemoryTaskStore(TaskStore):
+         self.tasks: dict[str, Task] = {}
+         self.lock = asyncio.Lock()
+ 
+-    async def save(self, task: Task) -> None:
++    async def save(
++        self, task: Task, context: ServerCallContext | None = None
++    ) -> None:
+         """Saves or updates a task in the in-memory store."""
+         async with self.lock:
+             self.tasks[task.id] = task
+             logger.debug('Task %s saved successfully.', task.id)
+ 
+-    async def get(self, task_id: str) -> Task | None:
++    async def get(
++        self, task_id: str, context: ServerCallContext | None = None
++    ) -> Task | None:
+         """Retrieves a task from the in-memory store by ID."""
+         async with self.lock:
+             logger.debug('Attempting to get task with id: %s', task_id)
+@@ -38,7 +43,9 @@ class InMemoryTaskStore(TaskStore):
+                 logger.debug('Task %s not found in store.', task_id)
+             return task
+ 
+-    async def delete(self, task_id: str) -> None:
++    async def delete(
++        self, task_id: str, context: ServerCallContext | None = None
++    ) -> None:
+         """Deletes a task from the in-memory store by ID."""
+         async with self.lock:
+             logger.debug('Attempting to delete task with id: %s', task_id)
+diff --git a/src/a2a/server/tasks/task_manager.py b/src/a2a/server/tasks/task_manager.py
+index 334d999..a9e6a4e 100644
+--- a/src/a2a/server/tasks/task_manager.py
++++ b/src/a2a/server/tasks/task_manager.py
+@@ -1,5 +1,6 @@
+ import logging
+ 
++from a2a.server.context import ServerCallContext
+ from a2a.server.events.event_queue import Event
+ from a2a.server.tasks.task_store import TaskStore
+ from a2a.types import (
+@@ -31,6 +32,7 @@ class TaskManager:
+         context_id: str | None,
+         task_store: TaskStore,
+         initial_message: Message | None,
++        context: ServerCallContext | None = None,
+     ):
+         """Initializes the TaskManager.
+ 
+@@ -40,6 +42,7 @@ class TaskManager:
+             task_store: The `TaskStore` instance for persistence.
+             initial_message: The `Message` that initiated the task, if any.
+                              Used when creating a new task object.
++            context: The server call context for task store operations.
+         """
+         if task_id is not None and not (isinstance(task_id, str) and task_id):
+             raise ValueError('Task ID must be a non-empty string')
+@@ -47,6 +50,7 @@ class TaskManager:
+         self.task_id = task_id
+         self.context_id = context_id
+         self.task_store = task_store
++        self._context = context
+         self._initial_message = initial_message
+         self._current_task: Task | None = None
+         logger.debug(
+@@ -74,7 +78,9 @@ class TaskManager:
+         logger.debug(
+             'Attempting to get task from store with id: %s', self.task_id
+         )
+-        self._current_task = await self.task_store.get(self.task_id)
++        self._current_task = await self.task_store.get(
++            self.task_id, self._context
++        )
+         if self._current_task:
+             logger.debug('Task %s retrieved successfully.', self.task_id)
+         else:
+@@ -167,7 +173,7 @@ class TaskManager:
+             logger.debug(
+                 'Attempting to retrieve existing task with id: %s', self.task_id
+             )
+-            task = await self.task_store.get(self.task_id)
++            task = await self.task_store.get(self.task_id, self._context)
+ 
+         if not task:
+             logger.info(
+@@ -231,7 +237,7 @@ class TaskManager:
+             task: The `Task` object to save.
+         """
+         logger.debug('Saving task with id: %s', task.id)
+-        await self.task_store.save(task)
++        await self.task_store.save(task, self._context)
+         self._current_task = task
+         if not self.task_id:
+             logger.info('New task created with id: %s', task.id)
+diff --git a/src/a2a/server/tasks/task_store.py b/src/a2a/server/tasks/task_store.py
+index 1ed974a..1f1099f 100644
+--- a/src/a2a/server/tasks/task_store.py
++++ b/src/a2a/server/tasks/task_store.py
+@@ -1,5 +1,6 @@
+ from abc import ABC, abstractmethod
+ 
++from a2a.server.context import ServerCallContext
+ from a2a.types import Task
+ 
+ 
+@@ -7,16 +8,24 @@ class TaskStore(ABC):
+     """Agent Task Store interface.
+ 
+     Defines the methods for persisting and retrieving `Task` objects.
++    The optional server call context allows implementations to use caller
++    credentials and request-specific state when accessing tasks.
+     """
+ 
+     @abstractmethod
+-    async def save(self, task: Task) -> None:
++    async def save(
++        self, task: Task, context: ServerCallContext | None = None
++    ) -> None:
+         """Saves or updates a task in the store."""
+ 
+     @abstractmethod
+-    async def get(self, task_id: str) -> Task | None:
++    async def get(
++        self, task_id: str, context: ServerCallContext | None = None
++    ) -> Task | None:
+         """Retrieves a task from the store by ID."""
+ 
+     @abstractmethod
+-    async def delete(self, task_id: str) -> None:
++    async def delete(
++        self, task_id: str, context: ServerCallContext | None = None
++    ) -> None:
+         """Deletes a task from the store by ID."""
+diff --git a/tests/server/agent_execution/test_simple_request_context_builder.py b/tests/server/agent_execution/test_simple_request_context_builder.py
+index 116f401..eecf733 100644
+--- a/tests/server/agent_execution/test_simple_request_context_builder.py
++++ b/tests/server/agent_execution/test_simple_request_context_builder.py
+@@ -131,7 +131,7 @@ class TestSimpleRequestContextBuilder(unittest.IsolatedAsyncioTestCase):
+         # Configure task_store.get mock
+         # Note: AsyncMock side_effect needs to handle multiple calls if they have different args.
+         # A simple way is a list of return values, or a function.
+-        async def get_side_effect(task_id):
++        async def get_side_effect(task_id, context):
+             if task_id == ref_task_id1:
+                 return mock_ref_task1
+             if task_id == ref_task_id3:
+@@ -156,9 +156,15 @@ class TestSimpleRequestContextBuilder(unittest.IsolatedAsyncioTestCase):
+         )
+ 
+         self.assertEqual(self.mock_task_store.get.call_count, 3)
+-        self.mock_task_store.get.assert_any_call(ref_task_id1)
+-        self.mock_task_store.get.assert_any_call(ref_task_id2)
+-        self.mock_task_store.get.assert_any_call(ref_task_id3)
++        self.mock_task_store.get.assert_any_call(
++            ref_task_id1, server_call_context
++        )
++        self.mock_task_store.get.assert_any_call(
++            ref_task_id2, server_call_context
++        )
++        self.mock_task_store.get.assert_any_call(
++            ref_task_id3, server_call_context
++        )
+ 
+         self.assertIsNotNone(request_context.related_tasks)
+         self.assertEqual(
+diff --git a/tests/server/request_handlers/test_default_request_handler.py b/tests/server/request_handlers/test_default_request_handler.py
+index 88fb7d3..7abe2c5 100644
+--- a/tests/server/request_handlers/test_default_request_handler.py
++++ b/tests/server/request_handlers/test_default_request_handler.py
+@@ -135,11 +135,12 @@ async def test_on_get_task_not_found():
+ 
+     from a2a.utils.errors import ServerError  # Local import for ServerError
+ 
++    context = create_server_call_context()
+     with pytest.raises(ServerError) as exc_info:
+-        await request_handler.on_get_task(params, create_server_call_context())
++        await request_handler.on_get_task(params, context)
+ 
+     assert isinstance(exc_info.value.error, TaskNotFoundError)
+-    mock_task_store.get.assert_awaited_once_with('non_existent_task')
++    mock_task_store.get.assert_awaited_once_with('non_existent_task', context)
+ 
+ 
+ @pytest.mark.asyncio
+@@ -155,13 +156,14 @@ async def test_on_cancel_task_task_not_found():
+ 
+     from a2a.utils.errors import ServerError  # Local import
+ 
++    context = create_server_call_context()
+     with pytest.raises(ServerError) as exc_info:
+-        await request_handler.on_cancel_task(
+-            params, create_server_call_context()
+-        )
++        await request_handler.on_cancel_task(params, context)
+ 
+     assert isinstance(exc_info.value.error, TaskNotFoundError)
+-    mock_task_store.get.assert_awaited_once_with('task_not_found_for_cancel')
++    mock_task_store.get.assert_awaited_once_with(
++        'task_not_found_for_cancel', context
++    )
+ 
+ 
+ @pytest.mark.asyncio
+@@ -195,22 +197,22 @@ async def test_on_cancel_task_queue_tap_returns_none():
+         queue_manager=mock_queue_manager,
+     )
+ 
++    context = create_server_call_context()
+     with patch(
+         'a2a.server.request_handlers.default_request_handler.ResultAggregator',
+         return_value=mock_result_aggregator_instance,
+     ):
+         params = TaskIdParams(id='tap_none_task')
+-        result_task = await request_handler.on_cancel_task(
+-            params, create_server_call_context()
+-        )
++        result_task = await request_handler.on_cancel_task(params, context)
+ 
+-    mock_task_store.get.assert_awaited_once_with('tap_none_task')
++    mock_task_store.get.assert_awaited_once_with('tap_none_task', context)
+     mock_queue_manager.tap.assert_awaited_once_with('tap_none_task')
+     # agent_executor.cancel should be called with a new EventQueue if tap returned None
+     mock_agent_executor.cancel.assert_awaited_once()
+     # Verify the EventQueue passed to cancel was a new one
+     call_args_list = mock_agent_executor.cancel.call_args_list
+     args, _ = call_args_list[0]
++    assert args[0].call_context is context
+     assert isinstance(
+         args[1], EventQueue
+     )  # args[1] is the event_queue argument
+@@ -793,8 +795,10 @@ class HelloAgentExecutor(AgentExecutor):
+ 
+ 
+ @pytest.mark.asyncio
+-async def test_on_message_send_non_blocking():
++async def test_on_message_send_non_blocking(monkeypatch):
+     task_store = InMemoryTaskStore()
++    save = AsyncMock(wraps=task_store.save)
++    monkeypatch.setattr(task_store, 'save', save)
+     push_store = InMemoryPushNotificationConfigStore()
+ 
+     request_handler = DefaultRequestHandler(
+@@ -813,9 +817,8 @@ async def test_on_message_send_non_blocking():
+         ),
+     )
+ 
+-    result = await request_handler.on_message_send(
+-        params, create_server_call_context()
+-    )
++    context = create_server_call_context()
++    result = await request_handler.on_message_send(params, context)
+ 
+     assert result is not None
+     assert isinstance(result, Task)
+@@ -832,6 +835,8 @@ async def test_on_message_send_non_blocking():
+ 
+     assert task is not None
+     assert task.status.state == TaskState.completed
++    assert save.await_count > 0
++    assert all(call.args[1] is context for call in save.await_args_list)
+ 
+ 
+ @pytest.mark.asyncio
+@@ -1322,13 +1327,14 @@ async def test_set_task_push_notification_config_task_not_found():
+     )
+     from a2a.utils.errors import ServerError  # Local import
+ 
++    context = create_server_call_context()
+     with pytest.raises(ServerError) as exc_info:
+         await request_handler.on_set_task_push_notification_config(
+-            params, create_server_call_context()
++            params, context
+         )
+ 
+     assert isinstance(exc_info.value.error, TaskNotFoundError)
+-    mock_task_store.get.assert_awaited_once_with('non_existent_task')
++    mock_task_store.get.assert_awaited_once_with('non_existent_task', context)
+     mock_push_store.set_info.assert_not_awaited()
+ 
+ 
+@@ -1365,13 +1371,14 @@ async def test_get_task_push_notification_config_task_not_found():
+     params = GetTaskPushNotificationConfigParams(id='non_existent_task')
+     from a2a.utils.errors import ServerError  # Local import
+ 
++    context = create_server_call_context()
+     with pytest.raises(ServerError) as exc_info:
+         await request_handler.on_get_task_push_notification_config(
+-            params, create_server_call_context()
++            params, context
+         )
+ 
+     assert isinstance(exc_info.value.error, TaskNotFoundError)
+-    mock_task_store.get.assert_awaited_once_with('non_existent_task')
++    mock_task_store.get.assert_awaited_once_with('non_existent_task', context)
+     mock_push_store.get_info.assert_not_awaited()
+ 
+ 
+@@ -1394,15 +1401,16 @@ async def test_get_task_push_notification_config_info_not_found():
+     params = GetTaskPushNotificationConfigParams(id='non_existent_task')
+     from a2a.utils.errors import ServerError  # Local import
+ 
++    context = create_server_call_context()
+     with pytest.raises(ServerError) as exc_info:
+         await request_handler.on_get_task_push_notification_config(
+-            params, create_server_call_context()
++            params, context
+         )
+ 
+     assert isinstance(
+         exc_info.value.error, InternalError
+     )  # Current code raises InternalError
+-    mock_task_store.get.assert_awaited_once_with('non_existent_task')
++    mock_task_store.get.assert_awaited_once_with('non_existent_task', context)
+     mock_push_store.get_info.assert_awaited_once_with('non_existent_task')
+ 
+ 
+@@ -1501,15 +1509,16 @@ async def test_on_resubscribe_to_task_task_not_found():
+ 
+     from a2a.utils.errors import ServerError  # Local import
+ 
++    context = create_server_call_context()
+     with pytest.raises(ServerError) as exc_info:
+         # Need to consume the async generator to trigger the error
+-        async for _ in request_handler.on_resubscribe_to_task(
+-            params, create_server_call_context()
+-        ):
++        async for _ in request_handler.on_resubscribe_to_task(params, context):
+             pass
+ 
+     assert isinstance(exc_info.value.error, TaskNotFoundError)
+-    mock_task_store.get.assert_awaited_once_with('resub_task_not_found')
++    mock_task_store.get.assert_awaited_once_with(
++        'resub_task_not_found', context
++    )
+ 
+ 
+ @pytest.mark.asyncio
+@@ -1531,16 +1540,17 @@ async def test_on_resubscribe_to_task_queue_not_found():
+ 
+     from a2a.utils.errors import ServerError  # Local import
+ 
++    context = create_server_call_context()
+     with pytest.raises(ServerError) as exc_info:
+-        async for _ in request_handler.on_resubscribe_to_task(
+-            params, create_server_call_context()
+-        ):
++        async for _ in request_handler.on_resubscribe_to_task(params, context):
+             pass
+ 
+     assert isinstance(
+         exc_info.value.error, TaskNotFoundError
+     )  # Should be TaskNotFoundError as per spec
+-    mock_task_store.get.assert_awaited_once_with('resub_queue_not_found')
++    mock_task_store.get.assert_awaited_once_with(
++        'resub_queue_not_found', context
++    )
+     mock_queue_manager.tap.assert_awaited_once_with('resub_queue_not_found')
+ 
+ 
+@@ -1614,13 +1624,14 @@ async def test_list_task_push_notification_config_task_not_found():
+     params = ListTaskPushNotificationConfigParams(id='non_existent_task')
+     from a2a.utils.errors import ServerError  # Local import
+ 
++    context = create_server_call_context()
+     with pytest.raises(ServerError) as exc_info:
+         await request_handler.on_list_task_push_notification_config(
+-            params, create_server_call_context()
++            params, context
+         )
+ 
+     assert isinstance(exc_info.value.error, TaskNotFoundError)
+-    mock_task_store.get.assert_awaited_once_with('non_existent_task')
++    mock_task_store.get.assert_awaited_once_with('non_existent_task', context)
+     mock_push_store.get_info.assert_not_awaited()
+ 
+ 
+@@ -1774,13 +1785,14 @@ async def test_delete_task_push_notification_config_task_not_found():
+     )
+     from a2a.utils.errors import ServerError  # Local import
+ 
++    context = create_server_call_context()
+     with pytest.raises(ServerError) as exc_info:
+         await request_handler.on_delete_task_push_notification_config(
+-            params, create_server_call_context()
++            params, context
+         )
+ 
+     assert isinstance(exc_info.value.error, TaskNotFoundError)
+-    mock_task_store.get.assert_awaited_once_with('non_existent_task')
++    mock_task_store.get.assert_awaited_once_with('non_existent_task', context)
+     mock_push_store.get_info.assert_not_awaited()
+ 
+ 
+@@ -2025,10 +2037,9 @@ async def test_on_resubscribe_to_task_in_terminal_state(terminal_state):
+ 
+     from a2a.utils.errors import ServerError
+ 
++    context = create_server_call_context()
+     with pytest.raises(ServerError) as exc_info:
+-        async for _ in request_handler.on_resubscribe_to_task(
+-            params, create_server_call_context()
+-        ):
++        async for _ in request_handler.on_resubscribe_to_task(params, context):
+             pass  # pragma: no cover
+ 
+     assert isinstance(exc_info.value.error, InvalidParamsError)
+@@ -2037,7 +2048,7 @@ async def test_on_resubscribe_to_task_in_terminal_state(terminal_state):
+         f'Task {task_id} is in terminal state: {terminal_state.value}'
+         in exc_info.value.error.message
+     )
+-    mock_task_store.get.assert_awaited_once_with(task_id)
++    mock_task_store.get.assert_awaited_once_with(task_id, context)
+ 
+ 
+ @pytest.mark.asyncio
+diff --git a/tests/server/request_handlers/test_jsonrpc_handler.py b/tests/server/request_handlers/test_jsonrpc_handler.py
+index 1d1b3c5..408c708 100644
+--- a/tests/server/request_handlers/test_jsonrpc_handler.py
++++ b/tests/server/request_handlers/test_jsonrpc_handler.py
+@@ -113,7 +113,7 @@ class TestJSONRPCtHandler(unittest.async_case.IsolatedAsyncioTestCase):
+         )
+         self.assertIsInstance(response.root, GetTaskSuccessResponse)
+         assert response.root.result == mock_task  # type: ignore
+-        mock_task_store.get.assert_called_once_with(task_id)
++        mock_task_store.get.assert_called_once_with(task_id, call_context)
+ 
+     async def test_on_get_task_not_found(self) -> None:
+         mock_agent_executor = AsyncMock(spec=AgentExecutor)
+@@ -208,7 +208,7 @@ class TestJSONRPCtHandler(unittest.async_case.IsolatedAsyncioTestCase):
+         response = await handler.on_cancel_task(request)
+         self.assertIsInstance(response.root, JSONRPCErrorResponse)
+         assert response.root.error == TaskNotFoundError()  # type: ignore
+-        mock_task_store.get.assert_called_once_with('nonexistent_id')
++        mock_task_store.get.assert_called_once_with('nonexistent_id', None)
+         mock_agent_executor.cancel.assert_not_called()
+ 
+     @patch(
+diff --git a/tests/server/tasks/test_database_task_store.py b/tests/server/tasks/test_database_task_store.py
+index 87069be..eb22c98 100644
+--- a/tests/server/tasks/test_database_task_store.py
++++ b/tests/server/tasks/test_database_task_store.py
+@@ -15,6 +15,7 @@ pytest.importorskip('sqlalchemy', reason='Database tests require SQLAlchemy')
+ from sqlalchemy.ext.asyncio import create_async_engine
+ from sqlalchemy.inspection import inspect
+ 
++from a2a.server.context import ServerCallContext
+ from a2a.server.models import Base, TaskModel  # Important: To get Base.metadata
+ from a2a.server.tasks.database_task_store import DatabaseTaskStore
+ from a2a.types import (
+@@ -187,13 +188,24 @@ async def test_delete_task(db_store_parameterized: DatabaseTaskStore) -> None:
+     task_to_save_and_delete = MINIMAL_TASK_OBJ.model_copy(
+         update={'id': task_id}
+     )
+-    await db_store_parameterized.save(task_to_save_and_delete)
++    context = ServerCallContext(state={'region': 'test'})
++    await db_store_parameterized.save(task_to_save_and_delete, context=context)
+ 
+     assert (
+-        await db_store_parameterized.get(task_to_save_and_delete.id) is not None
++        await db_store_parameterized.get(
++            task_to_save_and_delete.id, context=context
++        )
++        is not None
++    )
++    await db_store_parameterized.delete(
++        task_to_save_and_delete.id, context=context
++    )
++    assert (
++        await db_store_parameterized.get(
++            task_to_save_and_delete.id, context=context
++        )
++        is None
+     )
+-    await db_store_parameterized.delete(task_to_save_and_delete.id)
+-    assert await db_store_parameterized.get(task_to_save_and_delete.id) is None
+ 
+ 
+ @pytest.mark.asyncio
+diff --git a/tests/server/tasks/test_inmemory_task_store.py b/tests/server/tasks/test_inmemory_task_store.py
+index c41e355..a5f3d57 100644
+--- a/tests/server/tasks/test_inmemory_task_store.py
++++ b/tests/server/tasks/test_inmemory_task_store.py
+@@ -2,6 +2,7 @@ from typing import Any
+ 
+ import pytest
+ 
++from a2a.server.context import ServerCallContext
+ from a2a.server.tasks import InMemoryTaskStore
+ from a2a.types import Task
+ 
+@@ -37,9 +38,10 @@ async def test_in_memory_task_store_delete() -> None:
+     """Test deleting a task from the store."""
+     store = InMemoryTaskStore()
+     task = Task(**MINIMAL_TASK)
+-    await store.save(task)
+-    await store.delete(MINIMAL_TASK['id'])
+-    retrieved_task = await store.get(MINIMAL_TASK['id'])
++    context = ServerCallContext(state={'region': 'test'})
++    await store.save(task, context=context)
++    await store.delete(MINIMAL_TASK['id'], context=context)
++    retrieved_task = await store.get(MINIMAL_TASK['id'], context=context)
+     assert retrieved_task is None
+ 
+ 
+diff --git a/tests/server/tasks/test_task_manager.py b/tests/server/tasks/test_task_manager.py
+index 4f24315..92a78c7 100644
+--- a/tests/server/tasks/test_task_manager.py
++++ b/tests/server/tasks/test_task_manager.py
+@@ -3,6 +3,7 @@ from unittest.mock import AsyncMock
+ 
+ import pytest
+ 
++from a2a.server.context import ServerCallContext
+ from a2a.server.tasks import TaskManager
+ from a2a.types import (
+     Artifact,
+@@ -35,13 +36,21 @@ def mock_task_store() -> AsyncMock:
+ 
+ 
+ @pytest.fixture
+-def task_manager(mock_task_store: AsyncMock) -> TaskManager:
++def call_context() -> ServerCallContext:
++    return ServerCallContext(state={'region': 'test'})
++
++
++@pytest.fixture
++def task_manager(
++    mock_task_store: AsyncMock, call_context: ServerCallContext
++) -> TaskManager:
+     """Fixture for a TaskManager with a mock TaskStore."""
+     return TaskManager(
+         task_id=MINIMAL_TASK['id'],
+         context_id=MINIMAL_TASK['context_id'],
+         task_store=mock_task_store,
+         initial_message=None,
++        context=call_context,
+     )
+ 
+ 
+@@ -61,40 +70,52 @@ def test_task_manager_invalid_task_id(
+ 
+ @pytest.mark.asyncio
+ async def test_get_task_existing(
+-    task_manager: TaskManager, mock_task_store: AsyncMock
++    task_manager: TaskManager,
++    mock_task_store: AsyncMock,
++    call_context: ServerCallContext,
+ ) -> None:
+     """Test getting an existing task."""
+     expected_task = Task(**MINIMAL_TASK)
+     mock_task_store.get.return_value = expected_task
+     retrieved_task = await task_manager.get_task()
+     assert retrieved_task == expected_task
+-    mock_task_store.get.assert_called_once_with(MINIMAL_TASK['id'])
++    mock_task_store.get.assert_called_once_with(
++        MINIMAL_TASK['id'], call_context
++    )
+ 
+ 
+ @pytest.mark.asyncio
+ async def test_get_task_nonexistent(
+-    task_manager: TaskManager, mock_task_store: AsyncMock
++    task_manager: TaskManager,
++    mock_task_store: AsyncMock,
++    call_context: ServerCallContext,
+ ) -> None:
+     """Test getting a nonexistent task."""
+     mock_task_store.get.return_value = None
+     retrieved_task = await task_manager.get_task()
+     assert retrieved_task is None
+-    mock_task_store.get.assert_called_once_with(MINIMAL_TASK['id'])
++    mock_task_store.get.assert_called_once_with(
++        MINIMAL_TASK['id'], call_context
++    )
+ 
+ 
+ @pytest.mark.asyncio
+ async def test_save_task_event_new_task(
+-    task_manager: TaskManager, mock_task_store: AsyncMock
++    task_manager: TaskManager,
++    mock_task_store: AsyncMock,
++    call_context: ServerCallContext,
+ ) -> None:
+     """Test saving a new task."""
+     task = Task(**MINIMAL_TASK)
+     await task_manager.save_task_event(task)
+-    mock_task_store.save.assert_called_once_with(task)
++    mock_task_store.save.assert_called_once_with(task, call_context)
+ 
+ 
+ @pytest.mark.asyncio
+ async def test_save_task_event_status_update(
+-    task_manager: TaskManager, mock_task_store: AsyncMock
++    task_manager: TaskManager,
++    mock_task_store: AsyncMock,
++    call_context: ServerCallContext,
+ ) -> None:
+     """Test saving a status update for an existing task."""
+     initial_task = Task(**MINIMAL_TASK)
+@@ -116,12 +137,14 @@ async def test_save_task_event_status_update(
+     await task_manager.save_task_event(event)
+     updated_task = initial_task
+     updated_task.status = new_status
+-    mock_task_store.save.assert_called_once_with(updated_task)
++    mock_task_store.save.assert_called_once_with(updated_task, call_context)
+ 
+ 
+ @pytest.mark.asyncio
+ async def test_save_task_event_artifact_update(
+-    task_manager: TaskManager, mock_task_store: AsyncMock
++    task_manager: TaskManager,
++    mock_task_store: AsyncMock,
++    call_context: ServerCallContext,
+ ) -> None:
+     """Test saving an artifact update for an existing task."""
+     initial_task = Task(**MINIMAL_TASK)
+@@ -139,7 +162,7 @@ async def test_save_task_event_artifact_update(
+     await task_manager.save_task_event(event)
+     updated_task = initial_task
+     updated_task.artifacts = [new_artifact]
+-    mock_task_store.save.assert_called_once_with(updated_task)
++    mock_task_store.save.assert_called_once_with(updated_task, call_context)
+ 
+ 
+ @pytest.mark.asyncio
+@@ -166,7 +189,9 @@ async def test_save_task_event_metadata_update(
+ 
+ @pytest.mark.asyncio
+ async def test_ensure_task_existing(
+-    task_manager: TaskManager, mock_task_store: AsyncMock
++    task_manager: TaskManager,
++    mock_task_store: AsyncMock,
++    call_context: ServerCallContext,
+ ) -> None:
+     """Test ensuring an existing task."""
+     expected_task = Task(**MINIMAL_TASK)
+@@ -179,7 +204,9 @@ async def test_ensure_task_existing(
+     )
+     retrieved_task = await task_manager.ensure_task(event)
+     assert retrieved_task == expected_task
+-    mock_task_store.get.assert_called_once_with(MINIMAL_TASK['id'])
++    mock_task_store.get.assert_called_once_with(
++        MINIMAL_TASK['id'], call_context
++    )
+ 
+ 
+ @pytest.mark.asyncio
+@@ -204,7 +231,7 @@ async def test_ensure_task_nonexistent(
+     assert new_task.id == 'new-task'
+     assert new_task.context_id == 'some-context'
+     assert new_task.status.state == TaskState.submitted
+-    mock_task_store.save.assert_called_once_with(new_task)
++    mock_task_store.save.assert_called_once_with(new_task, None)
+     assert task_manager_without_id.task_id == 'new-task'
+     assert task_manager_without_id.context_id == 'some-context'
+ 
+@@ -220,12 +247,14 @@ def test_init_task_obj(task_manager: TaskManager) -> None:
+ 
+ @pytest.mark.asyncio
+ async def test_save_task(
+-    task_manager: TaskManager, mock_task_store: AsyncMock
++    task_manager: TaskManager,
++    mock_task_store: AsyncMock,
++    call_context: ServerCallContext,
+ ) -> None:
+     """Test saving a task."""
+     task = Task(**MINIMAL_TASK)
+     await task_manager._save_task(task)  # type: ignore
+-    mock_task_store.save.assert_called_once_with(task)
++    mock_task_store.save.assert_called_once_with(task, call_context)
+ 
+ 
+ @pytest.mark.asyncio
+@@ -264,7 +293,7 @@ async def test_save_task_event_new_task_no_task_id(
+     }
+     task = Task(**task_data)
+     await task_manager_without_id.save_task_event(task)
+-    mock_task_store.save.assert_called_once_with(task)
++    mock_task_store.save.assert_called_once_with(task, None)
+     assert task_manager_without_id.task_id == 'new-task-id'
+     assert task_manager_without_id.context_id == 'some-context'
+     # initial submit should be updated to working

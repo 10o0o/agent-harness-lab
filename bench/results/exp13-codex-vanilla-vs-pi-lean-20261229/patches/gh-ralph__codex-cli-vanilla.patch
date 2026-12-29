@@ -1,0 +1,111 @@
+diff --git a/.assets/shared/ralph/ralph.sh b/.assets/shared/ralph/ralph.sh
+index fad78a0..c28f136 100755
+--- a/.assets/shared/ralph/ralph.sh
++++ b/.assets/shared/ralph/ralph.sh
+@@ -1876,10 +1876,16 @@ while [[ "$i" -le "$MAX_ITERATIONS" ]]; do
+       if [[ -n "$LOCAL_CHANGED_FILES" ]]; then
+         LOCAL_COMMIT_OK=true
+         if "$IN_GIT_REPO" && dirty_outside_ralph; then
+-          git add -A -- . ":(exclude)$REL_RALPH" ":(exclude)tasks/prd-*.md" ":(exclude).serena"
+-          if ! git diff --cached --quiet; then
++          # Enumerate non-ignored paths first: git add can reject ignored
++          # directories even when they appear only in exclusion pathspecs.
++          if ! git ls-files -z --modified --others --exclude-standard -- . ":(exclude)$REL_RALPH" ":(exclude)tasks/prd-*.md" ":(exclude).serena" |
++            GIT_LITERAL_PATHSPECS=1 xargs -0 -r git add -A --; then
++            LOCAL_COMMIT_OK=false
++            echo "⚠️ Stage-0 local git add failed; rolling back edits and falling back to cloud $ACTIVE_MODEL (0 penalty)."
++            rollback_failed_local_attempt "$BEFORE_HEAD" "$WAS_DIRTY_BEFORE"
++          elif ! git diff --cached --quiet -- . ":(exclude)$REL_RALPH" ":(exclude)tasks/prd-*.md" ":(exclude).serena"; then
+             LOCAL_COMMIT_MSG=$(derive_local_commit_message "$NEXT_STORY_TITLE" "$NEXT_STORY_TIER")
+-            if ! git commit -m "$LOCAL_COMMIT_MSG" >/dev/null 2>&1; then
++            if ! git commit -m "$LOCAL_COMMIT_MSG" --only -- . ":(exclude)$REL_RALPH" ":(exclude)tasks/prd-*.md" ":(exclude).serena" >/dev/null 2>&1; then
+               LOCAL_COMMIT_OK=false
+               echo "⚠️ Stage-0 local git commit failed (pre-commit/hook error); rolling back edits and falling back to cloud $ACTIVE_MODEL (0 penalty)."
+               rollback_failed_local_attempt "$BEFORE_HEAD" "$WAS_DIRTY_BEFORE"
+diff --git a/.tests/test_ralph_helpers.py b/.tests/test_ralph_helpers.py
+index 811df5b..52836a2 100644
+--- a/.tests/test_ralph_helpers.py
++++ b/.tests/test_ralph_helpers.py
+@@ -3,6 +3,7 @@
+ 
+ import json
+ import os
++import shutil
+ import stat
+ import subprocess
+ import sys
+@@ -3211,6 +3212,13 @@ class TestRalphLocalFirstStageZero(unittest.TestCase):
+             oc_log = tmp_path / "oc_calls.log"
+             agy_log = tmp_path / "agy_calls.log"
+ 
++            (repo / ".gitignore").write_text(".serena/\n", encoding="utf-8")
++            (repo / ".serena").mkdir()
++            (repo / ".serena/project.yml").write_text("project: demo\n", encoding="utf-8")
++            (repo / "tasks").mkdir()
++            subprocess.run(["git", "add", ".gitignore"], cwd=repo, check=True)
++            subprocess.run(["git", "commit", "-qm", "Seed ignore rules"], cwd=repo, check=True)
++
+             fake_oc = tmp_path / "bin" / "oc-worker"
+             fake_oc.write_text(
+                 f"""#!/usr/bin/env python3
+@@ -3226,6 +3234,7 @@ idx_file = cwd / "local_count.txt"
+ n = int(idx_file.read_text()) + 1 if idx_file.exists() else 1
+ idx_file.write_text(str(n), encoding="utf-8")
+ (cwd / f"feature_{{n}}.py").write_text(f"VAL = {{n}}\\n", encoding="utf-8")
++(cwd / "tasks/prd-local.md").write_text("Local PRD\\n", encoding="utf-8")
+ # Deliberately tamper with prd.json to verify ralph.sh restores PRE_ITER_PRD before deterministic update
+ prd_p = cwd / "scripts/ralph/prd.json"
+ prd_p.write_text('{{"project":"tampered","userStories":[]}}', encoding="utf-8")
+@@ -3344,6 +3353,12 @@ sys.exit(0)
+                 check=True,
+             )
+             self.assertEqual(ls_ralph.stdout.strip(), "")
++            committed = subprocess.check_output(
++                ["git", "diff", "--name-only", "HEAD~3", "HEAD"], cwd=repo, text=True
++            ).splitlines()
++            self.assertCountEqual(committed, ["feature_1.py", "feature_2.py", "local_count.txt", "cloud_ui.tsx"])
++            self.assertTrue((repo / ".serena/project.yml").exists())
++            self.assertTrue((repo / "tasks/prd-local.md").exists())
+ 
+             # Verify run-manifest.json recorded local model for US-001 & US-002
+             manifest = json.loads(
+@@ -3694,6 +3709,12 @@ print("<promise>COMPLETE</promise>")
+             )
+ 
+     def test_local_first_precommit_hook_failure_falls_back_zero_penalty(self) -> None:
++        self._assert_local_first_commit_failure_falls_back_zero_penalty(staging_failure=False)
++
++    def test_local_first_git_add_failure_falls_back_zero_penalty(self) -> None:
++        self._assert_local_first_commit_failure_falls_back_zero_penalty(staging_failure=True)
++
++    def _assert_local_first_commit_failure_falls_back_zero_penalty(self, staging_failure: bool) -> None:
+         with tempfile.TemporaryDirectory() as tmp:
+             tmp_path = Path(tmp)
+             stories = [
+@@ -3718,6 +3739,17 @@ print("<promise>COMPLETE</promise>")
+             )
+             hook.chmod(0o755)
+ 
++            if staging_failure:
++                real_git = shutil.which("git")
++                fake_git = tmp_path / "bin" / "git"
++                fake_git.write_text(
++                    f"#!/usr/bin/env bash\n"
++                    f"{json.dumps(real_git)} \"$@\" || exit $?\n"
++                    "if [[ $1 == add && $* == *local_hook_fail.py* ]]; then exit 1; fi\n",
++                    encoding="utf-8",
++                )
++                fake_git.chmod(0o755)
++
+             agy_log = tmp_path / "agy_calls.log"
+             cloud_saw_issue = tmp_path / "cloud_issue"
+ 
+@@ -3771,6 +3803,8 @@ print("<promise>COMPLETE</promise>")
+                 check=False,
+             )
+             self.assertEqual(proc.returncode, 0, proc.stdout + "\n" + proc.stderr)
++            if staging_failure:
++                self.assertIn("Stage-0 local git add failed", proc.stdout)
+             self.assertFalse(
+                 cloud_saw_issue.exists(),
+                 f"Failed Stage-0 commit must roll back before cloud fallback: {cloud_saw_issue.read_text(encoding='utf-8') if cloud_saw_issue.exists() else ''}",
