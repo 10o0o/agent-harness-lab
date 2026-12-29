@@ -1,0 +1,62 @@
+diff --git a/.assets/shared/ralph/ralph.sh b/.assets/shared/ralph/ralph.sh
+index fad78a0..32a8c9b 100755
+--- a/.assets/shared/ralph/ralph.sh
++++ b/.assets/shared/ralph/ralph.sh
+@@ -1003,14 +1003,14 @@ PY
+ }
+ 
+ collect_changed_files_outside_ralph() {
+-  local before_head="$1"
++  local before_head="$1" output_mode="${2:-display}"
+   if ! "$IN_GIT_REPO"; then
+     return 0
+   fi
+-  python3 - "$PROJECT_ROOT" "$REL_RALPH" "$before_head" <<'PY'
++  python3 - "$PROJECT_ROOT" "$REL_RALPH" "$before_head" "$output_mode" <<'PY'
+ import subprocess, sys
+ 
+-root, rel_ralph, before_head = sys.argv[1], sys.argv[2], sys.argv[3]
++root, rel_ralph, before_head, output_mode = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4]
+ paths: list[str] = []
+ seen: set[str] = set()
+ 
+@@ -1045,10 +1045,24 @@ if before_head:
+         for line in df.stdout.splitlines():
+             add_path(line)
+ 
+-print(", ".join(paths))
++if output_mode == "--null":
++    sys.stdout.buffer.write(b"".join(p.encode("utf-8") + b"\0" for p in paths))
++else:
++    print(", ".join(paths))
+ PY
+ }
+ 
++stage_local_story_changes() {
++  local before_head="$1"
++  local -a changed_paths=()
++  local path=""
++  while IFS= read -r -d '' path; do
++    changed_paths+=("$path")
++  done < <(collect_changed_files_outside_ralph "$before_head" --null)
++  [[ "${#changed_paths[@]}" -gt 0 ]] || return 0
++  git -C "$PROJECT_ROOT" add -A -- "${changed_paths[@]}"
++}
++
+ rollback_failed_local_attempt() {
+   local before_head="$1" was_dirty_before="$2"
+   if [[ -n "${PRE_ITER_PRD:-}" && -f "$PRE_ITER_PRD" ]]; then
+@@ -1876,8 +1890,11 @@ while [[ "$i" -le "$MAX_ITERATIONS" ]]; do
+       if [[ -n "$LOCAL_CHANGED_FILES" ]]; then
+         LOCAL_COMMIT_OK=true
+         if "$IN_GIT_REPO" && dirty_outside_ralph; then
+-          git add -A -- . ":(exclude)$REL_RALPH" ":(exclude)tasks/prd-*.md" ":(exclude).serena"
+-          if ! git diff --cached --quiet; then
++          if ! stage_local_story_changes "$BEFORE_HEAD"; then
++            LOCAL_COMMIT_OK=false
++            echo "⚠️ Stage-0 local git staging failed; rolling back edits and falling back to cloud $ACTIVE_MODEL (0 penalty)."
++            rollback_failed_local_attempt "$BEFORE_HEAD" "$WAS_DIRTY_BEFORE"
++          elif ! git diff --cached --quiet; then
+             LOCAL_COMMIT_MSG=$(derive_local_commit_message "$NEXT_STORY_TITLE" "$NEXT_STORY_TIER")
+             if ! git commit -m "$LOCAL_COMMIT_MSG" >/dev/null 2>&1; then
+               LOCAL_COMMIT_OK=false

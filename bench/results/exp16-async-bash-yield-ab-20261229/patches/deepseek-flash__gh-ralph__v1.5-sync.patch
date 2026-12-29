@@ -1,0 +1,53 @@
+diff --git a/.assets/shared/ralph/ralph.sh b/.assets/shared/ralph/ralph.sh
+index fad78a0..52b2055 100755
+--- a/.assets/shared/ralph/ralph.sh
++++ b/.assets/shared/ralph/ralph.sh
+@@ -1066,6 +1066,34 @@ rollback_failed_local_attempt() {
+   fi
+ }
+ 
++stage_local_changes_outside_ralph() {
++  local rel_ralph="$REL_RALPH"
++  local -a stage_paths=()
++  local p
++  while IFS= read -r -d '' p; do
++    [[ -z "$p" ]] && continue
++    if [[ "$p" == "$rel_ralph" || "$p" == "$rel_ralph/"* || "$p" == ".serena" || "$p" == ".serena/"* ]]; then
++      continue
++    fi
++    if [[ "$p" == tasks/prd-*.md ]]; then
++      continue
++    fi
++    stage_paths+=("$p")
++  done < <(
++    if git rev-parse --verify HEAD >/dev/null 2>&1; then
++      git -c core.quotePath=false diff --name-only -z --no-renames HEAD 2>/dev/null || true
++    else
++      git -c core.quotePath=false diff --cached --name-only -z --no-renames 2>/dev/null || true
++      git -c core.quotePath=false diff --name-only -z --no-renames 2>/dev/null || true
++    fi
++    git -c core.quotePath=false ls-files --others --exclude-standard -z 2>/dev/null || true
++  )
++  if [[ ${#stage_paths[@]} -eq 0 ]]; then
++    return 0
++  fi
++  git add -A -- "${stage_paths[@]}"
++}
++
+ mark_story_passed_in_prd() {
+   local story_id="$1"
+   local tmp_prd
+@@ -1876,8 +1904,11 @@ while [[ "$i" -le "$MAX_ITERATIONS" ]]; do
+       if [[ -n "$LOCAL_CHANGED_FILES" ]]; then
+         LOCAL_COMMIT_OK=true
+         if "$IN_GIT_REPO" && dirty_outside_ralph; then
+-          git add -A -- . ":(exclude)$REL_RALPH" ":(exclude)tasks/prd-*.md" ":(exclude).serena"
+-          if ! git diff --cached --quiet; then
++          if ! stage_local_changes_outside_ralph; then
++            LOCAL_COMMIT_OK=false
++            echo "⚠️ Stage-0 local git staging failed; rolling back edits and falling back to cloud $ACTIVE_MODEL (0 penalty)."
++            rollback_failed_local_attempt "$BEFORE_HEAD" "$WAS_DIRTY_BEFORE"
++          elif ! git diff --cached --quiet; then
+             LOCAL_COMMIT_MSG=$(derive_local_commit_message "$NEXT_STORY_TITLE" "$NEXT_STORY_TIER")
+             if ! git commit -m "$LOCAL_COMMIT_MSG" >/dev/null 2>&1; then
+               LOCAL_COMMIT_OK=false

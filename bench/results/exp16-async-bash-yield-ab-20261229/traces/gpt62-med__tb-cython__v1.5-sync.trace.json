@@ -1,0 +1,907 @@
+{
+  "model_key": "openai-codex/gpt-6.2-sol",
+  "async_yield": false,
+  "duration_sec": 206.611,
+  "breakdown_sec": {
+    "llm_ttft": 127.029,
+    "llm_decode": 6.67,
+    "llm_total": 133.699,
+    "tools_total": 58.416,
+    "tools_by_category": {
+      "other_shell": 2.312,
+      "build_shell": 0.828,
+      "read": 0.003,
+      "test_shell": 55.273
+    },
+    "startup_gaps_shutdown": 14.496
+  },
+  "async_telemetry": {
+    "async_yield_enabled": false,
+    "yield_count": 0,
+    "poll_count": 0,
+    "kill_count": 0,
+    "overlap_calls": 0,
+    "tight_poll_bursts": 0,
+    "premature_exit_active_jobs": 0
+  },
+  "turns": [
+    {
+      "step": 1,
+      "start_s": 1.476,
+      "end_s": 3.433,
+      "ttft_s": 1.778,
+      "decode_s": 0.178,
+      "input": 2128,
+      "cache_read": 0,
+      "output": 42,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 2,
+      "start_s": 3.924,
+      "end_s": 5.584,
+      "ttft_s": 0.77,
+      "decode_s": 0.891,
+      "input": 146,
+      "cache_read": 2125,
+      "output": 59,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 3,
+      "start_s": 6.76,
+      "end_s": 9.451,
+      "ttft_s": 1.101,
+      "decode_s": 1.59,
+      "input": 235,
+      "cache_read": 2268,
+      "output": 98,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 4,
+      "start_s": 9.854,
+      "end_s": 13.03,
+      "ttft_s": 1.022,
+      "decode_s": 2.154,
+      "input": 766,
+      "cache_read": 2500,
+      "output": 106,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 5,
+      "start_s": 13.469,
+      "end_s": 15.315,
+      "ttft_s": 0.92,
+      "decode_s": 0.926,
+      "input": 787,
+      "cache_read": 3263,
+      "output": 41,
+      "reasoning": 0,
+      "tools": [
+        "read"
+      ]
+    },
+    {
+      "step": 6,
+      "start_s": 15.628,
+      "end_s": 17.89,
+      "ttft_s": 2.243,
+      "decode_s": 0.019,
+      "input": 2383,
+      "cache_read": 4047,
+      "output": 62,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 7,
+      "start_s": 60.731,
+      "end_s": 62.837,
+      "ttft_s": 2.094,
+      "decode_s": 0.012,
+      "input": 916,
+      "cache_read": 6427,
+      "output": 67,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 8,
+      "start_s": 63.705,
+      "end_s": 66.872,
+      "ttft_s": 3.147,
+      "decode_s": 0.02,
+      "input": 508,
+      "cache_read": 7340,
+      "output": 116,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 9,
+      "start_s": 67.346,
+      "end_s": 69.118,
+      "ttft_s": 1.759,
+      "decode_s": 0.013,
+      "input": 334,
+      "cache_read": 7845,
+      "output": 41,
+      "reasoning": 0,
+      "tools": [
+        "read"
+      ]
+    },
+    {
+      "step": 10,
+      "start_s": 69.439,
+      "end_s": 72.245,
+      "ttft_s": 2.788,
+      "decode_s": 0.018,
+      "input": 1983,
+      "cache_read": 8176,
+      "output": 100,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 11,
+      "start_s": 72.61,
+      "end_s": 77.76,
+      "ttft_s": 5.125,
+      "decode_s": 0.025,
+      "input": 737,
+      "cache_read": 10156,
+      "output": 158,
+      "reasoning": 30,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 12,
+      "start_s": 78.108,
+      "end_s": 79.622,
+      "ttft_s": 1.505,
+      "decode_s": 0.009,
+      "input": 459,
+      "cache_read": 10890,
+      "output": 39,
+      "reasoning": 0,
+      "tools": [
+        "read"
+      ]
+    },
+    {
+      "step": 13,
+      "start_s": 80.056,
+      "end_s": 83.056,
+      "ttft_s": 2.973,
+      "decode_s": 0.027,
+      "input": 768,
+      "cache_read": 11346,
+      "output": 109,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 14,
+      "start_s": 83.493,
+      "end_s": 85.53,
+      "ttft_s": 2.026,
+      "decode_s": 0.011,
+      "input": 254,
+      "cache_read": 12111,
+      "output": 63,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 15,
+      "start_s": 86.016,
+      "end_s": 88.99,
+      "ttft_s": 2.949,
+      "decode_s": 0.025,
+      "input": 207,
+      "cache_read": 12362,
+      "output": 104,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 16,
+      "start_s": 89.356,
+      "end_s": 102.068,
+      "ttft_s": 12.482,
+      "decode_s": 0.23,
+      "input": 1339,
+      "cache_read": 12566,
+      "output": 575,
+      "reasoning": 75,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 17,
+      "start_s": 104.168,
+      "end_s": 109.562,
+      "ttft_s": 5.374,
+      "decode_s": 0.021,
+      "input": 1426,
+      "cache_read": 13902,
+      "output": 89,
+      "reasoning": 21,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 18,
+      "start_s": 110.073,
+      "end_s": 120.93,
+      "ttft_s": 10.774,
+      "decode_s": 0.083,
+      "input": 366,
+      "cache_read": 15325,
+      "output": 496,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 19,
+      "start_s": 127.353,
+      "end_s": 129.688,
+      "ttft_s": 2.323,
+      "decode_s": 0.012,
+      "input": 1654,
+      "cache_read": 15688,
+      "output": 78,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 20,
+      "start_s": 130.377,
+      "end_s": 132.028,
+      "ttft_s": 1.643,
+      "decode_s": 0.008,
+      "input": 375,
+      "cache_read": 17339,
+      "output": 40,
+      "reasoning": 0,
+      "tools": [
+        "read"
+      ]
+    },
+    {
+      "step": 21,
+      "start_s": 132.406,
+      "end_s": 134.945,
+      "ttft_s": 2.525,
+      "decode_s": 0.014,
+      "input": 1678,
+      "cache_read": 17711,
+      "output": 80,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 22,
+      "start_s": 135.349,
+      "end_s": 137.753,
+      "ttft_s": 2.381,
+      "decode_s": 0.022,
+      "input": 252,
+      "cache_read": 19386,
+      "output": 81,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 23,
+      "start_s": 138.232,
+      "end_s": 140.495,
+      "ttft_s": 2.249,
+      "decode_s": 0.014,
+      "input": 289,
+      "cache_read": 19635,
+      "output": 63,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 24,
+      "start_s": 140.849,
+      "end_s": 142.475,
+      "ttft_s": 1.613,
+      "decode_s": 0.014,
+      "input": 327,
+      "cache_read": 19921,
+      "output": 41,
+      "reasoning": 0,
+      "tools": [
+        "read"
+      ]
+    },
+    {
+      "step": 25,
+      "start_s": 142.784,
+      "end_s": 146.734,
+      "ttft_s": 3.897,
+      "decode_s": 0.053,
+      "input": 1200,
+      "cache_read": 20245,
+      "output": 155,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 26,
+      "start_s": 147.45,
+      "end_s": 153.387,
+      "ttft_s": 5.9,
+      "decode_s": 0.037,
+      "input": 1321,
+      "cache_read": 21442,
+      "output": 207,
+      "reasoning": 80,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 27,
+      "start_s": 153.857,
+      "end_s": 165.122,
+      "ttft_s": 11.187,
+      "decode_s": 0.077,
+      "input": 639,
+      "cache_read": 22760,
+      "output": 503,
+      "reasoning": 49,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 28,
+      "start_s": 166.061,
+      "end_s": 171.726,
+      "ttft_s": 5.636,
+      "decode_s": 0.029,
+      "input": 541,
+      "cache_read": 23396,
+      "output": 170,
+      "reasoning": 23,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 29,
+      "start_s": 172.225,
+      "end_s": 174.608,
+      "ttft_s": 2.37,
+      "decode_s": 0.013,
+      "input": 880,
+      "cache_read": 23934,
+      "output": 85,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 30,
+      "start_s": 174.953,
+      "end_s": 176.551,
+      "ttft_s": 1.591,
+      "decode_s": 0.007,
+      "input": 381,
+      "cache_read": 24811,
+      "output": 40,
+      "reasoning": 0,
+      "tools": [
+        "read"
+      ]
+    },
+    {
+      "step": 31,
+      "start_s": 176.868,
+      "end_s": 189.642,
+      "ttft_s": 12.703,
+      "decode_s": 0.071,
+      "input": 1300,
+      "cache_read": 25189,
+      "output": 589,
+      "reasoning": 93,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 32,
+      "start_s": 192.698,
+      "end_s": 198.873,
+      "ttft_s": 6.155,
+      "decode_s": 0.02,
+      "input": 786,
+      "cache_read": 26486,
+      "output": 158,
+      "reasoning": 46,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 33,
+      "start_s": 200.372,
+      "end_s": 204.424,
+      "ttft_s": 4.026,
+      "decode_s": 0.027,
+      "input": 223,
+      "cache_read": 27269,
+      "output": 158,
+      "reasoning": 0,
+      "tools": []
+    }
+  ],
+  "tool_events": [
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 3.433,
+      "end_s": 3.612,
+      "dur_s": 0.179,
+      "is_error": false,
+      "status": null,
+      "session_id": null,
+      "exit_code": 0,
+      "command": "tbench-exec \"ls -la /app; python -V; python -m pip list; git --version\"",
+      "active_bg_after": 0
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 5.585,
+      "end_s": 6.484,
+      "dur_s": 0.9,
+      "is_error": false,
+      "status": null,
+      "session_id": null,
+      "exit_code": 0,
+      "command": "tbench-exec \"git clone --depth 1 --branch 0.5.3 https://github.com/SPOCKnots/pyknotid.git /app/pyknotid\"",
+      "active_bg_after": 0
+    },
+    {
+      "tool": "bash",
+      "category": "build_shell",
+      "start_s": 9.451,
+      "end_s": 9.523,
+      "dur_s": 0.072,
+      "is_error": false,
+      "status": null,
+      "session_id": null,
+      "exit_code": 0,
+      "command": "tbench-exec 'cd /app/pyknotid && ls -la && cat setup.py && ls tests && git grep -nE \"(np|n|numpy)\\.(int|float|complex|bool|object|str|mat|float_|complex_|product|NaN)\\b|cimport numpy\" -- \"*.py\" \"*.pyx\"'",
+      "active_bg_after": 0
+    },
+    {
+      "tool": "bash",
+      "category": "build_shell",
+      "start_s": 13.03,
+      "end_s": 13.102,
+      "dur_s": 0.072,
+      "is_error": false,
+      "status": null,
+      "session_id": null,
+      "exit_code": 0,
+      "command": "tbench-exec 'cd /app/pyknotid && cat setup.py; ls tests; git grep -nE \"(np|n|numpy)\\.(int|float|complex|bool|object|str|mat|float_|complex_|product|NaN)\\b\" -- \"*.py\" \"*.pyx\"' | tee /tmp/pyknotid-inspection.txt",
+      "active_bg_after": 0
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 15.315,
+      "end_s": 15.316,
+      "dur_s": 0.002,
+      "is_error": false,
+      "status": null,
+      "session_id": null,
+      "exit_code": null,
+      "command": null,
+      "active_bg_after": 0
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 17.89,
+      "end_s": 60.349,
+      "dur_s": 42.459,
+      "is_error": false,
+      "status": null,
+      "session_id": null,
+      "exit_code": 0,
+      "command": "tbench-exec 'python -m pip install \"Cython>=3\" setuptools wheel pytest; cd /app/pyknotid && python -m pip install --no-build-isolation . '",
+      "active_bg_after": 0
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 62.837,
+      "end_s": 63.387,
+      "dur_s": 0.55,
+      "is_error": false,
+      "status": null,
+      "session_id": null,
+      "exit_code": 2,
+      "command": "tbench-exec 'cd /app && python -m pytest -q --import-mode=importlib /app/pyknotid/tests/test_knot.py /app/pyknotid/tests/test_spacecurve.py --tb=short'",
+      "active_bg_after": 0
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 66.872,
+      "end_s": 66.943,
+      "dur_s": 0.071,
+      "is_error": false,
+      "status": null,
+      "session_id": null,
+      "exit_code": 0,
+      "command": "tbench-exec 'cd /app/pyknotid && git grep -nE \"fractions import|from collections import|scipy|copy=False|\\.ptp\\(|getargspec|\\.A\\b\" -- pyknotid \"tests/test_knot.py\" \"tests/test_spacecurve.py\"; sed -n \"75,195p\" pyknotid/invariants.py; cat tests/test_knot.py; cat tests/test_spacecurve.py'",
+      "active_bg_after": 0
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 69.118,
+      "end_s": 69.119,
+      "dur_s": 0.001,
+      "is_error": false,
+      "status": null,
+      "session_id": null,
+      "exit_code": null,
+      "command": null,
+      "active_bg_after": 0
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 72.245,
+      "end_s": 72.317,
+      "dur_s": 0.073,
+      "is_error": false,
+      "status": null,
+      "session_id": null,
+      "exit_code": 0,
+      "command": "tbench-exec 'cd /app/pyknotid && git grep -nE \"^(def |cpdef |from |import )|dtype=\" -- \"*.pyx\"; git grep -nEi \"ccomplexity|cinvariants|scipy\" -- .travis.yml README.md pyknotid/spacecurves/spacecurve.py pyknotid/invariants.py'",
+      "active_bg_after": 0
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 77.76,
+      "end_s": 77.83,
+      "dur_s": 0.07,
+      "is_error": false,
+      "status": null,
+      "session_id": null,
+      "exit_code": 0,
+      "command": "tbench-exec 'cd /app/pyknotid && git grep -hEo \"\\b(n|np|numpy)\\.[A-Za-z_][A-Za-z0-9_]*\" -- \"*.py\" \"*.pyx\" | sort -u | paste -sd \" \" -; cat .travis.yml; sed -n \"1,120p\" pyknotid/spacecurves/ccomplexity.pyx; head -65 pyknotid/cinvariants.pyx'",
+      "active_bg_after": 0
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 79.622,
+      "end_s": 79.623,
+      "dur_s": 0.0,
+      "is_error": false,
+      "status": null,
+      "session_id": null,
+      "exit_code": null,
+      "command": null,
+      "active_bg_after": 0
+    },
+    {
+      "tool": "bash",
+      "category": "build_shell",
+      "start_s": 83.057,
+      "end_s": 83.189,
+      "dur_s": 0.132,
+      "is_error": false,
+      "status": null,
+      "session_id": null,
+      "exit_code": 0,
+      "command": "tbench-exec 'cd /app/pyknotid && git grep -nE \"n\\.long\\b|cython_higher_order_writhe\" -- \"*.py\" \"*.pyx\"; cat pyknotid/make/torus.py | head -20; python -c \"import numpy as np; print(np.dtype(\\\"long\\\"), np.dtype(\\\"l\\\"))\"'",
+      "active_bg_after": 0
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 85.53,
+      "end_s": 85.598,
+      "dur_s": 0.068,
+      "is_error": false,
+      "status": null,
+      "session_id": null,
+      "exit_code": 0,
+      "command": "tbench-exec 'cd /app/pyknotid && git grep -nE \"n\\.long\\b|cython_higher_order_writhe\" -- \"*.py\" \"*.pyx\"'",
+      "active_bg_after": 0
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 88.99,
+      "end_s": 89.057,
+      "dur_s": 0.067,
+      "is_error": false,
+      "status": null,
+      "session_id": null,
+      "exit_code": 1,
+      "command": "tbench-exec 'cd /app/pyknotid && sed -n \"212,267p\" pyknotid/spacecurves/complexity.py; grep -n \"def\\|dtype\" pyknotid/cinvariants.pyx; sed -n \"1210,1260p\" pyknotid/invariants.py; grep -n \"scipy\" tests/test_*.py'",
+      "active_bg_after": 0
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 102.069,
+      "end_s": 103.774,
+      "dur_s": 1.705,
+      "is_error": false,
+      "status": null,
+      "session_id": null,
+      "exit_code": 2,
+      "command": "tbench-exec 'cd /app/pyknotid && python -' <<'PY'\nfrom pathlib import Path\nimport re\nimport subprocess\n\nfor name in subprocess.check_output(['git', 'ls-files', '*.py', '*.pyx'], text=True).splitlines():\n    path = Path(name)\n    if not name.startswith('pyknotid/'):\n        continue\n    old = path.read_bytes()\n    new = re.sub(rb'\\b(?:n|np)\\.(int|float|complex|bool)\\b', rb'\\1', old)\n    if name == ",
+      "active_bg_after": 0
+    },
+    {
+      "tool": "bash",
+      "category": "build_shell",
+      "start_s": 109.562,
+      "end_s": 109.697,
+      "dur_s": 0.134,
+      "is_error": false,
+      "status": null,
+      "session_id": null,
+      "exit_code": 2,
+      "command": "tbench-exec 'cd /app/pyknotid && git status --short; ls -ld build; grep gcd pyknotid/make/torus.py'; type tbench-exec; tbench-exec --help",
+      "active_bg_after": 0
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 120.93,
+      "end_s": 127.014,
+      "dur_s": 6.084,
+      "is_error": false,
+      "status": null,
+      "session_id": null,
+      "exit_code": 1,
+      "command": "tbench-exec \"$(cat <<'SH'\ncd /app/pyknotid && python - <<'PY'\nfrom pathlib import Path\nimport re\nimport subprocess\n\nfor name in subprocess.check_output(['git', 'ls-files', '*.py', '*.pyx'], text=True).splitlines():\n    path = Path(name)\n    if not name.startswith('pyknotid/'):\n        continue\n    old = path.read_bytes()\n    new = re.sub(rb'\\b(?:n|np)\\.(int|float|complex|bool)\\b', rb'\\1', old)\n   ",
+      "active_bg_after": 0
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 129.688,
+      "end_s": 129.952,
+      "dur_s": 0.264,
+      "is_error": false,
+      "status": null,
+      "session_id": null,
+      "exit_code": 0,
+      "command": "tbench-exec 'cd /app/pyknotid && sed -n \"260,490p\" pyknotid/representations/representation.py; python -m pip index versions planarity; python -c \"import planarity, pathlib; print(planarity.__file__)\"'",
+      "active_bg_after": 0
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 132.028,
+      "end_s": 132.029,
+      "dur_s": 0.0,
+      "is_error": false,
+      "status": null,
+      "session_id": null,
+      "exit_code": null,
+      "command": null,
+      "active_bg_after": 0
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 134.945,
+      "end_s": 135.01,
+      "dur_s": 0.065,
+      "is_error": false,
+      "status": null,
+      "session_id": null,
+      "exit_code": 2,
+      "command": "tbench-exec 'ls -l /usr/local/lib/python3.13/site-packages/planarity; grep -nEi \"def |kwargs|data\" /usr/local/lib/python3.13/site-packages/planarity/{__init__,planarity_networkx,planarity_functions}.py'",
+      "active_bg_after": 0
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 137.753,
+      "end_s": 137.818,
+      "dur_s": 0.065,
+      "is_error": false,
+      "status": null,
+      "session_id": null,
+      "exit_code": 0,
+      "command": "tbench-exec 'cd /usr/local/lib/python3.13/site-packages/planarity && ls express full && grep -RnE \"def (networkx_graph|convert_from_pgraph)|\\bpos\\b|embed_drawplanar\" --include=\"*.py\" . | head -100'",
+      "active_bg_after": 0
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 140.495,
+      "end_s": 140.558,
+      "dur_s": 0.063,
+      "is_error": false,
+      "status": null,
+      "session_id": null,
+      "exit_code": 0,
+      "command": "tbench-exec 'f=/usr/local/lib/python3.13/site-packages/planarity/express/planarity_functions.py; sed -n \"451,525p;721,755p\" \"$f\"'",
+      "active_bg_after": 0
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 142.475,
+      "end_s": 142.476,
+      "dur_s": 0.0,
+      "is_error": false,
+      "status": null,
+      "session_id": null,
+      "exit_code": null,
+      "command": null,
+      "active_bg_after": 0
+    },
+    {
+      "tool": "bash",
+      "category": "build_shell",
+      "start_s": 146.734,
+      "end_s": 147.152,
+      "dur_s": 0.418,
+      "is_error": false,
+      "status": null,
+      "session_id": null,
+      "exit_code": 0,
+      "command": "tbench-exec \"$(cat <<'SH'\ncd /app && python - <<'PY'\nimport planarity\nfrom pyknotid import make\nfrom pyknotid.spacecurves import Knot\nr=Knot(make.trefoil()).representation()\ng,*_=r.planar_diagram().as_networkx_extended()\np=planarity.PGraph(g)\nprint(p.embed_drawplanar())\ng=planarity.networkx_graph(p)\nprint(g.nodes(data=True))\nprint(g.edges(data=True))\nprint(planarity.convert_from_pgraph(p,'networkx",
+      "active_bg_after": 0
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 153.387,
+      "end_s": 153.545,
+      "dur_s": 0.158,
+      "is_error": false,
+      "status": null,
+      "session_id": null,
+      "exit_code": 0,
+      "command": "tbench-exec \"$(cat <<'SH'\ncd /app && python - <<'PY'\nimport planarity\np=planarity.PGraph([(0,1),(1,2),(2,0)])\np.embed_drawplanar()\ng=planarity.convert_from_pgraph(p, 'networkx')\nprint(type(g), list(g.edges(data=True)))\nprint(type(g.to_undirected()), list(g.to_undirected().edges(data=True)))\nPY\nSH\n)\"",
+      "active_bg_after": 0
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 165.122,
+      "end_s": 165.703,
+      "dur_s": 0.581,
+      "is_error": false,
+      "status": null,
+      "session_id": null,
+      "exit_code": 0,
+      "command": "tbench-exec \"$(cat <<'SH'\ncd /app/pyknotid && python - <<'PY'\nfrom pathlib import Path\npath = Path('pyknotid/representations/representation.py')\ntext = path.read_text()\ntext = text.replace('        g = planarity.networkx_graph(pg)', '''        if hasattr(planarity, 'convert_from_pgraph'):\n            g = planarity.convert_from_pgraph(pg, 'networkx').to_undirected()\n        else:\n            g = pl",
+      "active_bg_after": 0
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 171.726,
+      "end_s": 171.929,
+      "dur_s": 0.203,
+      "is_error": false,
+      "status": null,
+      "session_id": null,
+      "exit_code": 0,
+      "command": "tbench-exec 'cd /app/pyknotid && grep -nE \"^def |ccomplexity|cython_second\" pyknotid/spacecurves/complexity.py pyknotid/spacecurves/ccomplexity.pyx; grep -nE \"def vassiliev_degree_3|_vassiliev_degree_3_numpy|def higher_order_writhe|def second_order_writhes\" pyknotid/spacecurves/{spacecurve,knot}.py pyknotid/invariants.py; git diff --check; python -m pip check'",
+      "active_bg_after": 0
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 174.608,
+      "end_s": 174.674,
+      "dur_s": 0.066,
+      "is_error": false,
+      "status": null,
+      "session_id": null,
+      "exit_code": 0,
+      "command": "tbench-exec 'cd /app/pyknotid && sed -n \"155,178p;365,450p\" pyknotid/spacecurves/complexity.py; sed -n \"610,634p\" pyknotid/spacecurves/spacecurve.py; cat .gitignore'",
+      "active_bg_after": 0
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 176.551,
+      "end_s": 176.551,
+      "dur_s": 0.0,
+      "is_error": false,
+      "status": null,
+      "session_id": null,
+      "exit_code": null,
+      "command": null,
+      "active_bg_after": 0
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 189.642,
+      "end_s": 192.367,
+      "dur_s": 2.725,
+      "is_error": false,
+      "status": null,
+      "session_id": null,
+      "exit_code": 0,
+      "command": "tbench-exec \"$(cat <<'SH'\nset -e\ncd /app/pyknotid\npython setup.py build_ext --inplace >/tmp/pyknotid-build.log 2>&1 || { cat /tmp/pyknotid-build.log; exit 1; }\npython -m pip install --no-build-isolation --no-deps .\ncd /app\npython - <<'PY'\nimport importlib.machinery\nimport numpy as np\nimport pyknotid\nfrom pyknotid.spacecurves import chelpers, ccomplexity\nfrom pyknotid import cinvariants\nimport pykn",
+      "active_bg_after": 0
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 198.873,
+      "end_s": 200.042,
+      "dur_s": 1.169,
+      "is_error": false,
+      "status": null,
+      "session_id": null,
+      "exit_code": 0,
+      "command": "tbench-exec 'cd /app/pyknotid && rm -rf build pyknotid.egg-info && git diff --check && python -m pytest -q tests --ignore=tests/test_random_curves.py --ignore=tests/test_catalogue.py && cd /app && python -m pip check && python -c \"import numpy, pyknotid; print(numpy.__version__, pyknotid.__file__)\"'",
+      "active_bg_after": 0
+    }
+  ]
+}
