@@ -14,6 +14,7 @@ Guarantees 100% apples-to-apples fairness:
 from __future__ import annotations
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor, as_completed
 import json
 import os
 import shutil
@@ -21,6 +22,7 @@ import signal
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 from pathlib import Path
 from typing import Any
@@ -267,7 +269,7 @@ def build_pi_cleanroom_command_and_env(
         "defaultProvider": provider,
         "defaultModel": model_id,
         "defaultThinkingLevel": thinking,
-        "defaultTools": ["read", "bash", "edit", "write"],
+        "defaultTools": ["read", "bash", "edit", "write", "grep"],
         "defaultProjectTrust": "always",
         "extensions": ["-builtin:mcp"],
     }
@@ -360,6 +362,8 @@ def build_pi_cleanroom_command_and_env(
         model_id,
         "--thinking",
         thinking,
+        "--tools",
+        "read,bash,edit,write,grep",
         "-ne",
         "-e",
         str(staged_ext_dir / "index.ts"),
@@ -467,35 +471,46 @@ def load_matched_8_tasks() -> list[tuple[Any, TaskInstance, str]]:
 def write_head_to_head_outputs(out_dir: Path, records: list[dict[str, Any]]) -> dict[str, Any]:
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "results.json").write_text(json.dumps(records, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    arm_order = ["opencode-ultra-thin", "pi-lean-v1"]
-    title = "OpenCode Ultra-Thin vs pi-lean v1 동일 8과제 1:1 클린룸 실측"
-    summary = summarize_results(records, arm_order=arm_order, baseline_arm="opencode-ultra-thin")
+    seen_arms: list[str] = []
+    for pref in ("opencode-ultra-thin", "pi-lean-v1", "pi-lean-v1.1"):
+        if any(r.get("arm") == pref for r in records):
+            seen_arms.append(pref)
+    for r in records:
+        a = str(r.get("arm", ""))
+        if a and a not in seen_arms:
+            seen_arms.append(a)
+    base_arm = "opencode-ultra-thin" if "opencode-ultra-thin" in seen_arms else (seen_arms[0] if seen_arms else None)
+    title = "OpenCode Ultra-Thin vs pi-lean 동일 과제 클린룸 실측"
+    summary = summarize_results(records, arm_order=seen_arms, baseline_arm=base_arm)
 
-    # Add 1st-turn prompt token & cache-hit comparison table to markdown report
     md = render_suite_report(summary, records, title=title)
+    header_cols = " | ".join(f"`{a}` (당락 · 비용 · 시간 · 1턴 tok · 캐시)" for a in seen_arms)
+    sep_cols = " | ".join(":---" for _ in seen_arms)
     extra_lines = [
         "",
         "## 3. 1턴 초기 프롬프트 토큰 · 캐시 히트율 · 과제별 1:1 대조",
         "",
-        "| 과제 (`short`) | 데이터셋 | `opencode-ultra-thin` (당락 · 비용 · 시간 · 1턴 tok · 캐시) | `pi-lean-v1` (당락 · 비용 · 시간 · 1턴 tok · 캐시) |",
-        "| :--- | :--- | :--- | :--- |",
+        f"| 과제 (`short`) | 데이터셋 | {header_cols} |",
+        f"| :--- | :--- | {sep_cols} |",
     ]
     by_key = {(r["short"], r["arm"]): r for r in records}
+
+    def _fmt(rec: dict[str, Any] | None) -> str:
+        if not rec:
+            return "*(미실행)*"
+        ok = "**PASS**" if rec["judge"]["passed"] else "FAIL"
+        lg = rec["ledger"]
+        return (
+            f"{ok} · `${lg['run_cost_usd']:.4f}` · `{rec['duration_sec']:.1f}s` · "
+            f"1st `{lg['first_turn_input_tokens']:,}` tok · cache `{lg['cache_hit_pct']:.1f}%`"
+        )
+
+    present_shorts = {r["short"] for r in records}
     for ds_name, _tid, short in MATCHED_8_TASKS:
-        r_oc = by_key.get((short, "opencode-ultra-thin"))
-        r_pi = by_key.get((short, "pi-lean-v1"))
-
-        def _fmt(rec: dict[str, Any] | None) -> str:
-            if not rec:
-                return "*(대기 중)*"
-            ok = "**PASS**" if rec["judge"]["passed"] else "FAIL"
-            lg = rec["ledger"]
-            return (
-                f"{ok} · `${lg['run_cost_usd']:.4f}` · `{rec['duration_sec']:.1f}s` · "
-                f"1st `{lg['first_turn_input_tokens']:,}` tok · cache `{lg['cache_hit_pct']:.1f}%`"
-            )
-
-        extra_lines.append(f"| `{short}` | `{ds_name}` | {_fmt(r_oc)} | {_fmt(r_pi)} |")
+        if short not in present_shorts:
+            continue
+        row_cells = " | ".join(_fmt(by_key.get((short, a))) for a in seen_arms)
+        extra_lines.append(f"| `{short}` | `{ds_name}` | {row_cells} |")
 
     (out_dir / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     (out_dir / "summary.md").write_text(md + "\n".join(extra_lines) + "\n", encoding="utf-8")
@@ -510,11 +525,17 @@ def main(argv: list[str] | None = None) -> int:
         help="Output results directory",
     )
     parser.add_argument("--limit", type=int, default=None, help="Optional task count cap for smoke runs")
+    parser.add_argument("--shorts", default=None, help="Comma-separated short task names (e.g. gh-ralph,tb-chess,live-a2a-443)")
+    parser.add_argument("--only-arm", default=None, help="Optional single arm name to run (e.g. pi-lean-v1.1)")
+    parser.add_argument("--workers", type=int, default=1, help="Number of tasks to execute in parallel (default 1)")
     parser.add_argument("--dry-run", action="store_true", help="Print schedule and exit")
     args = parser.parse_args(argv)
 
     out_dir = Path(args.out_dir).resolve()
     items = load_matched_8_tasks()
+    if args.shorts:
+        wanted_shorts = {s.strip() for s in args.shorts.split(",") if s.strip()}
+        items = [it for it in items if it[2] in wanted_shorts]
     if args.limit:
         items = items[: args.limit]
 
@@ -563,21 +584,29 @@ def main(argv: list[str] | None = None) -> int:
         records = json.loads(res_file.read_text(encoding="utf-8"))
         done_keys = {(str(r["task_id"]), str(r["arm"])) for r in records}
 
-    for idx, (adapter, task, short) in enumerate(items, start=1):
-        arm_names = ["opencode-ultra-thin", "pi-lean-v1"] if idx % 2 == 1 else ["pi-lean-v1", "opencode-ultra-thin"]
-        for arm_name in arm_names:
-            if (task.task_id, arm_name) in done_keys:
-                print(f"[SKIP] {short} / {arm_name} already recorded", flush=True)
-                continue
+    write_lock = threading.Lock()
 
-            print(f"[RUN {len(records) + 1:02d}/{len(items) * 2:02d}] task={short} ({task.dataset}) arm={arm_name}", flush=True)
+    def _run_task_item(idx_item: tuple[int, tuple[Any, TaskInstance, str]]) -> None:
+        idx, (adapter, task, short) = idx_item
+        if args.only_arm:
+            arm_names = [args.only_arm]
+        else:
+            arm_names = ["opencode-ultra-thin", "pi-lean-v1"] if idx % 2 == 1 else ["pi-lean-v1", "opencode-ultra-thin"]
+        for arm_name in arm_names:
+            with write_lock:
+                if (task.task_id, arm_name) in done_keys:
+                    print(f"[SKIP] {short} / {arm_name} already recorded", flush=True)
+                    continue
+
+            print(f"[RUN] task={short} ({task.dataset}) arm={arm_name}", flush=True)
             t_wall0 = time.monotonic()
             with tempfile.TemporaryDirectory(prefix=f"h2h-{short}-{arm_name[:2]}-", dir=str(work_parent)) as tmp_run:
                 run_root = Path(tmp_run)
                 trial_home = run_root / "home"
                 trial_home.mkdir(parents=True, exist_ok=True)
                 if arm_name == "opencode-ultra-thin":
-                    prepare_isolated_home(oc_arm, profile, trial_home, DOTFILES_REPO, staging_cache)
+                    with write_lock:
+                        prepare_isolated_home(oc_arm, profile, trial_home, DOTFILES_REPO, staging_cache)
 
                 ws = adapter.prepare_workspace(task, run_root, trial_home)
                 try:
@@ -619,22 +648,42 @@ def main(argv: list[str] | None = None) -> int:
                 "judge": verdict.to_dict(),
                 "ledger": exec_res["ledger"],
             }
-            records.append(rec)
-            done_keys.add((task.task_id, arm_name))
-            write_head_to_head_outputs(out_dir, records)
+            with write_lock:
+                if res_file.is_file():
+                    disk_recs = json.loads(res_file.read_text(encoding="utf-8"))
+                    merged_map = {(str(r["task_id"]), str(r["arm"])): r for r in disk_recs}
+                else:
+                    merged_map = {}
+                for r in records:
+                    merged_map[(str(r["task_id"]), str(r["arm"]))] = r
+                merged_map[(task.task_id, arm_name)] = rec
+                records.clear()
+                records.extend(merged_map.values())
+                done_keys.add((task.task_id, arm_name))
+                write_head_to_head_outputs(out_dir, records)
+
             lg = rec["ledger"]
             print(
-                f"  -> {'PASS' if verdict.passed else 'FAIL'} | dur={rec['duration_sec']:.1f}s | "
+                f"  -> [{short} / {arm_name}] {'PASS' if verdict.passed else 'FAIL'} | dur={rec['duration_sec']:.1f}s | "
                 f"cost=${lg['run_cost_usd']:.4f} | 1st_tok={lg['first_turn_input_tokens']} | "
-                f"cache={lg['cache_hit_pct']:.1f}% | steps={lg['total_tree_steps']}",
+                f"cache={lg['cache_hit_pct']:.1f}% | steps={lg['total_tree_steps']} | tools={lg['tool_counts']}",
                 flush=True,
             )
 
-        # Task-major Docker image cleanup for large SWE-bench-Live images (never touches running containers)
         if task.dataset == "swebench_live":
             img = str(task.metadata.get("docker_image") or "")
             if img:
                 subprocess.run(["docker", "rmi", "-f", img], capture_output=True, check=False)
+
+    workers = max(1, min(len(items), int(args.workers or 1)))
+    if workers == 1:
+        for pair in enumerate(items, start=1):
+            _run_task_item(pair)
+    else:
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            futs = [pool.submit(_run_task_item, pair) for pair in enumerate(items, start=1)]
+            for fut in as_completed(futs):
+                fut.result()
 
     summary = write_head_to_head_outputs(out_dir, records)
     print("\n=== HEAD-TO-HEAD COMPLETE ===", flush=True)

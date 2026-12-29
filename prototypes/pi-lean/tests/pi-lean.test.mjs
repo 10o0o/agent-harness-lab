@@ -188,11 +188,31 @@ test("file tools protect .env*/.git/node_modules, emit 0-byte-when-clean fatal s
       {
         path: "src/math.py",
         startAnchor: `2:${badHash}`,
+        endAnchor: null,
+        oldText: null,
         newText: "    return a + b",
+        edits: null,
       },
       { cwd: tmp }
     );
     assert.doesNotMatch(fixedEdit, /\[fatal-syntax\]/);
+
+    // 4b. Strict-mode `edits` batch array with null single-edit fields works seamlessly.
+    const batchEdit = executeLeanEdit(
+      {
+        path: "src/math.py",
+        oldText: null,
+        newText: null,
+        startAnchor: null,
+        endAnchor: null,
+        edits: [
+          { oldText: "def add(a, b):", newText: "def add(a: int, b: int) -> int:" },
+          { oldText: "def mul(a, b):", newText: "def mul(a: int, b: int) -> int:" },
+        ],
+      },
+      { cwd: tmp }
+    );
+    assert.match(batchEdit, /def add\(a: int, b: int\) -> int:/);
 
     // 5. Bash & JS fatal syntax check coverage.
     const badJs = path.join(tmp, "bad.mjs");

@@ -275,15 +275,16 @@ export async function runLeanBash(command, options = {}) {
       finalize(1, null);
     });
 
-    // Resolve shortly after `bash` itself exits so background daemons (`server &`)
-    // that forgot `>/dev/null 2>&1` do not hang the tool call waiting for pipe EOF.
+    // Fast path: normal commands close stdio immediately -> resolve in 0ms on `close`.
+    // Daemon fallback: if `bash` exits while a background `'&'` child still holds stdio open,
+    // `drainTimer` resolves after 80ms instead of hanging for 300s waiting on pipe EOF.
     child.on("exit", (code, sig) => {
       if (settled || timedOut || aborted) return;
       drainTimer = setTimeout(() => finalize(code, sig), 80);
     });
 
     child.on("close", (code, sig) => {
-      if (timedOut || aborted) return;
+      if (settled || timedOut || aborted) return;
       finalize(code, sig);
     });
   });

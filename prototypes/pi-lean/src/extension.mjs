@@ -12,9 +12,9 @@ const AUTO_SKILLS_BLOCK_RE =
 
 const LEAN_GUIDELINES = [
   "<pi_lean_rules>",
-  "- Work directly in a single session to preserve prompt cache: use `rg`/`read` for targeted inspection, `edit`/`write` for surgical changes, and `bash` to run real verification commands.",
+  "- Work directly in a single session to preserve prompt cache: prefer fast in-process `grep`, `read`, and `edit`/`write` over spawning `bash` `cat`/`sed`/`python` for file inspection or edits.",
   "- `edit` and `write` already return surrounding updated lines (plus `[fatal-syntax]` errors if any) — do not waste a turn re-reading a file solely to confirm your edit saved.",
-  "- Long `bash` outputs are sliced to 1/3 head + 2/3 tail with the full log path attached; query that log path with `rg -n` or `sed -n` instead of re-running heavy test suites.",
+  "- Long `bash` outputs are sliced to 1/3 head + 2/3 tail with the full log path attached; run targeted test files/cases first rather than full test suites repeatedly.",
   "- Before finishing any code change, run the relevant test/build command via `bash` and confirm exit code 0.",
   "</pi_lean_rules>",
 ].join("\n");
@@ -125,7 +125,8 @@ export function registerPiLeanExtension(pi, initOptions = {}) {
         command: { type: "string", description: "Shell command to execute" },
         timeout: { type: "number", description: "Optional foreground timeout in seconds (default 300)" },
       },
-      additionalProperties: true,
+      required: ["command"],
+      additionalProperties: false,
     },
     async execute(_toolCallId, params, arg3, arg4, arg5) {
       const { signal, cwd, ctx } = extractExecutionContext(arg3, arg4, arg5);
@@ -176,7 +177,8 @@ export function registerPiLeanExtension(pi, initOptions = {}) {
         limit: { type: "number", description: "Max lines to read (default 300)" },
         hashline: { type: "boolean", description: "Emit <line>:<4-hex-hash>| anchors for Hashline edits" },
       },
-      additionalProperties: true,
+      required: ["path"],
+      additionalProperties: false,
     },
     async execute(_toolCallId, params, arg3, arg4, arg5) {
       const { cwd } = extractExecutionContext(arg3, arg4, arg5);
@@ -196,7 +198,8 @@ export function registerPiLeanExtension(pi, initOptions = {}) {
         path: { type: "string", description: "Relative or absolute file path" },
         content: { type: "string", description: "Complete file contents to write" },
       },
-      additionalProperties: true,
+      required: ["path", "content"],
+      additionalProperties: false,
     },
     async execute(_toolCallId, params, arg3, arg4, arg5) {
       const { cwd, ctx } = extractExecutionContext(arg3, arg4, arg5);
@@ -224,12 +227,26 @@ export function registerPiLeanExtension(pi, initOptions = {}) {
       type: "object",
       properties: {
         path: { type: "string", description: "Relative or absolute file path" },
-        oldText: { type: "string", description: "Exact existing text to replace (omit when using startAnchor)" },
+        oldText: { type: "string", description: "Exact existing text to replace (omit when using edits or startAnchor)" },
         newText: { type: "string", description: "Replacement text" },
+        edits: {
+          type: "array",
+          description: "Optional batch of {oldText, newText} replacements in this file",
+          items: {
+            type: "object",
+            properties: {
+              oldText: { type: "string", description: "Exact existing text to replace" },
+              newText: { type: "string", description: "Replacement text" },
+            },
+            required: ["oldText", "newText"],
+            additionalProperties: false,
+          },
+        },
         startAnchor: { type: "string", description: "Optional Hashline start anchor '<line>:<hash>'" },
         endAnchor: { type: "string", description: "Optional Hashline end anchor '<line>:<hash>'" },
       },
-      additionalProperties: true,
+      required: ["path"],
+      additionalProperties: false,
     },
     async execute(_toolCallId, params, arg3, arg4, arg5) {
       const { cwd, ctx } = extractExecutionContext(arg3, arg4, arg5);

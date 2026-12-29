@@ -171,17 +171,46 @@ export function executeLeanEdit(params, options = {}) {
   const rawOriginal = fs.readFileSync(fullPath, "utf8");
   const hadCrLf = rawOriginal.includes("\r\n");
   const original = rawOriginal.replace(/\r\n/g, "\n");
-  const newTextVal = resolveParamAlias(params, ["newText", "new_string", "replacement", "content"], "newText");
-  const replacement = String(newTextVal).replace(/\r\n/g, "\n");
 
   const startAnchor = resolveParamAlias(params, ["startAnchor", "start_anchor"], "startAnchor", false);
   const endAnchor = resolveParamAlias(params, ["endAnchor", "end_anchor"], "endAnchor", false);
+  const editsBatch = Array.isArray(params?.edits) && params.edits.length > 0 ? params.edits : null;
 
   let updated;
-  let editStartLine;
-  let addedLineCount;
+  let editStartLine = 1;
+  let addedLineCount = 1;
 
-  if (startAnchor !== undefined) {
+  if (editsBatch) {
+    let working = original;
+    let firstLine = null;
+    let totalSpan = 0;
+    for (let idx = 0; idx < editsBatch.length; idx += 1) {
+      const item = editsBatch[idx];
+      const oldVal = resolveParamAlias(item, ["oldText", "old_string", "target", "search"], `edits[${idx}].oldText`);
+      const newVal = resolveParamAlias(item, ["newText", "new_string", "replacement", "content"], `edits[${idx}].newText`);
+      const target = String(oldVal).replace(/\r\n/g, "\n");
+      const repl = String(newVal).replace(/\r\n/g, "\n");
+      if (target.length === 0) {
+        throw new Error(`edits[${idx}].oldText cannot be empty`);
+      }
+      const matchIdx = working.indexOf(target);
+      if (matchIdx === -1) {
+        throw new Error(`Exact match for edits[${idx}].oldText not found in ${rawPath}. Read target lines first.`);
+      }
+      if (working.indexOf(target, matchIdx + target.length) !== -1) {
+        throw new Error(`edits[${idx}].oldText matched multiple locations in ${rawPath}. Include more context lines.`);
+      }
+      const lineAt = working.slice(0, matchIdx).split("\n").length;
+      if (firstLine === null) firstLine = lineAt;
+      totalSpan += Math.max(1, repl.split("\n").length);
+      working = working.slice(0, matchIdx) + repl + working.slice(matchIdx + target.length);
+    }
+    updated = working;
+    editStartLine = firstLine ?? 1;
+    addedLineCount = Math.min(20, Math.max(1, totalSpan));
+  } else if (startAnchor !== undefined) {
+    const newTextVal = resolveParamAlias(params, ["newText", "new_string", "replacement", "content"], "newText");
+    const replacement = String(newTextVal).replace(/\r\n/g, "\n");
     const parseAnchor = (raw, label) => {
       const m = String(raw).trim().match(/^(\d+):([0-9a-fA-F]{4})$/);
       if (!m) {
@@ -217,6 +246,8 @@ export function executeLeanEdit(params, options = {}) {
     editStartLine = start.lineNo;
     addedLineCount = Math.max(1, replacementLines.length);
   } else {
+    const newTextVal = resolveParamAlias(params, ["newText", "new_string", "replacement", "content"], "newText");
+    const replacement = String(newTextVal).replace(/\r\n/g, "\n");
     const oldTextVal = resolveParamAlias(params, ["oldText", "old_string", "target", "search"], "oldText");
     const target = String(oldTextVal).replace(/\r\n/g, "\n");
     if (target.length === 0) {
