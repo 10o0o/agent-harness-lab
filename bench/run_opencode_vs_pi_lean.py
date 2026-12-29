@@ -258,6 +258,8 @@ def build_pi_cleanroom_command_and_env(
     vanilla: bool = False,
     extra_env: dict[str, str] | None = None,
     enable_codemode: bool = False,
+    codemode_mode: str | None = None,
+    mcp_servers: dict[str, Any] | None = None,
 ) -> tuple[list[str], dict[str, str]]:
     """Provision isolated `trial_home` and `bwrap` command for `pi-lean` or stock `pi-vanilla`."""
     pi_agent_dir = trial_home / ".pi/agent"
@@ -268,6 +270,7 @@ def build_pi_cleanroom_command_and_env(
     _write_cleanroom_shims(trial_home, block_web_cli=True)
 
     staged_ext_dir = pi_agent_dir / "pi-lean"
+    use_mcp = bool(mcp_servers)
     if not vanilla:
         # Stage `prototypes/pi-lean` inside `trial_home` because `HOST_HOME/workspace` is hidden in cleanroom bwrap.
         if staged_ext_dir.exists():
@@ -282,8 +285,11 @@ def build_pi_cleanroom_command_and_env(
             "defaultThinkingLevel": thinking,
             "defaultTools": default_tools,
             "defaultProjectTrust": "always",
-            "extensions": ["-builtin:mcp"],
         }
+        if not use_mcp:
+            settings_obj["extensions"] = ["-builtin:mcp"]
+        if enable_codemode and codemode_mode in ("on", "only"):
+            settings_obj["codemode"] = {"mode": codemode_mode}
     else:
         settings_obj = {
             "defaultProvider": provider,
@@ -292,6 +298,11 @@ def build_pi_cleanroom_command_and_env(
             "defaultProjectTrust": "always",
         }
     (pi_agent_dir / "settings.json").write_text(json.dumps(settings_obj, indent=2) + "\n", encoding="utf-8")
+    if use_mcp:
+        (pi_agent_dir / "mcp.json").write_text(
+            json.dumps({"mcpServers": mcp_servers}, indent=2) + "\n",
+            encoding="utf-8",
+        )
 
     args = [
         "bwrap",
@@ -401,11 +412,14 @@ def build_pi_cleanroom_command_and_env(
             model_id,
             "--thinking",
             thinking,
-            "--no-mcp",
             "-ne",
         ]
+        if not use_mcp:
+            pi_cmd.append("--no-mcp")
         if enable_codemode:
             pi_cmd += ["-e", "builtin:codemode"]
+        if use_mcp:
+            pi_cmd += ["-e", "builtin:mcp"]
         pi_cmd += ["-e", str(staged_ext_dir / "index.ts"), prompt]
     return args + pi_cmd, env
 
@@ -423,6 +437,8 @@ def execute_pi_lean_on_task(
     vanilla: bool = False,
     extra_env: dict[str, str] | None = None,
     enable_codemode: bool = False,
+    codemode_mode: str | None = None,
+    mcp_servers: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     prompt = HEADLESS_PREFIX + task.prompt
     cmd, env = build_pi_cleanroom_command_and_env(
@@ -436,6 +452,8 @@ def execute_pi_lean_on_task(
         vanilla=vanilla,
         extra_env=extra_env,
         enable_codemode=enable_codemode,
+        codemode_mode=codemode_mode,
+        mcp_servers=mcp_servers,
     )
 
     t0 = time.monotonic()

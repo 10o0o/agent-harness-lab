@@ -1,9 +1,9 @@
-# 12. 3단계 실측: `codemode`(Script Mode) & 영속 셸(`PersistentBashSession`) 단일 변인 A/B (누적 1,034트라이얼)
+# 12. 3단계·3.5단계 실측: `codemode`(로컬 `on`/`only` & 24툴 멀티-MCP) & 영속 셸 A/B (누적 1,050트라이얼)
 
 - **실측 일자:** 2026-12-29
-- **신규 트라이얼:** `16`회 클린룸 통제 실측 (`opencode-go/deepseek-v4.1-flash#high`, 동일 8과제 × 2 비교군, `quota_errors = 0건`)
-- **누적 트라이얼:** 총 **`1,034`회** (`exp1`–`exp8` `1,018`회 + `exp9` `16`회)
-- **원장:** [bench/results/exp9-step3-codemode-and-persistent-bash-20261229/summary.md](../../bench/results/exp9-step3-codemode-and-persistent-bash-20261229/summary.md) · 실행기: [bench/run_exp9_step3_codemode_pty.py](../../bench/run_exp9_step3_codemode_pty.py)
+- **신규 트라이얼:** 총 `32`회 클린룸 통제 실측 (`exp9` `16`회 + `exp10` `16`회, `opencode-go/deepseek-v4.1-flash#high`)
+- **누적 트라이얼:** 총 **`1,050`회** (`exp1`–`exp8` `1,018`회 + `exp9` `16`회 + `exp10` `16`회)
+- **원장:** [exp9 summary.md](../../bench/results/exp9-step3-codemode-and-persistent-bash-20261229/summary.md) · [exp10 summary.md](../../bench/results/exp10-codemode-only-and-mcp24-20261229/summary.md) · 실행기: [run_exp9_step3_codemode_pty.py](../../bench/run_exp9_step3_codemode_pty.py) · [run_exp10_codemode_only_and_mcp.py](../../bench/run_exp10_codemode_only_and_mcp.py)
 
 ---
 
@@ -56,3 +56,38 @@
   - 전체 8과제 중 **`6/8` 과제(`75%`)에서는 `codemode`를 단 `0`회 호출**했다(총 호출 6회: `tb-chess` 5회 + `cr-ops-pack` 1회).
   - 그럼에도 **모든 과제의 1턴에 `+441` tok(`+13.4%`) 고정 프롬프트·스키마 세금**(`2,692 → 3,133` tok)을 지불했고, `8E` 대비 8과제 총비용 `+6.5%`(`95% CI [-56.81%, +27.88%]`), 중앙 시간 `+69.7%`(`80.3s → 136.3s`)로 일반 코드 편집 과제에서는 실익이 없었다.
 - **결론:** 일상 주력 `pi-lean v1.4`는 **기본 4툴(`read`, `bash`, `grep`, `apply_patch`) 단일화를 유지(`codemode` OFF)** 해 1턴 최저 세금(`2.0k–3.1k` tok)과 빠른 응답을 지키고, `tb-chess`처럼 반복 스크립트·배치 탐색 비중이 큰 세션에서만 `-e builtin:codemode`로 켜는 **Opt-in 확장**으로 운용한다.
+
+---
+
+## 4. 3.5단계 (`exp10`) 추가 공정 대결: 로컬 `codemode.mode = "only"` (`3C`) & 24툴 멀티-MCP (`3D`)
+
+`3A`(`--no-mcp`, `mode: "on"`)는 기존 4툴 옆에 `codemode`를 덧붙인 조건이라 `codemode`의 본래 설계 목적을 공정하게 측정하지 못한다는 반론을 검증하기 위해 두 조건을 추가 실측했다(`16`런).
+
+### ① `3C` — 로컬 8과제 `codemode: { mode: "only" }` (4툴 직접 선언 숨김)
+
+| 비교군 (로컬 8과제) | 통과율 | 8과제 총비용 | **Cost-of-Pass** | 비용 중앙값 | 시간 중앙값 | 1턴 평균 tok | 피크 컨텍스트 중앙 |
+| :--- | :---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| **`8E` (`4툴` 직접 호출, `codemode` OFF)** | `6/8 (75.0%)` | **`$0.0902`** | `$0.0150` | **`$0.0096`** | `80.3s` | `3,115` | `41,436` |
+| `3A` (`mode: "on"`, 5툴) | **`7/8 (87.5%)`** | `$0.0960` | **`$0.0137`** | `$0.0148` | `136.3s` | `3,557` (`+442`) | **`37,246`** |
+| **`3C` (`mode: "only"`, 직접 선언 숨김)** | `6/8 (75.0%)` | `$0.0992` (`+10.1%`) | `$0.0165` | `$0.0126` (`+31.3%`) | **`79.2s`** | **`2,746` (`-369`)** | `43,632` |
+
+- **판정 (`DROP` for local 4-tool):** `mode: "only"`는 1턴 스키마를 `8E` 대비 `-369` tok(`-11.8%`) 줄이는 데는 성공했으나, 로컬 코딩에서는 매 턴 짧은 `read`/`bash`/`apply_patch`를 JS 래퍼 코드로 감싸 호출해야 해 스텝 수(`gh-ralph` `23 → 32`, `tb-cython` `39 → 54`, `cr-outbox-dlq` `5 → 8`)와 출력 토큰이 늘면서 총비용 **`+10.1%`**, 중앙 비용 **`+31.3%`** 로 오히려 손해를 봤다.
+
+### ② `3D` — 24툴 멀티-MCP 교차 감사 (`mcp-direct` vs `mcp-codemode`, 4과제 × 2군 = 8런)
+
+무의존성 로컬 stdio MCP 서버([mock_mcp_server.mjs](../../bench/fixtures/mock_mcp_server.mjs)) 3개 네임스페이스(`svc_repos` · `svc_telemetry` · `svc_billing`, 각 8툴 = **24툴**)와 현실적 노이즈 JSON 응답(12테넌트·18배포·로그·웹훅 폭풍·인보이스)을 구축해 `exposure: "direct"` 대 `exposure: "codemode"`를 정면 비교했다.
+
+| 비교군 (24툴 멀티-MCP 4과제) | 통과율 | 4과제 총비용 | **Cost-of-Pass** | 1턴 평균 tok | `t3` 웹훅 폭풍 피크 | 시간 중앙값 |
+| :--- | :---: | ---: | ---: | ---: | ---: | ---: |
+| `pi-lean-v1.4-mcp-direct` (24툴 직접 선언) | `3/4 (75.0%)` | `$0.0168` | `$0.0056` | `4,139` | `32,303` tok | **`24.4s`** |
+| **`pi-lean-v1.4-mcp-codemode` (`exposure: codemode`)** | **`4/4 (100.0%, +25.0%p)`** | **`$0.0152` (`-9.5%`)** | **`$0.0038` (`-32.1%`)** | **`2,460` (`-40.6%`)** | **`21,069` tok (`-34.8%`)** | `28.5s` |
+
+- **판정 (`ADOPT FOR MCP`):** 24개 외부 MCP 도구가 붙자 `codemode`의 설계 의도가 정면으로 입증됐다.
+  1. **1턴 스키마 `-40.6%` (`-1,679` tok) 절감** (`4,139 → 2,460` tok).
+  2. **정확도 `+25.0%p` (`3/4 → 4/4`):** `mcp-t2-bad-deploy`에서 `mcp-direct`는 24개 선언 도구 중 `17`종을 산만하게 호출(`get_tenant_usage` 12회 포함)하다 `affected_tenant_count`를 `4`가 아닌 `6`으로 오산한 반면, `mcp-codemode`는 스크립트 조인으로 `4/4` 전수 오라클 일치.
+  3. **Cost-of-Pass `-32.1%` (`$0.0056 → $0.0038`)**, 대용량 노이즈 JSON 과제(`mcp-t3-webhook-storm`)에서 피크 컨텍스트 **`-34.8%`**(`32.3K → 21.1K`) · 비용 **`-19.0%`**(`$0.0058 → $0.0047`) 절감.
+
+### 최종 분기 법칙 (누적 1,050트라이얼 확정)
+
+- **순수 로컬 코딩 (`--no-mcp`, 4툴):** **`codemode` OFF (4툴 직접 호출)** 가 최저 중앙 비용(`$0.0096`)·최저 총비용(`$0.0902`). `mode: "on"`과 `mode: "only"` 모두 기각.
+- **멀티-MCP 연동 세션 (외부 도구 10개+):** **`-e builtin:codemode` + MCP `exposure: "codemode"` 기본 채택 (`ADOPT`)** — 1턴 스키마 `-40.6%`, `CoP -32.1%`, 정확도 `+25.0%p`, 대용량 JSON 피크 `-34.8%`.

@@ -155,6 +155,28 @@ class PiLeanLedgerTests(unittest.TestCase):
             settings_cm = json.loads((home_cm / ".pi/agent/settings.json").read_text(encoding="utf-8"))
             self.assertEqual(settings_cm["defaultTools"], ["read", "bash", "grep", "apply_patch", "codemode"])
 
+            home_only = root / "home_only"
+            home_only.mkdir()
+            cmd_only, _ = build_pi_cleanroom_command_and_env(
+                run_root=root,
+                trial_home=home_only,
+                workspace=ws,
+                provider="opencode-go",
+                model_id="deepseek-v4.1-flash",
+                thinking="high",
+                prompt="solve task",
+                vanilla=False,
+                enable_codemode=True,
+                codemode_mode="only",
+                mcp_servers={"svc_repos": {"command": "node", "args": ["s.mjs"], "exposure": "codemode"}},
+            )
+            self.assertNotIn("--no-mcp", cmd_only)
+            self.assertIn("builtin:mcp", cmd_only)
+            self.assertLess(cmd_only.index("builtin:codemode"), cmd_only.index("builtin:mcp"))
+            settings_only = json.loads((home_only / ".pi/agent/settings.json").read_text(encoding="utf-8"))
+            self.assertEqual(settings_only["codemode"], {"mode": "only"})
+            self.assertTrue((home_only / ".pi/agent/mcp.json").is_file())
+
     def test_openai_codex_gpt62_pricing_and_handoff_digest(self) -> None:
         price_sheet = load_price_sheet()
         self.assertEqual(price_sheet["openai-codex/gpt-6.2-sol"], price_sheet["openai/gpt-6.2-sol"])

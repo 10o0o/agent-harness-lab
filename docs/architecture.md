@@ -88,7 +88,7 @@ flowchart TD
    - TUI 없이 `Vercel Token Pass` 및 로컬 `PolyStrata Qwen4` 대상 SSE 스트리밍, `read` / `write` / `Hashline edit` / 기본 `bash` 4툴 에이전트 루프와 단위 테스트 완성.
 2. **Milestone 2 — 세션 트리, 커널 샌드박스 & 선택적 Script Mode**
    - `.jsonl` `parentId` 분기(`/fork`), 토큰 예산 자동 컴팩션, `SKILL.md` 지연 로더, `landlock`/`bwrap` 격리 적용.
-   - *(1,034트라이얼 `exp9` 실증 반영)* 기본 `bash`는 병렬성과 무오염이 입증된 **무상태 프로세스 실행**을 유지(영속 PTY는 대화형 `!vim`·명시적 REPL 전용으로 격하)하고, `Script Mode`는 고반복 탐색 세션용 **Opt-in 모듈**로 탑재.
+   - *(1,050트라이얼 `exp9`·`exp10` 실증 반영)* 기본 `bash`는 병렬성과 무오염이 입증된 **무상태 프로세스 실행**을 유지(영속 PTY는 대화형 `!vim`·명시적 REPL 전용으로 격하)하고, `Script Mode`는 순수 로컬 4툴에서는 OFF(`mode: "only"` 포함 기각)·**멀티-MCP(10툴+) 연동 시 기본 ON(`exposure: "codemode"`)** 으로 이원화.
 3. **Milestone 3 — 5종 구독 라우터 & 이종 `Cascade` 검증**
    - OpenAI PKCE OAuth 추가, 피크 시간 쿼터 라우팅, 공식 `agy`/`claude` `stream-json` 기반 격리 Judge(`Cascade` 승격) 연결.
 4. **Milestone 4 — 실전 벤치마크 & 선택적 `ratatui` UI**
