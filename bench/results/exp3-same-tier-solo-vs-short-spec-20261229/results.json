@@ -1,0 +1,3876 @@
+[
+  {
+    "status": "done",
+    "short": "live-authlib-802",
+    "task_id": "authlib__authlib-802",
+    "dataset": "swebench_live",
+    "arm": "B1",
+    "reused_clean_ledger": "stage3-swebench_live-esc-helium-high-20261228/results.json",
+    "duration_sec": 551.0,
+    "judge": {
+      "passed": true
+    },
+    "ledger": {
+      "run_cost_usd": 1.031685,
+      "total_tokens": 3604930,
+      "offloaded_token_share_pct": 0.0,
+      "parent_max_context_tokens": 130077,
+      "cache_hit_pct": 0.0,
+      "total_tree_steps": 39
+    }
+  },
+  {
+    "status": "done",
+    "short": "openlib-py-2",
+    "task_id": "instance_internetarchive__openlibrary-b67138b316b1e9c11df8a4a8391fe5cc8e75ff9f-ve8c8d62a2b60610a3c4631f5f23ed866bada9818",
+    "dataset": "swebench_pro",
+    "arm": "B1",
+    "reused_clean_ledger": "pro-hard51-5repos-esc-helium-high-20261228/results.json",
+    "duration_sec": 393.0,
+    "judge": {
+      "passed": true
+    },
+    "ledger": {
+      "run_cost_usd": 1.222411,
+      "total_tokens": 3111199,
+      "offloaded_token_share_pct": 0.0,
+      "parent_max_context_tokens": 177722,
+      "cache_hit_pct": 0.0,
+      "total_tree_steps": 31
+    }
+  },
+  {
+    "status": "done",
+    "short": "swe-mpl-14623",
+    "task_id": "matplotlib__matplotlib-14623",
+    "dataset": "swebench",
+    "arm": "B1",
+    "duration_sec": 203.0,
+    "changed_files": [
+      "lib/matplotlib/tests/test_axes.py",
+      "lib/matplotlib/tests/test_ticker.py",
+      "lib/matplotlib/ticker.py"
+    ],
+    "judge": {
+      "passed": true,
+      "baseline_passed": true,
+      "oracle_passed": true,
+      "output_tail": "etwiny[png] - matplotlib.t...\nFAILED lib/matplotlib/tests/test_axes.py::test_polar_gridlines - AttributeErr...\nFAILED lib/matplotlib/tests/test_axes.py::test_secondary_xy[png] - matplotlib...\nFAILED lib/matplotlib/tests/test_axes.py::test_normal_axes - AssertionError: \nFAILED lib/matplotlib/tests/test_axes.py::test_get_tightbbox_polar - Attribut...\nFAILED lib/matplotlib/tests/test_axes.py::test_hist_auto_bins - ValueError: s...\n========== 179 failed, 402 passed, 73 skipped, 16 warnings in 27.32s ===========\n\nChecking patch lib/matplotlib/tests/test_axes.py...\nChecking patch lib/matplotlib/tests/test_ticker.py...\nChecking patch lib/matplotlib/ticker.py...\nApplied patch lib/matplotlib/tests/test_axes.py cleanly.\nApplied patch lib/matplotlib/tests/test_ticker.py cleanly.\nApplied patch lib/matplotlib/ticker.py cleanly.\nChecking patch lib/matplotlib/tests/test_axes.py...\nApplied patch lib/matplotlib/tests/test_axes.py cleanly.\nMatplotlib is not built with the correct FreeType version to run tests.  Set local_freetype=True in setup.cfg and rebuild. Expect many image comparison failures below. Expected freetype version 2.6.1. Found freetype version 2.11.1. Freetype build type is not local",
+      "details": {
+        "docker_image": "swebench/sweb.eval.x86_64.matplotlib_1776_matplotlib-14623:latest",
+        "test_cmd": "pytest -rA --tb=short 'lib/matplotlib/tests/test_axes.py'",
+        "returncode": 1,
+        "fail_to_pass_count": 1,
+        "pass_to_pass_count": 400,
+        "grade_mode": "pytest_rA_exact",
+        "fail_to_pass_passed": 1,
+        "pass_to_pass_passed": 400
+      }
+    },
+    "ledger": {
+      "source": "agy_transcript",
+      "conversation_id": "a3094688-e276-4ad4-82dc-13217fcb2ba8",
+      "observed_models": [
+        "gemini-helium-high"
+      ],
+      "parent_steps": 24,
+      "total_tree_steps": 24,
+      "parent_max_context_tokens": 91767,
+      "tokens": {
+        "input": 109919,
+        "output": 43205,
+        "reasoning": 0,
+        "cache_read": 1186673,
+        "cache_write": 0
+      },
+      "total_tokens": 1339797,
+      "offloaded_token_share_pct": 0.0,
+      "cache_hit_pct": 91.52,
+      "run_cost_usd": 0.577916,
+      "duration_sec": 203.0
+    }
+  },
+  {
+    "status": "done",
+    "short": "swe-xarray-4687",
+    "task_id": "pydata__xarray-4687",
+    "dataset": "swebench",
+    "arm": "B1",
+    "duration_sec": 194.0,
+    "changed_files": [
+      "xarray/core/computation.py",
+      "xarray/tests/test_computation.py"
+    ],
+    "judge": {
+      "passed": true,
+      "baseline_passed": true,
+      "oracle_passed": true,
+      "output_tail": "est_computation_objects[int64-method_rolling_exp-coords] numbagg functions are not supported by pint\nXPASS xarray/tests/test_units.py::TestDataset::test_computation_objects[float64-coords-method_rolling] strips units\nXPASS xarray/tests/test_units.py::TestDataset::test_computation_objects[float64-coords-method_rolling_exp] numbagg functions are not supported by pint\nXPASS xarray/tests/test_units.py::TestDataset::test_computation_objects[int64-coords-method_rolling] strips units\nXPASS xarray/tests/test_units.py::TestDataset::test_computation_objects[int64-coords-method_rolling_exp] numbagg functions are not supported by pint\nFAILED xarray/tests/test_units.py::TestPintWrappingDask::test_duck_array_ops\n= 1 failed, 1760 passed, 693 skipped, 112 xfailed, 12 xpassed, 365 warnings in 23.46s =\n\nChecking patch xarray/core/computation.py...\nChecking patch xarray/tests/test_computation.py...\nApplied patch xarray/core/computation.py cleanly.\nApplied patch xarray/tests/test_computation.py cleanly.\nChecking patch xarray/tests/test_computation.py...\nChecking patch xarray/tests/test_units.py...\nApplied patch xarray/tests/test_computation.py cleanly.\nApplied patch xarray/tests/test_units.py cleanly.",
+      "details": {
+        "docker_image": "swebench/sweb.eval.x86_64.pydata_1776_xarray-4687:latest",
+        "test_cmd": "pytest -rA --tb=short 'xarray/tests/test_computation.py' 'xarray/tests/test_units.py'",
+        "returncode": 1,
+        "fail_to_pass_count": 1,
+        "pass_to_pass_count": 1717,
+        "grade_mode": "pytest_rA_exact",
+        "fail_to_pass_passed": 1,
+        "pass_to_pass_passed": 1717
+      }
+    },
+    "ledger": {
+      "source": "agy_transcript",
+      "conversation_id": "c2e59d3a-f154-41b4-aea6-208c13074444",
+      "observed_models": [
+        "gemini-helium-high"
+      ],
+      "parent_steps": 28,
+      "total_tree_steps": 28,
+      "parent_max_context_tokens": 108901,
+      "tokens": {
+        "input": 133298,
+        "output": 36945,
+        "reasoning": 0,
+        "cache_read": 1789417,
+        "cache_write": 0
+      },
+      "total_tokens": 1959660,
+      "offloaded_token_share_pct": 0.0,
+      "cache_hit_pct": 93.07,
+      "run_cost_usd": 0.611241,
+      "duration_sec": 194.0
+    }
+  },
+  {
+    "status": "done",
+    "short": "live-authlib-802",
+    "task_id": "authlib__authlib-802",
+    "dataset": "swebench_live",
+    "arm": "B2",
+    "duration_sec": 305.03,
+    "planner_duration_sec": 57.0,
+    "impl_duration_sec": 248.027,
+    "spec_meta": {
+      "raw_lines": 20,
+      "raw_words": 245,
+      "final_lines": 20,
+      "final_words": 245,
+      "stripped_code_blocks": 0,
+      "spec_truncated": false
+    },
+    "judge": {
+      "passed": true,
+      "baseline_passed": true,
+      "oracle_passed": true,
+      "output_tail": "SSED tests/flask/test_oauth2/test_openid_implict_grant.py::ImplicitTest::test_require_nonce\nPASSED tests/flask/test_oauth2/test_openid_implict_grant.py::ImplicitTest::test_response_mode_form_post\nPASSED tests/flask/test_oauth2/test_openid_implict_grant.py::ImplicitTest::test_response_mode_query\n============================== 22 passed in 0.46s ==============================\n\nChecking patch authlib/oidc/core/grants/code.py...\nChecking patch authlib/oidc/core/grants/implicit.py...\nChecking patch authlib/oidc/core/grants/util.py...\nChecking patch authlib/oidc/core/util.py...\nChecking patch authlib/oidc/registration/claims.py...\nApplied patch authlib/oidc/core/grants/code.py cleanly.\nApplied patch authlib/oidc/core/grants/implicit.py cleanly.\nApplied patch authlib/oidc/core/grants/util.py cleanly.\nApplied patch authlib/oidc/core/util.py cleanly.\nApplied patch authlib/oidc/registration/claims.py cleanly.\nChecking patch tests/flask/test_oauth2/test_openid_code_grant.py...\nChecking patch tests/flask/test_oauth2/test_openid_implict_grant.py...\nApplied patch tests/flask/test_oauth2/test_openid_code_grant.py cleanly.\nApplied patch tests/flask/test_oauth2/test_openid_implict_grant.py cleanly.",
+      "details": {
+        "docker_image": "starryzhang/sweb.eval.x86_64.authlib_1776_authlib-802",
+        "test_cmd": "pytest -rA --tb=short --color=no tests/flask/test_oauth2/test_openid_code_grant.py tests/flask/test_oauth2/test_openid_implict_grant.py",
+        "returncode": 0,
+        "fail_to_pass_count": 4,
+        "targeted_p2p_count": 18,
+        "grade_mode": "exit_zero"
+      }
+    },
+    "planner_ledger": {
+      "source": "agy_transcript",
+      "conversation_id": "50a4d8f2-43e8-4bcb-9bd2-45332cd9619e",
+      "observed_models": [
+        "gemini-helium-high"
+      ],
+      "parent_steps": 14,
+      "total_tree_steps": 14,
+      "parent_max_context_tokens": 72242,
+      "tokens": {
+        "input": 84563,
+        "output": 7846,
+        "reasoning": 0,
+        "cache_read": 625218,
+        "cache_write": 0
+      },
+      "total_tokens": 717627,
+      "offloaded_token_share_pct": 0.0,
+      "cache_hit_pct": 88.09,
+      "run_cost_usd": 0.232581,
+      "duration_sec": 57.0
+    },
+    "impl_ledger": {
+      "source": "multi_stage_sqlite_tree",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "build": 1
+      },
+      "parent_steps": 26,
+      "total_tree_steps": 26,
+      "first_turn_input_tokens": 8946,
+      "parent_max_context_tokens": 103976,
+      "tree_max_context_tokens": 103976,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 5,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 0,
+      "verify_calls_after_last_edit": 6,
+      "last_verify_exit_code": 1,
+      "tokens": {
+        "input": 89186,
+        "output": 11850,
+        "reasoning": 11791,
+        "cache_read": 1644800,
+        "cache_write": 0
+      },
+      "total_tokens": 1757627,
+      "frontier_tokens": 0,
+      "flash_tokens": 1757627,
+      "offloaded_token_share_pct": 100.0,
+      "cache_hit_pct": 94.86,
+      "run_cost_usd": 0.032497,
+      "frontier_cost_usd": 0.0,
+      "flash_cost_usd": 0.032497,
+      "pre_final_review_cost_usd": 0.032497,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "execute": 0.032497
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "read": 10,
+        "shell": 47
+      },
+      "sessions": [
+        {
+          "session_id": "ses_d41092fb7ffe3BIUyo7kuGETJq",
+          "is_root": true,
+          "agent": "build",
+          "model": "opencode-go/deepseek-v4.1-flash",
+          "tier": "flash",
+          "time_created": 1798500175947,
+          "steps": 26,
+          "max_context_tokens": 103976,
+          "tokens": {
+            "input": 89186,
+            "output": 11850,
+            "reasoning": 11791,
+            "cache_read": 1644800,
+            "cache_write": 0
+          },
+          "total_tokens": 1757627,
+          "cost_usd": 0.032497,
+          "stage": "execute"
+        }
+      ]
+    },
+    "ledger": {
+      "source": "multi_stage_sqlite_tree",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "build": 1
+      },
+      "parent_steps": 26,
+      "total_tree_steps": 40,
+      "first_turn_input_tokens": 8946,
+      "parent_max_context_tokens": 103976,
+      "tree_max_context_tokens": 103976,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 5,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 0,
+      "verify_calls_after_last_edit": 6,
+      "last_verify_exit_code": 1,
+      "tokens": {
+        "input": 89186,
+        "output": 11850,
+        "reasoning": 11791,
+        "cache_read": 1644800,
+        "cache_write": 0
+      },
+      "total_tokens": 2475254,
+      "frontier_tokens": 0,
+      "flash_tokens": 1757627,
+      "offloaded_token_share_pct": 71.01,
+      "cache_hit_pct": 94.86,
+      "run_cost_usd": 0.265078,
+      "frontier_cost_usd": 0.0,
+      "flash_cost_usd": 0.032497,
+      "pre_final_review_cost_usd": 0.032497,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "execute": 0.032497
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "read": 10,
+        "shell": 47
+      },
+      "sessions": [
+        {
+          "session_id": "ses_d41092fb7ffe3BIUyo7kuGETJq",
+          "is_root": true,
+          "agent": "build",
+          "model": "opencode-go/deepseek-v4.1-flash",
+          "tier": "flash",
+          "time_created": 1798500175947,
+          "steps": 26,
+          "max_context_tokens": 103976,
+          "tokens": {
+            "input": 89186,
+            "output": 11850,
+            "reasoning": 11791,
+            "cache_read": 1644800,
+            "cache_write": 0
+          },
+          "total_tokens": 1757627,
+          "cost_usd": 0.032497,
+          "stage": "execute"
+        }
+      ],
+      "planner_cost_usd": 0.232581,
+      "impl_cost_usd": 0.032497
+    }
+  },
+  {
+    "status": "done",
+    "short": "openlib-py-2",
+    "task_id": "instance_internetarchive__openlibrary-b67138b316b1e9c11df8a4a8391fe5cc8e75ff9f-ve8c8d62a2b60610a3c4631f5f23ed866bada9818",
+    "dataset": "swebench_pro",
+    "arm": "B2",
+    "duration_sec": 613.23,
+    "planner_duration_sec": 46.0,
+    "impl_duration_sec": 567.228,
+    "spec_meta": {
+      "raw_lines": 24,
+      "raw_words": 373,
+      "final_lines": 24,
+      "final_words": 373,
+      "stripped_code_blocks": 0,
+      "spec_truncated": false
+    },
+    "judge": {
+      "passed": false,
+      "baseline_passed": false,
+      "oracle_passed": false,
+      "output_tail": "/marc/tests/test_data/bin_expect/880_table_of_contents.json cleanly.\nApplied patch openlibrary/catalog/marc/tests/test_data/bin_expect/bpl_0486266893.json cleanly.\nApplied patch openlibrary/catalog/marc/tests/test_data/bin_expect/ithaca_two_856u.json cleanly.\nApplied patch openlibrary/catalog/marc/tests/test_data/bin_input/880_Nihon_no_chasho.mrc cleanly.\nApplied patch openlibrary/catalog/marc/tests/test_data/bin_input/880_alternate_script.mrc cleanly.\nApplied patch openlibrary/catalog/marc/tests/test_data/bin_input/880_arabic_french_many_linkages.mrc cleanly.\nApplied patch openlibrary/catalog/marc/tests/test_data/bin_input/880_publisher_unlinked.mrc cleanly.\nApplied patch openlibrary/catalog/marc/tests/test_data/bin_input/880_table_of_contents.mrc cleanly.\nApplied patch openlibrary/catalog/marc/tests/test_data/xml_expect/nybc200247.json cleanly.\nApplied patch openlibrary/catalog/marc/tests/test_data/xml_expect/soilsurveyrepor00statgoog.json cleanly.\nApplied patch openlibrary/catalog/marc/tests/test_data/xml_input/nybc200247_marc.xml cleanly.\nApplied patch openlibrary/catalog/marc/tests/test_marc_binary.py cleanly.\nApplied patch openlibrary/catalog/marc/tests/test_parse.py cleanly.",
+      "details": {
+        "docker_image": "ghcr.io/scaleapi/swe-bench_pro-v2:instance_internetarchive__openlibrary-b67138b316b1e9c11df8a4a8391fe5cc8e75ff9f-ve8c8d62a2b60610a3c4631f5f23ed866bada9818",
+        "returncode": 1,
+        "reward": "0",
+        "grade_mode": "harbor_reward",
+        "parsed_tests": 64,
+        "passed_tests": 63
+      }
+    },
+    "planner_ledger": {
+      "source": "agy_transcript",
+      "conversation_id": "1be0ab7b-afd8-473a-937f-17929083dea0",
+      "observed_models": [
+        "gemini-helium-high"
+      ],
+      "parent_steps": 10,
+      "total_tree_steps": 10,
+      "parent_max_context_tokens": 66059,
+      "tokens": {
+        "input": 70168,
+        "output": 6729,
+        "reasoning": 0,
+        "cache_read": 399133,
+        "cache_write": 0
+      },
+      "total_tokens": 476030,
+      "offloaded_token_share_pct": 0.0,
+      "cache_hit_pct": 85.05,
+      "run_cost_usd": 0.185654,
+      "duration_sec": 46.0
+    },
+    "impl_ledger": {
+      "source": "multi_stage_sqlite_tree",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "build": 1
+      },
+      "parent_steps": 49,
+      "total_tree_steps": 49,
+      "first_turn_input_tokens": 11020,
+      "parent_max_context_tokens": 180390,
+      "tree_max_context_tokens": 180390,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 2,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 0,
+      "verify_calls_after_last_edit": 10,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 101430,
+        "output": 25244,
+        "reasoning": 85947,
+        "cache_read": 5680896,
+        "cache_write": 0
+      },
+      "total_tokens": 5893517,
+      "frontier_tokens": 0,
+      "flash_tokens": 5893517,
+      "offloaded_token_share_pct": 100.0,
+      "cache_hit_pct": 98.25,
+      "run_cost_usd": 0.098972,
+      "frontier_cost_usd": 0.0,
+      "flash_cost_usd": 0.098972,
+      "pre_final_review_cost_usd": 0.098972,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "execute": 0.098972
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "shell": 62
+      },
+      "sessions": [
+        {
+          "session_id": "ses_d411a93faffeuNtR66FIMQMT0L",
+          "is_root": true,
+          "agent": "build",
+          "model": "opencode-go/deepseek-v4.1-flash",
+          "tier": "flash",
+          "time_created": 1798499036169,
+          "steps": 49,
+          "max_context_tokens": 180390,
+          "tokens": {
+            "input": 101430,
+            "output": 25244,
+            "reasoning": 85947,
+            "cache_read": 5680896,
+            "cache_write": 0
+          },
+          "total_tokens": 5893517,
+          "cost_usd": 0.098972,
+          "stage": "execute"
+        }
+      ]
+    },
+    "ledger": {
+      "source": "multi_stage_sqlite_tree",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "build": 1
+      },
+      "parent_steps": 49,
+      "total_tree_steps": 59,
+      "first_turn_input_tokens": 11020,
+      "parent_max_context_tokens": 180390,
+      "tree_max_context_tokens": 180390,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 2,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 0,
+      "verify_calls_after_last_edit": 10,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 101430,
+        "output": 25244,
+        "reasoning": 85947,
+        "cache_read": 5680896,
+        "cache_write": 0
+      },
+      "total_tokens": 6369547,
+      "frontier_tokens": 0,
+      "flash_tokens": 5893517,
+      "offloaded_token_share_pct": 92.53,
+      "cache_hit_pct": 98.25,
+      "run_cost_usd": 0.284626,
+      "frontier_cost_usd": 0.0,
+      "flash_cost_usd": 0.098972,
+      "pre_final_review_cost_usd": 0.098972,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "execute": 0.098972
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "shell": 62
+      },
+      "sessions": [
+        {
+          "session_id": "ses_d411a93faffeuNtR66FIMQMT0L",
+          "is_root": true,
+          "agent": "build",
+          "model": "opencode-go/deepseek-v4.1-flash",
+          "tier": "flash",
+          "time_created": 1798499036169,
+          "steps": 49,
+          "max_context_tokens": 180390,
+          "tokens": {
+            "input": 101430,
+            "output": 25244,
+            "reasoning": 85947,
+            "cache_read": 5680896,
+            "cache_write": 0
+          },
+          "total_tokens": 5893517,
+          "cost_usd": 0.098972,
+          "stage": "execute"
+        }
+      ],
+      "planner_cost_usd": 0.185654,
+      "impl_cost_usd": 0.098972
+    }
+  },
+  {
+    "status": "done",
+    "short": "swe-mpl-14623",
+    "task_id": "matplotlib__matplotlib-14623",
+    "dataset": "swebench",
+    "arm": "B2",
+    "duration_sec": 335.98,
+    "planner_duration_sec": 58.0,
+    "impl_duration_sec": 277.982,
+    "dirty_planner_attempt_blocked": false,
+    "spec_meta": {
+      "raw_lines": 19,
+      "raw_words": 252,
+      "final_lines": 19,
+      "final_words": 252,
+      "stripped_code_blocks": 0,
+      "spec_truncated": false
+    },
+    "judge": {
+      "passed": true,
+      "baseline_passed": true,
+      "oracle_passed": true,
+      "output_tail": "tributeErr...\nFAILED lib/matplotlib/tests/test_axes.py::test_secondary_xy[png] - matplotlib...\nFAILED lib/matplotlib/tests/test_axes.py::test_normal_axes - AssertionError: \nFAILED lib/matplotlib/tests/test_axes.py::test_get_tightbbox_polar - Attribut...\nFAILED lib/matplotlib/tests/test_axes.py::test_hist_auto_bins - ValueError: s...\n========== 179 failed, 402 passed, 73 skipped, 16 warnings in 27.34s ===========\n\nChecking patch lib/matplotlib/axes/_base.py...\nChecking patch lib/matplotlib/tests/test_axes.py...\nChecking patch lib/matplotlib/tests/test_scale.py...\nChecking patch lib/matplotlib/ticker.py...\nApplied patch lib/matplotlib/axes/_base.py cleanly.\nApplied patch lib/matplotlib/tests/test_axes.py cleanly.\nApplied patch lib/matplotlib/tests/test_scale.py cleanly.\nApplied patch lib/matplotlib/ticker.py cleanly.\nChecking patch lib/matplotlib/tests/test_axes.py...\nApplied patch lib/matplotlib/tests/test_axes.py cleanly.\nMatplotlib is not built with the correct FreeType version to run tests.  Set local_freetype=True in setup.cfg and rebuild. Expect many image comparison failures below. Expected freetype version 2.6.1. Found freetype version 2.11.1. Freetype build type is not local",
+      "details": {
+        "docker_image": "swebench/sweb.eval.x86_64.matplotlib_1776_matplotlib-14623:latest",
+        "test_cmd": "pytest -rA --tb=short 'lib/matplotlib/tests/test_axes.py'",
+        "returncode": 1,
+        "fail_to_pass_count": 1,
+        "pass_to_pass_count": 400,
+        "grade_mode": "pytest_rA_exact",
+        "fail_to_pass_passed": 1,
+        "pass_to_pass_passed": 400
+      }
+    },
+    "planner_ledger": {
+      "source": "agy_transcript",
+      "conversation_id": "0be06450-7c14-4f68-9342-6206c15bbacc",
+      "observed_models": [
+        "gemini-helium-high"
+      ],
+      "parent_steps": 12,
+      "total_tree_steps": 12,
+      "parent_max_context_tokens": 41933,
+      "tokens": {
+        "input": 56002,
+        "output": 8834,
+        "reasoning": 0,
+        "cache_read": 318300,
+        "cache_write": 0
+      },
+      "total_tokens": 383136,
+      "offloaded_token_share_pct": 0.0,
+      "cache_hit_pct": 85.04,
+      "run_cost_usd": 0.17413,
+      "duration_sec": 58.0
+    },
+    "impl_ledger": {
+      "source": "multi_stage_sqlite_tree",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "build": 1
+      },
+      "parent_steps": 26,
+      "total_tree_steps": 26,
+      "first_turn_input_tokens": 8959,
+      "parent_max_context_tokens": 66526,
+      "tree_max_context_tokens": 66526,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 3,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 11,
+      "verify_calls_after_last_edit": 1,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 46231,
+        "output": 10065,
+        "reasoning": 20104,
+        "cache_read": 979456,
+        "cache_write": 0
+      },
+      "total_tokens": 1055856,
+      "frontier_tokens": 0,
+      "flash_tokens": 1055856,
+      "offloaded_token_share_pct": 100.0,
+      "cache_hit_pct": 95.49,
+      "run_cost_usd": 0.027974,
+      "frontier_cost_usd": 0.0,
+      "flash_cost_usd": 0.027974,
+      "pre_final_review_cost_usd": 0.027974,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "execute": 0.027974
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "edit": 11,
+        "grep": 1,
+        "read": 16,
+        "shell": 27
+      },
+      "sessions": [
+        {
+          "session_id": "ses_d4136638fffe9KyDIX1Mdu9GdB",
+          "is_root": true,
+          "agent": "build",
+          "model": "opencode-go/deepseek-v4.1-flash",
+          "tier": "flash",
+          "time_created": 1798497213566,
+          "steps": 26,
+          "max_context_tokens": 66526,
+          "tokens": {
+            "input": 46231,
+            "output": 10065,
+            "reasoning": 20104,
+            "cache_read": 979456,
+            "cache_write": 0
+          },
+          "total_tokens": 1055856,
+          "cost_usd": 0.027974,
+          "stage": "execute"
+        }
+      ]
+    },
+    "ledger": {
+      "source": "multi_stage_sqlite_tree",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "build": 1
+      },
+      "parent_steps": 26,
+      "total_tree_steps": 38,
+      "first_turn_input_tokens": 8959,
+      "parent_max_context_tokens": 66526,
+      "tree_max_context_tokens": 66526,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 3,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 11,
+      "verify_calls_after_last_edit": 1,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 46231,
+        "output": 10065,
+        "reasoning": 20104,
+        "cache_read": 979456,
+        "cache_write": 0
+      },
+      "total_tokens": 1438992,
+      "frontier_tokens": 0,
+      "flash_tokens": 1055856,
+      "offloaded_token_share_pct": 73.37,
+      "cache_hit_pct": 95.49,
+      "run_cost_usd": 0.202104,
+      "frontier_cost_usd": 0.0,
+      "flash_cost_usd": 0.027974,
+      "pre_final_review_cost_usd": 0.027974,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "execute": 0.027974
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "edit": 11,
+        "grep": 1,
+        "read": 16,
+        "shell": 27
+      },
+      "sessions": [
+        {
+          "session_id": "ses_d4136638fffe9KyDIX1Mdu9GdB",
+          "is_root": true,
+          "agent": "build",
+          "model": "opencode-go/deepseek-v4.1-flash",
+          "tier": "flash",
+          "time_created": 1798497213566,
+          "steps": 26,
+          "max_context_tokens": 66526,
+          "tokens": {
+            "input": 46231,
+            "output": 10065,
+            "reasoning": 20104,
+            "cache_read": 979456,
+            "cache_write": 0
+          },
+          "total_tokens": 1055856,
+          "cost_usd": 0.027974,
+          "stage": "execute"
+        }
+      ],
+      "planner_cost_usd": 0.17413,
+      "impl_cost_usd": 0.027974
+    }
+  },
+  {
+    "status": "done",
+    "short": "swe-xarray-4687",
+    "task_id": "pydata__xarray-4687",
+    "dataset": "swebench",
+    "arm": "B2",
+    "duration_sec": 378.97,
+    "planner_duration_sec": 61.0,
+    "impl_duration_sec": 317.968,
+    "dirty_planner_attempt_blocked": false,
+    "spec_meta": {
+      "raw_lines": 19,
+      "raw_words": 248,
+      "final_lines": 19,
+      "final_words": 248,
+      "stripped_code_blocks": 0,
+      "spec_truncated": false
+    },
+    "judge": {
+      "passed": false,
+      "baseline_passed": false,
+      "oracle_passed": false,
+      "output_tail": "t supported by pint\nXPASS xarray/tests/test_units.py::TestDataset::test_computation_objects[float64-coords-method_rolling] strips units\nXPASS xarray/tests/test_units.py::TestDataset::test_computation_objects[float64-coords-method_rolling_exp] numbagg functions are not supported by pint\nXPASS xarray/tests/test_units.py::TestDataset::test_computation_objects[int64-coords-method_rolling] strips units\nXPASS xarray/tests/test_units.py::TestDataset::test_computation_objects[int64-coords-method_rolling_exp] numbagg functions are not supported by pint\nFAILED xarray/tests/test_computation.py::test_where_attrs - AssertionError: L...\nFAILED xarray/tests/test_units.py::TestPintWrappingDask::test_duck_array_ops\n= 2 failed, 1759 passed, 693 skipped, 112 xfailed, 12 xpassed, 365 warnings in 23.61s =\n\nChecking patch xarray/core/computation.py...\nChecking patch xarray/tests/test_computation.py...\nApplied patch xarray/core/computation.py cleanly.\nApplied patch xarray/tests/test_computation.py cleanly.\nChecking patch xarray/tests/test_computation.py...\nChecking patch xarray/tests/test_units.py...\nApplied patch xarray/tests/test_computation.py cleanly.\nApplied patch xarray/tests/test_units.py cleanly.",
+      "details": {
+        "docker_image": "swebench/sweb.eval.x86_64.pydata_1776_xarray-4687:latest",
+        "test_cmd": "pytest -rA --tb=short 'xarray/tests/test_computation.py' 'xarray/tests/test_units.py'",
+        "returncode": 1,
+        "fail_to_pass_count": 1,
+        "pass_to_pass_count": 1717,
+        "grade_mode": "pytest_rA_exact",
+        "fail_to_pass_passed": 0,
+        "pass_to_pass_passed": 1717
+      }
+    },
+    "planner_ledger": {
+      "source": "agy_transcript",
+      "conversation_id": "90b21df4-ee11-489b-8c69-31bb5e4b86e1",
+      "observed_models": [
+        "gemini-helium-high"
+      ],
+      "parent_steps": 12,
+      "total_tree_steps": 12,
+      "parent_max_context_tokens": 48170,
+      "tokens": {
+        "input": 54330,
+        "output": 8610,
+        "reasoning": 0,
+        "cache_read": 363667,
+        "cache_write": 0
+      },
+      "total_tokens": 426607,
+      "offloaded_token_share_pct": 0.0,
+      "cache_hit_pct": 87.0,
+      "run_cost_usd": 0.173345,
+      "duration_sec": 61.0
+    },
+    "impl_ledger": {
+      "source": "multi_stage_sqlite_tree",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "build": 1
+      },
+      "parent_steps": 35,
+      "total_tree_steps": 35,
+      "first_turn_input_tokens": 10213,
+      "parent_max_context_tokens": 96090,
+      "tree_max_context_tokens": 96090,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 6,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 0,
+      "verify_calls_after_last_edit": 8,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 71293,
+        "output": 7628,
+        "reasoning": 28536,
+        "cache_read": 2003456,
+        "cache_write": 0
+      },
+      "total_tokens": 2110913,
+      "frontier_tokens": 0,
+      "flash_tokens": 2110913,
+      "offloaded_token_share_pct": 100.0,
+      "cache_hit_pct": 96.56,
+      "run_cost_usd": 0.038403,
+      "frontier_cost_usd": 0.0,
+      "flash_cost_usd": 0.038403,
+      "pre_final_review_cost_usd": 0.038403,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "execute": 0.038403
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "shell": 50
+      },
+      "sessions": [
+        {
+          "session_id": "ses_d4144acf3ffezHgwZ51ipTxwsV",
+          "is_root": true,
+          "agent": "build",
+          "model": "opencode-go/deepseek-v4.1-flash",
+          "tier": "flash",
+          "time_created": 1798496277262,
+          "steps": 35,
+          "max_context_tokens": 96090,
+          "tokens": {
+            "input": 71293,
+            "output": 7628,
+            "reasoning": 28536,
+            "cache_read": 2003456,
+            "cache_write": 0
+          },
+          "total_tokens": 2110913,
+          "cost_usd": 0.038403,
+          "stage": "execute"
+        }
+      ]
+    },
+    "ledger": {
+      "source": "multi_stage_sqlite_tree",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "build": 1
+      },
+      "parent_steps": 35,
+      "total_tree_steps": 47,
+      "first_turn_input_tokens": 10213,
+      "parent_max_context_tokens": 96090,
+      "tree_max_context_tokens": 96090,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 6,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 0,
+      "verify_calls_after_last_edit": 8,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 71293,
+        "output": 7628,
+        "reasoning": 28536,
+        "cache_read": 2003456,
+        "cache_write": 0
+      },
+      "total_tokens": 2537520,
+      "frontier_tokens": 0,
+      "flash_tokens": 2110913,
+      "offloaded_token_share_pct": 83.19,
+      "cache_hit_pct": 96.56,
+      "run_cost_usd": 0.211748,
+      "frontier_cost_usd": 0.0,
+      "flash_cost_usd": 0.038403,
+      "pre_final_review_cost_usd": 0.038403,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "execute": 0.038403
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "shell": 50
+      },
+      "sessions": [
+        {
+          "session_id": "ses_d4144acf3ffezHgwZ51ipTxwsV",
+          "is_root": true,
+          "agent": "build",
+          "model": "opencode-go/deepseek-v4.1-flash",
+          "tier": "flash",
+          "time_created": 1798496277262,
+          "steps": 35,
+          "max_context_tokens": 96090,
+          "tokens": {
+            "input": 71293,
+            "output": 7628,
+            "reasoning": 28536,
+            "cache_read": 2003456,
+            "cache_write": 0
+          },
+          "total_tokens": 2110913,
+          "cost_usd": 0.038403,
+          "stage": "execute"
+        }
+      ],
+      "planner_cost_usd": 0.173345,
+      "impl_cost_usd": 0.038403
+    }
+  },
+  {
+    "status": "done",
+    "short": "openlib-py-2",
+    "task_id": "instance_internetarchive__openlibrary-b67138b316b1e9c11df8a4a8391fe5cc8e75ff9f-ve8c8d62a2b60610a3c4631f5f23ed866bada9818",
+    "dataset": "swebench_pro",
+    "arm": "B3",
+    "duration_sec": 243.0,
+    "changed_files": [
+      "openlibrary/catalog/marc/marc_base.py",
+      "openlibrary/catalog/marc/marc_binary.py",
+      "openlibrary/catalog/marc/marc_xml.py",
+      "openlibrary/catalog/marc/parse.py",
+      "openlibrary/catalog/marc/tests/test_parse.py"
+    ],
+    "judge": {
+      "passed": true,
+      "baseline_passed": true,
+      "oracle_passed": true,
+      "output_tail": "/marc/tests/test_data/bin_expect/880_table_of_contents.json cleanly.\nApplied patch openlibrary/catalog/marc/tests/test_data/bin_expect/bpl_0486266893.json cleanly.\nApplied patch openlibrary/catalog/marc/tests/test_data/bin_expect/ithaca_two_856u.json cleanly.\nApplied patch openlibrary/catalog/marc/tests/test_data/bin_input/880_Nihon_no_chasho.mrc cleanly.\nApplied patch openlibrary/catalog/marc/tests/test_data/bin_input/880_alternate_script.mrc cleanly.\nApplied patch openlibrary/catalog/marc/tests/test_data/bin_input/880_arabic_french_many_linkages.mrc cleanly.\nApplied patch openlibrary/catalog/marc/tests/test_data/bin_input/880_publisher_unlinked.mrc cleanly.\nApplied patch openlibrary/catalog/marc/tests/test_data/bin_input/880_table_of_contents.mrc cleanly.\nApplied patch openlibrary/catalog/marc/tests/test_data/xml_expect/nybc200247.json cleanly.\nApplied patch openlibrary/catalog/marc/tests/test_data/xml_expect/soilsurveyrepor00statgoog.json cleanly.\nApplied patch openlibrary/catalog/marc/tests/test_data/xml_input/nybc200247_marc.xml cleanly.\nApplied patch openlibrary/catalog/marc/tests/test_marc_binary.py cleanly.\nApplied patch openlibrary/catalog/marc/tests/test_parse.py cleanly.",
+      "details": {
+        "docker_image": "ghcr.io/scaleapi/swe-bench_pro-v2:instance_internetarchive__openlibrary-b67138b316b1e9c11df8a4a8391fe5cc8e75ff9f-ve8c8d62a2b60610a3c4631f5f23ed866bada9818",
+        "returncode": 0,
+        "reward": "1",
+        "grade_mode": "harbor_reward",
+        "parsed_tests": 64,
+        "passed_tests": 64
+      }
+    },
+    "ledger": {
+      "source": "agy_transcript",
+      "conversation_id": "1c81246a-360f-4bfe-b56c-791c54ddaee7",
+      "observed_models": [
+        "gemini-4-neon-low"
+      ],
+      "parent_steps": 18,
+      "total_tree_steps": 18,
+      "parent_max_context_tokens": 86471,
+      "tokens": {
+        "input": 102571,
+        "output": 31554,
+        "reasoning": 0,
+        "cache_read": 983158,
+        "cache_write": 0
+      },
+      "total_tokens": 1117283,
+      "offloaded_token_share_pct": 0.0,
+      "cache_hit_pct": 90.55,
+      "run_cost_usd": 0.928497,
+      "duration_sec": 243.0
+    }
+  },
+  {
+    "status": "done",
+    "short": "swe-mpl-14623",
+    "task_id": "matplotlib__matplotlib-14623",
+    "dataset": "swebench",
+    "arm": "B3",
+    "reused_clean_ledger": "baseline-antigravity-neon-low-6tasks-20261228",
+    "duration_sec": 135.0,
+    "judge": {
+      "passed": true
+    },
+    "ledger": {
+      "run_cost_usd": 0.393888,
+      "total_tokens": 542753,
+      "offloaded_token_share_pct": 0.0,
+      "parent_max_context_tokens": 40158,
+      "cache_hit_pct": 0.0,
+      "total_tree_steps": 17
+    }
+  },
+  {
+    "status": "done",
+    "short": "swe-xarray-4687",
+    "task_id": "pydata__xarray-4687",
+    "dataset": "swebench",
+    "arm": "B3",
+    "duration_sec": 148.0,
+    "changed_files": [
+      "xarray/core/computation.py",
+      "xarray/tests/test_computation.py"
+    ],
+    "judge": {
+      "passed": true,
+      "baseline_passed": true,
+      "oracle_passed": true,
+      "output_tail": "est_computation_objects[int64-method_rolling_exp-coords] numbagg functions are not supported by pint\nXPASS xarray/tests/test_units.py::TestDataset::test_computation_objects[float64-coords-method_rolling] strips units\nXPASS xarray/tests/test_units.py::TestDataset::test_computation_objects[float64-coords-method_rolling_exp] numbagg functions are not supported by pint\nXPASS xarray/tests/test_units.py::TestDataset::test_computation_objects[int64-coords-method_rolling] strips units\nXPASS xarray/tests/test_units.py::TestDataset::test_computation_objects[int64-coords-method_rolling_exp] numbagg functions are not supported by pint\nFAILED xarray/tests/test_units.py::TestPintWrappingDask::test_duck_array_ops\n= 1 failed, 1760 passed, 693 skipped, 112 xfailed, 12 xpassed, 365 warnings in 23.67s =\n\nChecking patch xarray/core/computation.py...\nChecking patch xarray/tests/test_computation.py...\nApplied patch xarray/core/computation.py cleanly.\nApplied patch xarray/tests/test_computation.py cleanly.\nChecking patch xarray/tests/test_computation.py...\nChecking patch xarray/tests/test_units.py...\nApplied patch xarray/tests/test_computation.py cleanly.\nApplied patch xarray/tests/test_units.py cleanly.",
+      "details": {
+        "docker_image": "swebench/sweb.eval.x86_64.pydata_1776_xarray-4687:latest",
+        "test_cmd": "pytest -rA --tb=short 'xarray/tests/test_computation.py' 'xarray/tests/test_units.py'",
+        "returncode": 1,
+        "fail_to_pass_count": 1,
+        "pass_to_pass_count": 1717,
+        "grade_mode": "pytest_rA_exact",
+        "fail_to_pass_passed": 1,
+        "pass_to_pass_passed": 1717
+      }
+    },
+    "ledger": {
+      "source": "agy_transcript",
+      "conversation_id": "97096a2f-1f7b-4fd7-8356-1396354a6139",
+      "observed_models": [
+        "gemini-4-neon-low"
+      ],
+      "parent_steps": 18,
+      "total_tree_steps": 18,
+      "parent_max_context_tokens": 43802,
+      "tokens": {
+        "input": 70180,
+        "output": 10897,
+        "reasoning": 0,
+        "cache_read": 513784,
+        "cache_write": 0
+      },
+      "total_tokens": 594861,
+      "offloaded_token_share_pct": 0.0,
+      "cache_hit_pct": 87.98,
+      "run_cost_usd": 0.451063,
+      "duration_sec": 148.0
+    }
+  },
+  {
+    "status": "done",
+    "short": "tb-torch-pp",
+    "task_id": "torch-pipeline-parallelism",
+    "dataset": "tbench",
+    "arm": "B3",
+    "reused_clean_ledger": "tb-hard12-showdown-neon-low-20261228/results.json",
+    "duration_sec": 368.0,
+    "judge": {
+      "passed": true
+    },
+    "ledger": {
+      "run_cost_usd": 0.563019,
+      "total_tokens": 758155,
+      "offloaded_token_share_pct": 0.0,
+      "parent_max_context_tokens": 46651,
+      "cache_hit_pct": 0.0,
+      "total_tree_steps": 23
+    }
+  },
+  {
+    "status": "done",
+    "short": "openlib-py-2",
+    "task_id": "instance_internetarchive__openlibrary-b67138b316b1e9c11df8a4a8391fe5cc8e75ff9f-ve8c8d62a2b60610a3c4631f5f23ed866bada9818",
+    "dataset": "swebench_pro",
+    "arm": "B4",
+    "duration_sec": 551.48,
+    "planner_duration_sec": 40.0,
+    "impl_duration_sec": 511.478,
+    "spec_meta": {
+      "raw_lines": 27,
+      "raw_words": 358,
+      "final_lines": 27,
+      "final_words": 358,
+      "stripped_code_blocks": 0,
+      "spec_truncated": false
+    },
+    "judge": {
+      "passed": false,
+      "baseline_passed": false,
+      "oracle_passed": false,
+      "output_tail": "/marc/tests/test_data/bin_expect/880_table_of_contents.json cleanly.\nApplied patch openlibrary/catalog/marc/tests/test_data/bin_expect/bpl_0486266893.json cleanly.\nApplied patch openlibrary/catalog/marc/tests/test_data/bin_expect/ithaca_two_856u.json cleanly.\nApplied patch openlibrary/catalog/marc/tests/test_data/bin_input/880_Nihon_no_chasho.mrc cleanly.\nApplied patch openlibrary/catalog/marc/tests/test_data/bin_input/880_alternate_script.mrc cleanly.\nApplied patch openlibrary/catalog/marc/tests/test_data/bin_input/880_arabic_french_many_linkages.mrc cleanly.\nApplied patch openlibrary/catalog/marc/tests/test_data/bin_input/880_publisher_unlinked.mrc cleanly.\nApplied patch openlibrary/catalog/marc/tests/test_data/bin_input/880_table_of_contents.mrc cleanly.\nApplied patch openlibrary/catalog/marc/tests/test_data/xml_expect/nybc200247.json cleanly.\nApplied patch openlibrary/catalog/marc/tests/test_data/xml_expect/soilsurveyrepor00statgoog.json cleanly.\nApplied patch openlibrary/catalog/marc/tests/test_data/xml_input/nybc200247_marc.xml cleanly.\nApplied patch openlibrary/catalog/marc/tests/test_marc_binary.py cleanly.\nApplied patch openlibrary/catalog/marc/tests/test_parse.py cleanly.",
+      "details": {
+        "docker_image": "ghcr.io/scaleapi/swe-bench_pro-v2:instance_internetarchive__openlibrary-b67138b316b1e9c11df8a4a8391fe5cc8e75ff9f-ve8c8d62a2b60610a3c4631f5f23ed866bada9818",
+        "returncode": 1,
+        "reward": "0",
+        "grade_mode": "harbor_reward",
+        "parsed_tests": 64,
+        "passed_tests": 50
+      }
+    },
+    "planner_ledger": {
+      "source": "agy_transcript",
+      "conversation_id": "3b41648d-7080-4cf1-a995-85e54885b012",
+      "observed_models": [
+        "gemini-4-neon-low"
+      ],
+      "parent_steps": 7,
+      "total_tree_steps": 7,
+      "parent_max_context_tokens": 54069,
+      "tokens": {
+        "input": 58172,
+        "output": 3276,
+        "reasoning": 0,
+        "cache_read": 212537,
+        "cache_write": 0
+      },
+      "total_tokens": 273985,
+      "offloaded_token_share_pct": 0.0,
+      "cache_hit_pct": 78.51,
+      "run_cost_usd": 0.255537,
+      "duration_sec": 40.0
+    },
+    "impl_ledger": {
+      "source": "multi_stage_sqlite_tree",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "build": 1
+      },
+      "parent_steps": 59,
+      "total_tree_steps": 59,
+      "first_turn_input_tokens": 11217,
+      "parent_max_context_tokens": 158730,
+      "tree_max_context_tokens": 158730,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 2,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 1,
+      "verify_calls_after_last_edit": 9,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 85425,
+        "output": 29778,
+        "reasoning": 69740,
+        "cache_read": 6023680,
+        "cache_write": 0
+      },
+      "total_tokens": 6208623,
+      "frontier_tokens": 0,
+      "flash_tokens": 6208623,
+      "offloaded_token_share_pct": 100.0,
+      "cache_hit_pct": 98.6,
+      "run_cost_usd": 0.090596,
+      "frontier_cost_usd": 0.0,
+      "flash_cost_usd": 0.090596,
+      "pre_final_review_cost_usd": 0.090596,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "execute": 0.090596
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "edit": 1,
+        "shell": 65
+      },
+      "sessions": [
+        {
+          "session_id": "ses_d4111d57cffeaT3Z57a0WMx36j",
+          "is_root": true,
+          "agent": "build",
+          "model": "opencode-go/deepseek-v4.1-flash",
+          "tier": "flash",
+          "time_created": 1798499609228,
+          "steps": 59,
+          "max_context_tokens": 158730,
+          "tokens": {
+            "input": 85425,
+            "output": 29778,
+            "reasoning": 69740,
+            "cache_read": 6023680,
+            "cache_write": 0
+          },
+          "total_tokens": 6208623,
+          "cost_usd": 0.090596,
+          "stage": "execute"
+        }
+      ]
+    },
+    "ledger": {
+      "source": "multi_stage_sqlite_tree",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "build": 1
+      },
+      "parent_steps": 59,
+      "total_tree_steps": 66,
+      "first_turn_input_tokens": 11217,
+      "parent_max_context_tokens": 158730,
+      "tree_max_context_tokens": 158730,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 2,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 1,
+      "verify_calls_after_last_edit": 9,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 85425,
+        "output": 29778,
+        "reasoning": 69740,
+        "cache_read": 6023680,
+        "cache_write": 0
+      },
+      "total_tokens": 6482608,
+      "frontier_tokens": 0,
+      "flash_tokens": 6208623,
+      "offloaded_token_share_pct": 95.77,
+      "cache_hit_pct": 98.6,
+      "run_cost_usd": 0.346133,
+      "frontier_cost_usd": 0.0,
+      "flash_cost_usd": 0.090596,
+      "pre_final_review_cost_usd": 0.090596,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "execute": 0.090596
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "edit": 1,
+        "shell": 65
+      },
+      "sessions": [
+        {
+          "session_id": "ses_d4111d57cffeaT3Z57a0WMx36j",
+          "is_root": true,
+          "agent": "build",
+          "model": "opencode-go/deepseek-v4.1-flash",
+          "tier": "flash",
+          "time_created": 1798499609228,
+          "steps": 59,
+          "max_context_tokens": 158730,
+          "tokens": {
+            "input": 85425,
+            "output": 29778,
+            "reasoning": 69740,
+            "cache_read": 6023680,
+            "cache_write": 0
+          },
+          "total_tokens": 6208623,
+          "cost_usd": 0.090596,
+          "stage": "execute"
+        }
+      ],
+      "planner_cost_usd": 0.255537,
+      "impl_cost_usd": 0.090596
+    }
+  },
+  {
+    "status": "done",
+    "short": "swe-mpl-14623",
+    "task_id": "matplotlib__matplotlib-14623",
+    "dataset": "swebench",
+    "arm": "B4",
+    "duration_sec": 222.39,
+    "planner_duration_sec": 76.0,
+    "impl_duration_sec": 146.386,
+    "dirty_planner_attempt_blocked": false,
+    "spec_meta": {
+      "raw_lines": 21,
+      "raw_words": 286,
+      "final_lines": 21,
+      "final_words": 286,
+      "stripped_code_blocks": 0,
+      "spec_truncated": false
+    },
+    "judge": {
+      "passed": true,
+      "baseline_passed": true,
+      "oracle_passed": true,
+      "output_tail": "etwiny[png] - matplotlib.t...\nFAILED lib/matplotlib/tests/test_axes.py::test_polar_gridlines - AttributeErr...\nFAILED lib/matplotlib/tests/test_axes.py::test_secondary_xy[png] - matplotlib...\nFAILED lib/matplotlib/tests/test_axes.py::test_normal_axes - AssertionError: \nFAILED lib/matplotlib/tests/test_axes.py::test_get_tightbbox_polar - Attribut...\nFAILED lib/matplotlib/tests/test_axes.py::test_hist_auto_bins - ValueError: s...\n========== 179 failed, 402 passed, 73 skipped, 16 warnings in 27.20s ===========\n\nChecking patch lib/matplotlib/tests/test_axes.py...\nChecking patch lib/matplotlib/tests/test_ticker.py...\nChecking patch lib/matplotlib/ticker.py...\nApplied patch lib/matplotlib/tests/test_axes.py cleanly.\nApplied patch lib/matplotlib/tests/test_ticker.py cleanly.\nApplied patch lib/matplotlib/ticker.py cleanly.\nChecking patch lib/matplotlib/tests/test_axes.py...\nApplied patch lib/matplotlib/tests/test_axes.py cleanly.\nMatplotlib is not built with the correct FreeType version to run tests.  Set local_freetype=True in setup.cfg and rebuild. Expect many image comparison failures below. Expected freetype version 2.6.1. Found freetype version 2.11.1. Freetype build type is not local",
+      "details": {
+        "docker_image": "swebench/sweb.eval.x86_64.matplotlib_1776_matplotlib-14623:latest",
+        "test_cmd": "pytest -rA --tb=short 'lib/matplotlib/tests/test_axes.py'",
+        "returncode": 1,
+        "fail_to_pass_count": 1,
+        "pass_to_pass_count": 400,
+        "grade_mode": "pytest_rA_exact",
+        "fail_to_pass_passed": 1,
+        "pass_to_pass_passed": 400
+      }
+    },
+    "planner_ledger": {
+      "source": "agy_transcript",
+      "conversation_id": "dad0590f-f3d9-4c58-9921-c035bff795c5",
+      "observed_models": [
+        "gemini-4-neon-low"
+      ],
+      "parent_steps": 10,
+      "total_tree_steps": 10,
+      "parent_max_context_tokens": 32945,
+      "tokens": {
+        "input": 47675,
+        "output": 4815,
+        "reasoning": 0,
+        "cache_read": 217075,
+        "cache_write": 0
+      },
+      "total_tokens": 269565,
+      "offloaded_token_share_pct": 0.0,
+      "cache_hit_pct": 81.99,
+      "run_cost_usd": 0.247811,
+      "duration_sec": 76.0
+    },
+    "impl_ledger": {
+      "source": "multi_stage_sqlite_tree",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "build": 1
+      },
+      "parent_steps": 24,
+      "total_tree_steps": 24,
+      "first_turn_input_tokens": 8912,
+      "parent_max_context_tokens": 68876,
+      "tree_max_context_tokens": 68876,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 5,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 9,
+      "verify_calls_after_last_edit": 2,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 55518,
+        "output": 10579,
+        "reasoning": 15866,
+        "cache_read": 983296,
+        "cache_write": 0
+      },
+      "total_tokens": 1065259,
+      "frontier_tokens": 0,
+      "flash_tokens": 1065259,
+      "offloaded_token_share_pct": 100.0,
+      "cache_hit_pct": 94.66,
+      "run_cost_usd": 0.027145,
+      "frontier_cost_usd": 0.0,
+      "flash_cost_usd": 0.027145,
+      "pre_final_review_cost_usd": 0.027145,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "execute": 0.027145
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "edit": 9,
+        "shell": 47
+      },
+      "sessions": [
+        {
+          "session_id": "ses_d4131a0b2ffe1pzm3zmE4K9c98",
+          "is_root": true,
+          "agent": "build",
+          "model": "opencode-go/deepseek-v4.1-flash",
+          "tier": "flash",
+          "time_created": 1798497525584,
+          "steps": 24,
+          "max_context_tokens": 68876,
+          "tokens": {
+            "input": 55518,
+            "output": 10579,
+            "reasoning": 15866,
+            "cache_read": 983296,
+            "cache_write": 0
+          },
+          "total_tokens": 1065259,
+          "cost_usd": 0.027145,
+          "stage": "execute"
+        }
+      ]
+    },
+    "ledger": {
+      "source": "multi_stage_sqlite_tree",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "build": 1
+      },
+      "parent_steps": 24,
+      "total_tree_steps": 34,
+      "first_turn_input_tokens": 8912,
+      "parent_max_context_tokens": 68876,
+      "tree_max_context_tokens": 68876,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 5,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 9,
+      "verify_calls_after_last_edit": 2,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 55518,
+        "output": 10579,
+        "reasoning": 15866,
+        "cache_read": 983296,
+        "cache_write": 0
+      },
+      "total_tokens": 1334824,
+      "frontier_tokens": 0,
+      "flash_tokens": 1065259,
+      "offloaded_token_share_pct": 79.81,
+      "cache_hit_pct": 94.66,
+      "run_cost_usd": 0.274956,
+      "frontier_cost_usd": 0.0,
+      "flash_cost_usd": 0.027145,
+      "pre_final_review_cost_usd": 0.027145,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "execute": 0.027145
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "edit": 9,
+        "shell": 47
+      },
+      "sessions": [
+        {
+          "session_id": "ses_d4131a0b2ffe1pzm3zmE4K9c98",
+          "is_root": true,
+          "agent": "build",
+          "model": "opencode-go/deepseek-v4.1-flash",
+          "tier": "flash",
+          "time_created": 1798497525584,
+          "steps": 24,
+          "max_context_tokens": 68876,
+          "tokens": {
+            "input": 55518,
+            "output": 10579,
+            "reasoning": 15866,
+            "cache_read": 983296,
+            "cache_write": 0
+          },
+          "total_tokens": 1065259,
+          "cost_usd": 0.027145,
+          "stage": "execute"
+        }
+      ],
+      "planner_cost_usd": 0.247811,
+      "impl_cost_usd": 0.027145
+    }
+  },
+  {
+    "status": "done",
+    "short": "swe-xarray-4687",
+    "task_id": "pydata__xarray-4687",
+    "dataset": "swebench",
+    "arm": "B4",
+    "duration_sec": 397.58,
+    "planner_duration_sec": 50.0,
+    "impl_duration_sec": 347.578,
+    "dirty_planner_attempt_blocked": false,
+    "spec_meta": {
+      "raw_lines": 23,
+      "raw_words": 305,
+      "final_lines": 23,
+      "final_words": 305,
+      "stripped_code_blocks": 0,
+      "spec_truncated": false
+    },
+    "judge": {
+      "passed": true,
+      "baseline_passed": true,
+      "oracle_passed": true,
+      "output_tail": "est_computation_objects[int64-method_rolling_exp-coords] numbagg functions are not supported by pint\nXPASS xarray/tests/test_units.py::TestDataset::test_computation_objects[float64-coords-method_rolling] strips units\nXPASS xarray/tests/test_units.py::TestDataset::test_computation_objects[float64-coords-method_rolling_exp] numbagg functions are not supported by pint\nXPASS xarray/tests/test_units.py::TestDataset::test_computation_objects[int64-coords-method_rolling] strips units\nXPASS xarray/tests/test_units.py::TestDataset::test_computation_objects[int64-coords-method_rolling_exp] numbagg functions are not supported by pint\nFAILED xarray/tests/test_units.py::TestPintWrappingDask::test_duck_array_ops\n= 1 failed, 1760 passed, 693 skipped, 112 xfailed, 12 xpassed, 365 warnings in 24.04s =\n\nChecking patch xarray/core/computation.py...\nChecking patch xarray/tests/test_computation.py...\nApplied patch xarray/core/computation.py cleanly.\nApplied patch xarray/tests/test_computation.py cleanly.\nChecking patch xarray/tests/test_computation.py...\nChecking patch xarray/tests/test_units.py...\nApplied patch xarray/tests/test_computation.py cleanly.\nApplied patch xarray/tests/test_units.py cleanly.",
+      "details": {
+        "docker_image": "swebench/sweb.eval.x86_64.pydata_1776_xarray-4687:latest",
+        "test_cmd": "pytest -rA --tb=short 'xarray/tests/test_computation.py' 'xarray/tests/test_units.py'",
+        "returncode": 1,
+        "fail_to_pass_count": 1,
+        "pass_to_pass_count": 1717,
+        "grade_mode": "pytest_rA_exact",
+        "fail_to_pass_passed": 1,
+        "pass_to_pass_passed": 1717
+      }
+    },
+    "planner_ledger": {
+      "source": "agy_transcript",
+      "conversation_id": "0b7b0d65-9cf7-41ae-8ddf-c9ba9b88225a",
+      "observed_models": [
+        "gemini-4-neon-low"
+      ],
+      "parent_steps": 9,
+      "total_tree_steps": 9,
+      "parent_max_context_tokens": 30764,
+      "tokens": {
+        "input": 45106,
+        "output": 3755,
+        "reasoning": 0,
+        "cache_read": 188715,
+        "cache_write": 0
+      },
+      "total_tokens": 237576,
+      "offloaded_token_share_pct": 0.0,
+      "cache_hit_pct": 80.71,
+      "run_cost_usd": 0.21995,
+      "duration_sec": 50.0
+    },
+    "impl_ledger": {
+      "source": "multi_stage_sqlite_tree",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "build": 1
+      },
+      "parent_steps": 25,
+      "total_tree_steps": 25,
+      "first_turn_input_tokens": 10048,
+      "parent_max_context_tokens": 84582,
+      "tree_max_context_tokens": 84582,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 3,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 0,
+      "verify_calls_after_last_edit": 5,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 75539,
+        "output": 7255,
+        "reasoning": 22734,
+        "cache_read": 1166848,
+        "cache_write": 0
+      },
+      "total_tokens": 1272376,
+      "frontier_tokens": 0,
+      "flash_tokens": 1272376,
+      "offloaded_token_share_pct": 100.0,
+      "cache_hit_pct": 93.92,
+      "run_cost_usd": 0.032825,
+      "frontier_cost_usd": 0.0,
+      "flash_cost_usd": 0.032825,
+      "pre_final_review_cost_usd": 0.032825,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "execute": 0.032825
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "shell": 40
+      },
+      "sessions": [
+        {
+          "session_id": "ses_d413f63b9ffeko86SqQuGf15Kc",
+          "is_root": true,
+          "agent": "build",
+          "model": "opencode-go/deepseek-v4.1-flash",
+          "tier": "flash",
+          "time_created": 1798496623688,
+          "steps": 25,
+          "max_context_tokens": 84582,
+          "tokens": {
+            "input": 75539,
+            "output": 7255,
+            "reasoning": 22734,
+            "cache_read": 1166848,
+            "cache_write": 0
+          },
+          "total_tokens": 1272376,
+          "cost_usd": 0.032825,
+          "stage": "execute"
+        }
+      ]
+    },
+    "ledger": {
+      "source": "multi_stage_sqlite_tree",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "build": 1
+      },
+      "parent_steps": 25,
+      "total_tree_steps": 34,
+      "first_turn_input_tokens": 10048,
+      "parent_max_context_tokens": 84582,
+      "tree_max_context_tokens": 84582,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 3,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 0,
+      "verify_calls_after_last_edit": 5,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 75539,
+        "output": 7255,
+        "reasoning": 22734,
+        "cache_read": 1166848,
+        "cache_write": 0
+      },
+      "total_tokens": 1509952,
+      "frontier_tokens": 0,
+      "flash_tokens": 1272376,
+      "offloaded_token_share_pct": 84.27,
+      "cache_hit_pct": 93.92,
+      "run_cost_usd": 0.252775,
+      "frontier_cost_usd": 0.0,
+      "flash_cost_usd": 0.032825,
+      "pre_final_review_cost_usd": 0.032825,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "execute": 0.032825
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "shell": 40
+      },
+      "sessions": [
+        {
+          "session_id": "ses_d413f63b9ffeko86SqQuGf15Kc",
+          "is_root": true,
+          "agent": "build",
+          "model": "opencode-go/deepseek-v4.1-flash",
+          "tier": "flash",
+          "time_created": 1798496623688,
+          "steps": 25,
+          "max_context_tokens": 84582,
+          "tokens": {
+            "input": 75539,
+            "output": 7255,
+            "reasoning": 22734,
+            "cache_read": 1166848,
+            "cache_write": 0
+          },
+          "total_tokens": 1272376,
+          "cost_usd": 0.032825,
+          "stage": "execute"
+        }
+      ],
+      "planner_cost_usd": 0.21995,
+      "impl_cost_usd": 0.032825
+    }
+  },
+  {
+    "status": "done",
+    "short": "live-authlib-802",
+    "task_id": "authlib__authlib-802",
+    "dataset": "swebench_live",
+    "arm": "B5",
+    "duration_sec": 236.707,
+    "returncode": 0,
+    "timed_out": false,
+    "judge": {
+      "passed": true,
+      "baseline_passed": true,
+      "oracle_passed": true,
+      "output_tail": "==================\n\nChecking patch authlib/oidc/core/grants/code.py...\nChecking patch authlib/oidc/core/grants/implicit.py...\nChecking patch authlib/oidc/core/grants/util.py...\nChecking patch authlib/oidc/registration/claims.py...\nChecking patch tests/flask/test_oauth2/test_client_registration_endpoint.py...\nChecking patch tests/flask/test_oauth2/test_openid_code_grant.py...\nChecking patch tests/flask/test_oauth2/test_openid_implict_grant.py...\nApplied patch authlib/oidc/core/grants/code.py cleanly.\nApplied patch authlib/oidc/core/grants/implicit.py cleanly.\nApplied patch authlib/oidc/core/grants/util.py cleanly.\nApplied patch authlib/oidc/registration/claims.py cleanly.\nApplied patch tests/flask/test_oauth2/test_client_registration_endpoint.py cleanly.\nApplied patch tests/flask/test_oauth2/test_openid_code_grant.py cleanly.\nApplied patch tests/flask/test_oauth2/test_openid_implict_grant.py cleanly.\nChecking patch tests/flask/test_oauth2/test_openid_code_grant.py...\nChecking patch tests/flask/test_oauth2/test_openid_implict_grant.py...\nApplied patch tests/flask/test_oauth2/test_openid_code_grant.py cleanly.\nApplied patch tests/flask/test_oauth2/test_openid_implict_grant.py cleanly.",
+      "details": {
+        "docker_image": "starryzhang/sweb.eval.x86_64.authlib_1776_authlib-802",
+        "test_cmd": "pytest -rA --tb=short --color=no tests/flask/test_oauth2/test_openid_code_grant.py tests/flask/test_oauth2/test_openid_implict_grant.py",
+        "returncode": 0,
+        "fail_to_pass_count": 4,
+        "targeted_p2p_count": 18,
+        "grade_mode": "exit_zero"
+      }
+    },
+    "ledger": {
+      "source": "multi_stage_sqlite_tree",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "build": 1
+      },
+      "parent_steps": 20,
+      "total_tree_steps": 20,
+      "first_turn_input_tokens": 8038,
+      "parent_max_context_tokens": 51287,
+      "tree_max_context_tokens": 51287,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 9,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 6,
+      "verify_calls_after_last_edit": 2,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 52225,
+        "output": 5024,
+        "reasoning": 3131,
+        "cache_read": 720224,
+        "cache_write": 0
+      },
+      "total_tokens": 780604,
+      "frontier_tokens": 780604,
+      "flash_tokens": 0,
+      "offloaded_token_share_pct": 0.0,
+      "cache_hit_pct": 93.24,
+      "run_cost_usd": 0.258022,
+      "frontier_cost_usd": 0.258022,
+      "flash_cost_usd": 0.0,
+      "pre_final_review_cost_usd": 0.258022,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "execute": 0.258022
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "glob": 2,
+        "grep": 4,
+        "patch": 6,
+        "read": 24,
+        "shell": 15,
+        "skill": 1
+      },
+      "sessions": [
+        {
+          "session_id": "ses_d415aa431ffeTgdrq2C2C2aix1",
+          "is_root": true,
+          "agent": "build",
+          "model": "openai/gpt-6.2-sol",
+          "tier": "frontier",
+          "time_created": 1798494837712,
+          "steps": 20,
+          "max_context_tokens": 51287,
+          "tokens": {
+            "input": 52225,
+            "output": 5024,
+            "reasoning": 3131,
+            "cache_read": 720224,
+            "cache_write": 0
+          },
+          "total_tokens": 780604,
+          "cost_usd": 0.258022,
+          "stage": "execute"
+        }
+      ]
+    }
+  },
+  {
+    "status": "done",
+    "short": "live-privacy-4542",
+    "task_id": "privacyidea__privacyidea-4542",
+    "dataset": "swebench_live",
+    "arm": "B5",
+    "duration_sec": 79.596,
+    "returncode": 0,
+    "timed_out": false,
+    "judge": {
+      "passed": false,
+      "baseline_passed": false,
+      "oracle_passed": false,
+      "output_tail": "SED tests/test_lib_user.py::UserTestCase::test_16_ordered_resolver\nPASSED tests/test_lib_user.py::UserTestCase::test_18_user_with_several_phones\nPASSED tests/test_lib_user.py::UserTestCase::test_19_compare_user_object\nPASSED tests/test_lib_user.py::UserTestCase::test_50_user_attributes\nPASSED tests/test_lib_user.py::HidePasswordInDebugLogTestCase::test_01_check_for_hidden_passwords\nFAILED tests/test_lib_resolver.py::SQLResolverTestCase::test_01_sqlite_resolver\nFAILED tests/test_lib_resolver.py::LDAPResolverTestCase::test_01_LDAP_DN - As...\nFAILED tests/test_lib_user.py::UserTestCase::test_17_check_nonascii_user - As...\n================== 3 failed, 90 passed, 14 warnings in 9.21s ===================\n\nChecking patch privacyidea/lib/resolvers/LDAPIdResolver.py...\nChecking patch tests/test_lib_resolver.py...\nApplied patch privacyidea/lib/resolvers/LDAPIdResolver.py cleanly.\nApplied patch tests/test_lib_resolver.py cleanly.\nChecking patch tests/test_lib_resolver.py...\nChecking patch tests/test_lib_user.py...\nHunk #1 succeeded at 572 (offset 3 lines).\nHunk #2 succeeded at 593 (offset 3 lines).\nApplied patch tests/test_lib_resolver.py cleanly.\nApplied patch tests/test_lib_user.py cleanly.",
+      "details": {
+        "docker_image": "starryzhang/sweb.eval.x86_64.privacyidea_1776_privacyidea-4542",
+        "test_cmd": "pytest -rA --tb=short --color=no tests/test_lib_resolver.py tests/test_lib_user.py",
+        "returncode": 1,
+        "fail_to_pass_count": 3,
+        "targeted_p2p_count": 90,
+        "grade_mode": "pytest_rA_exact",
+        "fail_to_pass_passed": 0,
+        "pass_to_pass_passed": 90
+      }
+    },
+    "ledger": {
+      "source": "multi_stage_sqlite_tree",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "build": 1
+      },
+      "parent_steps": 12,
+      "total_tree_steps": 12,
+      "first_turn_input_tokens": 7633,
+      "parent_max_context_tokens": 26917,
+      "tree_max_context_tokens": 26917,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 8,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 2,
+      "verify_calls_after_last_edit": 3,
+      "last_verify_exit_code": 1,
+      "tokens": {
+        "input": 27387,
+        "output": 2503,
+        "reasoning": 405,
+        "cache_read": 217988,
+        "cache_write": 0
+      },
+      "total_tokens": 248283,
+      "frontier_tokens": 248283,
+      "flash_tokens": 0,
+      "offloaded_token_share_pct": 0.0,
+      "cache_hit_pct": 88.84,
+      "run_cost_usd": 0.105653,
+      "frontier_cost_usd": 0.105653,
+      "flash_cost_usd": 0.0,
+      "pre_final_review_cost_usd": 0.105653,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "execute": 0.105653
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "glob": 3,
+        "grep": 5,
+        "patch": 2,
+        "read": 8,
+        "shell": 13,
+        "skill": 1
+      },
+      "sessions": [
+        {
+          "session_id": "ses_d4125c7faffeJFyohNgUqaNnrv",
+          "is_root": true,
+          "agent": "build",
+          "model": "openai/gpt-6.2-sol",
+          "tier": "frontier",
+          "time_created": 1798498301970,
+          "steps": 12,
+          "max_context_tokens": 26917,
+          "tokens": {
+            "input": 27387,
+            "output": 2503,
+            "reasoning": 405,
+            "cache_read": 217988,
+            "cache_write": 0
+          },
+          "total_tokens": 248283,
+          "cost_usd": 0.105653,
+          "stage": "execute"
+        }
+      ]
+    }
+  },
+  {
+    "status": "done",
+    "short": "openlib-py-2",
+    "task_id": "instance_internetarchive__openlibrary-b67138b316b1e9c11df8a4a8391fe5cc8e75ff9f-ve8c8d62a2b60610a3c4631f5f23ed866bada9818",
+    "dataset": "swebench_pro",
+    "arm": "B5",
+    "duration_sec": 360.478,
+    "returncode": 0,
+    "timed_out": false,
+    "judge": {
+      "passed": true,
+      "baseline_passed": true,
+      "oracle_passed": true,
+      "output_tail": "/marc/tests/test_data/bin_expect/880_table_of_contents.json cleanly.\nApplied patch openlibrary/catalog/marc/tests/test_data/bin_expect/bpl_0486266893.json cleanly.\nApplied patch openlibrary/catalog/marc/tests/test_data/bin_expect/ithaca_two_856u.json cleanly.\nApplied patch openlibrary/catalog/marc/tests/test_data/bin_input/880_Nihon_no_chasho.mrc cleanly.\nApplied patch openlibrary/catalog/marc/tests/test_data/bin_input/880_alternate_script.mrc cleanly.\nApplied patch openlibrary/catalog/marc/tests/test_data/bin_input/880_arabic_french_many_linkages.mrc cleanly.\nApplied patch openlibrary/catalog/marc/tests/test_data/bin_input/880_publisher_unlinked.mrc cleanly.\nApplied patch openlibrary/catalog/marc/tests/test_data/bin_input/880_table_of_contents.mrc cleanly.\nApplied patch openlibrary/catalog/marc/tests/test_data/xml_expect/nybc200247.json cleanly.\nApplied patch openlibrary/catalog/marc/tests/test_data/xml_expect/soilsurveyrepor00statgoog.json cleanly.\nApplied patch openlibrary/catalog/marc/tests/test_data/xml_input/nybc200247_marc.xml cleanly.\nApplied patch openlibrary/catalog/marc/tests/test_marc_binary.py cleanly.\nApplied patch openlibrary/catalog/marc/tests/test_parse.py cleanly.",
+      "details": {
+        "docker_image": "ghcr.io/scaleapi/swe-bench_pro-v2:instance_internetarchive__openlibrary-b67138b316b1e9c11df8a4a8391fe5cc8e75ff9f-ve8c8d62a2b60610a3c4631f5f23ed866bada9818",
+        "returncode": 0,
+        "reward": "1",
+        "grade_mode": "harbor_reward",
+        "parsed_tests": 64,
+        "passed_tests": 64
+      }
+    },
+    "ledger": {
+      "source": "multi_stage_sqlite_tree",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "build": 1
+      },
+      "parent_steps": 22,
+      "total_tree_steps": 22,
+      "first_turn_input_tokens": 10012,
+      "parent_max_context_tokens": 72653,
+      "tree_max_context_tokens": 72653,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 11,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 5,
+      "verify_calls_after_last_edit": 4,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 75580,
+        "output": 11129,
+        "reasoning": 3910,
+        "cache_read": 943258,
+        "cache_write": 0
+      },
+      "total_tokens": 1033877,
+      "frontier_tokens": 1033877,
+      "flash_tokens": 0,
+      "offloaded_token_share_pct": 0.0,
+      "cache_hit_pct": 92.58,
+      "run_cost_usd": 0.395876,
+      "frontier_cost_usd": 0.395876,
+      "flash_cost_usd": 0.0,
+      "pre_final_review_cost_usd": 0.395876,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "execute": 0.395876
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "glob": 1,
+        "grep": 9,
+        "patch": 5,
+        "read": 11,
+        "shell": 19,
+        "skill": 1
+      },
+      "sessions": [
+        {
+          "session_id": "ses_d416aa6deffer24XfqpjOcl9C9",
+          "is_root": true,
+          "agent": "build",
+          "model": "openai/gpt-6.2-sol",
+          "tier": "frontier",
+          "time_created": 1798493788451,
+          "steps": 22,
+          "max_context_tokens": 72653,
+          "tokens": {
+            "input": 75580,
+            "output": 11129,
+            "reasoning": 3910,
+            "cache_read": 943258,
+            "cache_write": 0
+          },
+          "total_tokens": 1033877,
+          "cost_usd": 0.395876,
+          "stage": "execute"
+        }
+      ]
+    }
+  },
+  {
+    "status": "done",
+    "short": "swe-mpl-14623",
+    "task_id": "matplotlib__matplotlib-14623",
+    "dataset": "swebench",
+    "arm": "B5",
+    "duration_sec": 85.405,
+    "returncode": 0,
+    "timed_out": false,
+    "judge": {
+      "passed": true,
+      "baseline_passed": true,
+      "oracle_passed": true,
+      "output_tail": "c2d3: Download complete\n53752545c9b2: Download complete\n2fe697140415: Download complete\n079027039e9d: Download complete\n39a945af8df2: Pull complete\ndb5406aafb6a: Download complete\nfd3f01088aa8: Pull complete\n0ddda5039dab: Pull complete\n407de719c2d3: Pull complete\n53752545c9b2: Pull complete\n079027039e9d: Pull complete\n689f79f9b459: Pull complete\n2fe697140415: Pull complete\n68d6fc6e4256: Download complete\n68d6fc6e4256: Pull complete\nDigest: sha256:5f6acd976c3bc2b2f293704f88b1188307d116baa87b87e5fa82a67976f157a9\nStatus: Downloaded newer image for swebench/sweb.eval.x86_64.matplotlib_1776_matplotlib-14623:latest\nChecking patch lib/matplotlib/axes/_base.py...\nChecking patch lib/matplotlib/tests/test_scale.py...\nApplied patch lib/matplotlib/axes/_base.py cleanly.\nApplied patch lib/matplotlib/tests/test_scale.py cleanly.\nChecking patch lib/matplotlib/tests/test_axes.py...\nApplied patch lib/matplotlib/tests/test_axes.py cleanly.\nMatplotlib is not built with the correct FreeType version to run tests.  Set local_freetype=True in setup.cfg and rebuild. Expect many image comparison failures below. Expected freetype version 2.6.1. Found freetype version 2.11.1. Freetype build type is not local",
+      "details": {
+        "docker_image": "swebench/sweb.eval.x86_64.matplotlib_1776_matplotlib-14623:latest",
+        "test_cmd": "pytest -rA --tb=short 'lib/matplotlib/tests/test_axes.py'",
+        "returncode": 1,
+        "fail_to_pass_count": 1,
+        "pass_to_pass_count": 400,
+        "grade_mode": "pytest_rA_exact",
+        "fail_to_pass_passed": 1,
+        "pass_to_pass_passed": 400
+      }
+    },
+    "ledger": {
+      "source": "multi_stage_sqlite_tree",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "build": 1
+      },
+      "parent_steps": 13,
+      "total_tree_steps": 13,
+      "first_turn_input_tokens": 8058,
+      "parent_max_context_tokens": 25121,
+      "tree_max_context_tokens": 25121,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 7,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 3,
+      "verify_calls_after_last_edit": 2,
+      "last_verify_exit_code": 1,
+      "tokens": {
+        "input": 26079,
+        "output": 2588,
+        "reasoning": 599,
+        "cache_read": 232449,
+        "cache_write": 0
+      },
+      "total_tokens": 261715,
+      "frontier_tokens": 261715,
+      "flash_tokens": 0,
+      "offloaded_token_share_pct": 0.0,
+      "cache_hit_pct": 89.91,
+      "run_cost_usd": 0.107273,
+      "frontier_cost_usd": 0.107273,
+      "flash_cost_usd": 0.0,
+      "pre_final_review_cost_usd": 0.107273,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "execute": 0.107273
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "glob": 2,
+        "grep": 5,
+        "patch": 3,
+        "read": 9,
+        "shell": 14
+      },
+      "sessions": [
+        {
+          "session_id": "ses_d414efd9effeSQCfC4UIG3YJFY",
+          "is_root": true,
+          "agent": "build",
+          "model": "openai/gpt-6.2-sol",
+          "tier": "frontier",
+          "time_created": 1798495601252,
+          "steps": 13,
+          "max_context_tokens": 25121,
+          "tokens": {
+            "input": 26079,
+            "output": 2588,
+            "reasoning": 599,
+            "cache_read": 232449,
+            "cache_write": 0
+          },
+          "total_tokens": 261715,
+          "cost_usd": 0.107273,
+          "stage": "execute"
+        }
+      ]
+    }
+  },
+  {
+    "status": "done",
+    "short": "swe-xarray-4687",
+    "task_id": "pydata__xarray-4687",
+    "dataset": "swebench",
+    "arm": "B5",
+    "duration_sec": 160.534,
+    "returncode": 0,
+    "timed_out": false,
+    "judge": {
+      "passed": true,
+      "baseline_passed": true,
+      "oracle_passed": true,
+      "output_tail": "b700ef54: Already exists\n4f4fb700ef54: Pull complete\n39a945af8df2: Download complete\n88cf9b052b35: Download complete\n5fe80537c176: Download complete\n407de719c2d3: Download complete\n53752545c9b2: Download complete\nfd3f01088aa8: Download complete\n0ddda5039dab: Download complete\n6141c7f1f54f: Download complete\n39a945af8df2: Pull complete\nfd3f01088aa8: Pull complete\n079027039e9d: Download complete\n407de719c2d3: Pull complete\n53752545c9b2: Pull complete\n0ddda5039dab: Pull complete\n079027039e9d: Pull complete\n08aa064d3dbc: Download complete\n5fe80537c176: Pull complete\n08aa064d3dbc: Pull complete\n88cf9b052b35: Pull complete\nDigest: sha256:2fef5e69c8c0210e5240618a354722aafaddc4137e92b6768d61967bd7f36fd3\nStatus: Downloaded newer image for swebench/sweb.eval.x86_64.pydata_1776_xarray-4687:latest\nChecking patch xarray/core/computation.py...\nChecking patch xarray/tests/test_computation.py...\nApplied patch xarray/core/computation.py cleanly.\nApplied patch xarray/tests/test_computation.py cleanly.\nChecking patch xarray/tests/test_computation.py...\nChecking patch xarray/tests/test_units.py...\nApplied patch xarray/tests/test_computation.py cleanly.\nApplied patch xarray/tests/test_units.py cleanly.",
+      "details": {
+        "docker_image": "swebench/sweb.eval.x86_64.pydata_1776_xarray-4687:latest",
+        "test_cmd": "pytest -rA --tb=short 'xarray/tests/test_computation.py' 'xarray/tests/test_units.py'",
+        "returncode": 1,
+        "fail_to_pass_count": 1,
+        "pass_to_pass_count": 1717,
+        "grade_mode": "pytest_rA_exact",
+        "fail_to_pass_passed": 1,
+        "pass_to_pass_passed": 1717
+      }
+    },
+    "ledger": {
+      "source": "multi_stage_sqlite_tree",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "build": 1
+      },
+      "parent_steps": 17,
+      "total_tree_steps": 17,
+      "first_turn_input_tokens": 9165,
+      "parent_max_context_tokens": 35063,
+      "tree_max_context_tokens": 35063,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 13,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 2,
+      "verify_calls_after_last_edit": 9,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 35318,
+        "output": 2914,
+        "reasoning": 1781,
+        "cache_read": 375402,
+        "cache_write": 0
+      },
+      "total_tokens": 415415,
+      "frontier_tokens": 415415,
+      "flash_tokens": 0,
+      "offloaded_token_share_pct": 0.0,
+      "cache_hit_pct": 91.4,
+      "run_cost_usd": 0.155126,
+      "frontier_cost_usd": 0.155126,
+      "flash_cost_usd": 0.0,
+      "pre_final_review_cost_usd": 0.155126,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "execute": 0.155126
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "glob": 1,
+        "grep": 5,
+        "patch": 2,
+        "read": 10,
+        "shell": 17
+      },
+      "sessions": [
+        {
+          "session_id": "ses_d412ee556ffeDqkuunpOqcart9",
+          "is_root": true,
+          "agent": "build",
+          "model": "openai/gpt-6.2-sol",
+          "tier": "frontier",
+          "time_created": 1798497704620,
+          "steps": 17,
+          "max_context_tokens": 35063,
+          "tokens": {
+            "input": 35318,
+            "output": 2914,
+            "reasoning": 1781,
+            "cache_read": 375402,
+            "cache_write": 0
+          },
+          "total_tokens": 415415,
+          "cost_usd": 0.155126,
+          "stage": "execute"
+        }
+      ]
+    }
+  },
+  {
+    "status": "done",
+    "short": "tb-torch-pp",
+    "task_id": "torch-pipeline-parallelism",
+    "dataset": "tbench",
+    "arm": "B5",
+    "duration_sec": 124.111,
+    "returncode": 0,
+    "timed_out": false,
+    "judge": {
+      "passed": true,
+      "baseline_passed": true,
+      "oracle_passed": true,
+      "output_tail": "ia-cusparselt-cu12 (149.5MiB)\nDownloading nvidia-cuda-nvrtc-cu12 (22.6MiB)\nDownloading nvidia-curand-cu12 (53.7MiB)\nDownloading nvidia-cufile-cu12 (1.1MiB)\nDownloading nvidia-nvjitlink-cu12 (18.8MiB)\nDownloading nvidia-cuda-cupti-cu12 (8.5MiB)\nDownloading nvidia-nccl-cu12 (192.0MiB)\nDownloading triton (149.3MiB)\nDownloading nvidia-cusolver-cu12 (150.9MiB)\nDownloading torch (825.0MiB)\nDownloading transformers (10.7MiB)\nDownloading tokenizers (3.0MiB)\nDownloading nvidia-cudnn-cu12 (544.5MiB)\nDownloading nvidia-cufft-cu12 (190.9MiB)\nDownloading nvidia-cusparse-cu12 (206.5MiB)\n Downloading nvidia-cufile-cu12\n Downloading pygments\n Downloading networkx\n Downloading tokenizers\n Downloading hf-xet\n Downloading sympy\n Downloading nvidia-cuda-cupti-cu12\n Downloading transformers\n Downloading numpy\n Downloading nvidia-nvjitlink-cu12\n Downloading nvidia-cuda-nvrtc-cu12\n Downloading nvidia-curand-cu12\n Downloading nvidia-cusparselt-cu12\n Downloading triton\n Downloading nvidia-cusolver-cu12\n Downloading nvidia-nccl-cu12\n Downloading nvidia-cufft-cu12\n Downloading nvidia-cusparse-cu12\n Downloading nvidia-cublas-cu12\n Downloading nvidia-cudnn-cu12\n Downloading torch\nInstalled 45 packages in 137ms",
+      "details": {
+        "format": "harbor",
+        "returncode": 0,
+        "reward": "1"
+      }
+    },
+    "ledger": {
+      "source": "multi_stage_sqlite_tree",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "build": 1
+      },
+      "parent_steps": 12,
+      "total_tree_steps": 12,
+      "first_turn_input_tokens": 8017,
+      "parent_max_context_tokens": 22109,
+      "tree_max_context_tokens": 22109,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 6,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 0,
+      "verify_calls_after_last_edit": 7,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 22968,
+        "output": 2536,
+        "reasoning": 1472,
+        "cache_read": 146127,
+        "cache_write": 0
+      },
+      "total_tokens": 173103,
+      "frontier_tokens": 173103,
+      "flash_tokens": 0,
+      "offloaded_token_share_pct": 0.0,
+      "cache_hit_pct": 86.42,
+      "run_cost_usd": 0.100629,
+      "frontier_cost_usd": 0.100629,
+      "flash_cost_usd": 0.0,
+      "pre_final_review_cost_usd": 0.100629,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "execute": 0.100629
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "read": 1,
+        "shell": 14,
+        "skill": 1
+      },
+      "sessions": [
+        {
+          "session_id": "ses_d41798085ffelohe4mrfVv4xYz",
+          "is_root": true,
+          "agent": "build",
+          "model": "openai/gpt-6.2-sol",
+          "tier": "frontier",
+          "time_created": 1798492815229,
+          "steps": 12,
+          "max_context_tokens": 22109,
+          "tokens": {
+            "input": 22968,
+            "output": 2536,
+            "reasoning": 1472,
+            "cache_read": 146127,
+            "cache_write": 0
+          },
+          "total_tokens": 173103,
+          "cost_usd": 0.100629,
+          "stage": "execute"
+        }
+      ]
+    }
+  },
+  {
+    "status": "done",
+    "short": "live-authlib-802",
+    "task_id": "authlib__authlib-802",
+    "dataset": "swebench_live",
+    "arm": "B6",
+    "duration_sec": 515.75,
+    "planner_duration_sec": 50.062,
+    "impl_duration_sec": 465.686,
+    "dirty_planner_attempt_blocked": false,
+    "spec_meta": {
+      "raw_lines": 13,
+      "raw_words": 227,
+      "final_lines": 13,
+      "final_words": 227,
+      "stripped_code_blocks": 0,
+      "spec_truncated": false
+    },
+    "returncode": 0,
+    "timed_out": false,
+    "judge": {
+      "passed": true,
+      "baseline_passed": true,
+      "oracle_passed": true,
+      "output_tail": "est_oauth2/test_openid_implict_grant.py::ImplicitTest::test_require_nonce\nPASSED tests/flask/test_oauth2/test_openid_implict_grant.py::ImplicitTest::test_response_mode_form_post\nPASSED tests/flask/test_oauth2/test_openid_implict_grant.py::ImplicitTest::test_response_mode_query\n============================== 22 passed in 0.56s ==============================\n\nChecking patch authlib/oidc/core/grants/code.py...\nChecking patch authlib/oidc/core/grants/hybrid.py...\nChecking patch authlib/oidc/core/grants/implicit.py...\nChecking patch authlib/oidc/core/grants/util.py...\nChecking patch authlib/oidc/registration/claims.py...\nApplied patch authlib/oidc/core/grants/code.py cleanly.\nApplied patch authlib/oidc/core/grants/hybrid.py cleanly.\nApplied patch authlib/oidc/core/grants/implicit.py cleanly.\nApplied patch authlib/oidc/core/grants/util.py cleanly.\nApplied patch authlib/oidc/registration/claims.py cleanly.\nChecking patch tests/flask/test_oauth2/test_openid_code_grant.py...\nChecking patch tests/flask/test_oauth2/test_openid_implict_grant.py...\nApplied patch tests/flask/test_oauth2/test_openid_code_grant.py cleanly.\nApplied patch tests/flask/test_oauth2/test_openid_implict_grant.py cleanly.",
+      "details": {
+        "docker_image": "starryzhang/sweb.eval.x86_64.authlib_1776_authlib-802",
+        "test_cmd": "pytest -rA --tb=short --color=no tests/flask/test_oauth2/test_openid_code_grant.py tests/flask/test_oauth2/test_openid_implict_grant.py",
+        "returncode": 0,
+        "fail_to_pass_count": 4,
+        "targeted_p2p_count": 18,
+        "grade_mode": "exit_zero"
+      }
+    },
+    "planner_ledger": {
+      "source": "sqlite_tree",
+      "root_session_id": "ses_d4156f93effeP8z4DXuriKEgiv",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "build": 1
+      },
+      "parent_steps": 8,
+      "total_tree_steps": 8,
+      "first_turn_input_tokens": 5280,
+      "parent_max_context_tokens": 20102,
+      "tree_max_context_tokens": 20102,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 3,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 0,
+      "verify_calls_after_last_edit": 3,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 21087,
+        "output": 1694,
+        "reasoning": 235,
+        "cache_read": 92722,
+        "cache_write": 0
+      },
+      "total_tokens": 115738,
+      "frontier_tokens": 115738,
+      "flash_tokens": 0,
+      "offloaded_token_share_pct": 0.0,
+      "cache_hit_pct": 81.47,
+      "run_cost_usd": 0.070736,
+      "frontier_cost_usd": 0.070736,
+      "flash_cost_usd": 0.0,
+      "pre_split_cost_usd": 0.070736,
+      "post_split_cost_usd": 0.0,
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "grep": 1,
+        "shell": 6
+      },
+      "sessions": [
+        {
+          "session_id": "ses_d4156f93effeP8z4DXuriKEgiv",
+          "is_root": true,
+          "agent": "build",
+          "model": "openai/gpt-6.2-sol",
+          "tier": "frontier",
+          "time_created": 1798495078084,
+          "steps": 8,
+          "max_context_tokens": 20102,
+          "tokens": {
+            "input": 21087,
+            "output": 1694,
+            "reasoning": 235,
+            "cache_read": 92722,
+            "cache_write": 0
+          },
+          "total_tokens": 115738,
+          "cost_usd": 0.070736
+        }
+      ]
+    },
+    "impl_ledger": {
+      "source": "multi_stage_sqlite_tree",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "build": 1
+      },
+      "parent_steps": 30,
+      "total_tree_steps": 30,
+      "first_turn_input_tokens": 8506,
+      "parent_max_context_tokens": 107384,
+      "tree_max_context_tokens": 107384,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 4,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 2,
+      "verify_calls_after_last_edit": 2,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 91377,
+        "output": 10404,
+        "reasoning": 17035,
+        "cache_read": 2035968,
+        "cache_write": 0
+      },
+      "total_tokens": 2154784,
+      "frontier_tokens": 0,
+      "flash_tokens": 2154784,
+      "offloaded_token_share_pct": 100.0,
+      "cache_hit_pct": 95.7,
+      "run_cost_usd": 0.036278,
+      "frontier_cost_usd": 0.0,
+      "flash_cost_usd": 0.036278,
+      "pre_final_review_cost_usd": 0.036278,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "execute": 0.036278
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "edit": 2,
+        "read": 8,
+        "shell": 39
+      },
+      "sessions": [
+        {
+          "session_id": "ses_d41562d97ffePMFFUUqEMCPFrS",
+          "is_root": true,
+          "agent": "build",
+          "model": "opencode-go/deepseek-v4.1-flash",
+          "tier": "flash",
+          "time_created": 1798495130218,
+          "steps": 30,
+          "max_context_tokens": 107384,
+          "tokens": {
+            "input": 91377,
+            "output": 10404,
+            "reasoning": 17035,
+            "cache_read": 2035968,
+            "cache_write": 0
+          },
+          "total_tokens": 2154784,
+          "cost_usd": 0.036278,
+          "stage": "execute"
+        }
+      ]
+    },
+    "ledger": {
+      "source": "multi_stage_sqlite_tree",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "build": 1
+      },
+      "parent_steps": 30,
+      "total_tree_steps": 38,
+      "first_turn_input_tokens": 8506,
+      "parent_max_context_tokens": 107384,
+      "tree_max_context_tokens": 107384,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 4,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 2,
+      "verify_calls_after_last_edit": 2,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 91377,
+        "output": 10404,
+        "reasoning": 17035,
+        "cache_read": 2035968,
+        "cache_write": 0
+      },
+      "total_tokens": 2270522,
+      "frontier_tokens": 0,
+      "flash_tokens": 2154784,
+      "offloaded_token_share_pct": 94.9,
+      "cache_hit_pct": 95.7,
+      "run_cost_usd": 0.107014,
+      "frontier_cost_usd": 0.0,
+      "flash_cost_usd": 0.036278,
+      "pre_final_review_cost_usd": 0.036278,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "execute": 0.036278
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "edit": 2,
+        "read": 8,
+        "shell": 39
+      },
+      "sessions": [
+        {
+          "session_id": "ses_d41562d97ffePMFFUUqEMCPFrS",
+          "is_root": true,
+          "agent": "build",
+          "model": "opencode-go/deepseek-v4.1-flash",
+          "tier": "flash",
+          "time_created": 1798495130218,
+          "steps": 30,
+          "max_context_tokens": 107384,
+          "tokens": {
+            "input": 91377,
+            "output": 10404,
+            "reasoning": 17035,
+            "cache_read": 2035968,
+            "cache_write": 0
+          },
+          "total_tokens": 2154784,
+          "cost_usd": 0.036278,
+          "stage": "execute"
+        }
+      ],
+      "planner_cost_usd": 0.070736,
+      "impl_cost_usd": 0.036278
+    }
+  },
+  {
+    "status": "done",
+    "short": "live-privacy-4542",
+    "task_id": "privacyidea__privacyidea-4542",
+    "dataset": "swebench_live",
+    "arm": "B6",
+    "duration_sec": 67.57,
+    "planner_duration_sec": 39.356,
+    "impl_duration_sec": 28.212,
+    "dirty_planner_attempt_blocked": false,
+    "spec_meta": {
+      "raw_lines": 12,
+      "raw_words": 193,
+      "final_lines": 12,
+      "final_words": 193,
+      "stripped_code_blocks": 0,
+      "spec_truncated": false
+    },
+    "returncode": 0,
+    "timed_out": false,
+    "judge": {
+      "passed": false,
+      "baseline_passed": false,
+      "oracle_passed": false,
+      "output_tail": "SED tests/test_lib_user.py::UserTestCase::test_16_ordered_resolver\nPASSED tests/test_lib_user.py::UserTestCase::test_18_user_with_several_phones\nPASSED tests/test_lib_user.py::UserTestCase::test_19_compare_user_object\nPASSED tests/test_lib_user.py::UserTestCase::test_50_user_attributes\nPASSED tests/test_lib_user.py::HidePasswordInDebugLogTestCase::test_01_check_for_hidden_passwords\nFAILED tests/test_lib_resolver.py::SQLResolverTestCase::test_01_sqlite_resolver\nFAILED tests/test_lib_resolver.py::LDAPResolverTestCase::test_01_LDAP_DN - As...\nFAILED tests/test_lib_user.py::UserTestCase::test_17_check_nonascii_user - As...\n================== 3 failed, 90 passed, 14 warnings in 9.52s ===================\n\nChecking patch privacyidea/lib/resolvers/LDAPIdResolver.py...\nChecking patch tests/test_lib_resolver.py...\nApplied patch privacyidea/lib/resolvers/LDAPIdResolver.py cleanly.\nApplied patch tests/test_lib_resolver.py cleanly.\nChecking patch tests/test_lib_resolver.py...\nChecking patch tests/test_lib_user.py...\nHunk #1 succeeded at 572 (offset 3 lines).\nHunk #2 succeeded at 593 (offset 3 lines).\nApplied patch tests/test_lib_resolver.py cleanly.\nApplied patch tests/test_lib_user.py cleanly.",
+      "details": {
+        "docker_image": "starryzhang/sweb.eval.x86_64.privacyidea_1776_privacyidea-4542",
+        "test_cmd": "pytest -rA --tb=short --color=no tests/test_lib_resolver.py tests/test_lib_user.py",
+        "returncode": 1,
+        "fail_to_pass_count": 3,
+        "targeted_p2p_count": 90,
+        "grade_mode": "pytest_rA_exact",
+        "fail_to_pass_passed": 0,
+        "pass_to_pass_passed": 90
+      }
+    },
+    "planner_ledger": {
+      "source": "sqlite_tree",
+      "root_session_id": "ses_d41245b1affegW3mOT964uTB06",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "build": 1
+      },
+      "parent_steps": 7,
+      "total_tree_steps": 7,
+      "first_turn_input_tokens": 4875,
+      "parent_max_context_tokens": 13169,
+      "tree_max_context_tokens": 13169,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 2,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 0,
+      "verify_calls_after_last_edit": 2,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 13707,
+        "output": 1313,
+        "reasoning": 213,
+        "cache_read": 54113,
+        "cache_write": 0
+      },
+      "total_tokens": 69346,
+      "frontier_tokens": 69346,
+      "flash_tokens": 0,
+      "offloaded_token_share_pct": 0.0,
+      "cache_hit_pct": 79.79,
+      "run_cost_usd": 0.048085,
+      "frontier_cost_usd": 0.048085,
+      "flash_cost_usd": 0.0,
+      "pre_split_cost_usd": 0.048085,
+      "post_split_cost_usd": 0.0,
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "glob": 1,
+        "grep": 8,
+        "read": 4,
+        "shell": 2
+      },
+      "sessions": [
+        {
+          "session_id": "ses_d41245b1affegW3mOT964uTB06",
+          "is_root": true,
+          "agent": "build",
+          "model": "openai/gpt-6.2-sol",
+          "tier": "frontier",
+          "time_created": 1798498395368,
+          "steps": 7,
+          "max_context_tokens": 13169,
+          "tokens": {
+            "input": 13707,
+            "output": 1313,
+            "reasoning": 213,
+            "cache_read": 54113,
+            "cache_write": 0
+          },
+          "total_tokens": 69346,
+          "cost_usd": 0.048085
+        }
+      ]
+    },
+    "impl_ledger": {
+      "source": "multi_stage_sqlite_tree",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "build": 1
+      },
+      "parent_steps": 9,
+      "total_tree_steps": 9,
+      "first_turn_input_tokens": 7968,
+      "parent_max_context_tokens": 23973,
+      "tree_max_context_tokens": 23973,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 2,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 0,
+      "verify_calls_after_last_edit": 2,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 23729,
+        "output": 2829,
+        "reasoning": 1398,
+        "cache_read": 144640,
+        "cache_write": 0
+      },
+      "total_tokens": 172596,
+      "frontier_tokens": 0,
+      "flash_tokens": 172596,
+      "offloaded_token_share_pct": 100.0,
+      "cache_hit_pct": 85.91,
+      "run_cost_usd": 0.006529,
+      "frontier_cost_usd": 0.0,
+      "flash_cost_usd": 0.006529,
+      "pre_final_review_cost_usd": 0.006529,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "execute": 0.006529
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "shell": 12
+      },
+      "sessions": [
+        {
+          "session_id": "ses_d4123b4b9ffeOfc2N1RxWuxVgV",
+          "is_root": true,
+          "agent": "build",
+          "model": "opencode-go/deepseek-v4.1-flash",
+          "tier": "flash",
+          "time_created": 1798498437972,
+          "steps": 9,
+          "max_context_tokens": 23973,
+          "tokens": {
+            "input": 23729,
+            "output": 2829,
+            "reasoning": 1398,
+            "cache_read": 144640,
+            "cache_write": 0
+          },
+          "total_tokens": 172596,
+          "cost_usd": 0.006529,
+          "stage": "execute"
+        }
+      ]
+    },
+    "ledger": {
+      "source": "multi_stage_sqlite_tree",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "build": 1
+      },
+      "parent_steps": 9,
+      "total_tree_steps": 16,
+      "first_turn_input_tokens": 7968,
+      "parent_max_context_tokens": 23973,
+      "tree_max_context_tokens": 23973,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 2,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 0,
+      "verify_calls_after_last_edit": 2,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 23729,
+        "output": 2829,
+        "reasoning": 1398,
+        "cache_read": 144640,
+        "cache_write": 0
+      },
+      "total_tokens": 241942,
+      "frontier_tokens": 0,
+      "flash_tokens": 172596,
+      "offloaded_token_share_pct": 71.34,
+      "cache_hit_pct": 85.91,
+      "run_cost_usd": 0.054614,
+      "frontier_cost_usd": 0.0,
+      "flash_cost_usd": 0.006529,
+      "pre_final_review_cost_usd": 0.006529,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "execute": 0.006529
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "shell": 12
+      },
+      "sessions": [
+        {
+          "session_id": "ses_d4123b4b9ffeOfc2N1RxWuxVgV",
+          "is_root": true,
+          "agent": "build",
+          "model": "opencode-go/deepseek-v4.1-flash",
+          "tier": "flash",
+          "time_created": 1798498437972,
+          "steps": 9,
+          "max_context_tokens": 23973,
+          "tokens": {
+            "input": 23729,
+            "output": 2829,
+            "reasoning": 1398,
+            "cache_read": 144640,
+            "cache_write": 0
+          },
+          "total_tokens": 172596,
+          "cost_usd": 0.006529,
+          "stage": "execute"
+        }
+      ],
+      "planner_cost_usd": 0.048085,
+      "impl_cost_usd": 0.006529
+    }
+  },
+  {
+    "status": "done",
+    "short": "openlib-py-2",
+    "task_id": "instance_internetarchive__openlibrary-b67138b316b1e9c11df8a4a8391fe5cc8e75ff9f-ve8c8d62a2b60610a3c4631f5f23ed866bada9818",
+    "dataset": "swebench_pro",
+    "arm": "B6",
+    "duration_sec": 624.97,
+    "planner_duration_sec": 71.507,
+    "impl_duration_sec": 553.462,
+    "dirty_planner_attempt_blocked": false,
+    "spec_meta": {
+      "raw_lines": 15,
+      "raw_words": 329,
+      "final_lines": 15,
+      "final_words": 329,
+      "stripped_code_blocks": 0,
+      "spec_truncated": false
+    },
+    "returncode": 0,
+    "timed_out": false,
+    "judge": {
+      "passed": false,
+      "baseline_passed": false,
+      "oracle_passed": false,
+      "output_tail": "/marc/tests/test_data/bin_expect/880_table_of_contents.json cleanly.\nApplied patch openlibrary/catalog/marc/tests/test_data/bin_expect/bpl_0486266893.json cleanly.\nApplied patch openlibrary/catalog/marc/tests/test_data/bin_expect/ithaca_two_856u.json cleanly.\nApplied patch openlibrary/catalog/marc/tests/test_data/bin_input/880_Nihon_no_chasho.mrc cleanly.\nApplied patch openlibrary/catalog/marc/tests/test_data/bin_input/880_alternate_script.mrc cleanly.\nApplied patch openlibrary/catalog/marc/tests/test_data/bin_input/880_arabic_french_many_linkages.mrc cleanly.\nApplied patch openlibrary/catalog/marc/tests/test_data/bin_input/880_publisher_unlinked.mrc cleanly.\nApplied patch openlibrary/catalog/marc/tests/test_data/bin_input/880_table_of_contents.mrc cleanly.\nApplied patch openlibrary/catalog/marc/tests/test_data/xml_expect/nybc200247.json cleanly.\nApplied patch openlibrary/catalog/marc/tests/test_data/xml_expect/soilsurveyrepor00statgoog.json cleanly.\nApplied patch openlibrary/catalog/marc/tests/test_data/xml_input/nybc200247_marc.xml cleanly.\nApplied patch openlibrary/catalog/marc/tests/test_marc_binary.py cleanly.\nApplied patch openlibrary/catalog/marc/tests/test_parse.py cleanly.",
+      "details": {
+        "docker_image": "ghcr.io/scaleapi/swe-bench_pro-v2:instance_internetarchive__openlibrary-b67138b316b1e9c11df8a4a8391fe5cc8e75ff9f-ve8c8d62a2b60610a3c4631f5f23ed866bada9818",
+        "returncode": 1,
+        "reward": "0",
+        "grade_mode": "harbor_reward",
+        "parsed_tests": 64,
+        "passed_tests": 49
+      }
+    },
+    "planner_ledger": {
+      "source": "sqlite_tree",
+      "root_session_id": "ses_d41650f58ffeTkuGgK67LpgqbC",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "build": 1
+      },
+      "parent_steps": 8,
+      "total_tree_steps": 8,
+      "first_turn_input_tokens": 7254,
+      "parent_max_context_tokens": 28352,
+      "tree_max_context_tokens": 28352,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 2,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 0,
+      "verify_calls_after_last_edit": 2,
+      "last_verify_exit_code": 2,
+      "tokens": {
+        "input": 31320,
+        "output": 2030,
+        "reasoning": 482,
+        "cache_read": 132632,
+        "cache_write": 0
+      },
+      "total_tokens": 166464,
+      "frontier_tokens": 166464,
+      "flash_tokens": 0,
+      "offloaded_token_share_pct": 0.0,
+      "cache_hit_pct": 80.9,
+      "run_cost_usd": 0.101023,
+      "frontier_cost_usd": 0.101023,
+      "flash_cost_usd": 0.0,
+      "pre_split_cost_usd": 0.101023,
+      "post_split_cost_usd": 0.0,
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "glob": 3,
+        "grep": 5,
+        "read": 13,
+        "shell": 3
+      },
+      "sessions": [
+        {
+          "session_id": "ses_d41650f58ffeTkuGgK67LpgqbC",
+          "is_root": true,
+          "agent": "build",
+          "model": "openai/gpt-6.2-sol",
+          "tier": "frontier",
+          "time_created": 1798494154922,
+          "steps": 8,
+          "max_context_tokens": 28352,
+          "tokens": {
+            "input": 31320,
+            "output": 2030,
+            "reasoning": 482,
+            "cache_read": 132632,
+            "cache_write": 0
+          },
+          "total_tokens": 166464,
+          "cost_usd": 0.101023
+        }
+      ]
+    },
+    "impl_ledger": {
+      "source": "multi_stage_sqlite_tree",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "build": 1
+      },
+      "parent_steps": 43,
+      "total_tree_steps": 43,
+      "first_turn_input_tokens": 10889,
+      "parent_max_context_tokens": 164575,
+      "tree_max_context_tokens": 164575,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 2,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 0,
+      "verify_calls_after_last_edit": 6,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 95604,
+        "output": 27572,
+        "reasoning": 76791,
+        "cache_read": 4595968,
+        "cache_write": 0
+      },
+      "total_tokens": 4795935,
+      "frontier_tokens": 0,
+      "flash_tokens": 4795935,
+      "offloaded_token_share_pct": 100.0,
+      "cache_hit_pct": 97.96,
+      "run_cost_usd": 0.090746,
+      "frontier_cost_usd": 0.0,
+      "flash_cost_usd": 0.090746,
+      "pre_final_review_cost_usd": 0.090746,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "execute": 0.090746
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "read": 12,
+        "shell": 50
+      },
+      "sessions": [
+        {
+          "session_id": "ses_d4163ef3dffeLWX00GwChkhMsu",
+          "is_root": true,
+          "agent": "build",
+          "model": "opencode-go/deepseek-v4.1-flash",
+          "tier": "flash",
+          "time_created": 1798494228677,
+          "steps": 43,
+          "max_context_tokens": 164575,
+          "tokens": {
+            "input": 95604,
+            "output": 27572,
+            "reasoning": 76791,
+            "cache_read": 4595968,
+            "cache_write": 0
+          },
+          "total_tokens": 4795935,
+          "cost_usd": 0.090746,
+          "stage": "execute"
+        }
+      ]
+    },
+    "ledger": {
+      "source": "multi_stage_sqlite_tree",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "build": 1
+      },
+      "parent_steps": 43,
+      "total_tree_steps": 51,
+      "first_turn_input_tokens": 10889,
+      "parent_max_context_tokens": 164575,
+      "tree_max_context_tokens": 164575,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 2,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 0,
+      "verify_calls_after_last_edit": 6,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 95604,
+        "output": 27572,
+        "reasoning": 76791,
+        "cache_read": 4595968,
+        "cache_write": 0
+      },
+      "total_tokens": 4962399,
+      "frontier_tokens": 0,
+      "flash_tokens": 4795935,
+      "offloaded_token_share_pct": 96.65,
+      "cache_hit_pct": 97.96,
+      "run_cost_usd": 0.191769,
+      "frontier_cost_usd": 0.0,
+      "flash_cost_usd": 0.090746,
+      "pre_final_review_cost_usd": 0.090746,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "execute": 0.090746
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "read": 12,
+        "shell": 50
+      },
+      "sessions": [
+        {
+          "session_id": "ses_d4163ef3dffeLWX00GwChkhMsu",
+          "is_root": true,
+          "agent": "build",
+          "model": "opencode-go/deepseek-v4.1-flash",
+          "tier": "flash",
+          "time_created": 1798494228677,
+          "steps": 43,
+          "max_context_tokens": 164575,
+          "tokens": {
+            "input": 95604,
+            "output": 27572,
+            "reasoning": 76791,
+            "cache_read": 4595968,
+            "cache_write": 0
+          },
+          "total_tokens": 4795935,
+          "cost_usd": 0.090746,
+          "stage": "execute"
+        }
+      ],
+      "planner_cost_usd": 0.101023,
+      "impl_cost_usd": 0.090746
+    }
+  },
+  {
+    "status": "done",
+    "short": "swe-mpl-14623",
+    "task_id": "matplotlib__matplotlib-14623",
+    "dataset": "swebench",
+    "arm": "B6",
+    "duration_sec": 48.24,
+    "planner_duration_sec": 27.347,
+    "impl_duration_sec": 20.891,
+    "dirty_planner_attempt_blocked": false,
+    "spec_meta": {
+      "raw_lines": 12,
+      "raw_words": 189,
+      "final_lines": 12,
+      "final_words": 189,
+      "stripped_code_blocks": 0,
+      "spec_truncated": false
+    },
+    "returncode": 0,
+    "timed_out": false,
+    "judge": {
+      "passed": false,
+      "baseline_passed": false,
+      "oracle_passed": false,
+      "output_tail": "/test_axes.py::test_date_timezone_x_and_y[png] - m...\nFAILED lib/matplotlib/tests/test_axes.py::test_titletwiny[png] - matplotlib.t...\nFAILED lib/matplotlib/tests/test_axes.py::test_polar_gridlines - AttributeErr...\nFAILED lib/matplotlib/tests/test_axes.py::test_secondary_xy[png] - matplotlib...\nFAILED lib/matplotlib/tests/test_axes.py::test_normal_axes - AssertionError: \nFAILED lib/matplotlib/tests/test_axes.py::test_get_tightbbox_polar - Attribut...\nFAILED lib/matplotlib/tests/test_axes.py::test_hist_auto_bins - ValueError: s...\n========== 183 failed, 398 passed, 73 skipped, 16 warnings in 26.70s ===========\n\nChecking patch lib/matplotlib/axes/_base.py...\nChecking patch lib/matplotlib/tests/test_axes.py...\nApplied patch lib/matplotlib/axes/_base.py cleanly.\nApplied patch lib/matplotlib/tests/test_axes.py cleanly.\nChecking patch lib/matplotlib/tests/test_axes.py...\nApplied patch lib/matplotlib/tests/test_axes.py cleanly.\nMatplotlib is not built with the correct FreeType version to run tests.  Set local_freetype=True in setup.cfg and rebuild. Expect many image comparison failures below. Expected freetype version 2.6.1. Found freetype version 2.11.1. Freetype build type is not local",
+      "details": {
+        "docker_image": "swebench/sweb.eval.x86_64.matplotlib_1776_matplotlib-14623:latest",
+        "test_cmd": "pytest -rA --tb=short 'lib/matplotlib/tests/test_axes.py'",
+        "returncode": 1,
+        "fail_to_pass_count": 1,
+        "pass_to_pass_count": 400,
+        "grade_mode": "pytest_rA_exact",
+        "fail_to_pass_passed": 0,
+        "pass_to_pass_passed": 397
+      }
+    },
+    "planner_ledger": {
+      "source": "sqlite_tree",
+      "root_session_id": "ses_d414a7752ffebPBriOCrlL8trM",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "build": 1
+      },
+      "parent_steps": 5,
+      "total_tree_steps": 5,
+      "first_turn_input_tokens": 5300,
+      "parent_max_context_tokens": 11089,
+      "tree_max_context_tokens": 11089,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 0,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 0,
+      "verify_calls_after_last_edit": 0,
+      "last_verify_exit_code": null,
+      "tokens": {
+        "input": 12106,
+        "output": 905,
+        "reasoning": 174,
+        "cache_read": 30537,
+        "cache_write": 0
+      },
+      "total_tokens": 43722,
+      "frontier_tokens": 43722,
+      "flash_tokens": 0,
+      "offloaded_token_share_pct": 0.0,
+      "cache_hit_pct": 71.61,
+      "run_cost_usd": 0.038056,
+      "frontier_cost_usd": 0.038056,
+      "flash_cost_usd": 0.0,
+      "pre_split_cost_usd": 0.038056,
+      "post_split_cost_usd": 0.0,
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "grep": 3,
+        "read": 7
+      },
+      "sessions": [
+        {
+          "session_id": "ses_d414a7752ffebPBriOCrlL8trM",
+          "is_root": true,
+          "agent": "build",
+          "model": "openai/gpt-6.2-sol",
+          "tier": "frontier",
+          "time_created": 1798495897776,
+          "steps": 5,
+          "max_context_tokens": 11089,
+          "tokens": {
+            "input": 12106,
+            "output": 905,
+            "reasoning": 174,
+            "cache_read": 30537,
+            "cache_write": 0
+          },
+          "total_tokens": 43722,
+          "cost_usd": 0.038056
+        }
+      ]
+    },
+    "impl_ledger": {
+      "source": "multi_stage_sqlite_tree",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "build": 1
+      },
+      "parent_steps": 8,
+      "total_tree_steps": 8,
+      "first_turn_input_tokens": 8433,
+      "parent_max_context_tokens": 14395,
+      "tree_max_context_tokens": 14395,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 5,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 3,
+      "verify_calls_after_last_edit": 5,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 20447,
+        "output": 2054,
+        "reasoning": 803,
+        "cache_read": 81920,
+        "cache_write": 0
+      },
+      "total_tokens": 105224,
+      "frontier_tokens": 0,
+      "flash_tokens": 105224,
+      "offloaded_token_share_pct": 100.0,
+      "cache_hit_pct": 80.03,
+      "run_cost_usd": 0.005027,
+      "frontier_cost_usd": 0.0,
+      "flash_cost_usd": 0.005027,
+      "pre_final_review_cost_usd": 0.005027,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "execute": 0.005027
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "edit": 3,
+        "shell": 9
+      },
+      "sessions": [
+        {
+          "session_id": "ses_d414a002bffe2l55OepIZT3eCk",
+          "is_root": true,
+          "agent": "build",
+          "model": "opencode-go/deepseek-v4.1-flash",
+          "tier": "flash",
+          "time_created": 1798495928278,
+          "steps": 8,
+          "max_context_tokens": 14395,
+          "tokens": {
+            "input": 20447,
+            "output": 2054,
+            "reasoning": 803,
+            "cache_read": 81920,
+            "cache_write": 0
+          },
+          "total_tokens": 105224,
+          "cost_usd": 0.005027,
+          "stage": "execute"
+        }
+      ]
+    },
+    "ledger": {
+      "source": "multi_stage_sqlite_tree",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "build": 1
+      },
+      "parent_steps": 8,
+      "total_tree_steps": 13,
+      "first_turn_input_tokens": 8433,
+      "parent_max_context_tokens": 14395,
+      "tree_max_context_tokens": 14395,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 5,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 3,
+      "verify_calls_after_last_edit": 5,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 20447,
+        "output": 2054,
+        "reasoning": 803,
+        "cache_read": 81920,
+        "cache_write": 0
+      },
+      "total_tokens": 148946,
+      "frontier_tokens": 0,
+      "flash_tokens": 105224,
+      "offloaded_token_share_pct": 70.65,
+      "cache_hit_pct": 80.03,
+      "run_cost_usd": 0.043083,
+      "frontier_cost_usd": 0.0,
+      "flash_cost_usd": 0.005027,
+      "pre_final_review_cost_usd": 0.005027,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "execute": 0.005027
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "edit": 3,
+        "shell": 9
+      },
+      "sessions": [
+        {
+          "session_id": "ses_d414a002bffe2l55OepIZT3eCk",
+          "is_root": true,
+          "agent": "build",
+          "model": "opencode-go/deepseek-v4.1-flash",
+          "tier": "flash",
+          "time_created": 1798495928278,
+          "steps": 8,
+          "max_context_tokens": 14395,
+          "tokens": {
+            "input": 20447,
+            "output": 2054,
+            "reasoning": 803,
+            "cache_read": 81920,
+            "cache_write": 0
+          },
+          "total_tokens": 105224,
+          "cost_usd": 0.005027,
+          "stage": "execute"
+        }
+      ],
+      "planner_cost_usd": 0.038056,
+      "impl_cost_usd": 0.005027
+    }
+  },
+  {
+    "status": "done",
+    "short": "swe-xarray-4687",
+    "task_id": "pydata__xarray-4687",
+    "dataset": "swebench",
+    "arm": "B6",
+    "duration_sec": 116.14,
+    "planner_duration_sec": 57.882,
+    "impl_duration_sec": 58.259,
+    "dirty_planner_attempt_blocked": false,
+    "spec_meta": {
+      "raw_lines": 12,
+      "raw_words": 196,
+      "final_lines": 12,
+      "final_words": 196,
+      "stripped_code_blocks": 0,
+      "spec_truncated": false
+    },
+    "returncode": 0,
+    "timed_out": false,
+    "judge": {
+      "passed": false,
+      "baseline_passed": false,
+      "oracle_passed": false,
+      "output_tail": "t supported by pint\nXPASS xarray/tests/test_units.py::TestDataset::test_computation_objects[float64-coords-method_rolling] strips units\nXPASS xarray/tests/test_units.py::TestDataset::test_computation_objects[float64-coords-method_rolling_exp] numbagg functions are not supported by pint\nXPASS xarray/tests/test_units.py::TestDataset::test_computation_objects[int64-coords-method_rolling] strips units\nXPASS xarray/tests/test_units.py::TestDataset::test_computation_objects[int64-coords-method_rolling_exp] numbagg functions are not supported by pint\nFAILED xarray/tests/test_computation.py::test_where_attrs - AssertionError: L...\nFAILED xarray/tests/test_units.py::TestPintWrappingDask::test_duck_array_ops\n= 2 failed, 1759 passed, 693 skipped, 112 xfailed, 12 xpassed, 365 warnings in 24.67s =\n\nChecking patch xarray/core/computation.py...\nChecking patch xarray/tests/test_computation.py...\nApplied patch xarray/core/computation.py cleanly.\nApplied patch xarray/tests/test_computation.py cleanly.\nChecking patch xarray/tests/test_computation.py...\nChecking patch xarray/tests/test_units.py...\nApplied patch xarray/tests/test_computation.py cleanly.\nApplied patch xarray/tests/test_units.py cleanly.",
+      "details": {
+        "docker_image": "swebench/sweb.eval.x86_64.pydata_1776_xarray-4687:latest",
+        "test_cmd": "pytest -rA --tb=short 'xarray/tests/test_computation.py' 'xarray/tests/test_units.py'",
+        "returncode": 1,
+        "fail_to_pass_count": 1,
+        "pass_to_pass_count": 1717,
+        "grade_mode": "pytest_rA_exact",
+        "fail_to_pass_passed": 0,
+        "pass_to_pass_passed": 1717
+      }
+    },
+    "planner_ledger": {
+      "source": "sqlite_tree",
+      "root_session_id": "ses_d41290a98ffeuqVtMf5VuEZY37",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "build": 1
+      },
+      "parent_steps": 8,
+      "total_tree_steps": 8,
+      "first_turn_input_tokens": 6407,
+      "parent_max_context_tokens": 20074,
+      "tree_max_context_tokens": 20074,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 0,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 0,
+      "verify_calls_after_last_edit": 0,
+      "last_verify_exit_code": null,
+      "tokens": {
+        "input": 22433,
+        "output": 1556,
+        "reasoning": 604,
+        "cache_read": 94817,
+        "cache_write": 0
+      },
+      "total_tokens": 119410,
+      "frontier_tokens": 119410,
+      "flash_tokens": 0,
+      "offloaded_token_share_pct": 0.0,
+      "cache_hit_pct": 80.87,
+      "run_cost_usd": 0.075948,
+      "frontier_cost_usd": 0.075948,
+      "flash_cost_usd": 0.0,
+      "pre_split_cost_usd": 0.075948,
+      "post_split_cost_usd": 0.0,
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "grep": 1,
+        "shell": 6
+      },
+      "sessions": [
+        {
+          "session_id": "ses_d41290a98ffeuqVtMf5VuEZY37",
+          "is_root": true,
+          "agent": "build",
+          "model": "openai/gpt-6.2-sol",
+          "tier": "frontier",
+          "time_created": 1798498088298,
+          "steps": 8,
+          "max_context_tokens": 20074,
+          "tokens": {
+            "input": 22433,
+            "output": 1556,
+            "reasoning": 604,
+            "cache_read": 94817,
+            "cache_write": 0
+          },
+          "total_tokens": 119410,
+          "cost_usd": 0.075948
+        }
+      ]
+    },
+    "impl_ledger": {
+      "source": "multi_stage_sqlite_tree",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "build": 1
+      },
+      "parent_steps": 15,
+      "total_tree_steps": 15,
+      "first_turn_input_tokens": 9787,
+      "parent_max_context_tokens": 40218,
+      "tree_max_context_tokens": 40218,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 1,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 4,
+      "verify_calls_after_last_edit": 2,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 35063,
+        "output": 4992,
+        "reasoning": 5029,
+        "cache_read": 392704,
+        "cache_write": 0
+      },
+      "total_tokens": 437788,
+      "frontier_tokens": 0,
+      "flash_tokens": 437788,
+      "offloaded_token_share_pct": 100.0,
+      "cache_hit_pct": 91.8,
+      "run_cost_usd": 0.01245,
+      "frontier_cost_usd": 0.0,
+      "flash_cost_usd": 0.01245,
+      "pre_final_review_cost_usd": 0.01245,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "execute": 0.01245
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "edit": 4,
+        "shell": 18
+      },
+      "sessions": [
+        {
+          "session_id": "ses_d412821a7ffeq1p9LOv6SGhZgZ",
+          "is_root": true,
+          "agent": "build",
+          "model": "opencode-go/deepseek-v4.1-flash",
+          "tier": "flash",
+          "time_created": 1798498147931,
+          "steps": 15,
+          "max_context_tokens": 40218,
+          "tokens": {
+            "input": 35063,
+            "output": 4992,
+            "reasoning": 5029,
+            "cache_read": 392704,
+            "cache_write": 0
+          },
+          "total_tokens": 437788,
+          "cost_usd": 0.01245,
+          "stage": "execute"
+        }
+      ]
+    },
+    "ledger": {
+      "source": "multi_stage_sqlite_tree",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "build": 1
+      },
+      "parent_steps": 15,
+      "total_tree_steps": 23,
+      "first_turn_input_tokens": 9787,
+      "parent_max_context_tokens": 40218,
+      "tree_max_context_tokens": 40218,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 1,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 4,
+      "verify_calls_after_last_edit": 2,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 35063,
+        "output": 4992,
+        "reasoning": 5029,
+        "cache_read": 392704,
+        "cache_write": 0
+      },
+      "total_tokens": 557198,
+      "frontier_tokens": 0,
+      "flash_tokens": 437788,
+      "offloaded_token_share_pct": 78.57,
+      "cache_hit_pct": 91.8,
+      "run_cost_usd": 0.088398,
+      "frontier_cost_usd": 0.0,
+      "flash_cost_usd": 0.01245,
+      "pre_final_review_cost_usd": 0.01245,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "execute": 0.01245
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "edit": 4,
+        "shell": 18
+      },
+      "sessions": [
+        {
+          "session_id": "ses_d412821a7ffeq1p9LOv6SGhZgZ",
+          "is_root": true,
+          "agent": "build",
+          "model": "opencode-go/deepseek-v4.1-flash",
+          "tier": "flash",
+          "time_created": 1798498147931,
+          "steps": 15,
+          "max_context_tokens": 40218,
+          "tokens": {
+            "input": 35063,
+            "output": 4992,
+            "reasoning": 5029,
+            "cache_read": 392704,
+            "cache_write": 0
+          },
+          "total_tokens": 437788,
+          "cost_usd": 0.01245,
+          "stage": "execute"
+        }
+      ],
+      "planner_cost_usd": 0.075948,
+      "impl_cost_usd": 0.01245
+    }
+  },
+  {
+    "status": "done",
+    "short": "tb-torch-pp",
+    "task_id": "torch-pipeline-parallelism",
+    "dataset": "tbench",
+    "arm": "B6",
+    "duration_sec": 131.54,
+    "planner_duration_sec": 26.643,
+    "impl_duration_sec": 104.898,
+    "dirty_planner_attempt_blocked": false,
+    "spec_meta": {
+      "raw_lines": 12,
+      "raw_words": 230,
+      "final_lines": 12,
+      "final_words": 230,
+      "stripped_code_blocks": 0,
+      "spec_truncated": false
+    },
+    "returncode": 0,
+    "timed_out": false,
+    "judge": {
+      "passed": false,
+      "baseline_passed": false,
+      "oracle_passed": false,
+      "output_tail": "wnloading networkx (2.0MiB)\nDownloading hf-xet (4.2MiB)\nDownloading nvidia-cublas-cu12 (374.9MiB)\nDownloading nvidia-cudnn-cu12 (544.5MiB)\nDownloading nvidia-cusolver-cu12 (150.9MiB)\nDownloading transformers (10.7MiB)\nDownloading nvidia-curand-cu12 (53.7MiB)\nDownloading nvidia-cufile-cu12 (1.1MiB)\nDownloading nvidia-cufft-cu12 (190.9MiB)\nDownloading nvidia-cusparse-cu12 (206.5MiB)\nDownloading nvidia-cusparselt-cu12 (149.5MiB)\nDownloading triton (149.3MiB)\nDownloading tokenizers (3.0MiB)\nDownloading nvidia-cuda-cupti-cu12 (8.5MiB)\nDownloading nvidia-nvjitlink-cu12 (18.8MiB)\n Downloading nvidia-cufile-cu12\n Downloading pygments\n Downloading networkx\n Downloading tokenizers\n Downloading hf-xet\n Downloading sympy\n Downloading nvidia-cuda-cupti-cu12\n Downloading transformers\n Downloading numpy\n Downloading nvidia-nvjitlink-cu12\n Downloading nvidia-cuda-nvrtc-cu12\n Downloading nvidia-curand-cu12\n Downloading triton\n Downloading nvidia-cusparselt-cu12\n Downloading nvidia-cusolver-cu12\n Downloading nvidia-cufft-cu12\n Downloading nvidia-nccl-cu12\n Downloading nvidia-cusparse-cu12\n Downloading nvidia-cublas-cu12\n Downloading nvidia-cudnn-cu12\n Downloading torch\nInstalled 45 packages in 127ms",
+      "details": {
+        "format": "harbor",
+        "returncode": 0,
+        "reward": "0"
+      }
+    },
+    "planner_ledger": {
+      "source": "sqlite_tree",
+      "root_session_id": "ses_d4172e73cffeeWf3KeOq7immdk",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "build": 1
+      },
+      "parent_steps": 4,
+      "total_tree_steps": 4,
+      "first_turn_input_tokens": 5259,
+      "parent_max_context_tokens": 6266,
+      "tree_max_context_tokens": 6266,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 2,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 0,
+      "verify_calls_after_last_edit": 2,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 7184,
+        "output": 850,
+        "reasoning": 131,
+        "cache_read": 16929,
+        "cache_write": 0
+      },
+      "total_tokens": 25094,
+      "frontier_tokens": 25094,
+      "flash_tokens": 0,
+      "offloaded_token_share_pct": 0.0,
+      "cache_hit_pct": 70.21,
+      "run_cost_usd": 0.025871,
+      "frontier_cost_usd": 0.025871,
+      "flash_cost_usd": 0.0,
+      "pre_split_cost_usd": 0.025871,
+      "post_split_cost_usd": 0.0,
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "shell": 3
+      },
+      "sessions": [
+        {
+          "session_id": "ses_d4172e73cffeeWf3KeOq7immdk",
+          "is_root": true,
+          "agent": "build",
+          "model": "openai/gpt-6.2-sol",
+          "tier": "frontier",
+          "time_created": 1798493247686,
+          "steps": 4,
+          "max_context_tokens": 6266,
+          "tokens": {
+            "input": 7184,
+            "output": 850,
+            "reasoning": 131,
+            "cache_read": 16929,
+            "cache_write": 0
+          },
+          "total_tokens": 25094,
+          "cost_usd": 0.025871
+        }
+      ]
+    },
+    "impl_ledger": {
+      "source": "multi_stage_sqlite_tree",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "build": 1
+      },
+      "parent_steps": 10,
+      "total_tree_steps": 10,
+      "first_turn_input_tokens": 8464,
+      "parent_max_context_tokens": 27229,
+      "tree_max_context_tokens": 27229,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 3,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 2,
+      "verify_calls_after_last_edit": 1,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 12346,
+        "output": 2997,
+        "reasoning": 15257,
+        "cache_read": 162048,
+        "cache_write": 0
+      },
+      "total_tokens": 192648,
+      "frontier_tokens": 0,
+      "flash_tokens": 192648,
+      "offloaded_token_share_pct": 100.0,
+      "cache_hit_pct": 92.92,
+      "run_cost_usd": 0.01329,
+      "frontier_cost_usd": 0.0,
+      "flash_cost_usd": 0.01329,
+      "pre_final_review_cost_usd": 0.01329,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "execute": 0.01329
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "edit": 1,
+        "shell": 7,
+        "write": 1
+      },
+      "sessions": [
+        {
+          "session_id": "ses_d41727599ffe6mWBay1ubHcsYu",
+          "is_root": true,
+          "agent": "build",
+          "model": "opencode-go/deepseek-v4.1-flash",
+          "tier": "flash",
+          "time_created": 1798493276776,
+          "steps": 10,
+          "max_context_tokens": 27229,
+          "tokens": {
+            "input": 12346,
+            "output": 2997,
+            "reasoning": 15257,
+            "cache_read": 162048,
+            "cache_write": 0
+          },
+          "total_tokens": 192648,
+          "cost_usd": 0.01329,
+          "stage": "execute"
+        }
+      ]
+    },
+    "ledger": {
+      "source": "multi_stage_sqlite_tree",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "build": 1
+      },
+      "parent_steps": 10,
+      "total_tree_steps": 14,
+      "first_turn_input_tokens": 8464,
+      "parent_max_context_tokens": 27229,
+      "tree_max_context_tokens": 27229,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 3,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 2,
+      "verify_calls_after_last_edit": 1,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 12346,
+        "output": 2997,
+        "reasoning": 15257,
+        "cache_read": 162048,
+        "cache_write": 0
+      },
+      "total_tokens": 217742,
+      "frontier_tokens": 0,
+      "flash_tokens": 192648,
+      "offloaded_token_share_pct": 88.48,
+      "cache_hit_pct": 92.92,
+      "run_cost_usd": 0.039161,
+      "frontier_cost_usd": 0.0,
+      "flash_cost_usd": 0.01329,
+      "pre_final_review_cost_usd": 0.01329,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "execute": 0.01329
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "edit": 1,
+        "shell": 7,
+        "write": 1
+      },
+      "sessions": [
+        {
+          "session_id": "ses_d41727599ffe6mWBay1ubHcsYu",
+          "is_root": true,
+          "agent": "build",
+          "model": "opencode-go/deepseek-v4.1-flash",
+          "tier": "flash",
+          "time_created": 1798493276776,
+          "steps": 10,
+          "max_context_tokens": 27229,
+          "tokens": {
+            "input": 12346,
+            "output": 2997,
+            "reasoning": 15257,
+            "cache_read": 162048,
+            "cache_write": 0
+          },
+          "total_tokens": 192648,
+          "cost_usd": 0.01329,
+          "stage": "execute"
+        }
+      ],
+      "planner_cost_usd": 0.025871,
+      "impl_cost_usd": 0.01329
+    }
+  }
+]

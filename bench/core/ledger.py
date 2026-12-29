@@ -4,11 +4,60 @@
 from __future__ import annotations
 
 import json
+import re
 import sqlite3
 from collections import deque
 from pathlib import Path
 from typing import Any
 from urllib.parse import quote
+
+EDIT_TOOL_NAMES = frozenset({"edit", "write", "patch", "apply_patch", "multiedit"})
+TEST_SHELL_RE = re.compile(
+    r"\b(?:pytest|py\.test|unittest|vitest|jest|go\s+test|cargo\s+test|(?:npm|pnpm|yarn)\s+test|live-test-exec)\b"
+)
+TBENCH_READONLY_RE = re.compile(
+    r'^\s*(?:\S+/)?tbench-exec\s+["\']?\s*(?:ls|cat|head|tail|rg|grep|find|wc|pwd|stat|file|git\s+(?:status|diff|log))\b'
+)
+STATUS_ONLY_SHELL_RE = re.compile(
+    r"^\s*(?:git\s+(?:status|log|branch|rev-parse)\b|git\s+diff(?!\s+--check)\b|(?:ls|pwd|cat|head|tail|wc|stat|find|rg|grep)\b)"
+)
+
+
+def _is_test_or_verify_shell(cmd: str, *, strict_suite_only: bool = False) -> bool:
+    s = (cmd or "").strip()
+    if not s:
+        return False
+    if TEST_SHELL_RE.search(s):
+        return True
+    if "tbench-exec" in s and not TBENCH_READONLY_RE.search(s):
+        return True
+    if strict_suite_only:
+        return False
+    if STATUS_ONLY_SHELL_RE.search(s):
+        return False
+    return bool(
+        re.search(
+            r"\b(?:python3?\s+-m\s+(?:py_compile|unittest|pytest)|ruff\s+check|go\s+(?:build|vet|test)\b|cargo\s+(?:check|build|test)\b|tsc\b|mypy\b|node\s+--check\b|git\s+diff\s+--check|bash\s+-n|make\s+(?:test|check|build))\b",
+            s,
+        )
+    )
+
+
+def _extract_part_text(pdata: dict[str, Any], state: dict[str, Any]) -> str:
+    chunks: list[str] = []
+    for src in (state.get("content"), pdata.get("content")):
+        if isinstance(src, list):
+            for item in src:
+                if isinstance(item, dict) and isinstance(item.get("text"), str):
+                    chunks.append(item["text"])
+        elif isinstance(src, str):
+            chunks.append(src)
+    for err_src in (state.get("error"), pdata.get("error")):
+        if isinstance(err_src, str):
+            chunks.append(err_src)
+        elif isinstance(err_src, dict) and isinstance(err_src.get("message"), str):
+            chunks.append(err_src["message"])
+    return "\n".join(chunks)
 
 
 def load_price_sheet(path: Path | None = None) -> dict[str, dict[str, Any]]:
@@ -43,8 +92,37 @@ def _parse_json(raw: Any) -> dict[str, Any]:
 
 
 def detect_quota_error(stdout: str, stderr: str, returncode: int | None) -> tuple[bool, str]:
-    """Detect upstream provider quota/rate-limit exhaustion before polluting trial results."""
-    hay = (stdout or "") + "\n" + (stderr or "")
+    """Detect upstream provider quota/rate-limit exhaustion without false-triggering on file/grep tool outputs."""
+    _ = returncode
+    candidate_chunks: list[str] = []
+    if stderr:
+        candidate_chunks.append(stderr)
+
+    for raw_line in (stdout or "").splitlines():
+        line = raw_line.strip()
+        if not line:
+            continue
+        if not line.startswith("{"):
+            candidate_chunks.append(line)
+            continue
+        try:
+            ev = json.loads(line)
+        except ValueError:
+            candidate_chunks.append(line)
+            continue
+        if not isinstance(ev, dict):
+            continue
+        kind = str(ev.get("type", ""))
+        part = ev.get("part") if isinstance(ev.get("part"), dict) else {}
+        if kind == "tool_use":
+            tool = str(part.get("tool") or part.get("name") or "")
+            state = part.get("state") if isinstance(part.get("state"), dict) else {}
+            if tool in ("task", "subagent") and (state.get("status") == "error" or state.get("error")):
+                candidate_chunks.append(line)
+        elif kind != "text":
+            candidate_chunks.append(line)
+
+    hay = "\n".join(candidate_chunks)
     for needle in (
         '"type":"provider.quota"',
         "hit your weekly limit",
@@ -207,6 +285,7 @@ def collect_tree_ledger(
             SELECT session_id, data
             FROM session_part
             WHERE type = 'tool' AND session_id IN ({placeholders})
+            ORDER BY rowid
             """,
             tree_ids,
         ).fetchall()
@@ -247,6 +326,8 @@ def collect_tree_ledger(
     steps_by_session: dict[str, int] = {sid: 0 for sid in tree_ids}
     peak_ctx_by_session: dict[str, int] = {sid: 0 for sid in tree_ids}
     observed_model_by_session: dict[str, str] = {}
+    first_turn_input_tokens = 0
+    saw_first_root_msg = False
     msg_pre_cost = 0.0
     msg_post_cost = 0.0
     msg_cost_total = 0.0
@@ -269,6 +350,9 @@ def collect_tree_ledger(
                 "cache_write": int(cache.get("write") or 0),
             }
             ctx = mtok["input"] + mtok["cache_read"] + mtok["cache_write"]
+            if sid == root_session_id and not saw_first_root_msg and ctx > 0:
+                first_turn_input_tokens = ctx
+                saw_first_root_msg = True
             if ctx > peak_ctx_by_session.get(sid, 0):
                 peak_ctx_by_session[sid] = ctx
             if split_ts_ms is not None:
@@ -282,11 +366,84 @@ def collect_tree_ledger(
                     msg_post_cost += mc
 
     tool_counts: dict[str, int] = {}
+    edit_lint_triggers = 0
+    stuck_detector_triggers = 0
+    delegation_hint_triggers = 0
+    explore_calls = 0
+    general_calls = 0
+    subagent_followup_calls = 0
+    post_delegate_direct_reads = 0
+    post_delegate_bounded_reads = 0
+    parent_direct_test_runs = 0
+    subagent_test_runs = 0
+    root_edit_calls = 0
+    verify_calls_after_last_edit = 0
+    last_verify_exit_code: int | None = None
+    saw_root_subagent = False
+
     for p in part_rows:
+        psid = str(p["session_id"])
         pdata = _parse_json(p["data"])
         tname = pdata.get("name") or pdata.get("tool")
         if isinstance(tname, str) and tname:
             tool_counts[tname] = tool_counts.get(tname, 0) + 1
+        state = pdata.get("state") if isinstance(pdata.get("state"), dict) else {}
+        inp = state.get("input") if isinstance(state.get("input"), dict) else (
+            pdata.get("input") if isinstance(pdata.get("input"), dict) else {}
+        )
+        meta = state.get("metadata") if isinstance(state.get("metadata"), dict) else {}
+        ptext = _extract_part_text(pdata, state)
+        if "[편집 직후 구문/린트 감지]" in ptext:
+            edit_lint_triggers += 1
+        if "[반복 실패 감지]" in ptext:
+            stuck_detector_triggers += 1
+        if "[탐색 위임 안내]" in ptext:
+            delegation_hint_triggers += 1
+
+        if tname == "subagent":
+            target_ag = str(inp.get("agent") or "").strip()
+            resumed_sid = str(inp.get("sessionID") or inp.get("session_id") or "").strip()
+            if resumed_sid:
+                subagent_followup_calls += 1
+            if not target_ag:
+                lookup_sid = resumed_sid or str(meta.get("sessionID") or "").strip()
+                if lookup_sid and lookup_sid in by_id:
+                    target_ag = str(by_id[lookup_sid]["agent"] or "").strip()
+            if target_ag == "explore":
+                explore_calls += 1
+            elif target_ag == "general":
+                general_calls += 1
+                if psid == root_session_id:
+                    verify_calls_after_last_edit += 1
+                    if last_verify_exit_code is None:
+                        last_verify_exit_code = 0
+            if psid == root_session_id:
+                saw_root_subagent = True
+        elif tname == "read" and psid == root_session_id and saw_root_subagent:
+            post_delegate_direct_reads += 1
+            lim = inp.get("limit")
+            if isinstance(lim, (int, float)) and 0 < lim <= 250:
+                post_delegate_bounded_reads += 1
+        elif tname in EDIT_TOOL_NAMES and psid == root_session_id:
+            root_edit_calls += 1
+            verify_calls_after_last_edit = 0
+            last_verify_exit_code = None
+        elif tname == "shell":
+            cmd_str = str(inp.get("command") or "")
+            if _is_test_or_verify_shell(cmd_str, strict_suite_only=True):
+                if psid == root_session_id:
+                    parent_direct_test_runs += 1
+                else:
+                    subagent_test_runs += 1
+            if psid == root_session_id and _is_test_or_verify_shell(cmd_str, strict_suite_only=False):
+                verify_calls_after_last_edit += 1
+                ex = meta.get("exit") if isinstance(meta.get("exit"), int) else meta.get("exitCode")
+                if isinstance(ex, int):
+                    last_verify_exit_code = ex
+                elif state.get("status") == "completed":
+                    last_verify_exit_code = 0
+                else:
+                    last_verify_exit_code = 1
 
     agg_tokens = {"input": 0, "output": 0, "reasoning": 0, "cache_read": 0, "cache_write": 0}
     frontier_tokens = 0
@@ -376,8 +533,22 @@ def collect_tree_ledger(
         "agent_session_counts": dict(sorted(agent_counts.items())),
         "parent_steps": steps_by_session.get(root_session_id, 0),
         "total_tree_steps": sum(steps_by_session.values()),
+        "first_turn_input_tokens": first_turn_input_tokens,
         "parent_max_context_tokens": peak_ctx_by_session.get(root_session_id, 0),
         "tree_max_context_tokens": max(peak_ctx_by_session.values(), default=0),
+        "edit_lint_triggers": edit_lint_triggers,
+        "stuck_detector_triggers": stuck_detector_triggers,
+        "delegation_hint_triggers": delegation_hint_triggers,
+        "explore_calls": explore_calls,
+        "general_calls": general_calls,
+        "subagent_followup_calls": subagent_followup_calls,
+        "post_delegate_direct_reads": post_delegate_direct_reads,
+        "post_delegate_bounded_reads": post_delegate_bounded_reads,
+        "parent_direct_test_runs": parent_direct_test_runs,
+        "subagent_test_runs": subagent_test_runs,
+        "root_edit_calls": root_edit_calls,
+        "verify_calls_after_last_edit": verify_calls_after_last_edit,
+        "last_verify_exit_code": last_verify_exit_code,
         "tokens": agg_tokens,
         "total_tokens": total_tokens,
         "frontier_tokens": frontier_tokens,
@@ -416,7 +587,10 @@ def merge_stage_ledgers(stage_ledgers: dict[str, dict[str, Any]]) -> dict[str, A
     tree_peak = 0
     stage_costs: dict[str, float] = {}
 
+    first_turn_in = 0
     for stage_name, lg in stage_ledgers.items():
+        if first_turn_in == 0 and int(lg.get("first_turn_input_tokens", 0)) > 0:
+            first_turn_in = int(lg["first_turn_input_tokens"])
         stage_costs[stage_name] = round(float(lg.get("run_cost_usd", 0.0)), 6)
         # Avoid double-counting resumed sessions (e.g., Stage 1.5 plan revision resuming Stage 1 session_id)
         for sess in lg.get("sessions", []):
@@ -480,8 +654,22 @@ def merge_stage_ledgers(stage_ledgers: dict[str, dict[str, Any]]) -> dict[str, A
         "agent_session_counts": dict(sorted(agent_counts.items())),
         "parent_steps": parent_steps,
         "total_tree_steps": total_steps,
+        "first_turn_input_tokens": first_turn_in,
         "parent_max_context_tokens": parent_peak,
         "tree_max_context_tokens": tree_peak,
+        "edit_lint_triggers": sum(int(lg.get("edit_lint_triggers", 0)) for lg in stage_ledgers.values()),
+        "stuck_detector_triggers": sum(int(lg.get("stuck_detector_triggers", 0)) for lg in stage_ledgers.values()),
+        "delegation_hint_triggers": sum(int(lg.get("delegation_hint_triggers", 0)) for lg in stage_ledgers.values()),
+        "explore_calls": sum(int(lg.get("explore_calls", 0)) for lg in stage_ledgers.values()),
+        "general_calls": sum(int(lg.get("general_calls", 0)) for lg in stage_ledgers.values()),
+        "subagent_followup_calls": sum(int(lg.get("subagent_followup_calls", 0)) for lg in stage_ledgers.values()),
+        "post_delegate_direct_reads": sum(int(lg.get("post_delegate_direct_reads", 0)) for lg in stage_ledgers.values()),
+        "post_delegate_bounded_reads": sum(int(lg.get("post_delegate_bounded_reads", 0)) for lg in stage_ledgers.values()),
+        "parent_direct_test_runs": sum(int(lg.get("parent_direct_test_runs", 0)) for lg in stage_ledgers.values()),
+        "subagent_test_runs": sum(int(lg.get("subagent_test_runs", 0)) for lg in stage_ledgers.values()),
+        "root_edit_calls": int(exec_stage.get("root_edit_calls", 0)),
+        "verify_calls_after_last_edit": int(exec_stage.get("verify_calls_after_last_edit", 0)),
+        "last_verify_exit_code": exec_stage.get("last_verify_exit_code"),
         "tokens": agg_tokens,
         "total_tokens": total_tokens,
         "frontier_tokens": total_frontier_tok,
@@ -524,8 +712,22 @@ def _fallback_ledger(
         "agent_session_counts": {"root": 1},
         "parent_steps": int(stdout_summary.get("steps") or 0),
         "total_tree_steps": int(stdout_summary.get("steps") or 0),
+        "first_turn_input_tokens": 0,
         "parent_max_context_tokens": int(stdout_summary.get("max_step_context") or 0),
         "tree_max_context_tokens": int(stdout_summary.get("max_step_context") or 0),
+        "edit_lint_triggers": 0,
+        "stuck_detector_triggers": 0,
+        "delegation_hint_triggers": 0,
+        "explore_calls": 0,
+        "general_calls": 0,
+        "subagent_followup_calls": 0,
+        "post_delegate_direct_reads": 0,
+        "post_delegate_bounded_reads": 0,
+        "parent_direct_test_runs": 0,
+        "subagent_test_runs": 0,
+        "root_edit_calls": 0,
+        "verify_calls_after_last_edit": 0,
+        "last_verify_exit_code": None,
         "tokens": tok,
         "total_tokens": total_tokens,
         "frontier_tokens": 0 if tier == "flash" else total_tokens,

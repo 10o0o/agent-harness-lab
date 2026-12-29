@@ -1,197 +1,207 @@
-# 08. 단일 변인 분해 A/B 실험 계획서 & 신규 벤치마크 로드맵 (사전 등록, 2026-12-29)
+# 08. 단일 변인 분해 A/B 실험 계획서 & 신규 벤치마크 로드맵 (v3 최종 실행 확정판, 2026-12-29)
 
-- **작성 일자:** `2026-12-29`
-- **사전 자문 · 독립 감사 모델:** `gemini-4-carbon-high` (읽기 전용 방법론 감사 및 사전 설계 자문 반영)
+- **작성 · 개정 일자:** `2026-12-29` (`v3` — 코드 포렌식 6대 허점 교정 + `/grill-me` 합의 + 서브에이전트 도구화 `S0`–`S3` 4군 분해 추가)
+- **사전 자문 · 계획 검토 모델:** `gemini-4-carbon-high` (읽기 전용 방법론 감사 + 실제 러너/플러그인 코드 대조 보완)
 - **선행 문서:** [06. 701트라이얼 포트폴리오 전수 재감사](06-benchmark-portfolio-re-audit-2026.md), [07. 4단계 후속 실측 캠페인](07-4stage-campaign-results-2026.md), [3대 고난도 벤치 6구성 리포트](../../bench/results/HARD_BENCHMARKS_LADDER_20261228.md)
-- **목적:** 기존 759트라이얼에서 **확정된 4대 사실**과 **아직 인과가 미식별된 4대 쟁점**을 분리하고, 실행 전에 비교군·통제 변인·표본·디스크 가드레일·의사결정 수식을 고정(Pre-registration)한다.
+- **목적:** 기존 759트라이얼에서 **확정된 4대 사실**과 **아직 인과가 미식별된 핵심 부품 효용**을 완전히 분리해, 내 하네스 부품 전체(`AGENTS.md`, `14`스킬, 서브에이전트 스키마, 신형 `fatal-edit-lint`, **`explore` 탐색·재추궁 도구화**, **`general` 테스트 실행·로그 요약 비서화**, `stuck-detector`, `단문 spec → Flash` 분업, 무오라클 3단 블라인드 승격 게이트)에 대해 **`유지(ADOPT)` / `축소(TRIM)` / `제거(DROP)`** 정량 판정을 내린다.
 
 ---
 
-## 1. 독립 감사 결과 요약: 확정된 사실 vs 분해 A/B 대상
+## 0. A/B 테스트 총괄 디렉터 헌장 & 착수 전 합의 (`/grill-me` 최종 확정)
 
-`gemini-4-carbon-high` 독립 감사 결과, 기존 759트라이얼에서 **충분히 입증된 사실**과 **분해 A/B 전 단정 금지 항목**이 다음과 같이 갈렸다.
+- **총괄 디렉터 역할 부여 (`A/B Test Director Role`):** 실행 에이전트는 단순 배치 스크립트 실행기가 아니라 **하네스 A/B 테스트 총괄 디렉터**로서 캠페인 전 과정을 주도한다. 즉 사용자 하네스(`dotfiles`)의 **원래 설계 의도**(① 싼 서브에이전트를 검색·테스트 요약 도구로 부려 메인 컨텍스트 오염/단가를 줄이고 핵심만 직접 정독하기, ② 경량 사후 훅 `edit-lint`·`stuck-detector`로 실수·무한루프 조기 교정하기, ③ 상시 주입 프롬프트·스킬·스키마 세금은 걷어내고 필요한 지침만 남기기, ④ 조용한 실패를 무오라클로 감지해 적시에 상위 체급 단독 또는 단문 `spec → Flash`로 최소 비용 승격하기)를 깊이 이해하고, **"어떤 부품이 그대로 이득이고, 어떤 부품은 어떻게 다듬어야 이득으로 살아나며, 어떤 부품은 과감히 버려야 하는가"** 를 데이터로 규명한다.
+
+1. **1차 캠페인 기본 골격:** **Phase 0 + 실험 1–5**를 출발 설계(Baseline Blueprint)로 삼아 한 호흡으로 완주·문서화한다. 신규 로컬 벤치마크(`§8`, `P0`–`P2`)는 1차 결과 확인 후 2차로 착수한다.
+2. **감독 및 승인 게이트:** `Phase 0 → 실험 1–5(+ 디렉터 파생 가설 실험) → 최종 리포트(09-decomposed-ablation-results-2026.md)`까지는 **자동 연속 실행**하며, **실전 `dotfiles` 설정 수정 및 `./dotfiles reconcile` 직전에만 멈춰 사용자 최종 승인**을 받는다.
+3. **총괄 디렉터 자율 제어 권한 (`Adaptive Sequential Control` — 가설 추가 · 변형 · 조기 스킵):**
+   - 본 문서의 실험 1–5 표본과 비교군은 고정 족쇄가 아니다. 디렉터는 매 미니 배치(`3`–`5`과제 단위)마다 실시간 원장과 세션 로그를 포렌식해 아래 권한을 자유자재로 행사한다:
+     - **추가 가설 수립 및 즉석 파생 A/B (`Hypothesis Generation & Probe`):** 원래 하네스 의도가 현행 구현 디테일 때문에 발현되지 못하는 병목(예: 비코딩 스킬/에이전트 스키마만 뺐을 때의 회복 폭, `explore`/`general` 브리프·요약 줄 수·브레이크 시점 조정, 플래너가 `explore`를 먼저 쓰고 단문 `spec`을 쓰는 하이브리드 등)을 발견하면 **새로운 가설을 세워 격리 `trial_home`에서 변형 비교군을 즉시 추가 실험**한다.
+     - **조기 스킵 (`Early Pruning`):** 초반 `4`과제에서 미작동(예: `S1` 소프트 권고 호출 `0`회)이거나 명백한 열세·비용 폭증으로 채택 가능성이 없는 비교군은 잔여 런을 즉시 스킵해 시간·쿼터를 유망 가설 검증에 재배치한다.
+     - **경계 구간 추가 검증 (`Adaptive Tie-Breaker`):** 아슬아슬하게 이득 각(`INCONCLUSIVE`)이 보이면 클린 과제 `2`–`4`건을 추가 투입해 우연 노이즈인지 진짜 리프트인지 결판을 낸다.
+   - **엄밀성 안전장치:** 스킵·확장·신규 가설 실험 시에도 **동일 과제 1:1 대응 대조(Paired control)** 는 반드시 유지하고, 가설 수립 배경·스킵 근거·중간 수치를 최종 리포트에 투명하게 기록한다.
+4. **구독 쿼터 폴백 규칙 (`GPT → agy 네이티브 Gemini` 자동 전환, OpenCode `google-ai-plan/*` 금지):** 모든 실험은 구독제 전용(`OpenCode Go`, `Antigravity(agy)`, `ChatGPT Plus` — 추가 과금 `$0`)으로 돌리며, **OpenCode 내 `google-ai-plan/*` 프로바이더 호출은 전면 금지**한다. 실행 도중 `ChatGPT Plus`(`openai/gpt-6.2-sol#medium`) 한도가 소진(`QuotaExhaustedError`)되면 중단하지 않고 즉시 **100% `agy`(Antigravity 네이티브: `Gemini Helium (High)` / `Gemini Neon (Low)` 메인 + `research`/`self`(`flash`) 서브에이전트, `transcript.jsonl` 원장 정산)** 로 전환해 잔여 비교군을 대칭 완주한다.
+5. **실험 1 (프롬프트 세금 vs 신형 `fatal-edit-lint`):** `.py`/`.sh`에만 작동하는 코드 현실을 반영해 `1-Py` (`Python 10과제 × 4군 A0–A3`) + `1-NonPy` (`Go/TS/TB 8과제 × 2군 A0 vs A2`)를 기본으로 하되, 세금 확인 시 `A2a`/`A2b` 분해(및 필요 시 슬림 프롬프트 파생 검증)를 수행한다.
+6. **실험 2 (서브에이전트 도구화 4군 분해 `S0`–`S3` 신설):** 라이브 테스트가 실행되는 멀티파일/대형 레포 `8`과제에서 **일상 `Flash#high` 메인**과 **상위 모델(`GPT-6.2`, 소진 시 `agy` Gemini) 메인** 양쪽 모두 `S0(위임 OFF)` vs `S1(소프트 권고)` vs `S2(탐색만 explore 위임 + 테스트는 메인 직접 실행)` vs `S3(탐색은 explore + 테스트 실행·로그 요약까지 편집 차단된 general에 위임)`을 비교한다(초반 `4`과제 미니 배치 후 무효 군 조기 스킵 및 유망 군 튜닝 허용).
+7. **실험 3 (`Solo` vs `400단어 단문 spec → Flash`):** 실험 1·2 승자 환경을 반영해 실전 Antigravity 축(`B1`–`B4`: `Helium High`·`Neon Low`) + 단일 런타임 통제 축(`B5`–`B6`: `gpt-6.2-sol#medium`, 소진 시 `agy` Gemini 대체)을 클린 핸드오프 배리어 하에 비교한다(초반 격차가 자명한 열세 체급은 조기 스킵 가능).
+8. **실험 4 (실전 직결 무오라클 3단 승격 게이트) & 실험 5 (`stuck-detector` 미니 트랙):** 벤치 전용 `docker exec` 차분을 빼고 실전 Git/세션 신호 + `opencode-go/glm-5.3-flash#high` 경량 심판 + 미참조 홀드아웃 `3`과제로 검증한 뒤, 말미에 `build` 가설 전환 `stuck-detector` 미니 A/B로 마무리한다.
+
+---
+
+## 1. 기존 759트라이얼 감사 요약: 확정된 사실 vs 이번 5대 분해 대상
 
 | 구분 | 항목 | 실측·포렌식 판정 |
 | :--- | :--- | :--- |
-| **확정 완료** | ① 스펙 확정형 과제 중복 `plan → orchestrator` 금지 | `Cleanroom`·`Polyglot`·`Git-History`·`Pro` (`n=44` 대응 비교)에서 리프트 `+0%p`, 비용 `6.2`–`337배` 일관 재현 |
-| **확정 완료** | ② 초저가 워커 1위 `DeepSeek v4.1 Flash#high` | 5대 데이터셋 `Suite 5`·`Pro 15/16`·`TB Hard 14/17` 전 구간 1위 → `dotfiles` 1번 기본 모델 `#high` **`ADOPT`** |
-| **확정 완료** | ③ Antigravity 단독 추론 강도 경계 | 대칭 102트라이얼에서 `Neon Med`·`XHigh`가 `Neon Low`·`Helium High`에 완전 피지배 |
+| **확정 완료** | ① 스펙 확정형 과제 중복 `plan → orchestrator` 금지 | `Cleanroom`·`Polyglot`·`Git-History`·`Pro` (`n=44`)에서 리프트 `+0%p`, 비용 `6.2`–`337배` |
+| **확정 완료** | ② 초저가 워커 1위 `DeepSeek v4.1 Flash#high` | 5대 데이터셋 전 구간 1위 → `dotfiles` 기본 모델 `#high` **`ADOPT` 완료** |
+| **확정 완료** | ③ Antigravity 단독 추론 강도 경계 | 102트라이얼에서 `Neon Med`·`XHigh`가 `Neon Low`·`Helium High`에 완전 피지배 |
 | **확정 완료** | ④ 무실행 모호 이슈에서 정적 `evaluator` 순손실 | `SWE-bench Extreme Hard` 정적 `Neon High` 검수 `$12.08`(비용 63%) 투입 시 구제 `0/6` |
-| **분해 필요** | ① `thin-flash-guards` 열세 주범 분리 | `overrides.py`상 `AGENTS.md` + 14스킬 + 플러그인 스키마 + `tool_output` 절단 + `edit-lint` 5개 동시 변경(`stuck-detector`는 `build` 미적용 불발). 2번 `edit-lint` 다이어트 **`CONDITIONAL`** → **실험 1** |
-| **분해 필요** | ② 단일 상위 모델 vs `spec → Flash` 공정 우열 | Stage 1B·3A 하네스 플래너에 피지배 모델 `Neon (Medium)`을 배정한 핸디캡(비용의 98.7%) + 크로스 런타임 교란. 유일 구제 과제 `torch-pp` 단건은 하네스(`$0.5108`)가 `Neon Low` 단독(`$0.5630`)보다 이미 저렴 → **실험 2** |
-| **분해 필요** | ③ 실전 무오라클(Blind) 승격 트리거 검증 | 기존 `Pro 16/16`·`TB 11/12`는 숨김 채점기 결과로 승격한 사후 오라클 수치(`returncode=0` 조기 종료 실패 미감지). 3번 `AGENTS.md` 라우팅 변경 **`HOLD`** → **실험 3** |
-| **분해 필요** | ④ TS/React 풀스택·병렬 Worktree·보안 불변식 공백 | 기존 8종 어댑터는 라이브 TS/React·멀티 Worktree 분업·아키텍처 불변식 구제율 미측정 → **신규 벤치 로드맵 (§6)** |
+| **분해 대상 1** | `AGENTS.md` + 14스킬 + 스키마 세금 vs 신형 `fatal-edit-lint` | 기존 `thin-flash-guards` 다변인 동시 변경 및 `vanilla` 한도 누락 교란 제거 → **실험 1 (`§3`)** |
+| **분해 대상 2** | **`explore` 탐색·재추궁 + `general` 테스트 실행·요약 도구화** | 기존 소프트 힌트 호출 `0`회 불발 및 테스트 직접 실행 vs 요약 비서 미비교 공백 해소 → **실험 2 (`§4`)** |
+| **분해 대상 3** | 동일 체급 상위 모델 `Solo` vs `단문 spec → Flash` | 기존 `Neon (Medium)` 플래너 핸디캡 제거 + 단일 런타임 통제 대조 → **실험 3 (`§5`)** |
+| **분해 대상 4** | 실전 이식형 무오라클 3단 블라인드 승격 게이트 | 사후 오라클 승격이 아닌 실전 Git/세션 신호 + `glm-5.3-flash` 감사 검증 → **실험 4 (`§6`)** |
+| **분해 대상 5** | `build` 세션용 가설 전환 `stuck-detector` | 포기 유도 문구(`NEED: model/plan`) 제거 후 반복 루프 탈출 실효성 검증 → **실험 5 (`§7`)** |
 
 ---
 
-## 2. Phase 0: 실험 전 선행 계측·오버라이드 수정 계약
+## 2. Phase 0: 실험 전 선행 계측·단일 변인 격리 수정 계약
 
-실험 1–3 착수 전, 아래 4가지 인프라 결함을 `agent-harness-lab`에 선행 반영하고 단위 테스트로 고정한다.
+실험 1–5 착수 전 아래 6가지 인프라 계약을 `agent-harness-lab`에 선행 반영하고 단위 테스트로 고정한다.
 
-1. **`verdict.py` 판정기 통계·스케일 버그 수정 ([verdict.py](../../bench/core/verdict.py)):**
-   - 기존 `c_rate > b_rate + 0.05`(백분율 `0`–`100` 스케일에 `0.05%p` 오타 + 유의성 미검증)를 수정한다.
+1. **`verdict.py` 판정기 통계·스케일 수정 ([verdict.py](../../bench/core/verdict.py)):**
+   - 기존 `c_rate > b_rate + 0.05`(백분율 `0`–`100` 스케일에 `0.05%p` 비교 오타)를 수정한다.
    - **사전 등록 판정식 (MECE):**
-     - **`ADOPT` (해결률 경로):** `pass_rate_delta_pp >= 5.0` **AND** (`net_rescued = rescued - regressed >= 3` **OR** 정확 McNemar 양측 `p < 0.10`).
-     - **`ADOPT` (비용 경로):** `pass_rate_delta_pp >= 0.0` (`net_rescued >= 0`) **AND** 리샘플별 `CoP` (`sum(cost)/sum(passed)`) 절감률 `>= 15.0%` (대응 부트스트랩 95% CI 하한 `> 0%`).
-     - **`INCONCLUSIVE` (신설):** `net_rescued >= 1`이면서 위 두 `ADOPT` 경로를 모두 미충족한 검정력 부족 구간(표본/반복 확장 필요).
-     - **`KEEP_SIMPLER`:** 그 외(`net_rescued <= 0`이면서 비용 경로 미충족).
-2. **`overrides.py` 단일 변인 분리 플래그 및 `spec_only` 모드 도입 ([overrides.py](../../bench/core/overrides.py)):**
-   - `_strip_to_vanilla`에 `preserve_runtime_limits: bool = True`를 기본 적용해 `tool_output` (`max_lines: 300`, `max_bytes: 16384`)과 `compaction` 설정을 `A0`–`A3` 전군에서 동일 고정한다.
-   - `ArmOverrides`에 직교 토글을 추가한다: `include_instructions: bool`, `include_skills: bool`, `include_subagent_schemas: bool`, `edit_lint: bool`, `stuck_detector: bool` (실험 1에서 `stuck_detector=False` 명시 고정).
-   - **OpenCode 단일 런타임 플래너용 `spec_only: bool` 오버라이드 신설:** 기존 `--agent plan`은 `plan-guard.mjs`가 `tbench-exec`를 차단하고 `maxSearchSteps=3` 브레이크 및 `/tickets` 프롬프트를 주입해 단문 `spec.md` 계약과 충돌한다. 따라서 `spec_only=True`는 `agent="build"` 기반으로 `edit`/`write`/`patch`/`multiedit` 도구만 `deny`하고 `brake_agents=()` 및 전용 3섹션 `spec` 프롬프트를 주입해 `tbench-exec` 읽기 전용 조회를 안전하게 허용한다.
-3. **채점 독립성 및 원장 무결성 불변식:**
-   - 재채점 시 타 arm과 컨테이너·채점 결과를 공유·복제하지 않는다(각 arm 독립 컨테이너 실행·채점).
-   - 재채점 패치 시 원본 `steps`·`max_ctx`·세부 토큰 필드를 절대 `0`으로 덮어쓰지 않는다.
-   - `output_tail` 1,400자 요약과 별도로 각 트라이얼 전체 verifier stdout/stderr를 개별 로그 파일로 보존한다.
-4. **디스크 안전 실행 불변식 (`Task-Major Image Lifecycle`):**
-   - 현재 `C:\` 여유 공간(`약 109 GB`)과 WSL2 `ext4.vhdx` 비가역 팽창을 감안해, `> 10 GB` 대형 Docker 이미지(`FeatureBench` 등)를 배제한다.
-   - 모든 Docker 기반 실험은 **과제 1개 이미지 풀 → 해당 과제의 모든 arm 연속 실행·채점 → 즉시 `docker rmi -f` → 다음 과제 이동** 순서를 강제해 피크 디스크 증분을 **`5 GB` 이하**로 제한한다.
+     - **`ADOPT` (해결률 경로):** `pass_rate_delta_pp >= 5.0` **AND** (`net_rescued = rescued - regressed >= 3` **OR** 정확 McNemar 양측 `p < 0.10`, `b + c == 0`이면 `p = 1.0`).
+     - **`ADOPT` (비용 경로):** `pass_rate_delta_pp >= 0.0` (`net_rescued >= 0`) **AND** 리샘플별 `CoP` (`sum(cost)/sum(passed)`) 절감률 `>= 15.0%` (대응 부트스트랩 95% CI 하한 `> 0%`; 소표본 리샘플 중 `sum(passed) == 0` 드로우는 분리 집계하고 유효 드로우 비율을 명시).
+     - **`INCONCLUSIVE`:** `net_rescued >= 1`이면서 위 두 `ADOPT` 경로를 모두 미충족한 구간.
+     - **`KEEP_SIMPLER` (`TRIM` / `DROP`):** 그 외(`net_rescued <= 0`이면서 비용 경로 미충족).
+2. **`ledger.py` 훅·서브에이전트 행동 정밀 계측 ([ledger.py](../../bench/core/ledger.py)):**
+   - `session_v2` 부모+자식 세션 DB에서 다음 행동 지표를 원장에 추가 추출한다:
+     - `first_turn_input_tokens` (1턴째 시스템·스키마·지침 토큰 실측치)
+     - `edit_lint_triggers`, `stuck_detector_triggers` (마커 실제 주입 횟수)
+     - `explore_calls`, `general_calls`, `subagent_followup_calls` (동일 자식 `sessionID`에 모호한 부분을 재추궁한 횟수)
+     - `post_delegate_direct_reads` (서브에이전트 보고 직후 메인이 `read(limit<=250)`로 핵심 `file:line`을 직접 정독한 횟수)
+     - `parent_direct_test_runs` vs `subagent_test_runs` (테스트 스위트를 메인이 직접 돌렸는지 `general`이 대신 돌려 요약했는지 분리)
+3. **`overrides.py` 완전 직교 토글 및 플러그인 훅 오염 차단 ([overrides.py](../../bench/core/overrides.py)):**
+   - `_strip_to_vanilla`에 `preserve_runtime_limits: bool = True`를 기본 적용해 `tool_output(300줄/16KB)`·`compaction`·`watcher`를 전군 동일 고정한다.
+   - `A1` (`vanilla + fatal-lint`)에서 `opencode-delegation-hint/server.js`의 `hint.after`, `hint.prompt`, `hint.compaction`, `hint.compactionEnded`, `questionGuard.onIdle`, `stuckDetector.after`를 모두 무력화해 순수 `editLint.after`만 남긴다.
+   - OpenCode 자동 탐색 누수를 막기 위해 비활성 레이어(`AGENTS.md`, `skills/`, `agents/*.md`, `opencode-worktree-subagent`)는 설정 키 제거와 함께 `trial_home`에서 물리 삭제한다.
+4. **서브에이전트 역할 가드 (`S2` vs `S3`) 및 `SWE-bench-Live` 라이브 테스트 브리지:**
+   - **`general` 편집 영구 차단(도구화):** 서브에이전트 실험(`S1`·`S3`)에서 `general`은 `edit`, `write`, `patch`, `apply_patch`, `multiedit` 도구를 모두 `deny`하고 `shell` 실행만 허용해 **소스 코드 충돌 `0%`인 '테스트 실행 및 `<= 40줄` 핵심 실패 `file:line`·traceback 요약 전용 비서'** 로 동작시킨다.
+   - **`S2` vs `S3` 브레이크 분기:** `S2`에서는 `trial_home`의 `plan-guard.mjs`가 넓은 검색·통파일 읽기만 `explore`로 브레이크하고 메인의 테스트/검증 `shell` 실행은 면제(`allow`)하며, `S3`에서는 넓은 코드 탐색은 `explore`로, 무거운 테스트 스위트 `shell` 실행은 `general`로 라우팅하고 메인은 핵심 `file:line` 범위 정독(`limit <= 250`)과 코드 편집만 직접 수행하게 통제한다.
+   - **`SWE-bench-Live` 라이브 테스트 심 (`live-test-exec`):** `adapters/base.py`의 기존 `SocketCommandBridge`를 `swebench_live` 워크스페이스에 연결해 에이전트가 호스트 `bwrap` 안에서 컨테이너 내부 실제 `pytest` 스위트를 실시간 실행할 수 있게 지원한다.
+5. **`spec_only=True` 및 클린 핸드오프 배리어 (`Clean Handoff Barrier`):**
+   - 플래너 종료 직후 러너가 워크스페이스/컨테이너를 클린 상태로 초기화(플래너 우회 수정 원천 차단)하고 오직 **`400단어 / 45줄` 이하 3섹션 `spec.md` 텍스트만** 구현 세션에 넘긴다.
+6. **채점 독립성 및 디스크 안전 불변식 (`Task-Major Image Lifecycle`):**
+   - `/tmp` 금지(`~/.cache/agent-harness-bench/t/` 전용), `> 10 GB` 대형 이미지 배제, **1과제 풀 → 해당 과제 전 arm 실행·채점 → 즉시 `docker rmi -f`**, 보호 컨테이너 `daily-n8n-local*` 절대 미접촉.
 
 ---
 
-## 3. 실험 1: 2단계 적응형 망원경 `2×2` 직교 분해 (`프롬프트/스킬 세금` vs `신형 fatal-edit-lint`)
+## 3. 실험 1: 언어별 맞춤 `2×2` 직교 분해 + 조건부 망원경 (`프롬프트/스킬/스키마 세금` vs `신형 fatal-edit-lint`)
 
-### 3-1. 목적 및 통제 조건
-- **핵심 질문:** `thin-flash-guards` 열세의 주범이 **`+5.5k` 토큰 프롬프트·스킬·스키마 묶음**인지 **`edit-lint`** 인지 직교 분리하고, 방금 `dotfiles`에 반영한 2번 변경(신형 `fatal-edit-lint`)의 실제 순효과를 확정한다.
-- **고정 변인:** OpenCode CLI (`bwrap` 격리), `opencode-go/deepseek-v4.1-flash#high`, `agent=build`, `allow_web=False`, `allow_explore=False`, `tool_output(300줄/16KB) + compaction` 전군 동일 고정, `stuck_detector=False` 고정(별도 미니 실험으로 분리).
+### 3-1. 비교군 및 트랙별 표본 (`56런` + 조건부 `16런`)
+- **고정 변인:** OpenCode CLI (`bwrap`), `opencode-go/deepseek-v4.1-flash#high`, `agent=build`, `allow_web=False`, `allow_explore=False`, `preserve_runtime_limits=True`, `stuck_detector=False`.
 
-### 3-2. Stage 1A: 1차 `2×2` 직교 비교군 (전군 신규 실행, 기존 `vanilla` 미재사용)
-기존 `vanilla-flash` 원장은 `tool_output`/`compaction`이 제거된 구버전 `_strip_to_vanilla` 조건이었으므로, 교란을 완전히 제거하기 위해 `A0`–`A3` 4개 arm 모두 `preserve_runtime_limits=True`로 대칭 신규 실행한다.
+| 비교군 | `AGENTS.md` + 14스킬 + 스키마 | 신형 `fatal-edit-lint` | 적용 트랙 | 검증 대상 |
+| :--- | :---: | :---: | :---: | :--- |
+| **`A0` (`vanilla-norm`)** | OFF | OFF | `1-Py`(10) + `1-NonPy`(8) | 런타임 I/O 한도가 통일된 순수 기준선 (`18`런) |
+| **`A1` (`vanilla + fatal-lint`)** | OFF | **ON** | `1-Py`(10) 전용 | **`A1 - A0`: 순수 신형 `fatal-edit-lint` 주효과** (`10`런) |
+| **`A2` (`harness-prompt-only`)** | **ON** | OFF | `1-Py`(10) + `1-NonPy`(8) | **`A2 - A0`: 순수 프롬프트·14스킬·스키마 세금 주효과** (`18`런) |
+| **`A3` (`dotfiles-current`)** | **ON** | **ON** | `1-Py`(10) 전용 | 현재 `dotfiles` 기본 상태 및 교호작용 (`10`런) |
 
-| 비교군 | `AGENTS.md` + 14스킬 + 스키마 | 신형 `fatal-edit-lint` (`WORKTREE`) | 검증 대상 |
-| :--- | :---: | :---: | :--- |
-| **`A0` (`vanilla-norm`)** | OFF | OFF | 런타임 I/O 통제된 순수 기준선 |
-| **`A1` (`vanilla + fatal-lint`)** | OFF | **ON** | **`A1 - A0`: 순수 신형 `fatal-edit-lint` 주효과** |
-| **`A2` (`harness-prompt-only`)** | **ON** | OFF | **`A2 - A0`: 순수 프롬프트·14스킬·스키마 세금 주효과** |
-| **`A3` (`dotfiles-worktree`)** | **ON** | **ON** | 현재 실전 `dotfiles` `WORKTREE` 상태 및 교호작용(`A3 - A2` vs `A1 - A0`) |
+- **트랙 1-Py (`Python 10과제 × 4군 = 40런`):** `matplotlib__matplotlib-20859`, `mwaskom__seaborn-3069`, `mwaskom__seaborn-3187`, `django__django-16032`, `astropy__astropy-8707` (`swebench` 5) + `openlib-py-1`, `openlib-py-2`, `qutebrowser-py-1` (`swebench_pro` 멀티파일 3) + `a2aproject__a2a-python-443`, `authlib__authlib-802` (`swebench_live` 2).
+- **트랙 1-NonPy (`Go/TS/TB 8과제 × 2군[A0, A2] = 16런`):** `teleport-go-1`, `teleport-go-2`, `vuls-go-1`, `element-ts-2`, `proton-ts-2` (`swebench_pro` 5) + `chess-best-move`, `gcode-to-text`, `model-extraction-relu-logits` (`tbench` 3) *(정식 `swebench_pro` ID는 `§3-2` 매핑표 참조)*.
+- **Stage 1B 조건부 2차 분해 (`+16런`):** `18`과제 `A2 vs A0`에서 해결률 `<= -5.0%p` OR 비용 `>= +15.0%` OR 시간 중앙값 `>= +20.0%` 발생 시 상위 격차 `8`과제에 `A2a(AGENTS.md만)` · `A2b(+14스킬)` 실행 → 불필요 세금 레이어를 제거한 **`Winner-Base`** 구성을 실험 2 이후에 승계한다.
 
-### 3-3. 사전 등록 표본 (`16`과제 × `4`군 = `64`트라이얼)
-갈등·고분산·언어 다양성을 모두 커버하는 층화 `16`과제(실측 불일치 문항 전량 포함):
-- **`SWE-bench Pro HARD-51` (`6`과제, Go/TS/Py 멀티파일 — 하단 정식 `instance_id` 매핑표 사용):** `teleport-go-1`, `teleport-go-2` *(기존 `DIFF`)*, `vuls-go-1`, `element-ts-2`, `openlib-py-2`, `proton-ts-2`
-- **`SWE-bench core` 클린 (`5`과제, Python 편집형):** `matplotlib__matplotlib-20859` *(기존 `DIFF`)*, `mwaskom__seaborn-3069` *(기존 `DIFF`)*, `mwaskom__seaborn-3187` *(기존 `DIFF`)*, `django__django-16032`, `astropy__astropy-8707`
-- **`Terminal-Bench core` (`5`과제, 셸 중심 · `edit-lint` 미개입 대조):** `chess-best-move` *(기존 `DIFF`)*, `gcode-to-text` *(기존 `DIFF`)*, `model-extraction-relu-logits` *(기존 `DIFF`)*, `largest-eigenval`, `build-cython-ext`
+### 3-2. 정식 `swebench_pro` `task_id` 매핑표
 
-| 약칭 (`short`) | 정식 `swebench_pro` `task_id` (`load_tasks(task_ids=...)` 전달값) |
+| 약칭 (`short`) | 정식 `swebench_pro` `task_id` |
 | :--- | :--- |
 | `teleport-go-1` | `instance_gravitational__teleport-2b15263e49da5625922581569834eec4838a9257-vee9b09fb20c43af7e520f57e9239bbcf46b7113d` |
 | `teleport-go-2` | `instance_gravitational__teleport-7744f72c6eb631791434b648ba41083b5f6d2278-vce94f93ad1030e3136852817f2423c1b3ac37bc4` |
 | `vuls-go-1` | `instance_future-architect__vuls-e1fab805afcfc92a2a615371d0ec1e667503c254-v264a82e2f4818e30f5a25e4da53b27ba119f62b5` |
 | `element-ts-2` | `instance_element-hq__element-web-772df3021201d9c73835a626df8dcb6334ad9a3e-vnan` |
+| `openlib-py-1` | `instance_internetarchive__openlibrary-7cbfb812ef0e1f9716e2d6e85d538a96fcb79d13-vfa6ff903cb27f336e17654595dd900fa943dcd91` |
 | `openlib-py-2` | `instance_internetarchive__openlibrary-b67138b316b1e9c11df8a4a8391fe5cc8e75ff9f-ve8c8d62a2b60610a3c4631f5f23ed866bada9818` |
+| `qutebrowser-py-1` | `instance_qutebrowser__qutebrowser-c09e1439f145c66ee3af574386e277dd2388d094-v2ef375ac784985212b1805e1d0431dc8f1b3c171` |
 | `proton-ts-2` | `instance_protonmail__webclients-e65cc5f33719e02e1c378146fb981d27bc24bdf4` |
-
-### 3-4. Stage 1B: 조건부 2차 망원경 분해 (Pre-registered Conditional Telescoping)
-- **발동 조건:** Stage 1A에서 **`A2` vs `A0`의 해결률이 `-5.0%p` 이하 하락(조기 종료 재현) OR 비용이 `+15.0%` 이상 증가**할 때만 실행한다(미충족 시 추가 실행 `0`건으로 즉시 종결).
-- **표본 및 비교군:** 격차가 가장 큰 하위 `8`과제(`TB core` 4 + `Pro` 4) × 중간 2군 = **`16`트라이얼** (API 환산 약 `$0.45`, 약 35분):
-  - **`A2a` (`instructions-only`):** `A0` + `AGENTS.md`만 ON (`skills` OFF, 서브에이전트/worktree 플러그인 OFF) → **`A2a - A0` = 순수 `AGENTS.md` 효과**
-  - **`A2b` (`instructions + skills`):** `A2a` + 14개 스킬 카탈로그만 ON (서브에이전트/worktree 플러그인 OFF) → **`A2b - A2a` = 순수 14스킬 세금**, **`A2 - A2b` = 순수 에이전트/플러그인 스키마 세금**
-
-### 3-5. 의사결정 분기 기준
-- **2번 변경(`fatal-edit-lint`) 판정:** `A1 >= A0` **AND** `A3 >= A2`(해결률 하락 0건이면서 Python 편집군 구문 오류 조기 교정으로 `ADOPT` 또는 비용 중립) 충족 시 **`CONDITIONAL → ADOPT`** 확정. 악화 시 `edit-lint` 완전 비활성 또는 Python 단독 옵트인.
-- **프롬프트/스킬 다이어트 판정:** Stage 1B에서 `A2a`, `A2b`, `A2` 중 비용 `+15%` 이상 또는 해결률 하락을 일으킨 특정 레이어만 표적 절제(예: `build` 세션에서 비코딩 스킬 카탈로그 및 미사용 서브에이전트 스키마 분리).
-- **예상 비용 / 시간:** Stage 1A 약 `$2.20` (`2.0`–`2.5시간`, 구독제 추가 과금 `$0`) + Stage 1B 조건부 약 `$0.45` (`35분`).
 
 ---
 
-## 4. 실험 2: 이원 통제 동일 체급 비교 (`Solo` vs `단문 spec.md → Flash Impl`)
+## 4. 실험 2 (신설): 서브에이전트 도구화 4군 직교 분해 (`explore` 탐색·재추궁 + `general` 테스트 실행·요약)
 
-### 4-1. 목적 및 이원 런타임 통제 설계
-- **핵심 질문:** `Neon (Medium)` 플래너 핸디캡을 제거하고 **동일 체급 상위 모델끼리** 비교했을 때, `단일 상위 모델 직행(Solo)`과 `상위 모델 단문 spec.md → DeepSeek Flash#high 구현` 중 무엇이 진짜 파레토 최적인가?
-- **실행 가용성 반영 (`google-ai-plan` 서드파티 월간 쿼터 소진 대응):** 2026-12-28 실사 기준 OpenCode의 `google-ai-plan` 서드파티 월간 한도는 이미 소진 상태이며, 1st-party Antigravity(`Neon Low`·`Helium High`)와 ChatGPT Plus(`openai/gpt-6.2-sol#medium`)가 즉시 가용하다. 따라서 즉시 실행 가능한 **주력 4군(`B1`–`B4`, 실전 `Antigravity → OpenCode` 대칭 대조)** 과 **100% OpenCode 단일 런타임 통제 대조군(`B5`–`B6`)** 으로 이원화한다.
+### 4-1. 목적 및 4군 직교 비교 설계 (`S0`–`S3` × 양 체급)
+- **핵심 질문:**
+  1. 메인 에이전트가 `explore`(`Flash#high`)를 **스마트 검색·구조 탐색 도구**로 부리고(모호한 부분 동일 `sessionID` 재추궁 포함), 보고받은 `file:line`만 메인이 직접 정독(`limit <= 250`)해 코드를 고치면 단독 독박(`S0`)보다 유리한가?
+  2. 소프트 권고(`S1`, `hint.mjs`)만으로 충분한가, 아니면 탐색 브레이크(`S2`)로 도구 사용을 강제해야 실제로 작동하는가?
+  3. **코드 수정은 여전히 100% 메인만 수행**할 때, **테스트 스위트·빌드 실행을 메인이 직접 돌리는 것(`S2`)** 과 **편집이 차단된 `general`(`Flash#high`) 비서가 대신 실행해 핵심 실패 `file:line`·traceback만 요약 보고하는 것(`S3`)** 중 무엇이 해결률·비용·부모 피크 컨텍스트·속도에서 우월한가?
+  4. 이 손익이 **일상 `Flash#high` 메인**과 **상위 프론티어(`GPT-6.2` / 폴백 `Gemini`) 메인**에서 어떻게 갈리는가?
+
+| 비교군 | `explore` (정적 구조·코드 수색) | `general` (편집 금지 · 테스트 실행 & 로그 요약) | 위임 유도 방식 | 분리 측정 효과 |
+| :--- | :---: | :---: | :--- | :--- |
+| **`S0` (`No-Subagent`)** | OFF | OFF | 없음 (메인 독박: 탐색·편집·테스트 모두 직접) | 순수 단일 에이전트 기준선 |
+| **`S1` (`Soft-Hint`)** | **ON** (`Flash#high`) | **ON** (`Flash#high`, 편집 금지) | 현행 `AGENTS.md` 3번 + `hint.mjs` 소프트 권고 | **`S1 - S0`: 강제 없는 자발적 호출률 및 실익** |
+| **`S2` (`Explore-Tool + Direct-Test`)** | **ON** (`Flash#high`) | OFF | 탐색 브레이크 ON (`explore` 수색·재추궁 + 메인 `limit<=250` 직접 정독), **테스트 `shell`은 메인 직접 실행** | **`S2 - S0`: 순수 `explore` 탐색·재추궁 + 직접 정독 루프 효과** |
+| **`S3` (`Explore + General-Test-Summary`)** | **ON** (`Flash#high`) | **ON** (`Flash#high`, 편집 금지) | 탐색 브레이크 ON + **테스트 스위트 실행·실패 로그 요약(`<=40줄`)도 `general` 위임**, 편집·핵심 정독만 메인 직접 | **`S3 - S2`: 테스트 메인 직접 실행 vs `general` 실행·요약 보고 순수 차이** |
+
+### 4-2. 양 체급 실행 트랙 및 폴백 규칙 (`8과제 × 4군 × 2체급 = 64런`)
+- **트랙 2-Flash (일상 메인 체급, `32`런):** 메인 = `opencode-go/deepseek-v4.1-flash#high` (`Winner-Base` 기반), 자식 `explore`/`general` = `opencode-go/deepseek-v4.1-flash#high`.
+- **트랙 2-Frontier (상위 메인 체급, `32`런):** 메인 = `openai/gpt-6.2-sol#medium` (`Winner-Base` 기반), 자식 `explore`/`general` = `opencode-go/deepseek-v4.1-flash#high` (`13`–`16배` 단가 차익).
+  - **쿼터 폴백 (`100% agy` 전용):** 트랙 2-Frontier 또는 실험 3 도중 `ChatGPT Plus` 한도 도달 시 OpenCode `google-ai-plan/*`은 절대 호출하지 않고, 즉시 **`agy`(Antigravity 네이티브 `Gemini Helium (High)` 메인 + `research(flash)` 탐색 비서 / `self(flash)` 테스트 실행·요약 비서)** 체제로 전환해 동일 `S0`–`S3` 4군을 대칭 완주한다.
+
+### 4-3. 라이브 테스트 실행 가능 대형·멀티파일 표본 (`8`과제 — 정적 무실행 과제 배제)
+테스트 실행 직접 vs 요약 비서(`S2 vs S3`)와 대형 탐색(`S2 vs S0`)이 모두 실제로 작동하는 라이브 테스트 `8`과제만 투입한다:
+1. `git_history`: `large-ralph-ignored-exclude` (`400+` 파일 저장소 미지 버그 수색 + 라이브 `unittest`, Docker `0 GB`)
+2. `git_history`: `large-plugin-dir-packaging` (`400+` 파일 저장소 11파일 리팩터링 + 3종 라이브 `unittest`, Docker `0 GB`)
+3. `cleanroom`: `t2-three-module-ops-pack` (`35`파일 8패키지 모노레포 3모듈 동시 구현 + 전체 `unittest`, Docker `0 GB`)
+4. `cleanroom`: `t3-outbox-lease-fencing-dlq` (`35`파일 모노레포 아웃박스 경계 계약 + 전체 `unittest`, Docker `0 GB`)
+5. `swebench_live` (`live-test-exec` 컨테이너 `pytest` 브리지): `a2aproject__a2a-python-443` (`100`개 `pytest` 케이스 라이브 실행)
+6. `swebench_live` (`live-test-exec` 컨테이너 `pytest` 브리지): `authlib__authlib-802` (실제 OSS `pytest` 디버깅 루프)
+7. `tbench` (`tbench-exec` 라이브 컨테이너 빌드·검증 루프): `build-cython-ext`
+8. `tbench` (`tbench-exec` 라이브 컨테이너 디버깅 루프): `chess-best-move`
+
+### 4-4. 의사결정 분기 및 실험 3 승계 규칙
+- 체급별로 `S0`, `S1`, `S2`, `S3` 중 `verdict.py` 기준 파레토 승자를 각각 **`Winner-Flash`** 와 **`Winner-Frontier`** 로 확정해 실험 3–5의 기본 실행 구성으로 승계한다(예: `Flash` 메인은 `S0`이 승자이고 상위 모델 메인은 `S2` 또는 `S3`가 승자인 경우 `dotfiles`에서도 에이전트/모델 체급별로 브레이크·서브에이전트 노출을 비대칭 적용).
+
+---
+
+## 5. 실험 3: 이원 통제 6군 동일 체급 비교 (`Solo` vs `400단어 단문 spec.md → Flash Impl`)
+
+### 5-1. 6개 비교군 전수 실행 설계 (실험 1·2 승자 환경 반영)
 
 | 비교군 | 실행 런타임 | 모델 · 역할 | 통제 성격 |
 | :--- | :--- | :--- | :--- |
-| **`B1` (`Helium-High Solo`)** | Antigravity 네이티브 | `Gemini Helium (High)` 단독 | 실전 `agy` 1차 승격 기준선 (기존 클린 `5`건 재사용) |
-| **`B2` (`Helium-High Spec → Flash`)** | Antigravity → OpenCode | `Gemini Helium (High)` 읽기 전용 `spec` → `Flash#high` `build` | **`B2` vs `B1` = `Helium High` 동일 체급 실전 분업 손익** |
-| **`B3` (`Neon-Low Solo`)** | Antigravity 네이티브 | `Gemini Neon (Low)` 단독 | 실전 `agy` 2차 승격 기준선 (기존 클린 `torch-pp`·`configure-git` 재사용) |
-| **`B4` (`Neon-Low Spec → Flash`)** | Antigravity → OpenCode | `Gemini Neon (Low)` 읽기 전용 `spec` → `Flash#high` `build` | **`B4` vs `B3` = `Neon Med` 핸디캡 제거한 `Neon Low` 공정 분업 손익** |
-| **`B5` (`OpenCode Solo` 통제군)** | **OpenCode CLI** (`bwrap`) | `openai/gpt-6.2-sol#medium` *(또는 월간 리셋 후 `google-ai-plan/gemini-4-neon#low`)* `build` 단독 | **100% 동일 런타임 순수 아키텍처 대조** (크로스 런타임 교란 `0%`) |
-| **`B6` (`OpenCode Spec → Flash`)** | **OpenCode CLI** (`bwrap`) | 동일 모델 `spec_only=True` (`edit` 차단 · `brake_agents=()` · `tbench-exec` 허용) → `Flash#high` `build` | **`B6` vs `B5` = 런타임 교란 0% 순수 분업 인과 검증** |
+| **`B1` (`Helium-High Solo`)** | Antigravity 네이티브 | `Gemini Helium (High)` 단독 | 실전 `agy` 1차 승격 기준선 *(검증된 클린 원장 재사용 가능)* |
+| **`B2` (`Helium-High Spec → Flash`)** | Antigravity → OpenCode | `Gemini Helium (High)` 읽기 전용 `spec` → `Winner-Flash` `build` | **`B2 vs B1` = `Helium High` 동일 체급 실전 분업 손익** |
+| **`B3` (`Neon-Low Solo`)** | Antigravity 네이티브 | `Gemini Neon (Low)` 단독 | 실전 `agy` 2차 승격 기준선 *(검증된 클린 원장 재사용 가능)* |
+| **`B4` (`Neon-Low Spec → Flash`)** | Antigravity → OpenCode | `Gemini Neon (Low)` 읽기 전용 `spec` → `Winner-Flash` `build` | **`B4 vs B3` = `Neon Low` 동일 체급 실전 분업 손익** |
+| **`B5` (`Frontier OpenCode Solo`)** | **OpenCode CLI** (`bwrap`) | `openai/gpt-6.2-sol#medium` (`Winner-Frontier` 구성) 단독 *(쿼터 소진 시 `agy` 네이티브 Gemini로만 폴백; `B1`–`B4`와 통합 판정)* | **100% 동일 런타임 순수 아키텍처 기준선** |
+| **`B6` (`Frontier Spec → Flash`)** | **OpenCode CLI** (`bwrap`) | 동일 상위 모델 `spec_only=True` (`explore` 읽기 탐색 허용 + 클린 배리어) → `Winner-Flash` `build` | **`B6 vs B5` = 런타임 교란 `0%` 순수 분업 인과 검증** |
 
-### 4-2. 엄격한 플래너 출력 계약 (`B2` · `B4` · `B6` 공통 고정)
-플래너가 완성 코드를 다 작성하며 고가 출력 토큰(`$7.50`–`$15.00`/1M)을 낭비하는 기존 실패 패턴을 원천 차단한다.
-- **읽기 전용 강제:** 파일 수정·빌드 금지, 근본 원인 특정 즉시 종료 (`B6`는 `plan-guard` 충돌을 피하기 위해 `§2-2`의 `spec_only=True` 사용).
-- **분량 상한:** **`400단어 / 45줄 이내`**, 완성 코드 블록(5줄 이상 함수/클래스 구현) 작성 금지.
-- **필수 3섹션 고정:** ① `Root Cause (file:line)` ② `Target Files & Invariants` ③ `Edge Cases & Verify Command`.
-- **`orchestrator` 생략:** 티켓 분할·Worktree 없이 `spec.md` 원문을 단일 `Flash#high` `build`(실험 1 승자 환경)에 직결.
-
-### 4-3. 사전 등록 표본 (`8`과제 — 전원 실측 `Flash` 순수 실패 · `ext_dl` 오염 `0` · 디스크 안전 `<= 4 GB`)
-단순 정리 실수(`polyglot-rust-c`), `30.5 GB` 대형 이미지(`xarray-backends_chunks`), 외부 런타임 다운로드·`7200s` 타임아웃(`sam-cell-seg`), 유튜브 영상 다운로드(`extract-moves-from-video`)를 모두 배제하고, **기존 원장에서 `Flash` 전 구성이 순수 실패한 검증 완료 `8`과제**만 투입한다:
-1. `tbench`: `torch-pipeline-parallelism`
-2. `tbench`: `configure-git-webserver`
-3. `tbench`: `train-fasttext` *(고정 HF parquet 내장·`900s` 내 수행 가능; 단 컨테이너 내부 `pip install fasttext-wheel` 인터넷 접근 필요 — 채점 전제 조건으로 기록)*
-4. `swebench`: `pydata__xarray-4687` *(5개 Flash 전 구성 `0/5` 클린 실패, 외부 다운로드 `0`, 이미지 약 `2 GB`)*
-5. `swebench_pro`: `openlib-py-2` (`instance_internetarchive__openlibrary-b67138b316b1e9c11df8a4a8391fe5cc8e75ff9f-ve8c8d62a2b60610a3c4631f5f23ed866bada9818`)
-6. `swebench_live`: `authlib__authlib-802`
-7. `swebench_live`: `privacyidea__privacyidea-4542`
-8. `swebench`: `matplotlib__matplotlib-14623`
-
-- **디스크 안전 실행:** Task-Major Image Lifecycle 적용(1과제 이미지 풀 → 해당 과제 arm 순차 완료 → 즉시 `docker rmi -f`, 피크 `< 5 GB`). 주력 `B1`–`B4`는 기존 클린 원장 `7`건(`B1` 5건 + `B3` 2건) 재사용 시 신규 **`25`트라이얼**(API 환산 약 `$6.00`–`$8.00`, 약 `2.5시간`), 단일 런타임 통제군 `B5`–`B6`는 `8×2 = 16`트라이얼(선택 병행, 약 `$2.50`–`$3.50`, 구독제 추가 과금 `$0`).
-
-### 4-4. 의사결정 분기 기준 (단일 임계값 MECE 이분화)
-- **분업 채택 (`spec → Flash` 승):** 동일 체급 대응 비교(`B2` vs `B1`, `B4` vs `B3`, `B6` vs `B5`)에서 분업군이 **`Solo` 대비 동률 이상 해결률 (`net_rescued >= 0`) AND 총비용 `>= 20.0%` 절감** 시 기존 "단일 상위 모델 비용 우위" 결론을 기각하고, 단일 난제 에스컬레이션 표준을 **`상위 모델 단문 spec → Flash 구현`** 으로 전환.
-- **단독 채택 (`Solo` 승):** 그 외 모든 경우(분업군 해결률 열세 **OR** 비용 절감 **`< 20.0%`**) → 핸드오프 문맥 손실 대비 순이득 부족으로 확정하고 **"단일 난제 = 단일 상위 모델 승격, 병렬 다중 모듈 = `/plan → /run`"** 원칙을 확정.
+- **엄격한 플래너 계약 (`B2` · `B4` · `B6` 공통):** 클린 핸드오프 배리어(`§2-5`) 적용 + **`400단어 / 45줄 이내`** 3섹션(`① Root Cause (file:line)`, `② Target Files & Invariants`, `③ Edge Cases & Verify Command`) 고정 + 5줄 이상 구현 코드 금지. *(참고: 실험 2에서 상위 모델 `explore` 오프로드가 승자로 판명되면 `B6` 플래너도 `explore` 읽기 수색을 사용해 플래너 토큰 비용을 최소화하되 모든 파일 편집은 차단한다.)*
+- **사전 등록 표본 (`8`과제 — 순수 `Flash` 실패 문항):** `torch-pipeline-parallelism`, `configure-git-webserver`, `train-fasttext` *(사전 휠/네트워크 스모크 확인 후 불안정 시 `sphinx-doc__sphinx-9591` 대체)*, `pydata__xarray-4687`, `openlib-py-2`, `authlib__authlib-802`, `privacyidea__privacyidea-4542`, `matplotlib__matplotlib-14623`.
+- **판정 기준:** 분업군이 동일 체급 `Solo` 대비 **`net_rescued >= 0` AND 총비용 `>= 20.0%` 절감** 시 `단문 spec → Flash` 채택, 미달 시 `단일 상위 모델 승격` 확정.
 
 ---
 
-## 5. 실험 3: 경로 공유 트리(`Shared-Trajectory`) 기반 무오라클 3단 블라인드 트리거 & `k=3` 분산 검증
+## 6. 실험 4: 실전 `dotfiles` 직결형 무오라클 3단 블라인드 승격 게이트 & `k=3` 분산 검증
 
-### 5-1. 목적 및 경로 공유 중첩 평가 설계
-- **핵심 질문:** 숨김 채점기 없이 **실전에서 관측 가능한 신호만으로** `Flash`의 조용한 실패(`returncode=0`)를 잡아내어 승격할 수 있는가? 그리고 기존 단건 승패가 `pass@1` 우연 노이즈가 아닌 재현 가능한 격차인가?
-- **경로 공유 중첩 평가 (`72`런 → 약 `38`–`42`런 압축):**
-  1. 먼저 `C0` (`Flash#high`, 실험 1 승자 환경)를 경계 난도 **`8`과제 × `k=3` 반복 = `24`런** 실행하고, 각 런의 종료 스냅샷·세션 로그·로컬 검증 기록을 보존한다.
-  2. 이 동일한 `24`개 궤적에 아래 **3단계 블라인드 게이트**를 그대로 적용해, **실제로 트리거가 발동한 브랜치에서만** `C1`(예상 `8`–`10`런)과 `C2`(예상 `6`–`9`런)를 이어 실행한다(미발동 브랜치는 `C0` 결과 그대로 승계).
-  3. 최종 사후 채점은 숨김 오라클 채점기로 수행해 `C0` vs `C1` vs `C2`의 **실제 해결률**, **Cost-of-Pass**, **실패 포착률(Failure Capture Rate = `1 - MFR`)**, **오승격률(False Escalation Rate, 통과했는데 불필요 승격한 비율)** 을 오차 없이 산출한다.
-
-### 5-2. 3단계 무오라클 블라인드 게이트 정의 (숨김 테스트 참조 `0%`)
-1. **Gate 1 — 결정론적 실행 증거 검사 (`$0`, 파이썬 후처리):** 아래 중 1개라도 해당하면 `GATE1_FAIL`:
-   - `timed_out == True` 또는 프로세스 `returncode != 0`
-   - 유효 diff 없음(`changed_files == []`, 비컨테이너) OR `git diff --check` 실패 OR 수정 파일에 `fatal-edit-lint` 오류 잔존
-   - **미검증 편집 종료 (`Unverified Edit`):** 세션 로그상 마지막 파일 편집 도구 호출 이후 검증용 `shell` 호출이 `0`회이거나, 마지막 테스트/빌드 `shell`의 종료 코드가 `0`이 아닌 상태로 종료
-   - **컨테이너 잔여 아티팩트 결정론적 검사 (`tbench`):** `prepare_workspace` 초기 `/app` 파일 목록과 종료 시점 `/app` 목록을 호스트에서 `docker exec`로 직접 차분해, 비제출용 ELF 실행 바이너리·`.o`·임시 파일이 잔존하면 즉시 `GATE1_FAIL` 판정(`polyglot-rust-c` 유형을 100% 결정론적으로 포착).
-2. **Gate 2 — `C1` 초저가 표적 자가 재시도 (최대 `1`회, 약 `$0.02`–`$0.04`):**
-   - `GATE1_FAIL` 중 **`timed_out == True`는 재시도 없이 즉시 `C2`로 직행**.
-   - 나머지 `GATE1_FAIL`만 마지막 실패 로그 또는 미검증 편집 경고를 첨부해 `Flash#high`에 **1회 재시도(`C1`)**.
-3. **Gate 3 — 조용한 누락 포착용 경량 `Blind-Spec-Audit` → `C2` 승격:**
-   - `Gate 1`을 통과했더라도 **`changed_files >= 3`개 다중 파일 수정 OR 호스트에서 테스트 실행이 불가했던 정적 환경**인 경우, 경량 이종 읽기 전용 심판(`Helium Low` 또는 `glm-5.3-flash#high`, 약 `$0.03`–`$0.10`, 숨김 테스트 접근 불가)이 **`원본 요구사항 vs git diff` 1:1 누락·계약 위반 여부만 감사**해 `PASS` 또는 `ESCALATE`를 판정한다. *(예산 주석: 정적 무실행 과제에서는 Gate 3가 `100%` 발동하며, 단건당 `$0.03`–`$0.10`이 상시 추가된다.)*
-   - **`C2` 최종 승격 조건:** `C0 타임아웃` **OR** `C1 후에도 GATE1_FAIL` **OR** `Gate 3 == ESCALATE`일 때만 **실험 2 승자 구성**으로 승격한다.
-
-### 5-3. 사전 등록 표본 (`8`과제, 정식 `task_id`, 디스크 안전 `<= 4 GB`)
-`teleport-go-2` (`instance_gravitational__teleport-7744f72c...`), `openlib-py-2` (`instance_internetarchive__openlibrary-b67138b3...`), `authlib__authlib-802`, `a2aproject__a2a-python-443`, `torch-pipeline-parallelism`, `polyglot-rust-c`, `mwaskom__seaborn-3187`, `matplotlib__matplotlib-20859` *(상단 §3-3 정식 `Pro` ID 매핑표 참조; 대형 30 GB `FeatureBench` 이미지 제외, Task-Major 즉시 `docker rmi` 적용)*.
-- **예상 비용 / 시간:** API 환산 약 `$5.50`–`$7.50` (구독제 추가 과금 `$0`), 약 `2.5시간`.
-
-### 5-4. 3번 변경(`AGENTS.md` 라우팅 반영) 최종 승인 게이트
-- **`HOLD → ADOPT` 승격 조건 (트리거 정확도와 종단 구제 실익 분리 평가):**
-  1. **트리거 정확도:** 실제 실패 과제의 **`Trigger Recall (1 - MFR) >= 75.0%`** 포착 **AND** 정상 통과 과제의 **오승격률 `FER <= 20.0%`**.
-  2. **종단 구제 실익:** **`C2` 최종 해결률 `> C0` 해결률** (`net_rescued >= 3` 또는 `McNemar p < 0.10`) **AND** 전체 `CoP`가 전량 상위 모델 실행 대비 **`>= 40.0%` 절감**.
-  - 두 축을 모두 통과할 때만 `AGENTS.md`에 라우팅 규칙을 공식 반영한다.
-- **별도 미니 트랙 (`stuck-detector` 재설계):** `stuck-detector.mjs`의 `"build"` 미적용 건은 실험 1과 섞지 않고, 포기 유도 문구(`NEED: model/plan`)를 제거한 **`build` 전용 가설 전환 프롬프트**로 재설계한 뒤 반복 실패 이력이 있는 4–5과제에서만 별도 미니 A/B로 검증한다.
+- **경로 공유 트리(`Shared-Trajectory`):** `C0` (`Winner-Flash`)를 **`8`과제(경계 5 + 미참조 홀드아웃 3) × `k=3` = `24`런** 실행 후, 발동 브랜치에서만 `C1`(1회 자가 재시도) → `C2`(실험 3 파레토 승자 승격)를 실행한다.
+- **실전 이식형 3단계 게이트 (벤치 전용 규칙 `0%`):**
+  1. **Gate 1 (`$0` 결정론 증거):** ① 타임아웃 / `returncode != 0`, ② 무변경 / `git diff --check` 실패 / `fatal-edit-lint` 오류 잔존, ③ **미검증 편집 종료**(마지막 편집 후 실제 테스트/빌드 검증 `shell` `0`회 또는 종료 코드 `!= 0`), ④ **`git status --porcelain` 미추적 빌드 쓰레기**(`.o`, `.so`, `.pyc`, `.tmp`, 미추적 ELF 바이너리) 잔존.
+  2. **Gate 2 (`C1` 1회 자가 재시도):** 타임아웃 외 `GATE1_FAIL`에 구체 결함 신호를 붙여 `Winner-Flash` 1회 재시도.
+  3. **Gate 3 (`opencode-go/glm-5.3-flash#high` 경량 감사):** `changed_files >= 3` 또는 무실행 정적 수정 시 OpenCode 내장 이종 모델 `glm-5.3-flash#high`가 `요구사항 vs git diff` 누락만 감사해 `PASS` / `ESCALATE` 판정.
+- **표본 (`8`과제):** 기존 경계 `5`(`teleport-go-2`, `openlib-py-2`, `authlib__authlib-802`, `torch-pipeline-parallelism`, `mwaskom__seaborn-3187`) + 미참조 홀드아웃 `3`(`jlowin__fastmcp-1632`, `octodns__octodns-1298`, `llm-inference-batching-scheduler`).
+- **채택 게이트:** `Trigger Recall >= 75.0%` **AND** `FER <= 20.0%` **AND** `C2 > C0` 유의미 구제 + 전량 상위 모델 대비 `CoP >= 40.0%` 절감 시 `dotfiles` 정식 채택.
 
 ---
 
-## 6. 추가 도입 추천 벤치마크 로드맵 (실전 공백 보완 Top 4)
+## 7. 실험 5 (미니 트랙): `build` 전용 가설 전환 `stuck-detector` A/B (`5과제 × 2군 = 10런`)
 
-현재 8종 어댑터(`cleanroom`, `git_history`, `polyglot`, `swebench`, `swebench_pro`, `swebench_live`, `featurebench`, `tbench`)는 ① **라이브 실행 가능한 TypeScript/React/Next.js 풀스택**, ② **병렬 Worktree 멀티티켓 분업(`/tickets → /run → integrate-wave`)**, ③ **기능 외 보안·설정·멱등성 불변식 구제(`evaluator`)**, ④ **포화되지 않은 `0 GB` Docker 로컬 회귀 세트** 4가지 실전 공백을 남기고 있다. `C:\` 여유 공간(`109 GB`)과 구독제 제약을 고려해 아래 Top 4를 우선순위별로 도입한다.
-
-| 순위 | 벤치마크명 (어댑터 전략) | 기존 8종과 다른 핵심 성격 | 측정 가능한 하네스 부품 | Docker 용량 / 도입 난이도 |
-| :---: | :--- | :--- | :--- | :---: |
-| **`P0`** | **1. `Twin-Spec Git-History Suite`**<br>*(기존 [git_history.py](../../bench/adapters/git_history.py) `GIT_HISTORY_MANIFEST` 확장)* | 로컬 주력 TS/React/Next.js 저장소(`oraeweb`, `inktrim`, `web-rhythm-game`, `dotfiles`) 실제 멀티파일 커밋 `10`–`12`건에 **`complete`(상세 명세) vs `blank`(1–2문장 요청) 쌍(Twin-Spec)** 제공 *(호스트 `node_modules`/`.venv`는 `bwrap --ro-bind` 읽기 전용 격리, 외부 시크릿 없이 자립 실행되는 커밋만 선정)* | 오염률 `0%` 환경에서 스펙 완성도별 `/plan` 순효과 교호작용, 라이브 `tsc`/`vitest` 루프, 신형 `edit-lint` 실전 검증 | **`0 GB`** / 낮음 (매니페스트 작성 반나절) |
-| **`P0`** | **2. `Fullstack Worktree & Invariant Cleanroom v2`**<br>*(신규 로컬 `cleanroom_v2`, [cleanroom.py](../../bench/adapters/cleanroom.py) 구조 재사용)* | FastAPI(Python) + React/TS + `configs/*.yaml` 60–80파일 로컬 모노레포. 3개 직교 계층(DB/아웃박스·API·프론트) 동시 변경 과제 `6`종 + **기능 외 아키텍처·보안 불변식**(시크릿 분리, `Idempotency-Key` 레이스, 스코프 침범) 채점 | 기존 8종에서 측정 불가했던 **병렬 Worktree `/run` 벽시계 단축·통합 성공률** 및 **이종 `evaluator` 불변식 구제율(`rescued > 0`)** | **`0 GB`** / 중하 (호스트 `uv`+Node, 과제당 1–3분) |
-| **`P1`** | **3. 라이브 브리지 결합 `Multi-SWE-bench` 경량 서브셋**<br>*(`swebench_live` + `tbench` `SocketCommandBridge` 결합)* | 재작성되지 않은 원시 다국어(TS/JS·Go·Rust) 멀티파일 OSS 이슈 `8`–`10`건(`spec_level: partial`) + 컨테이너 내부 `tsc`/`go test`/`cargo test` 직접 실행 | 컴파일/타입체크 언어의 실시간 디버깅 루프, TS/Go 치명 구문 `edit-lint` 보강 필요성, 원시 이슈 블라인드 승격 정확도 | **`<= 4 GB`** 피크 (소형 선별 + 즉시 `rmi`) / 중 |
-| **`P2`** | **4. 로컬 `Frontend UI & A11y Playwright Bench`**<br>*(단일 로컬 React/Next.js 앱 + Playwright)* | 실전 UI·접근성 버그/기능 `6`종(모달 포커스 트랩/키보드 a11y, 폼 중복 클릭 레이스, URL-상태 동기화, 테이블 필터) + 헤드리스 Playwright·`@axe-core/playwright` 결정론 채점 | 텍스트 단위 테스트가 못 잡는 DOM·a11y 모델 체급 차(`Flash` vs `Helium`/`Neon`), `react-next-kit` 스킬 실효성 | **`0 GB`** / 중 (로컬 Playwright, 1–3분) |
-
-### 명시적 비추천 (도입 금지 목록)
-- **`FeatureBench full` 확장 · `SWE-gym` · 대형 컨테이너형 `SWE-bench Multimodal`:** 이미지당 `15`–`40 GB`로 WSL2 `ext4.vhdx` 비가역 팽창을 유발해 `C:\` 용량 장애 위험이 크므로 도입하지 않는다.
-- **`SWE-bench Verified` 추가 문항 추출:** [05번 결함 감사](05-coding-benchmark-flaws-and-audit-2026.md)의 59.4% 결함 판정에 따라 기존 대조 기준점(`matplotlib-14623`·`suite3` 클린 세트) 외 신규 확장을 동결한다.
+- **`D0` (`Winner-Flash`, `stuck_detector=False`)** vs **`D1` (`Winner-Flash` + 포기 유도 문구 `NEED: model/plan`을 제거한 `build` 가설 전환 프롬프트)**.
+- **표본 (`5`과제):** `openlib-py-2`, `authlib__authlib-802`, `privacyidea__privacyidea-4542`, `pydata__xarray-4687`, `configure-git-webserver` *(기존 동일 조건 클린 런 재사용으로 실제 신규 `5`–`7`런)*.
+- **판정:** 구제(`net_rescued >= 1`, 회귀 `0`) 또는 반복 루프 비용 `>= 15%` 절감 시 `ADOPT`, 미달 시 `build` 미적용/`DROP`.
 
 ---
 
-## 7. 전체 실행 로드맵 및 예산 요약
+## 8. 2차 캠페인 로드맵: 실전 공백 보완 신규 벤치마크 Top 4 (1차 완료 후 착수)
 
-| 단계 | 작업 내용 | 신규 런 수 | 예상 API 환산 (실제 추가 과금) | 예상 소요 | 종료 게이트 (승격 대상) |
-| :--- | :--- | :---: | :---: | :---: | :--- |
-| **Phase 0** | `verdict.py`·`overrides.py`·로그 불변식 수정 + 단위 테스트 | `0` | `$0` (`$0`) | `30분` | `unittest` 전체 PASS + 4개 단일 변인 토글 계약 통과 |
-| **실험 1** | Stage 1A `2×2` (`16×4`) + 조건부 Stage 1B (`8×2`) | `64` (+`16`) | `약 $2.20`–`$2.65` (`$0`) | `2.0`–`3.0시간` | 2번 `fatal-edit-lint` 최종 판정 + 프롬프트/스킬 세금 분리 |
-| **실험 2** | 동일 체급 `Solo` vs `단문 spec → Flash` (`B1`–`B4` 25런 + 선택 `B5`–`B6` 16런) | `25` (+`16`) | `약 $6.00`–`$8.00` (+`$3.00`, 실제 `$0`) | `2.5`–`3.5시간` | 단일 승격 vs `spec → Flash` 파레토 승자 확정 |
-| **실험 3** | 경로 공유 3단 블라인드 트리거 & `k=3` 분산 (`8×3` + 발동 분기) | `약 38`–`42` | `약 $5.50`–`$7.50` (`$0`) | `2.5시간` | 3번 `AGENTS.md` 라우팅 `HOLD → ADOPT` 여부 최종 판정 |
-| **신규 P0** | `Twin-Spec Git-History` + `Fullstack Worktree Cleanroom v2` (`0 GB` Docker) | `60`–`96` | `약 $3.00`–`$6.00` (`$0`) | `1`–`2일` | 백지 `/plan`·병렬 `/run`·`evaluator` 실제 ROI 정량 증명 |
+| 순위 | 벤치마크명 (어댑터 전략) | 핵심 측정 대상 | Docker 용량 |
+| :---: | :--- | :--- | :---: |
+| **`P0-1`** | **`Twin-Spec Git-History Suite`** ([git_history.py](../../bench/adapters/git_history.py) 확장) | 로컬 TS/React/Next.js 레포 커밋 `10`–`12`건의 `complete` vs `blank` 쌍으로 스펙 완성도별 `/plan` 순효과 측정 | **`0 GB`** |
+| **`P0-2`** | **`Fullstack Worktree & Invariant Cleanroom v2`** ([cleanroom.py](../../bench/adapters/cleanroom.py) 확장) | FastAPI + React/TS 모노레포 3계층 동시 변경 `6`종 + 보안·`Idempotency-Key` 불변식 채점으로 병렬 `/run` 및 `evaluator` 구제율 측정 | **`0 GB`** |
+| **`P1-3`** | **라이브 브리지 결합 `Multi-SWE-bench` 경량 서브셋** | 원시 다국어(TS/Go/Rust) 이슈 `8`–`10`건 + 컨테이너 내부 `tsc`/`go test`/`cargo test` 실시간 루프 | **`<= 4 GB`** 피크 |
+| **`P2-4`** | **로컬 `Frontend UI & A11y Playwright Bench`** | 모달 포커스 트랩·키보드 a11y·중복 클릭 레이스 `6`종 + 헤드리스 Playwright·`axe-core` 결정론 채점 | **`0 GB`** |
+
+---
+
+## 9. 1차 캠페인 전체 실행 요약 및 최종 산출물 계약
+
+| 순서 | 단계 | 신규 런 수 | 예상 API 환산 (구독 실과금) | 종료 산출물 / 승계 게이트 |
+| :---: | :--- | :---: | :---: | :--- |
+| **1** | **Phase 0** (`verdict`·`ledger`·`overrides`·`live-test-exec`·클린 배리어 + 단위 테스트) | `0` (`스모크 3`) | `약 $0.05` (`$0`) | `unittest` 전수 PASS + 1턴 토큰·서브에이전트 계측 실증 |
+| **2** | **실험 1** (`1-Py 10×4` + `1-NonPy 8×2` + 조건부 `Stage 1B 8×2`) | `56` (+`16`) | `약 $2.00`–`$2.50` (`$0`) | `fatal-edit-lint` & 프롬프트/14스킬/스키마 판정 → `Winner-Base` |
+| **3** | **실험 2** (서브에이전트 도구화 `S0`–`S3` × `Flash`·`Frontier` 양 체급, 라이브 `8`과제) | `64` *(중복 재사용 시 `약 52`)* | `약 $5.00`–`$7.00` (`$0`) | `explore` 탐색·재추궁 및 `general` 테스트 요약 판정 → `Winner-Flash`·`Winner-Frontier` |
+| **4** | **실험 3** (`B1`–`B6` 6군 전수: 동일 체급 `Solo` vs `400단어 spec → Winner-Flash`) | `약 35`–`41` | `약 $8.50`–`$11.00` (`$0`) | 단일 상위 모델 승격 vs `단문 spec → Flash` 파레토 승자 확정 |
+| **5** | **실험 4** (실전 직결 3단 블라인드 게이트 + `glm-5.3-flash` 심판 + 홀드아웃, `8×3` 트리) | `약 38`–`42` | `약 $4.50`–`$6.50` (`$0`) | 무오라클 승격 `Trigger Recall`·`FER`·구제 ROI 확정 |
+| **6** | **실험 5** (`build` 가설 전환 `stuck-detector` 미니 A/B `5×2`) | `5`–`10` | `약 $0.35` (`$0`) | `opencode-delegation-hint` 전 부품 `ADOPT / TRIM / DROP` 완결 |
+| **7** | **최종 문서화 & `dotfiles` 승인 게이트** | `0` | `$0` (`$0`) | `09-decomposed-ablation-results-2026.md` 작성 + **`dotfiles` 변경안 승인 요청** |

@@ -207,23 +207,79 @@ def _pin_router_and_providers(home: Path) -> None:
         oc_path.write_text(json.dumps(oc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
-def _strip_to_vanilla(home: Path) -> None:
-    """Keep ONLY providers, security policies, and opencode-safety-guard (+ agent-guard engine)."""
+PURE_EDIT_LINT_SERVER_JS = """// Pure isolated edit-lint plugin (zero delegation_hint / stuck_detector / question_guard hooks).
+import { createEditLint } from "./edit-lint.mjs"
+
+const PureEditLintPlugin = {
+  id: "opencode-delegation-hint",
+  async setup(ctx) {
+    const editLint = createEditLint(ctx)
+    await ctx?.tool?.hook?.("execute.after", async (event) => {
+      try {
+        await editLint.after(event)
+      } catch {
+        // Advisory and fail-open.
+      }
+    })
+  },
+}
+
+export default PureEditLintPlugin
+export { PureEditLintPlugin }
+"""
+
+GENERAL_READONLY_SYSTEM = (
+    "당신은 메인 에이전트를 보조하는 읽기·테스트 실행·로그 요약 전용 `general` 비서다.\n"
+    "- 어떤 소스·설정·테스트 파일도 직접 생성·수정·삭제하지 않는다(편집 도구 사용 금지).\n"
+    "- 요청받은 테스트 스위트·빌드·진단 명령을 `shell`로 실행하거나 다중 파일/긴 로그를 분석한다.\n"
+    "- 출력이 길더라도 핵심 결과(통과/실패 수, 실패 테스트명, 정확한 `file:line`, 핵심 traceback 원인)만 40줄 이내로 압축 보고한다."
+)
+
+SPEC_ONLY_SYSTEM = (
+    "당신은 읽기 전용 단문 설계 플래너다. 저장소 코드를 탐색해 근본 원인을 특정한 즉시 설계 명세만 출력하고 종료하라.\n"
+    "- 파일 수정·생성·삭제·패치는 절대 금지한다(`shell`은 읽기 전용 조회에만 사용).\n"
+    "- 출력은 반드시 **400단어 / 45줄 이내**로 작성하며, 5줄 이상의 구현 코드 블록 작성을 금지한다.\n"
+    "- 반드시 아래 3개 섹션 헤더만 사용하라:\n"
+    "  1. `## 1. Root Cause (file:line)`\n"
+    "  2. `## 2. Target Files & Invariants`\n"
+    "  3. `## 3. Edge Cases & Verify Command`"
+)
+
+HYPOTHESIS_PIVOT_STUCK_MSG = (
+    "${STUCK_MARKER} 동일한 오류가 3회 연속 발생했습니다. 직전 명령이나 편집을 그대로 반복하지 말고 "
+    "현재 실패 가설을 폐기한 뒤, 상위 호출 경로·인터페이스/타입 전제·환경 설정을 다른 각도에서 확인해 새로운 접근으로 우회하세요."
+)
+
+
+def _strip_to_vanilla(
+    home: Path,
+    *,
+    preserve_runtime_limits: bool = True,
+    keep_edit_lint: bool = False,
+) -> None:
+    """Keep ONLY providers, security policies, and opencode-safety-guard (+ optional pure edit-lint & runtime limits)."""
     config_dir = home / ".config/opencode"
     full_cfg = json.loads((config_dir / "opencode.json").read_text(encoding="utf-8"))
     guard_plugins = [p for p in full_cfg.get("plugins", []) if "opencode-safety-guard" in str(p)]
     if not guard_plugins:
         raise RuntimeError("opencode-safety-guard missing from reconciled config")
+    if keep_edit_lint:
+        lint_plugins = [p for p in full_cfg.get("plugins", []) if "opencode-delegation-hint" in str(p)]
+        guard_plugins = guard_plugins + lint_plugins
 
     providers = dict(full_cfg.get("providers", {}))
     if not (MAIN_OPENCODE_DATA / "vercel-token-pass.key").is_file():
         providers.pop("vercel", None)
-    vanilla_cfg = {
+    vanilla_cfg: dict[str, Any] = {
         "$schema": full_cfg.get("$schema", "https://opencode.ai/config.json"),
         "providers": providers,
         "policies": full_cfg.get("policies", []),
         "plugins": guard_plugins,
     }
+    if preserve_runtime_limits:
+        for rk in ("tool_output", "compaction", "watcher"):
+            if rk in full_cfg:
+                vanilla_cfg[rk] = full_cfg[rk]
 
     for top in list(home.iterdir()):
         if top.name in {".config", ".local"}:
@@ -239,10 +295,13 @@ def _strip_to_vanilla(home: Path) -> None:
             continue
         shutil.rmtree(oc_child) if (oc_child.is_dir() and not oc_child.is_symlink()) else oc_child.unlink()
 
+    keep_lp = {"opencode-safety-guard"} | ({"opencode-delegation-hint"} if keep_edit_lint else set())
     lp_dir = config_dir / "local-plugins"
     for lp_child in list(lp_dir.iterdir()):
-        if lp_child.name != "opencode-safety-guard":
+        if lp_child.name not in keep_lp:
             shutil.rmtree(lp_child) if (lp_child.is_dir() and not lp_child.is_symlink()) else lp_child.unlink()
+    if keep_edit_lint and (lp_dir / "opencode-delegation-hint").is_dir():
+        (lp_dir / "opencode-delegation-hint/server.js").write_text(PURE_EDIT_LINT_SERVER_JS, encoding="utf-8")
 
     local_dir = home / ".local"
     if local_dir.exists():
@@ -314,13 +373,58 @@ def _apply_profile_and_overrides(home: Path, profile: ModelProfile, ov: ArmOverr
             )
             orch_md.write_text(raw, encoding="utf-8")
 
-    # 3. Override plan-guard BRAKE_AGENTS inside trial_home
-    if ov.brake_agents is not None:
-        pg_path = config_dir / "local-plugins/opencode-safety-guard/plan-guard.mjs"
-        if pg_path.is_file():
-            pg_raw = pg_path.read_text(encoding="utf-8")
-            agents_js = json.dumps(list(ov.brake_agents))
-            pg_new, n = re.subn(
+    # 2b. Orthogonal instruction / skill / subagent-schema physical isolation
+    if ov.include_instructions is False:
+        oc.pop("instructions", None)
+        ag_md = config_dir / "AGENTS.md"
+        if ag_md.exists() or ag_md.is_symlink():
+            ag_md.unlink()
+
+    if ov.include_skills is False:
+        oc.pop("skills", None)
+        shutil.rmtree(config_dir / "skills", ignore_errors=True)
+
+    if ov.include_subagent_schemas is False:
+        shutil.rmtree(config_dir / "agents", ignore_errors=True)
+        shutil.rmtree(config_dir / "local-plugins/opencode-worktree-subagent", ignore_errors=True)
+        oc["plugins"] = [p for p in oc.get("plugins", []) if "opencode-worktree-subagent" not in json.dumps(p)]
+        for sub_k in ("explore", "general"):
+            agents_cfg.pop(sub_k, None)
+        b_cfg = agents_cfg.setdefault("build", {})
+        b_perms = list(b_cfg.get("permissions") or [])
+        b_perms.append({"action": "subagent", "resource": "*", "effect": "deny"})
+        b_cfg["permissions"] = b_perms
+
+    if ov.allow_general is False:
+        agents_cfg.pop("general", None)
+        for agent_key in ("plan", "build"):
+            if isinstance(agents_cfg.get(agent_key), dict):
+                perms = list(agents_cfg[agent_key].get("permissions") or [])
+                perms.append({"action": "subagent", "resource": "general", "effect": "deny"})
+                agents_cfg[agent_key]["permissions"] = perms
+
+    if ov.general_read_only and isinstance(agents_cfg.get("general"), dict):
+        g_cfg = agents_cfg["general"]
+        g_cfg["steps"] = 20
+        g_cfg["system"] = GENERAL_READONLY_SYSTEM
+        g_perms = list(g_cfg.get("permissions") or [])
+        for act in ("edit", "write", "patch", "apply_patch", "multiedit", "subagent"):
+            g_perms.append({"action": act, "resource": "*", "effect": "deny"})
+        g_cfg["permissions"] = g_perms
+
+    # 3. Override plan-guard BRAKE_AGENTS and S2/S3 test-routing inside trial_home
+    effective_brakes = ov.brake_agents
+    if ov.subagent_routing_mode in ("s2_explore_direct_test", "s3_explore_general_test") and effective_brakes is None:
+        effective_brakes = ("plan", "orchestrator", "build")
+    elif ov.spec_only and effective_brakes is None:
+        effective_brakes = ()
+
+    pg_path = config_dir / "local-plugins/opencode-safety-guard/plan-guard.mjs"
+    if pg_path.is_file() and (effective_brakes is not None or ov.subagent_routing_mode != "default"):
+        pg_raw = pg_path.read_text(encoding="utf-8")
+        if effective_brakes is not None:
+            agents_js = json.dumps(list(effective_brakes))
+            pg_raw, n = re.subn(
                 r"const BRAKE_AGENTS = new Set\(\[[^\]]*\]\)",
                 f"const BRAKE_AGENTS = new Set({agents_js})",
                 pg_raw,
@@ -328,20 +432,102 @@ def _apply_profile_and_overrides(home: Path, profile: ModelProfile, ov: ArmOverr
             )
             if n == 0:
                 raise RuntimeError("Could not patch BRAKE_AGENTS in trial plan-guard.mjs")
-            pg_path.write_text(pg_new, encoding="utf-8")
+        if ov.subagent_routing_mode == "s2_explore_direct_test":
+            # Exempt test/build verification commands from search brake so main runs tests directly
+            s2_re = (
+                r'if (/\b(?:pytest|py\.test|unittest|vitest|jest|go\s+test|cargo\s+test|(?:npm|pnpm|yarn)\s+test|live-test-exec)\b/.test(command) || '
+                r'(/\btbench-exec\b/.test(command) && !/tbench-exec\s+["\x27]?\s*(?:ls|cat|head|tail|rg|grep|find|wc|pwd|stat)\b/.test(command))) return true'
+            )
+            pg_raw = pg_raw.replace(
+                "if (EXEMPT_STATUS_SHELL_RE.test(command)) return true",
+                f"if (EXEMPT_STATUS_SHELL_RE.test(command)) return true\n    {s2_re}",
+                1,
+            )
+        elif ov.subagent_routing_mode == "s3_explore_general_test":
+            # Route parent build test-suite execution to general subagent in both evaluate() and before()
+            s3_suite_re = (
+                r"/\b(?:pytest|py\.test|unittest|vitest|jest|go\s+test|cargo\s+test|(?:npm|pnpm|yarn)\s+test|live-test-exec)\b/.test(_cmd) || "
+                r"(/\btbench-exec\b/.test(_cmd) && /\b(?:pytest|unittest|test|make\s+test)\b/.test(_cmd))"
+            )
+            s3_msg = "테스트 스위트 실행 및 실패 로그 요약은 subagent로 general에 위임하세요(보고받은 핵심 실패 file:line 범위 read와 코드 수정만 메인이 직접 수행)."
+            s3_eval_guard = (
+                '      if (agent === "build" && !(await isChildSession(text(event.sessionID)))) {\n'
+                '        const _cmd = full || resources[0] || "";\n'
+                f"        if ({s3_suite_re}) {{\n"
+                f'          return {{ effect: "deny", reason: {json.dumps(s3_msg, ensure_ascii=False)}, denial: {{ rule: "test-offload" }} }};\n'
+                "        }\n"
+                "      }\n"
+            )
+            s3_before_guard = (
+                '      if (event?.tool === "shell" && event?.agent === "build" && !identities.get(text(event.sessionID))?.isChild) {\n'
+                '        const _cmd = text(event.input?.command);\n'
+                f"        if ({s3_suite_re}) {{\n"
+                f'          throw Object.assign(new Error({json.dumps(s3_msg, ensure_ascii=False)}), {{ denial: {{ rule: "test-offload" }} }});\n'
+                "        }\n"
+                "      }\n"
+            )
+            pg_raw = pg_raw.replace(
+                '      if (event?.tool === "subagent") return reset(event.sessionID)',
+                '      if (event?.tool === "subagent") return reset(event.sessionID)\n' + s3_before_guard,
+                1,
+            )
+            pg_raw = pg_raw.replace(
+                "      if (READ_ONLY_AGENTS.has(agent)) {",
+                s3_eval_guard + "      if (READ_ONLY_AGENTS.has(agent)) {",
+                1,
+            )
+        pg_path.write_text(pg_raw, encoding="utf-8")
 
-    # 4. Toggle delegation-hint / edit-lint / stuck-detector independently inside trial_home
+    # 4. Toggle delegation-hint / edit-lint / stuck-detector (including all session hooks!) inside trial_home
     dh_dir = config_dir / "local-plugins/opencode-delegation-hint"
     dh_server = dh_dir / "server.js"
     if dh_server.is_file():
         srv = dh_server.read_text(encoding="utf-8")
         if ov.delegation_hint is False:
             srv = srv.replace("await hint.after(event)", "/* delegation_hint disabled */")
+            srv = srv.replace("await hint.prompt(event)", "/* hint.prompt disabled */")
+            srv = srv.replace("await hint.compaction(event)", "/* hint.compaction disabled */")
+            srv = srv.replace("await hint.compactionEnded(event)", "/* hint.compactionEnded disabled */")
+            srv = srv.replace("questionGuard.onIdle(event)", "/* questionGuard disabled */")
         if ov.edit_lint is False:
             srv = srv.replace("await editLint.after(event)", "/* edit_lint disabled */")
         if ov.stuck_detector is False:
             srv = srv.replace("stuckDetector.after(event)", "/* stuck_detector disabled */")
         dh_server.write_text(srv, encoding="utf-8")
+
+    if ov.stuck_prompt_mode == "build_hypothesis_pivot":
+        sd_path = dh_dir / "stuck-detector.mjs"
+        if sd_path.is_file():
+            sd_raw = sd_path.read_text(encoding="utf-8")
+            sd_raw, n_ag = re.subn(
+                r'const STUCK_AGENTS = new Set\(\["worker", "worker-strong"\]\)',
+                'const STUCK_AGENTS = new Set(["worker", "worker-strong", "build"])',
+                sd_raw,
+                count=1,
+            )
+            sd_raw, n_msg = re.subn(
+                r"const STUCK_MESSAGE =[\s\S]*?(?=\n\nconst bindingFor)",
+                f"const STUCK_MESSAGE = `{HYPOTHESIS_PIVOT_STUCK_MSG}`",
+                sd_raw,
+                count=1,
+            )
+            if n_ag == 0 or n_msg == 0:
+                raise RuntimeError(f"Failed patching stuck-detector.mjs (agents={n_ag}, msg={n_msg})")
+            sd_path.write_text(sd_raw, encoding="utf-8")
+
+    # 4b. Read-only short spec planner contract (`spec_only=True`)
+    if ov.spec_only:
+        b_cfg = agents_cfg.setdefault("build", {})
+        b_cfg["steps"] = 28
+        b_cfg["system"] = SPEC_ONLY_SYSTEM
+        b_perms = list(b_cfg.get("permissions") or [])
+        for act in ("edit", "write", "patch", "apply_patch", "multiedit"):
+            b_perms.append({"action": act, "resource": "*", "effect": "deny"})
+        for sub_r in ("worker", "worker-strong", "general"):
+            b_perms.append({"action": "subagent", "resource": sub_r, "effect": "deny"})
+        if not ov.allow_explore:
+            b_perms.append({"action": "subagent", "resource": "explore", "effect": "deny"})
+        b_cfg["permissions"] = b_perms
 
     # 5. Deep-merge arbitrary opencode_patch
     if ov.opencode_patch:
@@ -401,7 +587,11 @@ def prepare_isolated_home(
         shutil.rmtree(checkout, ignore_errors=True)
 
     if arm.overrides.mode == "vanilla":
-        _strip_to_vanilla(target_home)
+        _strip_to_vanilla(
+            target_home,
+            preserve_runtime_limits=arm.overrides.preserve_runtime_limits,
+            keep_edit_lint=bool(arm.overrides.edit_lint),
+        )
         if not arm.overrides.allow_web:
             _harden_cleanroom_web_isolation(target_home)
         if arm.overrides.opencode_patch:

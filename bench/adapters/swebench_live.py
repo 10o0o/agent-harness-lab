@@ -17,8 +17,10 @@ from typing import Any, Literal
 from adapters.base import (
     DATASETS_CACHE,
     DEFAULT_SEED,
+    SocketCommandBridge,
     docker_info,
     init_git_repo,
+    write_bridge_shim,
 )
 from adapters.swebench import _grade_swebench_output, _parse_json_list, _test_files_from_patch
 from core.models import JudgeVerdict, SnapshotArtifact, TaskInstance, WorkspaceHandle
@@ -131,8 +133,9 @@ class SWEBenchLiveAdapter:
     description = "SWE-bench-Live (Microsoft RepoLaunch recent post-cutoff PRs + Docker judge)"
     requires_docker = True
 
-    def __init__(self, seed: int = DEFAULT_SEED) -> None:
+    def __init__(self, seed: int = DEFAULT_SEED, *, enable_live_test_bridge: bool = False) -> None:
         self.seed = seed
+        self.enable_live_test_bridge = enable_live_test_bridge
 
     def _load_all_cached(self) -> list[TaskInstance]:
         p1 = _fetch_tail_split("test", DEFAULT_LIVE_TEST_CACHE)
@@ -204,7 +207,84 @@ class SWEBenchLiveAdapter:
         if git_dir.exists():
             shutil.rmtree(git_dir)
         base_sha = init_git_repo(repo_dir, message=f"swebench-live base {task.task_id}")
-        return WorkspaceHandle(repo_dir=repo_dir, base_commit=base_sha)
+        if not self.enable_live_test_bridge:
+            return WorkspaceHandle(repo_dir=repo_dir, base_commit=base_sha)
+
+        # Optional live container test bridge (zero hidden test_patch leakage; syncs host working tree into container /testbed)
+        live_run = subprocess.run(
+            ["docker", "run", "-d", "--rm", image, "sleep", "3600"],
+            text=True,
+            capture_output=True,
+            timeout=60,
+            check=True,
+        )
+        live_cid = live_run.stdout.strip()
+
+        def _exec_live_test(argv: list[str]) -> tuple[int, str, str]:
+            user_cmd = " ".join(argv).strip() or "pytest -q --tb=short"
+            diff_proc = subprocess.run(
+                ["git", "-C", str(repo_dir), "diff", "--binary", base_sha],
+                capture_output=True,
+                timeout=30,
+                check=False,
+            )
+            untracked_proc = subprocess.run(
+                ["git", "-C", str(repo_dir), "ls-files", "--others", "--exclude-standard"],
+                text=True,
+                capture_output=True,
+                timeout=15,
+                check=False,
+            )
+            subprocess.run(
+                ["docker", "exec", live_cid, "bash", "-c", "cd /testbed && git checkout -- . >/dev/null 2>&1 || true; git clean -fd >/dev/null 2>&1 || true"],
+                capture_output=True,
+                timeout=30,
+                check=False,
+            )
+            if diff_proc.stdout:
+                subprocess.run(
+                    ["docker", "exec", "-i", live_cid, "bash", "-c", "cd /testbed && git apply --whitespace=nowarn -"],
+                    input=diff_proc.stdout,
+                    capture_output=True,
+                    timeout=30,
+                    check=False,
+                )
+            for rel_u in (untracked_proc.stdout or "").splitlines():
+                rel_u = rel_u.strip()
+                src_u = repo_dir / rel_u
+                if rel_u and src_u.is_file() and not src_u.is_symlink():
+                    parent_u = str(Path("/testbed") / Path(rel_u).parent)
+                    subprocess.run(["docker", "exec", live_cid, "mkdir", "-p", parent_u], capture_output=True, check=False)
+                    subprocess.run(["docker", "cp", str(src_u), f"{live_cid}:/testbed/{rel_u}"], capture_output=True, check=False)
+            run_sh = (
+                "cd /testbed && "
+                "source /opt/miniconda3/etc/profile.d/conda.sh 2>/dev/null || true; "
+                "conda activate testbed 2>/dev/null || true; "
+                "export PATH=\"/root/.local/bin:/opt/miniconda3/envs/testbed/bin:$PATH\"; "
+                "export PYTHONDONTWRITEBYTECODE=1; "
+                f"{user_cmd}"
+            )
+            tproc = subprocess.run(
+                ["docker", "exec", live_cid, "bash", "-c", run_sh],
+                text=True,
+                capture_output=True,
+                timeout=180,
+                check=False,
+            )
+            return tproc.returncode, tproc.stdout or "", tproc.stderr or ""
+
+        bridge = SocketCommandBridge(run_root / "live-test.sock", _exec_live_test)
+        write_bridge_shim(trial_home / ".local/bin/live-test-exec", bridge.sock_path)
+        return WorkspaceHandle(
+            repo_dir=repo_dir,
+            base_commit=base_sha,
+            container_id=live_cid,
+            extra_binds=bridge.extra_binds,
+            cleanup_callbacks=[
+                bridge.close,
+                lambda: subprocess.run(["docker", "rm", "-f", live_cid], capture_output=True, check=False),
+            ],
+        )
 
     def score_patch_or_workspace(
         self,

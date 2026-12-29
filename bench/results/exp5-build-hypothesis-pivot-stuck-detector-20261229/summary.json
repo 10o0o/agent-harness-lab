@@ -1,0 +1,184 @@
+{
+  "baseline_arm": "D0",
+  "arms": {
+    "D0": {
+      "scheduled_runs": 5,
+      "quota_censored_runs": 0,
+      "runs": 5,
+      "passed": 1,
+      "pass_rate_pct": 20.0,
+      "regressions": 4,
+      "total_cost_usd": 0.150463,
+      "cost_of_pass_usd": 0.150463,
+      "run_cost_usd": {
+        "median": 0.0139,
+        "q25": 0.0079,
+        "q75": 0.0178,
+        "iqr": 0.0099,
+        "p90": 0.0698,
+        "mean": 0.0301
+      },
+      "wall_clock_sec": {
+        "median": 103.406,
+        "q25": 68.84,
+        "q75": 208.32,
+        "iqr": 139.48,
+        "p90": 449.6742,
+        "mean": 205.8104
+      },
+      "total_tokens": {
+        "median": 567495.0,
+        "q25": 253342.0,
+        "q75": 723057.0,
+        "iqr": 469715.0,
+        "p90": 4984298.4,
+        "mean": 1906548.8
+      },
+      "offloaded_token_share_pct": {
+        "median": 100.0,
+        "q25": 100.0,
+        "q75": 100.0,
+        "iqr": 0.0,
+        "p90": 100.0,
+        "mean": 100.0
+      },
+      "parent_max_context_tokens": {
+        "median": 42576.0,
+        "q25": 27363.0,
+        "q75": 63001.0,
+        "iqr": 35638.0,
+        "p90": 142901.2,
+        "mean": 69768.0
+      },
+      "cache_hit_pct": {
+        "median": 91.36,
+        "q25": 90.51,
+        "q75": 93.1,
+        "iqr": 2.59,
+        "p90": 96.364,
+        "mean": 92.352
+      },
+      "total_tree_steps": {
+        "median": 17.0,
+        "q25": 13.0,
+        "q75": 20.0,
+        "iqr": 7.0,
+        "p90": 45.2,
+        "mean": 24.6
+      }
+    },
+    "D1": {
+      "scheduled_runs": 5,
+      "quota_censored_runs": 0,
+      "runs": 5,
+      "passed": 1,
+      "pass_rate_pct": 20.0,
+      "regressions": 4,
+      "total_cost_usd": 0.156361,
+      "cost_of_pass_usd": 0.156361,
+      "run_cost_usd": {
+        "median": 0.0137,
+        "q25": 0.0086,
+        "q75": 0.0346,
+        "iqr": 0.0259,
+        "p90": 0.0686,
+        "mean": 0.0313
+      },
+      "wall_clock_sec": {
+        "median": 215.958,
+        "q25": 92.675,
+        "q75": 311.426,
+        "iqr": 218.751,
+        "p90": 532.7012,
+        "mean": 269.4122
+      },
+      "total_tokens": {
+        "median": 721284.0,
+        "q25": 462015.0,
+        "q75": 1862448.0,
+        "iqr": 1400433.0,
+        "p90": 4260910.2,
+        "mean": 1815538.8
+      },
+      "offloaded_token_share_pct": {
+        "median": 100.0,
+        "q25": 100.0,
+        "q75": 100.0,
+        "iqr": 0.0,
+        "p90": 100.0,
+        "mean": 100.0
+      },
+      "parent_max_context_tokens": {
+        "median": 51764.0,
+        "q25": 32063.0,
+        "q75": 90924.0,
+        "iqr": 58861.0,
+        "p90": 137681.4,
+        "mean": 73224.8
+      },
+      "cache_hit_pct": {
+        "median": 93.67,
+        "q25": 92.69,
+        "q75": 95.51,
+        "iqr": 2.82,
+        "p90": 97.34,
+        "mean": 92.954
+      },
+      "total_tree_steps": {
+        "median": 19.0,
+        "q25": 19.0,
+        "q75": 33.0,
+        "iqr": 14.0,
+        "p90": 45.0,
+        "mean": 27.0
+      }
+    }
+  },
+  "comparisons": {
+    "D1_vs_D0": {
+      "cost_saving_pct": {
+        "paired_tasks": 5,
+        "saving_pct_point": -3.92,
+        "ci95_low": -94.23,
+        "ci95_high": 14.4
+      },
+      "cop_saving_pct": {
+        "paired_tasks": 5,
+        "rescued": 0,
+        "regressed": 0,
+        "net_rescued": 0,
+        "mcnemar_p": 1.0,
+        "cop_saving_pct_point": -3.92,
+        "ci95_low": -107.35,
+        "ci95_high": 5.37,
+        "valid_draw_ratio": 0.6628
+      },
+      "wall_clock_saving_pct": {
+        "paired_tasks": 5,
+        "saving_pct_point": -30.9,
+        "ci95_low": -103.92,
+        "ci95_high": -7.38
+      },
+      "parent_context_reduction_pct": {
+        "paired_tasks": 5,
+        "saving_pct_point": -4.95,
+        "ci95_low": -70.39,
+        "ci95_high": 13.81
+      }
+    }
+  },
+  "occam_verdicts": {
+    "D1_vs_D0": {
+      "verdict": "KEEP_SIMPLER",
+      "reason": "복잡도 대비 실익 미충족 (해결률 차이 +0.0%p, 순구제 +0건, Cost-of-Pass 절감 -3.9%)",
+      "pass_rate_delta_pp": 0.0,
+      "cop_saving_pct": -3.92,
+      "net_rescued": 0,
+      "mcnemar_p": 1.0
+    }
+  },
+  "evaluator_2x2": null,
+  "total_runs": 10,
+  "valid_runs": 10,
+  "quota_censored_runs": 0
+}

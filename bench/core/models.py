@@ -68,9 +68,18 @@ class ArmOverrides:
     source: str = "HEAD"  # "HEAD" | "WORKTREE" | "<commit>"
     brake_agents: tuple[str, ...] | None = None  # None = keep dotfiles default
     allow_explore: bool | None = None
+    allow_general: bool | None = None
+    general_read_only: bool = False
+    subagent_routing_mode: str = "default"  # "default" | "s2_explore_direct_test" | "s3_explore_general_test"
     delegation_hint: bool | None = None
     edit_lint: bool | None = None
     stuck_detector: bool | None = None
+    stuck_prompt_mode: str = "default"  # "default" | "build_hypothesis_pivot"
+    preserve_runtime_limits: bool = True
+    include_instructions: bool = True
+    include_skills: bool = True
+    include_subagent_schemas: bool = True
+    spec_only: bool = False
     allow_escalation: bool | None = None
     plan_review: str = "off"  # "off" | "on"
     final_review: str = "policy"  # "off" | "on" | "policy"
@@ -87,9 +96,18 @@ class ArmOverrides:
             source=str(d.get("source", "HEAD")),
             brake_agents=brake_tuple,
             allow_explore=d.get("allow_explore"),
+            allow_general=d.get("allow_general"),
+            general_read_only=bool(d.get("general_read_only", False)),
+            subagent_routing_mode=str(d.get("subagent_routing_mode", "default")),
             delegation_hint=d.get("delegation_hint"),
             edit_lint=d.get("edit_lint"),
             stuck_detector=d.get("stuck_detector"),
+            stuck_prompt_mode=str(d.get("stuck_prompt_mode", "default")),
+            preserve_runtime_limits=bool(d.get("preserve_runtime_limits", True)),
+            include_instructions=bool(d.get("include_instructions", True)),
+            include_skills=bool(d.get("include_skills", True)),
+            include_subagent_schemas=bool(d.get("include_subagent_schemas", True)),
+            spec_only=bool(d.get("spec_only", False)),
             allow_escalation=d.get("allow_escalation"),
             plan_review=str(d.get("plan_review", "off")),
             final_review=str(d.get("final_review", "policy")),

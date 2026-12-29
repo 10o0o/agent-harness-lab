@@ -13,4 +13,5 @@
 - [05-coding-benchmark-flaws-and-audit-2026.md](research/05-coding-benchmark-flaws-and-audit-2026.md): 2026년 `SWE-bench Verified`(OpenAI 59.4% 결함 감사·은퇴)·`Pro`·`Terminal-Bench` 구조적 결함 포렌식과 향후 평가 규약.
 - [06-benchmark-portfolio-re-audit-2026.md](research/06-benchmark-portfolio-re-audit-2026.md): 전체 54개 결과 디렉터리·701트라이얼(`$228.74`) 스펙 완성도·기획 세금·No-Harness 대조 전수 재감사 및 최종 실전 라우팅 교정.
 - [07-4stage-campaign-results-2026.md](research/07-4stage-campaign-results-2026.md): 4단계 후속 실측 캠페인(`TB-2.0 Hard` 3-Way · `Pro` 미검증 5레포 · `SWE-bench-Live` · `FeatureBench`, 58트라이얼, 누적 759트라이얼) 최종 결산 및 3단 단일 승격 라우팅 확정.
-- [08-decomposed-ablation-plan-2026.md](research/08-decomposed-ablation-plan-2026.md): `Carbon High` 독립 감사 기반 단일 변인 분해 A/B 사전 등록 계획서(Phase 0·실험 1–3) 및 실전 공백 보완 신규 벤치마크 로드맵 Top 4.
+- [08-decomposed-ablation-plan-2026.md](research/08-decomposed-ablation-plan-2026.md): `Carbon High` 독립 감사 기반 단일 변인 분해 A/B 사전 등록 계획서(Phase 0·실험 1–5) 및 실전 공백 보완 신규 벤치마크 로드맵 Top 4.
+- [09-decomposed-ablation-results-2026.md](research/09-decomposed-ablation-results-2026.md): 단일 변인 분해 A/B 1차 캠페인(`187` 신규 트라이얼, 누적 `946`회) 최종 결산, 하네스 부품별 `KEEP`/`ADOPT`/`TRIM`/`DROP` 판정표 및 실전 `dotfiles` Ultra-Thin 개편안.
