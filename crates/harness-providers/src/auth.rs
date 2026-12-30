@@ -159,11 +159,9 @@ impl AuthStore {
     pub fn is_connected(&self, provider: &str) -> bool {
         match provider {
             "openai-codex" => self.load().ok().and_then(|s| s.openai_codex).is_some(),
-            "openai" => {
-                self.resolve_api_key("openai", &["OPENAI_API_KEY"])
-                    .is_some()
-                    || self.is_connected("openai-codex")
-            }
+            "openai" => self
+                .resolve_api_key("openai", &["OPENAI_API_KEY"])
+                .is_some(),
             "opencode-go" => self
                 .resolve_api_key("opencode-go", &["OPENCODE_API_KEY"])
                 .is_some(),

@@ -668,20 +668,18 @@ async fn run_streaming_claude_eval<B: ratatui::backend::Backend>(
             header_thinking: header_thinking.to_string(),
             header_thinking_supported,
             header_right: header_right.to_string(),
-            status_bar: format!(
-                " /eval | {}:{} | scroll: {} | {:.1}s ",
+            status_left: format!(
+                "/eval ({}:{}) · {elapsed:.1}s",
                 kernel.route().evaluator_cmd,
-                kernel.route().evaluator_model,
-                transcript.scroll_badge(),
-                elapsed
+                kernel.route().evaluator_model
             ),
+            status_right: format!("Esc cancel · scroll: {}", transcript.scroll_badge()),
             status_warn: false,
             busy: true,
             queued_count: 0,
             spinner_tick,
             live_headline: format!("{live_headline} ({elapsed:.1}s)"),
             live_tail: String::new(),
-            hint_bar: " Esc / Ctrl+C cancel eval · PgUp/PgDn/Wheel scroll ".into(),
             input: &empty_input,
             secret_prompt_provider: None,
             completion: None,

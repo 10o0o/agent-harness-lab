@@ -13,6 +13,7 @@ pub struct CompletionItem {
     pub description: String,
     pub replacement: String,
     pub auto_submit_on_enter: bool,
+    pub is_active: bool,
 }
 
 #[derive(Debug, Clone)]
@@ -47,37 +48,22 @@ impl CompletionPopup {
 }
 
 const SLASH_COMMANDS: &[(&str, &str)] = &[
-    (
-        "/connect",
-        "Connect a provider (OAuth login or masked API key)",
-    ),
+    ("/connect", "Sign in (OAuth) or save masked API key"),
     ("/disconnect", "Remove saved credentials for a provider"),
-    (
-        "/model",
-        "Switch provider & model (model only; or `/model refresh`)",
-    ),
-    (
-        "/thinking",
-        "Adjust thinking level supported by the current model",
-    ),
-    (
-        "/trace",
-        "Toggle thinking trace visibility in chat (Ctrl+T)",
-    ),
+    ("/model", "Switch provider & model (or `/model refresh`)"),
+    ("/thinking", "Set thinking level supported by active model"),
+    ("/trace", "Toggle thinking trace output (Ctrl+T)"),
     ("/resume", "Resume a recent workspace session"),
-    ("/diff", "Show colored git diff for current workspace"),
+    ("/diff", "Show colored git diff for workspace"),
     ("/tree", "Show session branch tree"),
-    ("/fork", "Fork active branch (/fork <id-prefix>)"),
+    ("/fork", "Fork active branch (/fork <id>)"),
     ("/compact", "Compact earlier messages to free context"),
-    ("/eval", "Run isolated Claude CLI diff audit (/eval [spec])"),
+    ("/eval", "Run isolated Claude CLI diff audit"),
     ("/skills", "List discovered SKILL.md entries"),
-    (
-        "/copy",
-        "Copy last assistant response to clipboard (OSC 52)",
-    ),
-    ("/mouse", "Toggle mouse wheel capture vs native drag select"),
+    ("/copy", "Copy last response to clipboard"),
+    ("/mouse", "Toggle wheel scroll vs native drag select"),
     ("/clear", "Clear conversation viewport (Ctrl+L)"),
-    ("/help", "Show all commands and keybindings"),
+    ("/help", "Show all commands and shortcuts"),
     ("/quit", "Exit ah cleanly"),
 ];
 
@@ -162,7 +148,9 @@ pub fn compute_completion(
         input,
         catalog,
         auth,
+        &active.provider,
         &active.model_id,
+        active.thinking,
         &supported_levels,
         &skills,
         file_index,
@@ -193,13 +181,14 @@ fn compute_resume_completion(
             description: format!("{} · {}", s.created_label, s.preview),
             replacement: s.short_id.clone(),
             auto_submit_on_enter: true,
+            is_active: false,
         })
         .collect();
     if items.is_empty() {
         return None;
     }
     Some(CompletionPopup {
-        title: "Recent Sessions (↑↓ move · Enter resume)".into(),
+        title: "Recent Sessions".into(),
         items,
         selected: 0,
         replace_start,
@@ -207,11 +196,14 @@ fn compute_resume_completion(
     })
 }
 
+#[allow(clippy::too_many_arguments)]
 pub fn compute_completion_with_state(
     input: &InputBuffer,
     catalog: &ModelCatalog,
     auth: &AuthStore,
+    active_provider: &str,
     active_model_id: &str,
+    active_thinking: Option<ThinkingLevel>,
     supported_thinking: &[ThinkingLevel],
     skills: &[(String, String)],
     file_index: &FileIndex,
@@ -230,7 +222,8 @@ pub fn compute_completion_with_state(
                 q.is_empty() || p.id.contains(&q) || p.label.to_ascii_lowercase().contains(&q)
             })
             .map(|p| {
-                let status = if auth.is_connected(&p.id) {
+                let connected = auth.is_connected(&p.id);
+                let status = if connected {
                     "● connected"
                 } else {
                     "○ not connected"
@@ -240,12 +233,13 @@ pub fn compute_completion_with_state(
                     description: format!("{status} · {} ({})", p.label, p.auth_hint),
                     replacement: p.id,
                     auto_submit_on_enter: true,
+                    is_active: connected,
                 }
             })
             .collect();
         if !items.is_empty() {
             return Some(CompletionPopup {
-                title: "Connect Provider (↑↓ move · Enter connect)".into(),
+                title: "Connect Provider".into(),
                 items,
                 selected: 0,
                 replace_start,
@@ -267,11 +261,12 @@ pub fn compute_completion_with_state(
                 description: format!("Remove saved credentials for {}", p.label),
                 replacement: p.id,
                 auto_submit_on_enter: true,
+                is_active: false,
             })
             .collect();
         if !items.is_empty() {
             return Some(CompletionPopup {
-                title: "Disconnect Provider (↑↓ move · Enter remove)".into(),
+                title: "Disconnect Provider".into(),
                 items,
                 selected: 0,
                 replace_start,
@@ -281,7 +276,7 @@ pub fn compute_completion_with_state(
         return None;
     }
 
-    // 0c. `/thinking <level>` or `/effort <level>` — ONLY levels supported by active model!
+    // 0c. `/thinking <level>` or `/effort <level>` — ONLY model-supported levels, auto-focused on active level!
     if let Some((prefix, rest)) = before_cursor
         .strip_prefix("/thinking ")
         .map(|r| ("/thinking ", r))
@@ -295,12 +290,13 @@ pub fn compute_completion_with_state(
         let replace_start = prefix.chars().count();
         if supported_thinking.is_empty() {
             return Some(CompletionPopup {
-                title: format!("Thinking ({active_model_id}: not supported)"),
+                title: format!("Thinking · {active_model_id} (unsupported)"),
                 items: vec![CompletionItem {
                     label: "off".into(),
                     description: "This model does not support adjustable thinking".into(),
                     replacement: "off".into(),
                     auto_submit_on_enter: true,
+                    is_active: true,
                 }],
                 selected: 0,
                 replace_start,
@@ -310,18 +306,28 @@ pub fn compute_completion_with_state(
         let items: Vec<CompletionItem> = supported_thinking
             .iter()
             .filter(|lvl| query.is_empty() || lvl.as_str().starts_with(&query))
-            .map(|&lvl| CompletionItem {
-                label: lvl.as_str().to_string(),
-                description: describe_thinking_level(lvl).to_string(),
-                replacement: lvl.as_str().to_string(),
-                auto_submit_on_enter: true,
+            .map(|&lvl| {
+                let is_cur = active_thinking == Some(lvl);
+                let desc = if is_cur {
+                    format!("{} (current)", describe_thinking_level(lvl))
+                } else {
+                    describe_thinking_level(lvl).to_string()
+                };
+                CompletionItem {
+                    label: lvl.as_str().to_string(),
+                    description: desc,
+                    replacement: lvl.as_str().to_string(),
+                    auto_submit_on_enter: true,
+                    is_active: is_cur,
+                }
             })
             .collect();
         if !items.is_empty() {
+            let selected = items.iter().position(|i| i.is_active).unwrap_or(0);
             return Some(CompletionPopup {
-                title: format!("Thinking for {active_model_id} (↑↓ move · Enter apply)"),
+                title: format!("Thinking · {active_model_id}"),
                 items,
-                selected: 0,
+                selected,
                 replace_start,
                 replace_end: cursor,
             });
@@ -329,47 +335,69 @@ pub fn compute_completion_with_state(
         return None;
     }
 
-    // 1. `/model <provider>/<model>` — pure model selection (no `#thinking` clutter!)
+    // 1. `/model <provider>/<model>` — pure model selection
     if let Some(rest) = before_cursor.strip_prefix("/model ") {
         let query = rest.trim();
         let q_lower = query.to_ascii_lowercase();
         let replace_start = "/model ".chars().count();
 
-        // Step 1: Empty query -> ordered Providers (connected first) + refresh option
+        // Step 1: Empty query -> ordered Providers (connected first; disconnected jumps straight to /connect!)
         if q_lower.is_empty() {
             let mut items: Vec<CompletionItem> = catalog
                 .ordered_providers(auth)
                 .into_iter()
                 .map(|(p, connected, count)| {
-                    let badge = if connected {
-                        "● connected"
+                    let is_cur = p.id == active_provider;
+                    if connected {
+                        CompletionItem {
+                            label: format!("{}/", p.id),
+                            description: format!("● {} ({count} models)", p.label),
+                            replacement: format!("{}/", p.id),
+                            auto_submit_on_enter: false,
+                            is_active: is_cur,
+                        }
                     } else {
-                        "○ /connect"
-                    };
-                    CompletionItem {
-                        label: format!("{}/", p.id),
-                        description: format!("{badge} · {} ({count} models)", p.label),
-                        replacement: format!("{}/", p.id),
-                        auto_submit_on_enter: false,
+                        // Selecting an unconnected provider smoothly jumps to `/connect <provider>`!
+                        CompletionItem {
+                            label: format!("{}/", p.id),
+                            description: format!("○ connect {} ({count} models)", p.label),
+                            replacement: format!("/connect {}", p.id),
+                            auto_submit_on_enter: true,
+                            is_active: false,
+                        }
                     }
                 })
                 .collect();
             items.push(CompletionItem {
                 label: "refresh".into(),
-                description: "Fetch latest public models & pricing now".into(),
+                description: "Update models & pricing from models.dev".into(),
                 replacement: "refresh".into(),
                 auto_submit_on_enter: true,
+                is_active: false,
             });
+            let selected = items.iter().position(|i| i.is_active).unwrap_or(0);
+            // Notice: if replacement starts with `/connect `, replace from index 0!
+            // Handle seamlessly by keeping replace_start = 0 when we put full command or let `/model` handler support it;
+            // cleaner: keep replace_start = "/model ".len() and normalize `/model /connect X` in commands or use replace_start=0 for all items.
+            let items_full: Vec<CompletionItem> = items
+                .into_iter()
+                .map(|mut it| {
+                    if !it.replacement.starts_with('/') {
+                        it.replacement = format!("/model {}", it.replacement);
+                    }
+                    it
+                })
+                .collect();
             return Some(CompletionPopup {
-                title: "Step 1/2: Provider (↑↓ move · Enter open models)".into(),
-                items,
-                selected: 0,
-                replace_start,
+                title: "Providers (1/2)".into(),
+                items: items_full,
+                selected,
+                replace_start: 0,
                 replace_end: cursor,
             });
         }
 
-        // Step 2: `<provider>/<subquery>` -> pure models inside that provider
+        // Step 2: `<provider>/<subquery>` -> pure models inside that provider (auto-focus active model!)
         if let Some((prov_prefix, model_q)) = q_lower.split_once('/') {
             let matching_models: Vec<CompletionItem> = catalog
                 .models
@@ -379,36 +407,42 @@ pub fn compute_completion_with_state(
                         && (model_q.is_empty() || m.model_id.to_ascii_lowercase().contains(model_q))
                 })
                 .take(40)
-                .map(|m| CompletionItem {
-                    label: m.model_id.clone(),
-                    description: m.format_note(),
-                    replacement: m.canonical_key(),
-                    auto_submit_on_enter: true,
+                .map(|m| {
+                    let is_cur = m.provider == active_provider && m.model_id == active_model_id;
+                    CompletionItem {
+                        label: m.model_id.clone(),
+                        description: m.format_note(),
+                        replacement: m.canonical_key(),
+                        auto_submit_on_enter: true,
+                        is_active: is_cur,
+                    }
                 })
                 .collect();
             if !matching_models.is_empty() {
                 let total = matching_models.len();
+                let selected = matching_models
+                    .iter()
+                    .position(|i| i.is_active)
+                    .unwrap_or(0);
                 return Some(CompletionPopup {
-                    title: format!(
-                        "Step 2/2: {prov_prefix} ({total} models · ↑↓ scroll · Enter switch)"
-                    ),
+                    title: format!("{prov_prefix} · {total} models (Backspace: back)"),
                     items: matching_models,
-                    selected: 0,
+                    selected,
                     replace_start,
                     replace_end: cursor,
                 });
             }
         }
 
-        // Check `refresh` subcommand match
         if "refresh".starts_with(&q_lower) {
             return Some(CompletionPopup {
-                title: "Model Catalog Action".into(),
+                title: "Model Catalog".into(),
                 items: vec![CompletionItem {
                     label: "refresh".into(),
                     description: "Fetch latest models from models.dev & connected APIs".into(),
                     replacement: "refresh".into(),
                     auto_submit_on_enter: true,
+                    is_active: false,
                 }],
                 selected: 0,
                 replace_start,
@@ -416,31 +450,40 @@ pub fn compute_completion_with_state(
             });
         }
 
-        // Match provider prefix first, then direct model substring search
         let matching_providers: Vec<CompletionItem> = catalog
             .ordered_providers(auth)
             .into_iter()
             .filter(|(p, _, _)| p.id.starts_with(&q_lower))
             .map(|(p, connected, count)| {
-                let badge = if connected {
-                    "● connected"
+                if connected {
+                    CompletionItem {
+                        label: format!("{}/", p.id),
+                        description: format!("● {} ({count} models)", p.label),
+                        replacement: format!("/model {}/", p.id),
+                        auto_submit_on_enter: false,
+                        is_active: p.id == active_provider,
+                    }
                 } else {
-                    "○ /connect"
-                };
-                CompletionItem {
-                    label: format!("{}/", p.id),
-                    description: format!("{badge} · {} ({count} models)", p.label),
-                    replacement: format!("{}/", p.id),
-                    auto_submit_on_enter: false,
+                    CompletionItem {
+                        label: format!("{}/", p.id),
+                        description: format!("○ connect {} ({count} models)", p.label),
+                        replacement: format!("/connect {}", p.id),
+                        auto_submit_on_enter: true,
+                        is_active: false,
+                    }
                 }
             })
             .collect();
         if !matching_providers.is_empty() {
+            let selected = matching_providers
+                .iter()
+                .position(|i| i.is_active)
+                .unwrap_or(0);
             return Some(CompletionPopup {
-                title: "Step 1/2: Provider (↑↓ move · Enter open models)".into(),
+                title: "Providers (1/2)".into(),
                 items: matching_providers,
-                selected: 0,
-                replace_start,
+                selected,
+                replace_start: 0,
                 replace_end: cursor,
             });
         }
@@ -450,21 +493,23 @@ pub fn compute_completion_with_state(
             .iter()
             .filter(|m| m.canonical_key().to_ascii_lowercase().contains(&q_lower))
             .take(25)
-            .map(|m| CompletionItem {
-                label: m.canonical_key(),
-                description: m.format_note(),
-                replacement: m.canonical_key(),
-                auto_submit_on_enter: true,
+            .map(|m| {
+                let is_cur = m.provider == active_provider && m.model_id == active_model_id;
+                CompletionItem {
+                    label: m.canonical_key(),
+                    description: m.format_note(),
+                    replacement: m.canonical_key(),
+                    auto_submit_on_enter: true,
+                    is_active: is_cur,
+                }
             })
             .collect();
         if !direct_models.is_empty() {
+            let selected = direct_models.iter().position(|i| i.is_active).unwrap_or(0);
             return Some(CompletionPopup {
-                title: format!(
-                    "Matching Models ({} · ↑↓ scroll · Enter switch)",
-                    direct_models.len()
-                ),
+                title: format!("Models · {} matches", direct_models.len()),
                 items: direct_models,
-                selected: 0,
+                selected,
                 replace_start,
                 replace_end: cursor,
             });
@@ -486,11 +531,12 @@ pub fn compute_completion_with_state(
                 description: truncate_desc(desc, 48),
                 replacement: format!("/skill:{name} "),
                 auto_submit_on_enter: false,
+                is_active: false,
             })
             .collect();
         if !items.is_empty() {
             return Some(CompletionPopup {
-                title: "Skills (↑↓ move · Tab/Enter fill)".into(),
+                title: "Skills".into(),
                 items,
                 selected: 0,
                 replace_start: tok_start,
@@ -526,6 +572,7 @@ pub fn compute_completion_with_state(
                         (*cmd).to_string()
                     },
                     auto_submit_on_enter: !needs_arg,
+                    is_active: false,
                 }
             })
             .collect();
@@ -535,11 +582,12 @@ pub fn compute_completion_with_state(
                 description: "Invoke a discovered SKILL.md".into(),
                 replacement: "/skill:".into(),
                 auto_submit_on_enter: false,
+                is_active: false,
             });
         }
         if !items.is_empty() {
             return Some(CompletionPopup {
-                title: "Commands (↑↓ move · Enter run/select · Tab fill)".into(),
+                title: "Commands".into(),
                 items,
                 selected: 0,
                 replace_start: tok_start,
@@ -578,11 +626,12 @@ pub fn compute_completion_with_state(
                 description: "file".into(),
                 replacement: format!("@{path} "),
                 auto_submit_on_enter: false,
+                is_active: false,
             })
             .collect();
         if !items.is_empty() {
             return Some(CompletionPopup {
-                title: "Files (↑↓ move · Tab/Enter insert)".into(),
+                title: "Files".into(),
                 items,
                 selected: 0,
                 replace_start: tok_start,
@@ -610,7 +659,7 @@ mod tests {
     use harness_protocol::CatalogConfig;
 
     #[test]
-    fn separates_pure_model_picker_from_per_model_thinking_picker() {
+    fn focuses_current_thinking_and_active_model_automatically() {
         let tmp = tempfile::tempdir().unwrap();
         let auth = AuthStore::new(tmp.path().join("auth.json"));
         let cat = ModelCatalog::load_local(&CatalogConfig::default(), false);
@@ -620,54 +669,61 @@ mod tests {
         )];
         let files = FileIndex::from_vec(vec!["Cargo.toml".into()]);
 
-        // `/model openai-codex/` shows pure model IDs without `#medium` suffix
+        // `/thinking ` with active=high focuses `high` (index 3), NOT `off` (index 0)!
         let mut buf = InputBuffer::default();
-        buf.insert_str("/model openai-codex/");
-        let pop = compute_completion_with_state(
-            &buf,
-            &cat,
-            &auth,
-            "gpt-6.2-sol",
-            &cat.supported_thinking_levels("openai-codex", "gpt-6.2-sol"),
-            &skills,
-            &files,
-        )
-        .unwrap();
-        assert!(pop.items.iter().all(|i| !i.label.contains('#')));
-        assert!(pop.items.iter().any(|i| i.label == "gpt-6.2-sol"));
-        assert!(pop.items.iter().any(|i| i.label == "gpt-6.1-terra"));
-
-        // `/thinking ` for deepseek-v4.1-flash shows ONLY off/low/medium/high (no xhigh/max)
-        buf.clear();
         buf.insert_str("/thinking ");
         let ds_levels = cat.supported_thinking_levels("opencode-go", "deepseek-v4.1-flash");
         let pop = compute_completion_with_state(
             &buf,
             &cat,
             &auth,
+            "opencode-go",
             "deepseek-v4.1-flash",
+            Some(ThinkingLevel::High),
             &ds_levels,
             &skills,
             &files,
         )
         .unwrap();
-        let labels: Vec<&str> = pop.items.iter().map(|i| i.label.as_str()).collect();
-        assert_eq!(labels, vec!["off", "low", "medium", "high"]);
+        assert_eq!(pop.selected_item().unwrap().label, "high");
+        assert!(pop.selected_item().unwrap().is_active);
 
-        // `/thinking ` for openai-codex/gpt-6.3-astra shows low..max (no off)
-        let codex_levels = cat.supported_thinking_levels("openai-codex", "gpt-6.3-astra");
+        // `/model openai-codex/` focuses active model `gpt-6.2-sol`
+        buf.clear();
+        buf.insert_str("/model openai-codex/");
+        let codex_levels = cat.supported_thinking_levels("openai-codex", "gpt-6.2-sol");
         let pop = compute_completion_with_state(
             &buf,
             &cat,
             &auth,
-            "gpt-6.3-astra",
+            "openai-codex",
+            "gpt-6.2-sol",
+            Some(ThinkingLevel::Medium),
             &codex_levels,
             &skills,
             &files,
         )
         .unwrap();
-        let labels: Vec<&str> = pop.items.iter().map(|i| i.label.as_str()).collect();
-        assert!(labels.contains(&"xhigh") && labels.contains(&"max"));
-        assert!(!labels.contains(&"off"));
+        assert_eq!(pop.selected_item().unwrap().label, "gpt-6.2-sol");
+        assert!(pop.selected_item().unwrap().is_active);
+
+        // Disconnected provider in `/model ` maps directly to `/connect <prov>`
+        buf.clear();
+        buf.insert_str("/model ");
+        let pop = compute_completion_with_state(
+            &buf,
+            &cat,
+            &auth,
+            "openai-codex",
+            "gpt-6.2-sol",
+            Some(ThinkingLevel::Medium),
+            &codex_levels,
+            &skills,
+            &files,
+        )
+        .unwrap();
+        let or_item = pop.items.iter().find(|i| i.label == "openrouter/").unwrap();
+        assert_eq!(or_item.replacement, "/connect openrouter");
+        assert!(or_item.auto_submit_on_enter);
     }
 }

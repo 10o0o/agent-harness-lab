@@ -36,7 +36,7 @@ use std::process::Command;
 use std::time::{Duration, Instant};
 use tokio::sync::mpsc;
 use tokio_util::sync::CancellationToken;
-use viewport::{ScreenState, Transcript, draw_screen};
+use viewport::{ScreenState, Transcript, draw_screen, theme, truncate_to_width};
 
 struct TerminalGuard {
     mouse_enabled: bool,
@@ -170,7 +170,7 @@ async fn tui_loop<B: ratatui::backend::Backend>(
     let mut dirty = true;
 
     let repo_loc = detect_repo_location(kernel.cwd());
-    push_startup_banner(&mut transcript, kernel, &repo_loc);
+    push_welcome_card(&mut transcript, kernel, auth_store, &catalog, &repo_loc);
 
     let existing_msgs = kernel.session().active_messages();
     if !existing_msgs.is_empty() {
@@ -433,6 +433,10 @@ async fn tui_loop<B: ratatui::backend::Backend>(
                         popup =
                             compute_completion(&input, kernel, auth_store, &catalog, &file_index);
                     }
+                    IdleAction::CycleThinking => {
+                        popup = None;
+                        status_note = cycle_thinking_level(kernel, &catalog);
+                    }
                     IdleAction::ToggleTrace => {
                         show_trace = !show_trace;
                         status_note = if show_trace {
@@ -440,15 +444,10 @@ async fn tui_loop<B: ratatui::backend::Backend>(
                         } else {
                             "Thinking trace: OFF".into()
                         };
-                        transcript.push_line(Line::from(Span::styled(
-                            format!("  ℹ {status_note}"),
-                            Style::default().fg(Color::DarkGray),
-                        )));
-                        transcript.scroll_to_bottom();
                     }
                     IdleAction::ClearScreen => {
                         transcript.clear();
-                        push_startup_banner(&mut transcript, kernel, &repo_loc);
+                        push_welcome_card(&mut transcript, kernel, auth_store, &catalog, &repo_loc);
                         terminal.clear()?;
                         status_note = "Cleared viewport".into();
                     }
@@ -507,28 +506,46 @@ fn build_header_parts(kernel: &AgentKernel, catalog: &ModelCatalog, repo_loc: &s
     let m = kernel.active_model();
     let supported = catalog.supported_thinking_levels(&m.provider, &m.model_id);
     let model = if kernel.is_provider_configured() {
-        format!(" ah · {}/{} ", m.provider, m.model_id)
+        format!("{}/{}", m.provider, m.model_id)
     } else {
-        " ah · not connected (/connect) ".to_string()
+        "not connected (/connect)".to_string()
     };
     let (thinking, thinking_supported) = if supported.is_empty() {
-        (" thinking: n/a ".to_string(), false)
+        ("thinking: n/a".to_string(), false)
     } else {
         let lvl = m.thinking.map(|t| t.as_str()).unwrap_or("default");
-        (format!(" thinking: {lvl} "), true)
+        (format!("thinking: {lvl}"), true)
     };
     let peak_badge = if kernel.route().used_peak_window {
         " [PEAK]"
     } else {
         ""
     };
-    let right = format!(" {repo_loc} · {}{peak_badge} ", kernel.route().profile_name);
+    let right = format!("{repo_loc} · {}{peak_badge}", kernel.route().profile_name);
     HeaderParts {
         model,
         thinking,
         thinking_supported,
         right,
     }
+}
+
+fn cycle_thinking_level(kernel: &mut AgentKernel, catalog: &ModelCatalog) -> String {
+    let m = kernel.active_model().clone();
+    let supported = catalog.supported_thinking_levels(&m.provider, &m.model_id);
+    if supported.is_empty() {
+        return format!("{} does not support thinking", m.model_id);
+    }
+    let next_idx = match m
+        .thinking
+        .and_then(|cur| supported.iter().position(|&l| l == cur))
+    {
+        Some(idx) => (idx + 1) % supported.len(),
+        None => 0,
+    };
+    let next = supported[next_idx];
+    kernel.set_thinking_level(Some(next));
+    format!("Thinking -> {}", next.as_str())
 }
 
 fn sync_kernel_with_catalog(kernel: &mut AgentKernel, catalog: &ModelCatalog) {
@@ -670,7 +687,7 @@ async fn process_submitted_input<B: ratatui::backend::Backend>(
             }
             SlashOutcome::ClearScreen => {
                 transcript.clear();
-                push_startup_banner(transcript, kernel, repo_loc);
+                push_welcome_card(transcript, kernel, auth_store, catalog, repo_loc);
                 terminal.clear()?;
                 *status_note = "Cleared viewport".into();
             }
@@ -815,8 +832,12 @@ async fn run_agent_turn<B: ratatui::backend::Backend>(
         } else {
             format!(" | queued: {}", queued_prompts.len())
         };
-        let status_bar = format!(
-            " Running {elapsed:.1}s{q_part} | {ctx_badge} | {cost_badge} | {cache_badge} | {verify_badge} | scroll: {} ",
+        let status_left = format!(
+            "Running {elapsed:.1}s{q_part} · {ctx_badge} · {cost_badge} · {cache_badge} · {verify_badge}"
+        );
+        let status_right = format!(
+            "Esc cancel · Ctrl+T trace:{} · scroll: {}",
+            if *show_trace { "on" } else { "off" },
             transcript.scroll_badge()
         );
         let screen = ScreenState {
@@ -824,17 +845,14 @@ async fn run_agent_turn<B: ratatui::backend::Backend>(
             header_thinking: hdr.thinking.clone(),
             header_thinking_supported: hdr.thinking_supported,
             header_right: hdr.right.clone(),
-            status_bar,
+            status_left,
+            status_right,
             status_warn: ctx_warn,
             busy: true,
             queued_count: queued_prompts.len(),
             spinner_tick,
             live_headline: live_headline.clone(),
             live_tail,
-            hint_bar: format!(
-                " Type ahead & Enter to queue · Esc / Ctrl+C cancel · PgUp/PgDn/Wheel scroll · Ctrl+T trace:{} ",
-                if *show_trace { "on" } else { "off" }
-            ),
             input,
             secret_prompt_provider: None,
             completion: None,
@@ -997,7 +1015,7 @@ async fn run_agent_turn<B: ratatui::backend::Backend>(
         Err(e) => {
             transcript.push_line(Line::from(Span::styled(
                 format!("[error] {e}"),
-                Style::default().fg(Color::Red).add_modifier(Modifier::BOLD),
+                Style::default().fg(theme::RED).add_modifier(Modifier::BOLD),
             )));
             Ok((format!("Error: {e}"), String::new()))
         }
@@ -1026,28 +1044,118 @@ fn detect_repo_location(cwd: &std::path::Path) -> String {
     }
 }
 
-fn push_startup_banner(transcript: &mut Transcript, kernel: &AgentKernel, repo_loc: &str) {
-    let mut lines = vec![Line::from(vec![
-        Span::styled(
-            "ah ",
-            Style::default()
-                .fg(Color::Cyan)
-                .add_modifier(Modifier::BOLD),
-        ),
-        Span::styled(
-            format!("— {repo_loc}"),
-            Style::default().add_modifier(Modifier::BOLD),
-        ),
-    ])];
-    if !kernel.is_provider_configured() {
-        lines.push(Line::from(Span::styled(
-            "Welcome! No provider is connected yet. Run `/connect` to sign in (OpenAI OAuth) or add an API key.",
-            Style::default().fg(Color::Yellow),
-        )));
+fn push_welcome_card(
+    transcript: &mut Transcript,
+    kernel: &AgentKernel,
+    auth: &AuthStore,
+    catalog: &ModelCatalog,
+    repo_loc: &str,
+) {
+    let m = kernel.active_model();
+    let connected = kernel.is_provider_configured() && auth.is_connected(&m.provider);
+    let levels = catalog.supported_thinking_levels(&m.provider, &m.model_id);
+    let thinking_desc = if levels.is_empty() {
+        "n/a (not supported by this model)".to_string()
     } else {
+        let cur = m.thinking.map(|t| t.as_str()).unwrap_or("default");
+        let list = levels
+            .iter()
+            .map(|l| l.as_str())
+            .collect::<Vec<_>>()
+            .join(" · ");
+        format!("{cur}  (Shift+Tab: {list})")
+    };
+
+    const CARD_W: usize = 70;
+    let border = Style::default().fg(theme::BORDER);
+    let label_st = Style::default().fg(theme::DIM);
+    let text_st = Style::default().fg(theme::TEXT);
+
+    let title_text = format!("─ ah · {repo_loc} ");
+    let top_fill = "─".repeat(CARD_W.saturating_sub(title_text.chars().count() + 2));
+
+    let make_row = |label: &str, val_spans: Vec<Span<'static>>| -> Line<'static> {
+        let val_w: usize = val_spans
+            .iter()
+            .map(|s| unicode_width::UnicodeWidthStr::width(s.content.as_ref()))
+            .sum();
+        let inner_w = CARD_W.saturating_sub(4); // "│ " + " │"
+        let used = 10 + val_w;
+        let pad = inner_w.saturating_sub(used);
+        let mut spans = vec![
+            Span::styled("│ ", border),
+            Span::styled(format!("{label:<10}"), label_st),
+        ];
+        spans.extend(val_spans);
+        if pad > 0 {
+            spans.push(Span::raw(" ".repeat(pad)));
+        }
+        spans.push(Span::styled(" │", border));
+        Line::from(spans)
+    };
+
+    let model_spans = if connected {
+        vec![
+            Span::styled(
+                truncate_to_width(&format!("{} / {}", m.provider, m.model_id), 42),
+                Style::default()
+                    .fg(theme::TEXT)
+                    .add_modifier(Modifier::BOLD),
+            ),
+            Span::styled("  ● connected", Style::default().fg(theme::GREEN)),
+        ]
+    } else {
+        vec![Span::styled(
+            "No provider is connected yet — run /connect",
+            Style::default()
+                .fg(theme::AMBER)
+                .add_modifier(Modifier::BOLD),
+        )]
+    };
+
+    let mut lines = vec![
+        Line::from(""),
+        Line::from(vec![
+            Span::styled("╭", border),
+            Span::styled(
+                title_text,
+                Style::default()
+                    .fg(theme::ACCENT)
+                    .add_modifier(Modifier::BOLD),
+            ),
+            Span::styled(format!("{top_fill}╮"), border),
+        ]),
+        make_row("Model", model_spans),
+        make_row(
+            "Thinking",
+            vec![Span::styled(
+                truncate_to_width(&thinking_desc, 55),
+                if levels.is_empty() {
+                    Style::default().fg(theme::DIM)
+                } else {
+                    Style::default().fg(theme::AMBER)
+                },
+            )],
+        ),
+        make_row(
+            "Commands",
+            vec![Span::styled(
+                truncate_to_width(
+                    "/connect · /model · /thinking · /diff · /resume · @file",
+                    55,
+                ),
+                text_st,
+            )],
+        ),
+        Line::from(Span::styled(
+            format!("╰{}╯", "─".repeat(CARD_W.saturating_sub(2))),
+            border,
+        )),
+    ];
+    if !connected {
         lines.push(Line::from(Span::styled(
-            "Use `/connect`, `/model`, `/thinking`, `/resume`, `/diff`, `@file`, or `!<shell>`.",
-            Style::default().fg(Color::DarkGray),
+            "  Welcome! Run `/connect` to sign in (OpenAI OAuth) or save an API key.",
+            Style::default().fg(theme::AMBER),
         )));
     }
     transcript.push_lines(lines);
@@ -1080,35 +1188,32 @@ fn build_idle_screen<'a>(
     let scroll_part = if transcript.is_pinned_bottom() {
         String::new()
     } else {
-        format!(" | scroll: {}", transcript.scroll_badge())
+        format!(" · scroll:{}", transcript.scroll_badge())
     };
     let (ctx_badge, ctx_warn) = format_ctx_badge(kernel);
     let cost_badge = kernel.cache_meter().format_cost_badge();
-    let status_bar = format!(
-        " {} | {ctx_badge} | {cost_badge} | {} | {}{} ",
-        status_note,
-        kernel.cache_meter().format_badge(),
-        kernel.verify_state().format_badge(),
-        scroll_part
+    let status_left = format!(
+        "{status_note} · {ctx_badge} · {cost_badge} · {}{scroll_part}",
+        kernel.cache_meter().format_badge()
     );
-    let hint_bar = format!(
-        " /connect · /model · /thinking · /resume · /diff · Ctrl+T trace:{} · /mouse:{} · Ctrl+C quit ",
-        if show_trace { "on" } else { "off" },
-        if mouse_enabled { "wheel" } else { "select" }
+    let status_right = format!(
+        "Shift+Tab thinking{} · /help",
+        if show_trace { " · trace" } else { "" }
     );
+    let _ = mouse_enabled;
     ScreenState {
         header_model: hdr.model.clone(),
         header_thinking: hdr.thinking.clone(),
         header_thinking_supported: hdr.thinking_supported,
         header_right: hdr.right.clone(),
-        status_bar,
+        status_left,
+        status_right,
         status_warn: ctx_warn || !kernel.is_provider_configured(),
         busy: false,
         queued_count,
         spinner_tick: 0,
         live_headline: String::new(),
         live_tail: String::new(),
-        hint_bar,
         input,
         secret_prompt_provider,
         completion: popup,
@@ -1190,6 +1295,20 @@ fn handle_popup_key(
             *popup = None;
             PopupKeyOutcome::Dismissed
         }
+        KeyCode::Backspace => {
+            // 1-key back from `/model <provider>/` directly to `/model ` (Step 1 provider picker)!
+            let txt = input.text();
+            if let Some(rest) = txt.strip_prefix("/model ")
+                && rest.ends_with('/')
+                && rest.matches('/').count() == 1
+                && input.cursor() == txt.chars().count()
+            {
+                input.set_text("/model ");
+                *popup = None;
+                return PopupKeyOutcome::Applied;
+            }
+            PopupKeyOutcome::Ignored
+        }
         KeyCode::Esc => {
             *popup = None;
             PopupKeyOutcome::Dismissed
@@ -1200,6 +1319,7 @@ fn handle_popup_key(
 
 enum IdleAction {
     Continue,
+    CycleThinking,
     ToggleTrace,
     ClearScreen,
     Quit,
@@ -1273,6 +1393,7 @@ fn handle_idle_key(
     }
 
     match key.code {
+        KeyCode::BackTab => IdleAction::CycleThinking,
         KeyCode::Enter => {
             if key.modifiers.contains(KeyModifiers::SHIFT) {
                 input.insert_char('\n');
@@ -1416,18 +1537,18 @@ mod tests {
         let mut input = InputBuffer::default();
         input.insert_str("한글 테스트 프롬프트");
         let screen = ScreenState {
-            header_model: " ah · openai-codex/gpt-6.2-sol ".into(),
-            header_thinking: " thinking: medium ".into(),
+            header_model: "openai-codex/gpt-6.2-sol".into(),
+            header_thinking: "thinking: medium".into(),
             header_thinking_supported: true,
-            header_right: " agent-harness-lab (main) ".into(),
-            status_bar: " Ready | ctx 0% | $0.000 | cache: 94.5% | verify: ok ".into(),
+            header_right: "agent-harness-lab (main)".into(),
+            status_left: "Ready · ctx 0% · $0.000 · cache: 94.5%".into(),
+            status_right: "Shift+Tab thinking · /help".into(),
             status_warn: false,
             busy: false,
             queued_count: 0,
             spinner_tick: 0,
             live_headline: String::new(),
             live_tail: String::new(),
-            hint_bar: " /connect · /model · /thinking ".into(),
             input: &input,
             secret_prompt_provider: None,
             completion: None,
@@ -1465,18 +1586,18 @@ mod tests {
         let mut input = InputBuffer::default();
         input.insert_str("sk-secret-value-12345");
         let screen = ScreenState {
-            header_model: " ah · not connected ".into(),
-            header_thinking: " thinking: n/a ".into(),
+            header_model: "not connected (/connect)".into(),
+            header_thinking: "thinking: n/a".into(),
             header_thinking_supported: false,
-            header_right: " repo ".into(),
-            status_bar: " Enter API key ".into(),
+            header_right: "repo".into(),
+            status_left: "Enter API key".into(),
+            status_right: String::new(),
             status_warn: true,
             busy: false,
             queued_count: 0,
             spinner_tick: 0,
             live_headline: String::new(),
             live_tail: String::new(),
-            hint_bar: "".into(),
             input: &input,
             secret_prompt_provider: Some("openrouter"),
             completion: None,

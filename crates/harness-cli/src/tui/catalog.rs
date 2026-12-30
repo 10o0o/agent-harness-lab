@@ -49,9 +49,13 @@ impl CatalogModel {
             parts.push(format!("{}k ctx", self.context_window / 1000));
         }
         if self.thinking_levels.is_empty() {
-            parts.push("no-thinking".to_string());
+            parts.push("no thinking".to_string());
+        } else if self.thinking_levels.len() == 1 {
+            parts.push(self.thinking_levels[0].as_str().to_string());
         } else {
-            parts.push(format!("{} thinking", self.thinking_levels.len()));
+            let first = self.thinking_levels.first().unwrap().as_str();
+            let last = self.thinking_levels.last().unwrap().as_str();
+            parts.push(format!("{first}–{last}"));
         }
         parts.join(" · ")
     }
