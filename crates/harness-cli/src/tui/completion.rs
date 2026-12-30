@@ -75,6 +75,10 @@ const SLASH_COMMANDS: &[(&str, &str)] = &[
     ("/hooks", "Show active pre_tool & post_edit shell hooks"),
     ("/skills", "List discovered SKILL.md entries"),
     ("/copy", "Copy last response to clipboard"),
+    (
+        "/paste-image",
+        "Attach screenshot from system clipboard (Ctrl+V)",
+    ),
     ("/mouse", "Toggle wheel scroll vs native drag select"),
     ("/clear", "Clear conversation viewport (Ctrl+L)"),
     ("/help", "Show all commands and shortcuts"),

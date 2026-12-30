@@ -7,9 +7,11 @@ use crate::prompt::build_system_prompt;
 use crate::shadow_verify::ShadowVerifier;
 use crate::skills::SkillIndex;
 use anyhow::{Context, Result};
+use base64::Engine as _;
 use harness_protocol::{
-    ApprovalMode, CacheMeter, EvalStreamEvent, EvalVerdict, HarnessConfig, JsonStreamEvent,
-    Message, ModelRef, SessionTree, StopReason, StreamDelta, ThinkingLevel, TokenUsage, ToolDef,
+    ApprovalMode, CacheMeter, ContentBlock, EvalStreamEvent, EvalVerdict, HarnessConfig,
+    JsonStreamEvent, Message, ModelRef, SessionTree, StopReason, StreamDelta, ThinkingLevel,
+    TokenUsage, ToolDef,
 };
 use harness_providers::{
     DelegatedEvaluator, NativeProvider, NativeProviderEvaluator, ProviderError, ResolvedRoute,
@@ -493,6 +495,11 @@ impl AgentKernel {
     ) -> Result<KernelRunReport> {
         let expanded_skill = self.maybe_expand_skill_command(user_input)?;
         let (expanded_input, attached_paths) = self.maybe_expand_at_mentions(&expanded_skill);
+        let (image_blocks, image_names) = extract_attached_images(
+            &self.cwd,
+            &expanded_skill,
+            &self.cfg.sandbox.allow_env_templates,
+        );
         if !attached_paths.is_empty() {
             let _ = delta_tx.send(StreamDelta::Status(format!(
                 "Attached {} file(s): {}",
@@ -500,8 +507,22 @@ impl AgentKernel {
                 attached_paths.join(", ")
             )));
         }
+        if !image_names.is_empty() {
+            let _ = delta_tx.send(StreamDelta::Status(format!(
+                "Attached {} image(s): {}",
+                image_names.len(),
+                image_names.join(", ")
+            )));
+        }
         self.checkpoints.begin_turn(user_input);
-        self.session.append_message(Message::user(expanded_input))?;
+        let user_msg = if image_blocks.is_empty() {
+            Message::user(expanded_input)
+        } else {
+            let mut blocks = vec![ContentBlock::text(expanded_input)];
+            blocks.extend(image_blocks);
+            Message::user_with_blocks(blocks)
+        };
+        self.session.append_message(user_msg)?;
 
         let mut run_usage = TokenUsage::default();
         let mut final_text = String::new();
@@ -856,7 +877,10 @@ fn expand_at_mentions(
             continue;
         }
         let (rel_path, range) = split_optional_line_range(cleaned);
-        if Path::new(rel_path).is_absolute() || attached_names.iter().any(|n| n == rel_path) {
+        if has_image_extension(rel_path)
+            || Path::new(rel_path).is_absolute()
+            || attached_names.iter().any(|n| n == rel_path)
+        {
             continue;
         }
         let candidate = cwd.join(rel_path);
@@ -931,6 +955,155 @@ fn split_optional_line_range(s: &str) -> (&str, Option<(usize, usize)>) {
         return (path, Some((start, end)));
     }
     (s, None)
+}
+
+fn has_image_extension(path: &str) -> bool {
+    let lower = path.to_ascii_lowercase();
+    lower.ends_with(".png")
+        || lower.ends_with(".jpg")
+        || lower.ends_with(".jpeg")
+        || lower.ends_with(".webp")
+        || lower.ends_with(".gif")
+}
+
+fn sniff_image_mime(bytes: &[u8]) -> Option<&'static str> {
+    if bytes.len() >= 8 && bytes.starts_with(&[0x89, b'P', b'N', b'G', 0x0D, 0x0A, 0x1A, 0x0A]) {
+        Some("image/png")
+    } else if bytes.len() >= 3 && bytes.starts_with(&[0xFF, 0xD8, 0xFF]) {
+        Some("image/jpeg")
+    } else if bytes.len() >= 6 && (bytes.starts_with(b"GIF87a") || bytes.starts_with(b"GIF89a")) {
+        Some("image/gif")
+    } else if bytes.len() >= 12 && bytes.starts_with(b"RIFF") && &bytes[8..12] == b"WEBP" {
+        Some("image/webp")
+    } else {
+        None
+    }
+}
+
+/// Extracts up to 4 valid image attachments from `@path.png` mentions or drag-and-drop paths
+/// (`/path/to/shot.png`, `file:///...`, `'...'`). Enforces magic-byte verification, 5MB cap,
+/// and `assert_readable_target` so spoofed or secret files are never attached.
+fn extract_attached_images(
+    cwd: &Path,
+    input: &str,
+    allow_env_templates: &[String],
+) -> (Vec<ContentBlock>, Vec<String>) {
+    const MAX_IMAGES: usize = 4;
+    const MAX_IMAGE_BYTES: u64 = 5 * 1024 * 1024;
+
+    let mut blocks = Vec::new();
+    let mut names = Vec::new();
+    let mut seen_paths: Vec<PathBuf> = Vec::new();
+
+    for raw_tok in split_shell_like_tokens(input) {
+        if blocks.len() >= MAX_IMAGES {
+            break;
+        }
+        let cleaned = raw_tok
+            .trim_matches(['"', '\'', '(', ')', '[', ']', ',', ';'])
+            .trim();
+        let (is_at_mention, path_str) = if let Some(after_at) = cleaned.strip_prefix('@') {
+            (true, after_at)
+        } else {
+            (false, cleaned)
+        };
+        let path_str = path_str.strip_prefix("file://").unwrap_or(path_str);
+        if path_str.is_empty() || !has_image_extension(path_str) {
+            continue;
+        }
+        if !is_at_mention
+            && !path_str.starts_with('/')
+            && !path_str.starts_with("./")
+            && !path_str.starts_with("~/")
+        {
+            continue;
+        }
+        let expanded_home: PathBuf = if let Some(rest) = path_str.strip_prefix("~/") {
+            dirs::home_dir()
+                .map(|h| h.join(rest))
+                .unwrap_or_else(|| PathBuf::from(path_str))
+        } else {
+            PathBuf::from(path_str)
+        };
+        let candidate = if expanded_home.is_absolute() {
+            expanded_home
+        } else {
+            cwd.join(&expanded_home)
+        };
+        let Ok(abs) = std::fs::canonicalize(&candidate) else {
+            continue;
+        };
+        if !abs.is_file() || seen_paths.contains(&abs) {
+            continue;
+        }
+        if assert_readable_target(path_str, &abs, allow_env_templates).is_err() {
+            continue;
+        }
+        let Ok(meta) = std::fs::metadata(&abs) else {
+            continue;
+        };
+        if meta.len() == 0 || meta.len() > MAX_IMAGE_BYTES {
+            continue;
+        }
+        let Ok(bytes) = std::fs::read(&abs) else {
+            continue;
+        };
+        let Some(mime) = sniff_image_mime(&bytes) else {
+            continue;
+        };
+        let b64 = base64::engine::general_purpose::STANDARD.encode(&bytes);
+        let label = abs
+            .file_name()
+            .and_then(|s| s.to_str())
+            .unwrap_or(path_str)
+            .to_string();
+        blocks.push(ContentBlock::image(mime, b64));
+        names.push(label);
+        seen_paths.push(abs);
+    }
+
+    (blocks, names)
+}
+
+/// Splits prompt text into tokens while keeping quoted drag-and-drop paths with spaces intact.
+fn split_shell_like_tokens(s: &str) -> Vec<String> {
+    let mut out = Vec::new();
+    let mut cur = String::new();
+    let mut quote: Option<char> = None;
+    let mut chars = s.chars().peekable();
+    while let Some(ch) = chars.next() {
+        if let Some(q) = quote {
+            if ch == q {
+                quote = None;
+            } else {
+                cur.push(ch);
+            }
+            continue;
+        }
+        match ch {
+            '\'' | '"' => quote = Some(ch),
+            '\\' => {
+                if let Some(&next) = chars.peek()
+                    && next == ' '
+                {
+                    cur.push(' ');
+                    chars.next();
+                } else {
+                    cur.push(ch);
+                }
+            }
+            c if c.is_whitespace() => {
+                if !cur.is_empty() {
+                    out.push(std::mem::take(&mut cur));
+                }
+            }
+            _ => cur.push(ch),
+        }
+    }
+    if !cur.is_empty() {
+        out.push(cur);
+    }
+    out
 }
 
 #[cfg(test)]
@@ -1227,5 +1400,36 @@ mod tests {
         // `.env` MUST NEVER be read or leaked into prompt text!
         assert!(!expanded.contains("super-secret-value"));
         assert!(!expanded.contains("<attached_file path=\".env\""));
+    }
+
+    #[test]
+    fn attaches_valid_png_images_and_rejects_spoofed_text_files() {
+        let tmp = tempfile::tempdir().unwrap();
+        // Minimal valid PNG signature + header bytes
+        let png_bytes = [
+            0x89, b'P', b'N', b'G', 0x0D, 0x0A, 0x1A, 0x0A, 0x00, 0x00, 0x00, 0x0D,
+        ];
+        let real_png = tmp.path().join("shot.png");
+        let fake_png = tmp.path().join("fake.png");
+        std::fs::write(&real_png, png_bytes).unwrap();
+        std::fs::write(&fake_png, "not actually a png, secret=123").unwrap();
+        let cfg = HarnessConfig::default();
+
+        // Both `@shot.png` and drag-and-drop absolute path deduplicate cleanly; spoofed text is rejected.
+        let prompt = format!("check @shot.png and '{}' and @fake.png", real_png.display());
+        let (blocks, names) =
+            extract_attached_images(tmp.path(), &prompt, &cfg.sandbox.allow_env_templates);
+        assert_eq!(blocks.len(), 1);
+        assert_eq!(names, vec!["shot.png".to_string()]);
+        match &blocks[0] {
+            ContentBlock::Image {
+                media_type,
+                data_base64,
+            } => {
+                assert_eq!(media_type, "image/png");
+                assert!(!data_base64.is_empty());
+            }
+            other => panic!("expected Image block, got {other:?}"),
+        }
     }
 }

@@ -571,6 +571,10 @@ async fn tui_loop<B: ratatui::backend::Backend>(
                             "Tool output expand: OFF (compact)".into()
                         };
                     }
+                    IdleAction::PasteClipboardImage => {
+                        last_empty_esc = None;
+                        status_note = attach_clipboard_image_to_input(&mut input, &mut transcript);
+                    }
                     IdleAction::ClearScreen => {
                         last_empty_esc = None;
                         transcript.clear();
@@ -840,6 +844,9 @@ async fn process_submitted_input<B: ratatui::backend::Backend>(
                 *status_note =
                     perform_rewind(kernel, transcript, input, auth_store, catalog, repo_loc)
                         .await?;
+            }
+            SlashOutcome::PasteClipboardImage => {
+                *status_note = attach_clipboard_image_to_input(input, transcript);
             }
             SlashOutcome::ClearScreen => {
                 transcript.clear();
@@ -1675,12 +1682,85 @@ async fn perform_rewind(
     }
 }
 
+fn attach_clipboard_image_to_input(input: &mut InputBuffer, transcript: &mut Transcript) -> String {
+    match capture_clipboard_png() {
+        Ok(Some((path, bytes))) => {
+            let kb = (bytes as f64) / 1024.0;
+            let token = format!("@{} ", path.display());
+            input.insert_str(&token);
+            let msg = format!("Attached clipboard screenshot ({kb:.1} KB)");
+            transcript.push_line(Line::from(Span::styled(
+                format!("  ✓ {msg} -> {}", path.display()),
+                Style::default().fg(theme::green()),
+            )));
+            transcript.scroll_to_bottom();
+            msg
+        }
+        Ok(None) => {
+            let msg =
+                "No PNG image in clipboard (tip: drag-and-drop an image file or use @path.png)";
+            transcript.push_line(Line::from(Span::styled(
+                format!("  ℹ {msg}"),
+                Style::default().fg(theme::dim()),
+            )));
+            transcript.scroll_to_bottom();
+            "No image in clipboard".into()
+        }
+        Err(e) => {
+            let msg = format!("Clipboard image failed: {e}");
+            transcript.push_line(Line::from(Span::styled(
+                format!("  ✗ {msg}"),
+                Style::default().fg(theme::red()),
+            )));
+            transcript.scroll_to_bottom();
+            msg
+        }
+    }
+}
+
+fn capture_clipboard_png() -> Result<Option<(std::path::PathBuf, usize)>> {
+    let png_magic = [0x89u8, b'P', b'N', b'G', 0x0D, 0x0A, 0x1A, 0x0A];
+    let candidates: &[(&str, &[&str])] = &[
+        ("wl-paste", &["--no-newline", "--type", "image/png"]),
+        (
+            "xclip",
+            &["-selection", "clipboard", "-t", "image/png", "-o"],
+        ),
+        ("pngpaste", &["-"]),
+    ];
+
+    let mut png_bytes: Option<Vec<u8>> = None;
+    for (bin, args) in candidates {
+        if let Ok(out) = Command::new(bin).args(*args).output()
+            && out.status.success()
+            && out.stdout.len() >= 8
+            && out.stdout.starts_with(&png_magic)
+        {
+            png_bytes = Some(out.stdout);
+            break;
+        }
+    }
+
+    let Some(bytes) = png_bytes else {
+        return Ok(None);
+    };
+    let dir = dirs::cache_dir()
+        .unwrap_or_else(std::env::temp_dir)
+        .join("agent-harness")
+        .join("clipboard");
+    std::fs::create_dir_all(&dir)?;
+    let path = dir.join(format!("clip-{}.png", uuid::Uuid::now_v7().simple()));
+    std::fs::write(&path, &bytes)?;
+    Ok(Some((path, bytes.len())))
+}
+
 enum IdleAction {
     Continue,
     EscEmpty,
     CycleThinking,
     ToggleTrace,
     ToggleToolExpand,
+    PasteClipboardImage,
     ClearScreen,
     Quit,
     Submit(String),
@@ -1697,6 +1777,7 @@ fn handle_idle_key(
             KeyCode::Char('d') if input.is_empty() => return IdleAction::Quit,
             KeyCode::Char('t') => return IdleAction::ToggleTrace,
             KeyCode::Char('o') => return IdleAction::ToggleToolExpand,
+            KeyCode::Char('v') => return IdleAction::PasteClipboardImage,
             KeyCode::Char('l') => return IdleAction::ClearScreen,
             KeyCode::Char('j') => {
                 input.insert_char('\n');

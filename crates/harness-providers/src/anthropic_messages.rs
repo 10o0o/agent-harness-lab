@@ -346,8 +346,44 @@ pub fn serialize_anthropic_messages(messages: &[Message]) -> Vec<Value> {
         match msg.role {
             Role::System => {}
             Role::User | Role::Custom => {
-                let block = json!({ "type": "text", "text": msg.plain_text() });
-                push_merged_role(&mut out, "user", block);
+                let has_image = msg
+                    .content
+                    .iter()
+                    .any(|b| matches!(b, ContentBlock::Image { .. }));
+                if has_image {
+                    for b in &msg.content {
+                        match b {
+                            ContentBlock::Text { text } if !text.is_empty() => {
+                                push_merged_role(
+                                    &mut out,
+                                    "user",
+                                    json!({ "type": "text", "text": text }),
+                                );
+                            }
+                            ContentBlock::Image {
+                                media_type,
+                                data_base64,
+                            } => {
+                                push_merged_role(
+                                    &mut out,
+                                    "user",
+                                    json!({
+                                        "type": "image",
+                                        "source": {
+                                            "type": "base64",
+                                            "media_type": media_type,
+                                            "data": data_base64,
+                                        }
+                                    }),
+                                );
+                            }
+                            _ => {}
+                        }
+                    }
+                } else {
+                    let block = json!({ "type": "text", "text": msg.plain_text() });
+                    push_merged_role(&mut out, "user", block);
+                }
             }
             Role::ToolResult => {
                 if let Some(tr) = &msg.tool_result {
@@ -533,5 +569,20 @@ mod tests {
         let body = p.build_request_body(&req);
         assert_eq!(body["max_tokens"], 32_768);
         assert_eq!(body["thinking"]["budget_tokens"], 24_576);
+    }
+
+    #[test]
+    fn serializes_user_image_blocks_as_base64_source() {
+        let msg = Message::user_with_blocks(vec![
+            ContentBlock::text("check table"),
+            ContentBlock::image("image/png", "CCCC"),
+        ]);
+        let msgs = serialize_anthropic_messages(&[msg]);
+        let parts = msgs[0]["content"].as_array().unwrap();
+        assert_eq!(parts[0]["type"], "text");
+        assert_eq!(parts[1]["type"], "image");
+        assert_eq!(parts[1]["source"]["type"], "base64");
+        assert_eq!(parts[1]["source"]["media_type"], "image/png");
+        assert_eq!(parts[1]["source"]["data"], "CCCC");
     }
 }

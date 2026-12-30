@@ -25,6 +25,7 @@ pub enum SlashOutcome {
     ToggleMouse,
     SetTheme(theme::ThemeMode),
     RewindLastTurn,
+    PasteClipboardImage,
     ClearScreen,
     RefreshCatalog,
     ConnectOAuth { device_code: bool },
@@ -202,6 +203,9 @@ pub async fn handle_slash_command<B: ratatui::backend::Backend>(
                 Line::from("  /skills             List discovered ~/.agents/skills/*/SKILL.md"),
                 Line::from("  /skill:<name> ...   Inject a skill body on demand"),
                 Line::from("  /copy               Copy last assistant response to clipboard"),
+                Line::from(
+                    "  /paste-image        Attach clipboard image (Ctrl+V, @img.png, or drag-drop)",
+                ),
                 Line::from(
                     "  /mouse              Toggle wheel scroll vs drag select (Shift+drag works anytime)",
                 ),
@@ -505,6 +509,7 @@ pub async fn handle_slash_command<B: ratatui::backend::Backend>(
             }
         },
         "/rewind" => Ok(SlashOutcome::RewindLastTurn),
+        "/paste-image" | "/image" => Ok(SlashOutcome::PasteClipboardImage),
         "/theme" => {
             if arg.is_empty() {
                 let cur = theme::mode();

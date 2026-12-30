@@ -29,6 +29,10 @@ pub enum ContentBlock {
     Text {
         text: String,
     },
+    Image {
+        media_type: String,
+        data_base64: String,
+    },
     Thinking {
         thinking: String,
         #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -52,6 +56,13 @@ pub enum ContentBlock {
 impl ContentBlock {
     pub fn text(s: impl Into<String>) -> Self {
         Self::Text { text: s.into() }
+    }
+
+    pub fn image(media_type: impl Into<String>, data_base64: impl Into<String>) -> Self {
+        Self::Image {
+            media_type: media_type.into(),
+            data_base64: data_base64.into(),
+        }
     }
 }
 
@@ -88,9 +99,13 @@ pub struct Message {
 
 impl Message {
     pub fn user(text: impl Into<String>) -> Self {
+        Self::user_with_blocks(vec![ContentBlock::text(text)])
+    }
+
+    pub fn user_with_blocks(content: Vec<ContentBlock>) -> Self {
         Self {
             role: Role::User,
-            content: vec![ContentBlock::text(text)],
+            content,
             tool_result: None,
             custom_type: None,
             usage: None,

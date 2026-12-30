@@ -49,10 +49,41 @@ pub fn serialize_responses_input(system_prompt: &str, messages: &[Message]) -> V
                 items.push(json!({ "role": "developer", "content": msg.plain_text() }));
             }
             Role::User | Role::Custom => {
-                items.push(json!({
-                    "role": "user",
-                    "content": [{ "type": "input_text", "text": msg.plain_text() }],
-                }));
+                let has_image = msg
+                    .content
+                    .iter()
+                    .any(|b| matches!(b, ContentBlock::Image { .. }));
+                if has_image {
+                    let mut parts = Vec::new();
+                    for b in &msg.content {
+                        match b {
+                            ContentBlock::Text { text } if !text.is_empty() => {
+                                parts.push(json!({ "type": "input_text", "text": text }));
+                            }
+                            ContentBlock::Image {
+                                media_type,
+                                data_base64,
+                            } => {
+                                parts.push(json!({
+                                    "type": "input_image",
+                                    "image_url": format!("data:{media_type};base64,{data_base64}"),
+                                }));
+                            }
+                            _ => {}
+                        }
+                    }
+                    if !parts.is_empty() {
+                        items.push(json!({
+                            "role": "user",
+                            "content": parts,
+                        }));
+                    }
+                } else {
+                    items.push(json!({
+                        "role": "user",
+                        "content": [{ "type": "input_text", "text": msg.plain_text() }],
+                    }));
+                }
             }
             Role::Assistant => {
                 for block in &msg.content {
@@ -145,6 +176,7 @@ pub(crate) fn count_assistant_output_items(msg: &Message) -> usize {
                 encrypted_content, ..
             } => encrypted_content.is_some(),
             ContentBlock::Text { text } => !text.is_empty(),
+            ContentBlock::Image { .. } => false,
             ContentBlock::ToolCall { .. } => true,
         })
         .count()
@@ -413,5 +445,18 @@ mod tests {
 
         let standard_tools = serialize_responses_tools(&tools, false);
         assert_eq!(standard_tools[0]["type"], "function");
+    }
+
+    #[test]
+    fn serializes_user_image_blocks_as_input_image() {
+        let msg = Message::user_with_blocks(vec![
+            ContentBlock::text("check screenshot"),
+            ContentBlock::image("image/png", "AAAA"),
+        ]);
+        let items = serialize_responses_input("sys", &[msg]);
+        let content = items[1]["content"].as_array().unwrap();
+        assert_eq!(content[0]["type"], "input_text");
+        assert_eq!(content[1]["type"], "input_image");
+        assert_eq!(content[1]["image_url"], "data:image/png;base64,AAAA");
     }
 }

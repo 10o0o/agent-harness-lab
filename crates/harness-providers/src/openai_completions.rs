@@ -279,7 +279,35 @@ pub fn serialize_completions_messages(
         match msg.role {
             Role::System => out.push(json!({ "role": "system", "content": msg.plain_text() })),
             Role::User | Role::Custom => {
-                out.push(json!({ "role": "user", "content": msg.plain_text() }));
+                let has_image = msg
+                    .content
+                    .iter()
+                    .any(|b| matches!(b, ContentBlock::Image { .. }));
+                if has_image {
+                    let mut parts = Vec::new();
+                    for b in &msg.content {
+                        match b {
+                            ContentBlock::Text { text } if !text.is_empty() => {
+                                parts.push(json!({ "type": "text", "text": text }));
+                            }
+                            ContentBlock::Image {
+                                media_type,
+                                data_base64,
+                            } => {
+                                parts.push(json!({
+                                    "type": "image_url",
+                                    "image_url": {
+                                        "url": format!("data:{media_type};base64,{data_base64}"),
+                                    }
+                                }));
+                            }
+                            _ => {}
+                        }
+                    }
+                    out.push(json!({ "role": "user", "content": parts }));
+                } else {
+                    out.push(json!({ "role": "user", "content": msg.plain_text() }));
+                }
             }
             Role::Assistant => {
                 let mut text = String::new();
@@ -288,6 +316,7 @@ pub fn serialize_completions_messages(
                 for block in &msg.content {
                     match block {
                         ContentBlock::Text { text: t } => text.push_str(t),
+                        ContentBlock::Image { .. } => {}
                         ContentBlock::Thinking { thinking, .. } => reasoning.push_str(thinking),
                         ContentBlock::ToolCall {
                             id,
@@ -367,5 +396,18 @@ mod tests {
         let msgs = serialize_completions_messages("sys", &[assistant], true);
         assert_eq!(msgs[1]["reasoning_content"], "step by step");
         assert_eq!(msgs[1]["tool_calls"][0]["function"]["name"], "read");
+    }
+
+    #[test]
+    fn serializes_user_image_blocks_as_image_url() {
+        let msg = Message::user_with_blocks(vec![
+            ContentBlock::text("inspect ui"),
+            ContentBlock::image("image/png", "BBBB"),
+        ]);
+        let msgs = serialize_completions_messages("sys", &[msg], false);
+        let parts = msgs[1]["content"].as_array().unwrap();
+        assert_eq!(parts[0]["type"], "text");
+        assert_eq!(parts[1]["type"], "image_url");
+        assert_eq!(parts[1]["image_url"]["url"], "data:image/png;base64,BBBB");
     }
 }
