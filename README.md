@@ -35,7 +35,7 @@
   - [18. exp16 옵트인 비동기 bash Yield 파이프라이닝 교차 A/B — 전 모델 DROP 및 순수 v1.5 확정 (누적 1,118트라이얼)](docs/research/18-exp16-async-bash-yield-ab-2026.md)
   - [19. exp17 2단계 순차 OFAT 벽시계 단축 검증 — transport: "sse" & 무폴링 Push 비동기 bash 모두 DROP, v1.5 동결 유지 (누적 1,130트라이얼)](docs/research/19-exp17-ofat-sse-and-push-async-bash-2026.md)
   - [20. exp18 자체 Rust 경량 하네스(ah) vs pi-lean v1.5 vs 순정 Codex CLI 4-Way 동시 실측 — 12/12 PASS·pi-lean 전 지표 완승 및 서버 측 tok/s 격차 규명 (누적 1,142트라이얼)](docs/research/20-exp18-rust-harness-vs-pi-and-codex-2026.md)
-  - [21. exp19 고난도 변별 3자 대결 (rust-sync · rust-async-shadow vs 순정 Codex CLI) — 5/8 해결률 동률·PASS 벽시계 무승부·비용 반값으로 Rust ah 최종 졸업 (누적 1,171트라이얼)](docs/research/21-exp19-hard-discriminating-ab-2026.md)
+  - [21. exp19 고난도 변별 3자 대결 (rust-sync · rust-async-shadow vs 순정 Codex CLI) — 9과제 5/9 동률·PASS 벽시계 무승부·비용 반값으로 Rust ah 최종 졸업 (누적 1,172트라이얼)](docs/research/21-exp19-hard-discriminating-ab-2026.md)
 - **극경량 `Pi` 프로토타입 (`prototypes/pi-lean/`)**
   - [`Oppi` I/O · 엄격 스키마 + 내장 `grep` · `$0` `repo_map` · `fatal-lint` · 실시간 `cache %` 배지 무의존성 확장](prototypes/pi-lean/README.md)
 - **재사용형 A/B 벤치마크 프레임워크**

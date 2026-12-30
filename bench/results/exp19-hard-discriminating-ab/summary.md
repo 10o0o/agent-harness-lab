@@ -14,8 +14,9 @@
 | `tb-feal-diff` | `tbench` | `rust-sync` | FAIL | `reward=0` | `4.4s` | `4.3s` | `0.0s` | `0.09s` | `1` | `1,200` | `17.5` | `0` | `$0.0032` |
 | `tb-feal-diff` | `tbench` | `rust-async-shadow` | FAIL | `reward=0` | `3.0s` | `2.9s` | `0.0s` | `0.03s` | `1` | `1,235` | `24.3` | `0` | `$0.0032` |
 | `tb-feal-diff` | `tbench` | `codex-cli-vanilla` | **PASS** | `reward=1` | `46.4s` | `38.1s` | `6.1s` | `2.19s` | `6` | `15,684` | `43.6` | `0` | `$0.0361` |
-| `fb-xarray-chunks` | `featurebench` | `rust-sync` | FAIL | `patch_apply_failed` | `340.2s` | `322.2s` | `18.0s` | `0.09s` | `24` | `31,382` | `42.6` | `0` | `$0.2442` |
-| `fb-xarray-chunks` | `featurebench` | `codex-cli-vanilla` | FAIL | `F2P 9/18, P2P 101/101` | `127.3s` | `122.8s` | `0.1s` | `4.39s` | `9` | `31,363` | `45.9` | `0` | `$0.1184` |
+| `fb-xarray-chunks` | `featurebench` | `rust-sync` | FAIL | `F2P 9/18, P2P 101/101` | `207.0s` | `191.3s` | `15.7s` | `0.05s` | `22` | `25,303` | `37.8` | `0` | `$0.1547` |
+| `fb-xarray-chunks` | `featurebench` | `rust-async-shadow` | FAIL | `F2P 11/18, P2P 101/101` | `234.7s` | `207.0s` | `16.3s` | `11.44s` | `24` | `28,651` | `38.0` | `1` | `$0.1760` |
+| `fb-xarray-chunks` | `featurebench` | `codex-cli-vanilla` | FAIL | `F2P 9/18, P2P 101/101` | `136.8s` | `134.4s` | `0.2s` | `2.19s` | `12` | `33,912` | `44.9` | `0` | `$0.1373` |
 | `ssb-prefect-race` | `senior_swebench` | `rust-sync` | **PASS** | `verify 3/3` | `347.0s` | `247.9s` | `99.1s` | `0.04s` | `40` | `30,891` | `30.4` | `0` | `$0.2148` |
 | `ssb-prefect-race` | `senior_swebench` | `rust-async-shadow` | **PASS** | `verify 3/3` | `246.4s` | `169.1s` | `77.3s` | `0.04s` | `24` | `31,564` | `35.2` | `3` | `$0.1638` |
 | `ssb-prefect-race` | `senior_swebench` | `codex-cli-vanilla` | **PASS** | `verify 3/3` | `238.5s` | `95.3s` | `141.0s` | `2.22s` | `39` | `60,819` | `85.2` | `0` | `$0.3583` |
