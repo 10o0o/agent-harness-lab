@@ -4,8 +4,8 @@ use anyhow::{Context, Result};
 use clap::{Parser, Subcommand, ValueEnum};
 use harness_core::AgentKernel;
 use harness_protocol::{
-    ApprovalMode, EvalStreamEvent, HarnessConfig, JsonStreamEvent, ProfilesConfig, StreamDelta,
-    TransportMode, UserPreferences,
+    ApprovalMode, EvalStreamEvent, HarnessConfig, HooksConfig, JsonStreamEvent, ProfilesConfig,
+    StreamDelta, TransportMode, UserPreferences,
 };
 use harness_providers::{AuthStore, OpenAiPkceClient, SubscriptionRouter, is_in_peak_window};
 use std::io::{self, Write};
@@ -162,7 +162,7 @@ fn find_default_config_file(rel: &str) -> PathBuf {
     local
 }
 
-fn load_configs(cli: &Cli) -> Result<(HarnessConfig, ProfilesConfig)> {
+fn load_configs(cli: &Cli, cwd: &Path) -> Result<(HarnessConfig, ProfilesConfig)> {
     let h_path = cli
         .config_path
         .clone()
@@ -188,6 +188,19 @@ fn load_configs(cli: &Cli) -> Result<(HarnessConfig, ProfilesConfig)> {
     }
     if cli.no_shadow_verify {
         h.shadow_verify.enabled = false;
+    }
+
+    // Opt-in shell hooks from user global (`~/.config/agent-harness/hooks.yaml`)
+    // and workspace-local (`.ah/hooks.yaml`). Zero overhead when absent.
+    if let Some(cfg_dir) = dirs::config_dir() {
+        let user_hooks = cfg_dir.join("agent-harness").join("hooks.yaml");
+        if user_hooks.is_file() {
+            h.hooks.merge(HooksConfig::load(&user_hooks)?);
+        }
+    }
+    let repo_hooks = cwd.join(".ah").join("hooks.yaml");
+    if repo_hooks.is_file() {
+        h.hooks.merge(HooksConfig::load(&repo_hooks)?);
     }
 
     let p = if p_path.is_file() {
@@ -227,11 +240,11 @@ fn default_session_path(cwd: &Path) -> PathBuf {
 #[tokio::main]
 async fn main() -> Result<()> {
     let cli = Cli::parse();
-    let (mut harness_cfg, profiles_cfg) = load_configs(&cli)?;
     let cwd = cli
         .cwd
         .clone()
         .unwrap_or_else(|| std::env::current_dir().unwrap_or_else(|_| PathBuf::from(".")));
+    let (mut harness_cfg, profiles_cfg) = load_configs(&cli, &cwd)?;
     let auth_store = AuthStore::new(AuthStore::default_path()).with_dotenv_search(&cwd);
     let prefs = UserPreferences::load(UserPreferences::default_path());
 
@@ -493,10 +506,11 @@ fn run_profiles(h: &HarnessConfig, p: &ProfilesConfig) -> Result<()> {
 
 fn run_doctor(h: &HarnessConfig, p: &ProfilesConfig, store: &AuthStore) -> Result<()> {
     println!(
-        "[PASS] config                 schema_v={} approval={} async_bash={}",
+        "[PASS] config                 schema_v={} approval={} async_bash={} hooks={}",
         h.schema_version,
         h.sandbox.approval_mode.as_str(),
-        h.async_bash.enabled
+        h.async_bash.enabled,
+        h.hooks.total_rules()
     );
     println!(
         "[PASS] profiles               {} profile(s) loaded (default={})",

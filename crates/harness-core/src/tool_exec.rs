@@ -115,6 +115,13 @@ impl AgentKernel {
                     self.approval_gate.mode().as_str()
                 ),
             )
+        } else if let Some(block_reason) = self
+            .hook_runner
+            .run_pre_tool(&self.cwd, &tc.name, &arg_summary, cancel.clone())
+            .await
+        {
+            let _ = delta_tx.send(StreamDelta::Status(block_reason.clone()));
+            err_tool_result(tc, block_reason)
         } else {
             match tc.name.as_str() {
                 "read" => match run_read_tool(tc, &self.cwd, &self.cfg, &self.read_cache).await {
@@ -125,7 +132,7 @@ impl AgentKernel {
                     Ok(text) => ok_tool_result(tc, text, None),
                     Err(e) => err_tool_result(tc, e.to_string()),
                 },
-                "apply_patch" => self.run_apply_patch_tool(tc).await,
+                "apply_patch" => self.run_apply_patch_tool(tc, delta_tx, cancel).await,
                 "bash" => self.run_bash_tool(tc, cancel).await,
                 other => err_tool_result(tc, format!("Unknown tool '{other}'")),
             }
@@ -154,7 +161,12 @@ impl AgentKernel {
         tr
     }
 
-    async fn run_apply_patch_tool(&mut self, tc: &ToolCall) -> ToolResultData {
+    async fn run_apply_patch_tool(
+        &mut self,
+        tc: &ToolCall,
+        delta_tx: &mpsc::UnboundedSender<StreamDelta>,
+        cancel: CancellationToken,
+    ) -> ToolResultData {
         let patch_text = tc
             .raw_input
             .as_deref()
@@ -197,7 +209,25 @@ impl AgentKernel {
                         .on_code_edit(self.verify_state.edit_seq, shadow_opts)
                         .await;
                 }
-                ok_tool_result(tc, res.text, Some(json!({ "touched": res.raw_touched })))
+                let (hook_notes, hooks_ran) = self
+                    .hook_runner
+                    .run_post_edit(&self.cwd, &res.raw_touched, cancel)
+                    .await;
+                if hooks_ran {
+                    let mut cache = self.read_cache.lock().await;
+                    for p in &res.touched_paths {
+                        cache.invalidate_path(p);
+                    }
+                }
+                let mut text = res.text;
+                if !hook_notes.is_empty() {
+                    for note in &hook_notes {
+                        let _ = delta_tx.send(StreamDelta::Status(note.clone()));
+                    }
+                    text.push_str("\n\n");
+                    text.push_str(&hook_notes.join("\n"));
+                }
+                ok_tool_result(tc, text, Some(json!({ "touched": res.raw_touched })))
             }
             Err(e) => err_tool_result(tc, e.to_string()),
         }

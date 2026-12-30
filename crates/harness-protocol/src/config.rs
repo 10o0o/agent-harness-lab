@@ -308,6 +308,57 @@ impl Default for CatalogConfig {
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
+pub struct HookRule {
+    /// Optional tool filter (`bash`, `apply_patch`, or `*`; omit for all tools).
+    #[serde(default)]
+    pub tool: Option<String>,
+    /// Optional path glob filter for `post_edit` hooks (e.g. `*.rs`, `src/*.ts`).
+    #[serde(default)]
+    pub path_glob: Option<String>,
+    /// Shell command executed via `bash -c` (`stdin` closed).
+    pub command: String,
+    /// Timeout in seconds (default 15s, clamped to 1..=120).
+    #[serde(default = "default_hook_timeout_sec")]
+    pub timeout_sec: u64,
+}
+
+#[derive(Debug, Default, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct HooksConfig {
+    /// Executed before `bash` / `apply_patch`; non-zero exit blocks execution.
+    #[serde(default)]
+    pub pre_tool: Vec<HookRule>,
+    /// Executed after successful `apply_patch`; non-zero exit appends a warning to tool output.
+    #[serde(default)]
+    pub post_edit: Vec<HookRule>,
+}
+
+impl HooksConfig {
+    pub fn is_empty(&self) -> bool {
+        self.pre_tool.is_empty() && self.post_edit.is_empty()
+    }
+
+    pub fn total_rules(&self) -> usize {
+        self.pre_tool.len() + self.post_edit.len()
+    }
+
+    pub fn load(path: impl AsRef<Path>) -> Result<Self> {
+        let path = path.as_ref();
+        let raw = fs::read_to_string(path)
+            .with_context(|| format!("failed to read hooks config {}", path.display()))?;
+        let cfg: Self = serde_yaml::from_str(&raw)
+            .with_context(|| format!("invalid hooks config schema in {}", path.display()))?;
+        Ok(cfg)
+    }
+
+    pub fn merge(&mut self, other: HooksConfig) {
+        self.pre_tool.extend(other.pre_tool);
+        self.post_edit.extend(other.post_edit);
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct HarnessConfig {
     pub schema_version: u32,
     #[serde(default = "default_profile_name")]
@@ -332,6 +383,8 @@ pub struct HarnessConfig {
     pub sandbox: SandboxConfig,
     #[serde(default)]
     pub catalog: CatalogConfig,
+    #[serde(default)]
+    pub hooks: HooksConfig,
 }
 
 impl Default for HarnessConfig {
@@ -349,6 +402,7 @@ impl Default for HarnessConfig {
             oauth: OAuthConfig::default(),
             sandbox: SandboxConfig::default(),
             catalog: CatalogConfig::default(),
+            hooks: HooksConfig::default(),
         }
     }
 }
@@ -565,6 +619,9 @@ fn default_allow_env_templates() -> Vec<String> {
 
 fn default_auto_refresh_hours() -> u64 {
     24
+}
+fn default_hook_timeout_sec() -> u64 {
+    15
 }
 fn default_evaluator_cmd() -> String {
     "claude".to_string()

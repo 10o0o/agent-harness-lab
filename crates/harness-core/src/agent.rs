@@ -2,6 +2,7 @@ use crate::approval::{ApprovalGate, ApprovalRequest};
 use crate::async_bash::{AsyncBashManager, CompletedBgJob};
 use crate::checkpoint::CheckpointStack;
 use crate::compaction::{compact_history, estimate_messages_tokens};
+use crate::hooks::HookRunner;
 use crate::prompt::build_system_prompt;
 use crate::shadow_verify::ShadowVerifier;
 use crate::skills::SkillIndex;
@@ -88,6 +89,7 @@ pub struct AgentKernel {
     pub(crate) shadow_verifier: ShadowVerifier,
     pub(crate) approval_gate: ApprovalGate,
     pub(crate) checkpoints: CheckpointStack,
+    pub(crate) hook_runner: HookRunner,
     skills: SkillIndex,
     pub(crate) telemetry: KernelTelemetry,
     max_steps: usize,
@@ -209,6 +211,7 @@ impl AgentKernel {
         let async_bash = AsyncBashManager::new(cfg.async_bash.detach_floor_ms);
         let shadow_verifier = ShadowVerifier::new(cfg.shadow_verify.enabled);
         let approval_gate = ApprovalGate::new(cfg.sandbox.approval_mode);
+        let hook_runner = HookRunner::new(cfg.hooks.clone());
 
         Ok(Self {
             cwd,
@@ -229,6 +232,7 @@ impl AgentKernel {
             shadow_verifier,
             approval_gate,
             checkpoints: CheckpointStack::default(),
+            hook_runner,
             skills,
             telemetry: KernelTelemetry::default(),
             max_steps: 120,

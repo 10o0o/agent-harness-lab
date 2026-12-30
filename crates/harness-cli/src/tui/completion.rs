@@ -67,6 +67,7 @@ const SLASH_COMMANDS: &[(&str, &str)] = &[
         "/review",
         "Read-only diff review (active model or `--claude`)",
     ),
+    ("/hooks", "Show active pre_tool & post_edit shell hooks"),
     ("/skills", "List discovered SKILL.md entries"),
     ("/copy", "Copy last response to clipboard"),
     ("/mouse", "Toggle wheel scroll vs native drag select"),

@@ -193,6 +193,7 @@ pub async fn handle_slash_command<B: ratatui::backend::Backend>(
                 Line::from(
                     "  /review [--claude]  Read-only diff review (active model or claude CLI)",
                 ),
+                Line::from("  /hooks              Show active pre_tool & post_edit shell hooks"),
                 Line::from("  /skills             List discovered ~/.agents/skills/*/SKILL.md"),
                 Line::from("  /skill:<name> ...   Inject a skill body on demand"),
                 Line::from("  /copy               Copy last assistant response to clipboard"),
@@ -683,6 +684,53 @@ pub async fn handle_slash_command<B: ratatui::backend::Backend>(
             )));
             transcript.scroll_to_bottom();
             Ok(SlashOutcome::Note(msg))
+        }
+        "/hooks" => {
+            let hooks = &kernel.config().hooks;
+            let mut lines = vec![
+                Line::from(""),
+                Line::from(Span::styled(
+                    format!(
+                        "Shell Hooks ({} pre_tool · {} post_edit)",
+                        hooks.pre_tool.len(),
+                        hooks.post_edit.len()
+                    ),
+                    Style::default()
+                        .fg(Color::Cyan)
+                        .add_modifier(Modifier::BOLD),
+                )),
+            ];
+            if hooks.is_empty() {
+                lines.push(Line::from(Span::styled(
+                    "  (no hooks configured — add `.ah/hooks.yaml` or `~/.config/agent-harness/hooks.yaml`)",
+                    Style::default().fg(Color::DarkGray),
+                )));
+                lines.push(Line::from(Span::styled(
+                    "  Example: post_edit: [{ path_glob: \"*.rs\", command: \"rustfmt $AH_TARGET_PATH\" }]",
+                    Style::default().fg(Color::DarkGray),
+                )));
+            } else {
+                for r in &hooks.pre_tool {
+                    let tool = r.tool.as_deref().unwrap_or("*");
+                    lines.push(Line::from(format!(
+                        "  [pre_tool:{tool}] {} ({}s)",
+                        r.command, r.timeout_sec
+                    )));
+                }
+                for r in &hooks.post_edit {
+                    let glob = r.path_glob.as_deref().unwrap_or("*");
+                    lines.push(Line::from(format!(
+                        "  [post_edit:{glob}] {} ({}s)",
+                        r.command, r.timeout_sec
+                    )));
+                }
+            }
+            transcript.push_lines(lines);
+            transcript.scroll_to_bottom();
+            Ok(SlashOutcome::Note(format!(
+                "Hooks: {} active",
+                hooks.total_rules()
+            )))
         }
         "/skills" => {
             let list: Vec<Line<'static>> = kernel
