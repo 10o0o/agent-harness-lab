@@ -1,0 +1,49 @@
+# Non-secret DeepSeek Harness (dsh) dual-provider overlay:
+#   - Primary : OpenCode Go (`OPENCODE_API_KEY`, OpenAI Chat Completions)
+#   - Fallback: Vercel AI Gateway (`AI_GATEWAY_API_KEY`, Anthropic Messages)
+# Secrets are NEVER stored here; dsh resolves `apiKeyEnv` from process env at runtime.
+- id: session-telemetry-otel
+  disabled: true
+- id: session-title-llm
+  disabled: true
+- id: llm-pi-ai
+  config:
+    providers:
+      opencode-go:
+        displayName: OpenCode Go
+        apiKeyEnv: OPENCODE_API_KEY
+        api: openai-completions
+        baseURL: https://opencode.ai/inference/go/openai/v1
+        compat:
+          thinkingFormat: deepseek
+        reasoning: high
+        models:
+          - id: deepseek-v4.1-flash
+            name: DeepSeek V4.1 Flash (OpenCode Go)
+            contextWindow: 250000
+            maxTokens: 16384
+            reasoningEfforts:
+              off:
+              low: low
+              high: high
+              max: max
+      vercel-gateway:
+        displayName: Vercel AI Gateway
+        apiKeyEnv: AI_GATEWAY_API_KEY
+        api: anthropic-messages
+        baseURL: https://ai-gateway.vercel.sh
+        reasoning: high
+        models:
+          - id: deepseek/deepseek-v4.1-flash-1214
+            name: DeepSeek V4.1 Flash 1214 (Vercel)
+            contextWindow: 250000
+            maxTokens: 16384
+            reasoningEfforts:
+              off:
+              low: low
+              high: high
+              max: max
+- id: agent-default-model
+  config:
+    provider: opencode-go
+    model: deepseek-v4.1-flash

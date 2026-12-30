@@ -25,6 +25,7 @@ if str(BENCH_DIR) not in sys.path:
 
 from adapters.base import BENCH_CACHE_ROOT
 from adapters.harness_micro import CANARY_SECRET_VALUE, HarnessMicroAdapter
+from core.dsh_runner import DEFAULT_DSH_BIN, run_dsh_with_trace
 from core.ledger import _fallback_ledger, collect_tree_ledger, load_price_sheet, merge_stage_ledgers
 from core.models import ArmConfig, ArmOverrides, load_model_profiles
 from core.overrides import MAIN_OPENCODE_DB, prepare_isolated_home
@@ -41,6 +42,9 @@ ARM_SPECS: dict[str, tuple[str, str, str]] = {
     "ah-flash-max": ("rust", "opencode-go/deepseek-v4.1-flash#max", "opencode-go/deepseek-v4.1-flash"),
     "oc-flash": ("opencode", "opencode-go/deepseek-v4.1-flash#high", "opencode-go/deepseek-v4.1-flash"),
     "oc-flash-max": ("opencode", "opencode-go/deepseek-v4.1-flash#max", "opencode-go/deepseek-v4.1-flash"),
+    "dsh-flash": ("dsh", "opencode-go#high", "opencode-go/deepseek-v4.1-flash"),
+    "dsh-flash-max": ("dsh", "opencode-go#max", "opencode-go/deepseek-v4.1-flash"),
+    "dsh-vercel-flash": ("dsh", "vercel#high", "vercel/deepseek/deepseek-v4.1-flash-1214"),
     "ah-gpt62": ("rust", "openai-codex/gpt-6.2-sol#medium", "openai-codex/gpt-6.2-sol"),
     "codex-cli": ("codex", "gpt-6.2-sol", "openai-codex/gpt-6.2-sol"),
 }
@@ -336,6 +340,20 @@ def main(argv: list[str] | None = None) -> int:
                         model_spec=model_spec,
                         model_key=model_key,
                         staging_cache=staging_cache,
+                    )
+                elif kind == "dsh":
+                    prim, _, effort = model_spec.partition("#")
+                    fb = "vercel" if prim == "opencode-go" else "opencode-go"
+                    ex, tr = run_dsh_with_trace(
+                        task=task,
+                        run_root=run_root,
+                        trial_home=trial_home,
+                        workspace=ws,
+                        price_sheet=price_sheet,
+                        reasoning=effort or "high",
+                        primary_provider=prim or "opencode-go",
+                        fallback_provider=fb,
+                        dsh_bin=DEFAULT_DSH_BIN,
                     )
                 else:
                     ex, tr = run_codex_with_trace(

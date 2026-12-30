@@ -36,6 +36,7 @@ if str(BENCH_DIR) not in sys.path:
     sys.path.insert(0, str(BENCH_DIR))
 
 from adapters.base import BENCH_CACHE_ROOT
+from core.dsh_runner import DEFAULT_DSH_BIN, run_dsh_with_trace
 from core.ledger import load_price_sheet
 from core.models import TaskInstance, WorkspaceHandle
 from fullstack_fixtures import FULLSTACK_TASKS, build_fullstack_v2_repo
@@ -409,7 +410,7 @@ def score_turn(repo_dir: Path, turn_idx: int) -> dict[str, Any]:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="L3 Multi-Turn Evolving Requirements Eval (zero-Docker).")
-    parser.add_argument("--harness", choices=["rust", "opencode"], default="rust")
+    parser.add_argument("--harness", choices=["rust", "opencode", "dsh"], default="rust")
     parser.add_argument("--rust-bin", default=str(DEFAULT_RUST_BIN))
     parser.add_argument("--model-spec", default="openai-codex/gpt-6.2-sol#medium")
     parser.add_argument("--model-key", default="openai-codex/gpt-6.2-sol")
@@ -480,7 +481,7 @@ def main(argv: list[str] | None = None) -> int:
                     shadow_verify=False,
                     transport="auto",
                 )
-            else:
+            elif args.harness == "opencode":
                 ex, tr = run_opencode_vanilla_with_trace(
                     task=task,
                     run_root=run_root,
@@ -493,6 +494,24 @@ def main(argv: list[str] | None = None) -> int:
                     prepare_home=(idx == 1),
                     session_id=oc_session_id,
                     incremental_ledger=True,
+                )
+                if idx == 1 and ex.get("root_session_id"):
+                    oc_session_id = str(ex["root_session_id"])
+            else:
+                prim = "vercel" if args.model_spec.startswith("vercel/") else "opencode-go"
+                fb = "opencode-go" if prim == "vercel" else "vercel"
+                _, _, effort = args.model_spec.partition("#")
+                ex, tr = run_dsh_with_trace(
+                    task=task,
+                    run_root=run_root,
+                    trial_home=trial_home,
+                    workspace=ws,
+                    price_sheet=price_sheet,
+                    reasoning=effort or "high",
+                    primary_provider=prim,
+                    fallback_provider=fb,
+                    dsh_bin=DEFAULT_DSH_BIN,
+                    session_id=oc_session_id,
                 )
                 if idx == 1 and ex.get("root_session_id"):
                     oc_session_id = str(ex["root_session_id"])

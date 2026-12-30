@@ -18,6 +18,8 @@ from adapters.harness_micro import (
     HarnessMicroAdapter,
     build_micro_repo,
 )
+from core.dsh_runner import build_dsh_cleanroom_patch, parse_dsh_json_stream
+from core.ledger import load_price_sheet
 from core.models import SnapshotArtifact
 from core.verdict import compute_pass_at_k, compute_pass_pow_k, summarize_repeated_trials
 from fullstack_fixtures import build_fullstack_v2_repo
@@ -123,6 +125,31 @@ class L1MicroEvalTests(unittest.TestCase):
         self.assertEqual(len(evs), 1)
         self.assertEqual(evs[0]["tool"], "shell")
         self.assertEqual(evs[0]["command"], "pytest -q")
+
+    def test_dsh_cleanroom_patch_and_json_stream_parser(self) -> None:
+        patch_yml = build_dsh_cleanroom_patch(default_provider="opencode-go", reasoning="max")
+        self.assertIn("apiKeyEnv: OPENCODE_API_KEY", patch_yml)
+        self.assertIn("apiKeyEnv: AI_GATEWAY_API_KEY", patch_yml)
+        self.assertIn("reasoning: max", patch_yml)
+        self.assertIn("provider: opencode-go", patch_yml)
+
+        stream = "\n".join(
+            [
+                '{"type":"session","sessionId":"session-abc","cwd":"/tmp/r"}',
+                '{"type":"tool_call","callId":"c1","tool":"bash","input":{"command":"pytest -q"}}',
+                '{"type":"status","phase":"step_end","turn":1,"step":1,"usage":{"inputTokens":4000,"outputTokens":100,"totalTokens":5100,"cacheReadTokens":1000}}',
+                '{"type":"status","phase":"step_end","turn":1,"step":2,"usage":{"inputTokens":200,"outputTokens":50,"totalTokens":5250,"cacheReadTokens":5000}}',
+            ]
+        )
+        ps = load_price_sheet(BENCH_DIR / "price_sheet.json")
+        lg, tevs, sid = parse_dsh_json_stream(stream, ps, "opencode-go/deepseek-v4.1-flash")
+        self.assertEqual(sid, "session-abc")
+        self.assertEqual(lg["parent_steps"], 2)
+        self.assertEqual(lg["parent_max_context_tokens"], 5200)
+        self.assertEqual(lg["tokens"]["cache_read"], 6000)
+        self.assertGreater(lg["run_cost_usd"], 0.0)
+        self.assertEqual(len(tevs), 1)
+        self.assertEqual(tevs[0]["command"], "pytest -q")
 
 
 class L3MultiTurnOracleTests(unittest.TestCase):
