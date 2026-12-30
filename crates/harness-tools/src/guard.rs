@@ -11,6 +11,7 @@ const PROTECTED_HOME_SEGMENTS: &[&str] = &[
     "/.pi/agent/auth.json",
     "/.codex/auth.json",
     "/.claude/.credentials",
+    "/.config/baekji/auth.json",
     "/.config/agent-harness/auth.json",
     "/.secrets/",
 ];

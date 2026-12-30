@@ -40,6 +40,9 @@ impl HookRunner {
                 cwd,
                 rule,
                 &[
+                    ("BAEKJI_HOOK_EVENT", "pre_tool"),
+                    ("BAEKJI_TOOL_NAME", tool_name),
+                    ("BAEKJI_TOOL_SUMMARY", summary),
                     ("AH_HOOK_EVENT", "pre_tool"),
                     ("AH_TOOL_NAME", tool_name),
                     ("AH_TOOL_SUMMARY", summary),
@@ -88,11 +91,15 @@ impl HookRunner {
             for target in targets {
                 any_ran = true;
                 let mut envs = vec![
+                    ("BAEKJI_HOOK_EVENT", "post_edit"),
+                    ("BAEKJI_TOOL_NAME", "apply_patch"),
+                    ("BAEKJI_CHANGED_FILES", joined_files.as_str()),
                     ("AH_HOOK_EVENT", "post_edit"),
                     ("AH_TOOL_NAME", "apply_patch"),
                     ("AH_CHANGED_FILES", joined_files.as_str()),
                 ];
                 if let Some(p) = target {
+                    envs.push(("BAEKJI_TARGET_PATH", p));
                     envs.push(("AH_TARGET_PATH", p));
                 }
                 let (code, output) = run_hook_command(cwd, rule, &envs, cancel.clone()).await;

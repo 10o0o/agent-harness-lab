@@ -76,7 +76,7 @@ pub struct ModelCatalog {
 }
 
 impl ModelCatalog {
-    /// Instant 0ms local load from `ah`'s own cache (`~/.cache/agent-harness/models_cache.json`)
+    /// Instant 0ms local load from `baekji`'s own cache (`~/.cache/baekji/models_cache.json`)
     /// merged with built-in defaults (and optional local Codex cache if present).
     pub fn load_local(cfg: &CatalogConfig, include_local: bool) -> Self {
         let disk = load_disk_cache().unwrap_or_default();
@@ -101,6 +101,13 @@ impl ModelCatalog {
     }
 
     pub fn cache_path() -> PathBuf {
+        dirs::cache_dir()
+            .unwrap_or_else(std::env::temp_dir)
+            .join("baekji")
+            .join("models_cache.json")
+    }
+
+    fn legacy_cache_path() -> PathBuf {
         dirs::cache_dir()
             .unwrap_or_else(std::env::temp_dir)
             .join("agent-harness")
@@ -156,7 +163,7 @@ impl ModelCatalog {
     }
 
     /// Fetches fresh public model catalogs (`models.dev/api.json` + authenticated `/v1/models`)
-    /// without depending on any third-party CLI, persists `~/.cache/agent-harness/models_cache.json`,
+    /// without depending on any third-party CLI, persists `~/.cache/baekji/models_cache.json`,
     /// and returns the updated `ModelCatalog`.
     pub async fn refresh_remote(
         cfg: &CatalogConfig,
@@ -165,7 +172,7 @@ impl ModelCatalog {
     ) -> Result<(Self, usize)> {
         let client = reqwest::Client::builder()
             .timeout(Duration::from_secs(10))
-            .user_agent("agent-harness-ah/0.1")
+            .user_agent("baekji/1.0")
             .build()?;
 
         let mut remote_models = Vec::new();
@@ -364,7 +371,9 @@ fn now_unix() -> u64 {
 }
 
 fn load_disk_cache() -> Option<DiskCatalogCache> {
-    let raw = fs::read_to_string(ModelCatalog::cache_path()).ok()?;
+    let raw = fs::read_to_string(ModelCatalog::cache_path())
+        .or_else(|_| fs::read_to_string(ModelCatalog::legacy_cache_path()))
+        .ok()?;
     serde_json::from_str(&raw).ok()
 }
 

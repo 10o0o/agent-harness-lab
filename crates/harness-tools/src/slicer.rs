@@ -97,7 +97,7 @@ pub fn slice_command_output(
     let total_bytes = cleaned.len();
     let lines: Vec<&str> = cleaned.split('\n').collect();
     let total_lines = lines.len();
-    let default_dir = std::env::temp_dir().join("agent-harness-logs");
+    let default_dir = std::env::temp_dir().join("baekji-logs");
     let effective_dir = log_dir.unwrap_or(&default_dir);
 
     if pass_quiet && cfg.pass_quiet_tail_lines > 0 && total_lines > cfg.pass_quiet_tail_lines + 4 {
@@ -109,7 +109,7 @@ pub fn slice_command_output(
             .map(|p| format!("; full log at {}", p.display()))
             .unwrap_or_default();
         let banner = format!(
-            "[... ah pass-quiet: exit=0 test output compressed (kept last {} of {} lines{log_note}) ...]",
+            "[... baekji pass-quiet: exit=0 test output compressed (kept last {} of {} lines{log_note}) ...]",
             tail.len(),
             total_lines
         );
@@ -161,7 +161,7 @@ pub fn slice_command_output(
         .map(|p| format!(" Full log saved at: {}", p.display()))
         .unwrap_or_default();
     let banner = format!(
-        "[... ah truncated output: omitted {omitted} of {total_lines} lines ({total_bytes} bytes total; kept 1/3 head + 2/3 tail).{log_hint} ...]"
+        "[... baekji truncated output: omitted {omitted} of {total_lines} lines ({total_bytes} bytes total; kept 1/3 head + 2/3 tail).{log_hint} ...]"
     );
 
     SliceResult {

@@ -47,8 +47,16 @@ from run_opencode_vs_pi_lean import (
     parse_pi_json_ledger,
 )
 
-DEFAULT_RUST_BIN = REPO_ROOT / "target/release/ah"
-AH_HOST_AUTH = HOST_HOME / ".config/agent-harness/auth.json"
+DEFAULT_RUST_BIN = (
+    REPO_ROOT / "target/release/baekji"
+    if (REPO_ROOT / "target/release/baekji").exists()
+    else REPO_ROOT / "target/release/ah"
+)
+AH_HOST_AUTH = (
+    HOST_HOME / ".config/baekji/auth.json"
+    if (HOST_HOME / ".config/baekji/auth.json").exists()
+    else HOST_HOME / ".config/agent-harness/auth.json"
+)
 
 
 def build_rust_command_and_env(

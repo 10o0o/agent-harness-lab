@@ -2,7 +2,7 @@
 
 ## Purpose
 
-- 이 저장소는 코딩 에이전트 하네스(`OpenCode`, `Pi`, `Copilot Fusion`, `Factory Droid`, `Codex CLI` 등) 비교·정량 벤치마크 조사 기록과, `Cargo.toml` 5크레이트 워크스페이스로 구현한 **4대 구독 통합 Rust 경량 코딩 에이전트 하네스(`ah`)** 를 관리합니다.
+- 이 저장소는 코딩 에이전트 하네스(`OpenCode`, `Pi`, `Copilot Fusion`, `Factory Droid`, `Codex CLI` 등) 비교·정량 벤치마크 조사 기록과, `Cargo.toml` 5크레이트 워크스페이스로 구현한 **초경량 멀티-프로바이더 Rust 코딩 에이전트 `baekji` (v1.0.0, 구 코드명 `ah`)** 를 관리합니다.
 
 ## Hard Invariants
 

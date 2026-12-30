@@ -84,7 +84,7 @@ flowchart TD
 
 ## 4. 구현 완료 워크스페이스 및 단계별 로드맵 (Milestones)
 
-`1,130`회 클린룸 벤치마크 교훈을 반영해 루트 `Cargo.toml` 5크레이트 워크스페이스(`crates/harness-protocol`, `crates/harness-providers`, `crates/harness-tools`, `crates/harness-core`, `crates/harness-cli` → 바이너리 `ah`)와 `configs/harness.yaml` · `configs/profiles.yaml` 2계층 설정으로 구현을 완료했다.
+`1,264`회 클린룸 벤치마크 교훈을 반영해 루트 `Cargo.toml` 5크레이트 워크스페이스(`crates/harness-protocol`, `crates/harness-providers`, `crates/harness-tools`, `crates/harness-core`, `crates/harness-cli` → 바이너리 `baekji` `v1.0.0`, 기존 코드명 `ah`)와 `configs/harness.yaml` · `configs/profiles.yaml` 2계층 설정으로 구현을 완료했다.
 
 1. **Milestone 1 (구현 완료) — 코어 커널, 3대 네이티브 와이어 프로바이더 & 단일 4툴**
    - `OpenAiResponses`(WebSocket `previous_response_id` + 0ms 즉시 소켓 종료 + SSE 폴백 + Lark Grammar), `OpenAiCompletions`(`x-opencode-session` + DeepSeek `reasoning_content`), `AnthropicMessages`(`Vercel Token Pass` `ephemeral` 캐시 브레이크포인트).
@@ -92,7 +92,7 @@ flowchart TD
 2. **Milestone 2 (구현 완료) — 커널 무폴링 비동기 오버랩, `Shadow Verification`, `Landlock` & 벤치 러너**
    - `tokio::select!` 커널 내장 `15s` 무폴링 백그라운드 `bash`(종료 배리어 포함) 및 `apply_patch` 직후 읽기전용 테스트 선제 실행·In-Flight 합류(`ShadowVerifier`), 리눅스 `landlock` 옵트인 격리, `bench/run_exp18_rust_harness_vs_pi_and_codex.py` 4자 교차 러너.
 3. **Milestone 3 (구현 완료) — 4대 구독 완결(PKCE·피크/429 폴백·Claude 격리 심판) & 세션 트리**
-   - `ah login openai` 공식 PKCE 브라우저/Device Code 로그인(`~/.config/agent-harness/auth.json` `0600`), KST 평일 피크(`Go ↔ Vercel`) + 단말 429 쿼터 자동 폴백 라우터, `.jsonl` `parentId` 분기(`/fork`, `/tree`)·자동 컴팩션, `SKILL.md` 지연 로더, 공식 `claude -p --output-format stream-json` 격리 심판(`/eval`, `--eval`).
+   - `baekji login openai` 공식 PKCE 브라우저/Device Code 로그인(`~/.config/baekji/auth.json` `0600`, 기존 `~/.config/agent-harness/auth.json` 폴백 지원), KST 평일 피크(`Go ↔ Vercel`) + 단말 429 쿼터 자동 폴백 라우터, `.jsonl` `parentId` 분기(`/fork`, `/tree`)·자동 컴팩션, `SKILL.md` 지연 로더, 프로바이더 중립 `/review` 및 공식 `claude -p --output-format stream-json` 격리 심판(`/review --claude`, `--eval`).
 4. **Milestone 4 (구현 완료 + 선택 확장) — `ratatui` `Viewport::Inline` TUI**
    - `codex-tui` 패턴의 `Viewport::Inline` + `insert_before` 네이티브 스크롤백, `unicode-width` 한글 CJK 멀티라인 입력기, 캐시 적중률·검증 상태줄 배지, 슬래시 명령(`/model`, `/fork`, `/tree`, `/compact`, `/eval`, `/skills`, `!<cmd>`).
    - *(후속 선택 확장 4b)*: `--acp` 에디터 JSON-RPC 서버 및 10툴+ 멀티-MCP 연결 시 옵트인 `Script Mode`.

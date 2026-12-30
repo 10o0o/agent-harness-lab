@@ -1,6 +1,16 @@
-# Agent Harness Lab
+# baekji (백지) — Agent Harness Lab
 
-기존 커스텀 `OpenCode` 하네스에서 `Pi` 또는 타 하네스로 전환할지 냉정하게 검토한 기술 조사 기록과, 에이전트 원리 체화를 위해 밑바닥부터 직접 설계하는 **Rust 기반 코딩 에이전트 하네스** 기획 저장소입니다.
+> *"Start with a blank sheet (`baekji`). Four tools, zero bloat."*
+
+**`baekji` (v1.0.0)** 는 `1,264`회 클린룸 벤치마크에서 살아남은 최소 코어(단일 4툴·`<1k` 프롬프트·`0.11s` 기동·3대 네이티브 와이어·`ratatui` TUI)만 남긴 **초경량 멀티-프로바이더 Rust 코딩 에이전트**이며, 이 저장소는 그 구현과 비교·정량 벤치마크 조사 기록을 함께 보관합니다.
+
+## 빠른 시작 (`baekji`)
+
+```bash
+cargo build --release --bin baekji
+./target/release/baekji            # 대화형 TUI 실행 (`/connect`로 프로바이더 연결)
+./target/release/baekji doctor     # 설정·연결 상태 점검
+```
 
 ## 고민의 출발점과 핵심 결론
 
@@ -52,7 +62,7 @@
 ```text
 .
 ├── AGENTS.md          # 저장소 불변식, 문서 소유권, 검증 게이트
-├── Cargo.toml         # 5크레이트 Rust 경량 코딩 에이전트 하네스 워크스페이스 (바이너리 `ah`)
+├── Cargo.toml         # 5크레이트 Rust 경량 코딩 에이전트 워크스페이스 (바이너리 `baekji`, v1.0.0)
 ├── README.md          # 프로젝트 개요, 결론 요약, 문서 진입점
 ├── configs/           # 비시크릿 2계층 YAML 설정 (`harness.yaml`, `profiles.yaml`)
 ├── crates/            # `harness-protocol`, `harness-providers`, `harness-tools`, `harness-core`, `harness-cli`

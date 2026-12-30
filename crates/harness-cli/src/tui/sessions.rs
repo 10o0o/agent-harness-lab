@@ -21,6 +21,14 @@ pub fn sessions_root_dir() -> PathBuf {
     dirs::state_dir()
         .or_else(dirs::data_local_dir)
         .unwrap_or_else(std::env::temp_dir)
+        .join("baekji")
+        .join("sessions")
+}
+
+fn legacy_sessions_root_dir() -> PathBuf {
+    dirs::state_dir()
+        .or_else(dirs::data_local_dir)
+        .unwrap_or_else(std::env::temp_dir)
         .join("agent-harness")
         .join("sessions")
 }
@@ -29,33 +37,42 @@ pub fn history_file_path() -> PathBuf {
     dirs::state_dir()
         .or_else(dirs::data_local_dir)
         .unwrap_or_else(std::env::temp_dir)
-        .join("agent-harness")
+        .join("baekji")
         .join("history.txt")
 }
 
 /// Discovers recent non-empty `.jsonl` sessions, prioritizing sessions matching `cwd`.
 pub fn discover_recent_sessions(dir: &Path, cwd: &Path, limit: usize) -> Vec<SessionSummary> {
-    let Ok(rd) = fs::read_dir(dir) else {
-        return Vec::new();
-    };
+    let mut dirs_to_scan = vec![dir.to_path_buf()];
+    if dir == sessions_root_dir() {
+        let legacy = legacy_sessions_root_dir();
+        if legacy.is_dir() && legacy != dir {
+            dirs_to_scan.push(legacy);
+        }
+    }
     let cwd_str = cwd.to_string_lossy().to_string();
     let mut matched = Vec::new();
     let mut others = Vec::new();
 
-    for entry in rd.flatten() {
-        let path = entry.path();
-        if path.extension().and_then(|e| e.to_str()) != Some("jsonl") {
+    for scan_dir in dirs_to_scan {
+        let Ok(rd) = fs::read_dir(&scan_dir) else {
             continue;
-        }
-        let modified = entry
-            .metadata()
-            .and_then(|m| m.modified())
-            .unwrap_or(SystemTime::UNIX_EPOCH);
-        if let Some(summary) = inspect_session_file(&path, modified) {
-            if summary.cwd == cwd_str {
-                matched.push(summary);
-            } else {
-                others.push(summary);
+        };
+        for entry in rd.flatten() {
+            let path = entry.path();
+            if path.extension().and_then(|e| e.to_str()) != Some("jsonl") {
+                continue;
+            }
+            let modified = entry
+                .metadata()
+                .and_then(|m| m.modified())
+                .unwrap_or(SystemTime::UNIX_EPOCH);
+            if let Some(summary) = inspect_session_file(&path, modified) {
+                if summary.cwd == cwd_str {
+                    matched.push(summary);
+                } else {
+                    others.push(summary);
+                }
             }
         }
     }
@@ -72,7 +89,7 @@ pub fn discover_recent_sessions(dir: &Path, cwd: &Path, limit: usize) -> Vec<Ses
     out
 }
 
-/// Finds the latest non-empty session for `cwd` (used by `ah -c` / `--continue`).
+/// Finds the latest non-empty session for `cwd` (used by `baekji -c` / `--continue`).
 pub fn find_latest_session_for_cwd(dir: &Path, cwd: &Path) -> Option<PathBuf> {
     let cwd_str = cwd.to_string_lossy().to_string();
     discover_recent_sessions(dir, cwd, 12)

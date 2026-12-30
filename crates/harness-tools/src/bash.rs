@@ -47,7 +47,7 @@ impl BashResult {
             timed_out: false,
             aborted: false,
             blocked: true,
-            output: format!("[ah safety guard] {reason}"),
+            output: format!("[baekji safety guard] {reason}"),
             truncated: false,
             log_path: None,
         }
@@ -199,11 +199,11 @@ pub fn finalize_bash_output(
     let mut prefix = String::new();
     if timed_out {
         prefix = format!(
-            "[ah timeout] Foreground command exceeded {}s and was terminated (background '&' services were preserved).\n",
+            "[baekji timeout] Foreground command exceeded {}s and was terminated (background '&' services were preserved).\n",
             opts.timeout_sec
         );
     } else if aborted {
-        prefix = "[ah aborted] Foreground command was cancelled by signal.\n".to_string();
+        prefix = "[baekji aborted] Foreground command was cancelled by signal.\n".to_string();
     }
     let output = format!("{prefix}{}", sliced.text).trim_end().to_string();
     BashResult {

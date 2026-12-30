@@ -519,7 +519,7 @@ impl Default for ProfilesConfig {
     }
 }
 
-/// Non-secret user UI preferences persisted in `~/.config/agent-harness/preferences.json`.
+/// Non-secret user UI preferences persisted in `~/.config/baekji/preferences.json`.
 #[derive(Debug, Default, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct UserPreferences {
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -536,15 +536,28 @@ impl UserPreferences {
     pub fn default_path() -> std::path::PathBuf {
         dirs::config_dir()
             .unwrap_or_else(|| std::path::PathBuf::from("."))
+            .join("baekji")
+            .join("preferences.json")
+    }
+
+    fn legacy_default_path() -> std::path::PathBuf {
+        dirs::config_dir()
+            .unwrap_or_else(|| std::path::PathBuf::from("."))
             .join("agent-harness")
             .join("preferences.json")
     }
 
     pub fn load(path: impl AsRef<Path>) -> Self {
-        let Ok(raw) = fs::read_to_string(path.as_ref()) else {
-            return Self::default();
-        };
-        serde_json::from_str(&raw).unwrap_or_default()
+        let p = path.as_ref();
+        let raw = fs::read_to_string(p).ok().or_else(|| {
+            if p == Self::default_path() {
+                fs::read_to_string(Self::legacy_default_path()).ok()
+            } else {
+                None
+            }
+        });
+        raw.and_then(|s| serde_json::from_str(&s).ok())
+            .unwrap_or_default()
     }
 
     pub fn save(&self, path: impl AsRef<Path>) -> Result<()> {

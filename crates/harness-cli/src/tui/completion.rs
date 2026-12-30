@@ -82,7 +82,7 @@ const SLASH_COMMANDS: &[(&str, &str)] = &[
     ("/mouse", "Toggle wheel scroll vs native drag select"),
     ("/clear", "Clear conversation viewport (Ctrl+L)"),
     ("/help", "Show all commands and shortcuts"),
-    ("/quit", "Exit ah cleanly"),
+    ("/quit", "Exit baekji cleanly"),
 ];
 
 fn describe_thinking_level(level: ThinkingLevel) -> &'static str {

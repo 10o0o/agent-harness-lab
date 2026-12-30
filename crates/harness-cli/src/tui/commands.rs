@@ -211,7 +211,7 @@ pub async fn handle_slash_command<B: ratatui::backend::Backend>(
                 ),
                 Line::from("  /clear              Clear conversation viewport (Ctrl+L)"),
                 Line::from("  !<shell command>    Run a local shell command inline"),
-                Line::from("  /quit               Exit ah cleanly"),
+                Line::from("  /quit               Exit baekji cleanly"),
             ]);
             transcript.scroll_to_bottom();
             Ok(SlashOutcome::Note("Displayed help".into()))
@@ -571,7 +571,7 @@ pub async fn handle_slash_command<B: ratatui::backend::Backend>(
                 let mut lines = vec![
                     Line::from(""),
                     Line::from(Span::styled(
-                        "Recent Sessions (run `/resume <idx|id>` or `ah -c`)",
+                        "Recent Sessions (run `/resume <idx|id>` or `baekji -c`)",
                         Style::default()
                             .fg(Color::Cyan)
                             .add_modifier(Modifier::BOLD),
@@ -759,11 +759,11 @@ pub async fn handle_slash_command<B: ratatui::backend::Backend>(
             ];
             if hooks.is_empty() {
                 lines.push(Line::from(Span::styled(
-                    "  (no hooks configured — add `.ah/hooks.yaml` or `~/.config/agent-harness/hooks.yaml`)",
+                    "  (no hooks configured — add `.baekji/hooks.yaml` or `~/.config/baekji/hooks.yaml`)",
                     Style::default().fg(Color::DarkGray),
                 )));
                 lines.push(Line::from(Span::styled(
-                    "  Example: post_edit: [{ path_glob: \"*.rs\", command: \"rustfmt $AH_TARGET_PATH\" }]",
+                    "  Example: post_edit: [{ path_glob: \"*.rs\", command: \"rustfmt $BAEKJI_TARGET_PATH\" }]",
                     Style::default().fg(Color::DarkGray),
                 )));
             } else {

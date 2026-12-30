@@ -38,7 +38,7 @@ pub struct StoredAuthFile {
     pub api_keys: BTreeMap<String, String>,
 }
 
-/// Manages secret-only credentials outside the Git repository (`~/.config/agent-harness/auth.json`, mode 0600).
+/// Manages secret-only credentials outside the Git repository (`~/.config/baekji/auth.json`, mode 0600).
 /// Never touches third-party credential files (`~/.pi/`, `~/.codex/`, `~/.claude/`).
 #[derive(Debug, Clone)]
 pub struct AuthStore {
@@ -48,12 +48,19 @@ pub struct AuthStore {
 
 impl AuthStore {
     pub fn default_path() -> PathBuf {
-        if let Ok(custom) = std::env::var("AGENT_HARNESS_AUTH_PATH") {
-            let trimmed = custom.trim();
-            if !trimmed.is_empty() {
-                return PathBuf::from(trimmed);
+        for var in ["BAEKJI_AUTH_PATH", "AGENT_HARNESS_AUTH_PATH"] {
+            if let Ok(custom) = std::env::var(var) {
+                let trimmed = custom.trim();
+                if !trimmed.is_empty() {
+                    return PathBuf::from(trimmed);
+                }
             }
         }
+        let base = dirs::config_dir().unwrap_or_else(|| PathBuf::from("."));
+        base.join("baekji").join("auth.json")
+    }
+
+    fn legacy_default_path() -> PathBuf {
         let base = dirs::config_dir().unwrap_or_else(|| PathBuf::from("."));
         base.join("agent-harness").join("auth.json")
     }
@@ -85,13 +92,22 @@ impl AuthStore {
     }
 
     pub fn load(&self) -> Result<StoredAuthFile> {
-        if !self.path.exists() {
+        let read_path = if self.path.exists() {
+            self.path.clone()
+        } else if self.path == Self::default_path() {
+            let legacy = Self::legacy_default_path();
+            if legacy.exists() {
+                legacy
+            } else {
+                return Ok(StoredAuthFile::default());
+            }
+        } else {
             return Ok(StoredAuthFile::default());
-        }
-        let raw = fs::read_to_string(&self.path)
-            .with_context(|| format!("failed to read auth store {}", self.path.display()))?;
+        };
+        let raw = fs::read_to_string(&read_path)
+            .with_context(|| format!("failed to read auth store {}", read_path.display()))?;
         let parsed: StoredAuthFile = serde_json::from_str(&raw)
-            .with_context(|| format!("invalid JSON in auth store {}", self.path.display()))?;
+            .with_context(|| format!("invalid JSON in auth store {}", read_path.display()))?;
         Ok(parsed)
     }
 
@@ -277,7 +293,7 @@ impl OpenAiPkceClient {
             .append_pair("state", &state)
             .append_pair("id_token_add_organizations", "true")
             .append_pair("codex_cli_simplified_flow", "true")
-            .append_pair("originator", "agent-harness");
+            .append_pair("originator", "baekji");
         (verifier, state, url.to_string())
     }
 
@@ -316,7 +332,7 @@ impl OpenAiPkceClient {
             }
         }
 
-        let html = "<html><body><h2>Agent Harness OAuth login complete.</h2><p>You may close this tab.</p></body></html>";
+        let html = "<html><body><h2>Baekji OAuth login complete.</h2><p>You may close this tab.</p></body></html>";
         let resp = format!(
             "HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",
             html.len(),
@@ -419,7 +435,7 @@ impl OpenAiPkceClient {
     pub async fn get_valid_credentials(&self) -> Result<OAuthCredentials> {
         let mut file = self.store.load()?;
         let creds = file.openai_codex.clone().context(
-            "OpenAI OAuth credentials not found. Run `ah login openai` in a terminal to sign in.",
+            "OpenAI OAuth credentials not found. Run `baekji login openai` in a terminal to sign in.",
         )?;
         if !creds.is_expired(60_000) {
             return Ok(creds);

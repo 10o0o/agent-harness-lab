@@ -57,9 +57,9 @@ impl From<CliApprovalMode> for ApprovalMode {
 
 #[derive(Debug, Parser)]
 #[command(
-    name = "ah",
+    name = "baekji",
     version,
-    about = "ah — lightweight, multi-provider Rust coding agent harness"
+    about = "baekji — blank-sheet, multi-provider Rust coding agent"
 )]
 struct Cli {
     /// Non-interactive prompt text (runs headless and exits).
@@ -148,9 +148,11 @@ enum Commands {
 
 fn find_default_config_file(cwd: &Path, user_filename: &str, repo_rel: &str) -> Option<PathBuf> {
     if let Some(cfg_dir) = dirs::config_dir() {
-        let user_path = cfg_dir.join("agent-harness").join(user_filename);
-        if user_path.is_file() {
-            return Some(user_path);
+        for ns in ["baekji", "agent-harness"] {
+            let user_path = cfg_dir.join(ns).join(user_filename);
+            if user_path.is_file() {
+                return Some(user_path);
+            }
         }
     }
     let local = cwd.join(repo_rel);
@@ -187,17 +189,23 @@ fn load_configs(cli: &Cli, cwd: &Path) -> Result<(HarnessConfig, ProfilesConfig)
         h.shadow_verify.enabled = false;
     }
 
-    // Opt-in shell hooks from user global (`~/.config/agent-harness/hooks.yaml`)
-    // and workspace-local (`.ah/hooks.yaml`). Zero overhead when absent.
+    // Opt-in shell hooks from user global (`~/.config/baekji/hooks.yaml`, fallback `agent-harness`)
+    // and workspace-local (`.baekji/hooks.yaml`, fallback `.ah/hooks.yaml`). Zero overhead when absent.
     if let Some(cfg_dir) = dirs::config_dir() {
-        let user_hooks = cfg_dir.join("agent-harness").join("hooks.yaml");
-        if user_hooks.is_file() {
-            h.hooks.merge(HooksConfig::load(&user_hooks)?);
+        for ns in ["baekji", "agent-harness"] {
+            let user_hooks = cfg_dir.join(ns).join("hooks.yaml");
+            if user_hooks.is_file() {
+                h.hooks.merge(HooksConfig::load(&user_hooks)?);
+                break;
+            }
         }
     }
-    let repo_hooks = cwd.join(".ah").join("hooks.yaml");
-    if repo_hooks.is_file() {
-        h.hooks.merge(HooksConfig::load(&repo_hooks)?);
+    for dir_name in [".baekji", ".ah"] {
+        let repo_hooks = cwd.join(dir_name).join("hooks.yaml");
+        if repo_hooks.is_file() {
+            h.hooks.merge(HooksConfig::load(&repo_hooks)?);
+            break;
+        }
     }
 
     let p = match &p_path {
@@ -222,7 +230,7 @@ fn default_session_path(cwd: &Path) -> PathBuf {
     let base = dirs::state_dir()
         .or_else(dirs::data_local_dir)
         .unwrap_or_else(std::env::temp_dir)
-        .join("agent-harness")
+        .join("baekji")
         .join("sessions");
     let tag = cwd
         .file_name()
@@ -458,12 +466,12 @@ async fn run_login(
         "claude" => {
             println!(
                 "Claude Pro/Max subscription uses the official Claude CLI session.\n\
-                 Run `claude auth login` in your terminal; `ah` delegates `/eval` strictly via `claude -p --output-format stream-json` without extracting tokens."
+                 Run `claude auth login` in your terminal; `baekji` delegates `/review --claude` strictly via `claude -p --output-format stream-json` without extracting tokens."
             );
             Ok(())
         }
         other => anyhow::bail!(
-            "unsupported login provider '{other}' (use `ah login openai [--device-code]` or export OPENCODE_API_KEY / AI_GATEWAY_API_KEY)"
+            "unsupported login provider '{other}' (use `baekji login openai [--device-code]` or export OPENCODE_API_KEY / AI_GATEWAY_API_KEY)"
         ),
     }
 }
@@ -533,7 +541,7 @@ fn run_doctor(h: &HarnessConfig, p: &ProfilesConfig, store: &AuthStore) -> Resul
         );
     }
     if connected_count == 0 {
-        println!("[WARN] no providers connected yet — run `ah` and type `/connect`");
+        println!("[WARN] no providers connected yet — run `baekji` and type `/connect`");
     }
 
     for (bin, required) in [

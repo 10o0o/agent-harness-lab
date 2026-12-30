@@ -118,7 +118,7 @@ impl Drop for TerminalGuard {
 
 /// Full-screen `AlternateScreen` `ratatui` TUI:
 /// - Zero-config onboarding (`/connect` for PKCE OAuth or masked API keys, `/disconnect`).
-/// - Self-updating model catalog (`~/.cache/agent-harness/models_cache.json`, 24h background refresh + `/model refresh`).
+/// - Self-updating model catalog (`~/.cache/baekji/models_cache.json`, 24h background refresh + `/model refresh`).
 /// - Cleanly separated Model vs Thinking UI (only model-supported thinking levels shown in `/thinking`).
 pub async fn run_inline_tui(kernel: &mut AgentKernel, auth_store: &AuthStore) -> Result<()> {
     // Keep terminal-native mouse drag selection/copy enabled by default; users can toggle `/mouse` for wheel capture.
@@ -901,7 +901,7 @@ async fn process_submitted_input<B: ratatui::backend::Backend>(
             }
             SlashOutcome::ConnectOAuth { device_code } => {
                 guard.suspend();
-                println!("\n[ah /connect] Starting official OpenAI PKCE OAuth login...");
+                println!("\n[baekji /connect] Starting official OpenAI PKCE OAuth login...");
                 let pkce = OpenAiPkceClient::new(kernel.config().oauth.clone(), auth_store.clone());
                 let res = if device_code {
                     pkce.login_device_code().await
@@ -1350,7 +1350,7 @@ fn push_welcome_card(
     let label_st = Style::default().fg(theme::dim());
     let text_st = Style::default().fg(theme::text());
 
-    let title_text = format!("─ ah · {repo_loc} ");
+    let title_text = format!("─ baekji · {repo_loc} ");
     let top_fill = "─".repeat(CARD_W.saturating_sub(title_text.chars().count() + 2));
 
     let make_row = |label: &str, val_spans: Vec<Span<'static>>| -> Line<'static> {
@@ -1919,7 +1919,7 @@ if ($img -ne $null) {
     };
     let dir = dirs::cache_dir()
         .unwrap_or_else(std::env::temp_dir)
-        .join("agent-harness")
+        .join("baekji")
         .join("clipboard");
     std::fs::create_dir_all(&dir)?;
     let path = dir.join(format!("clip-{}.png", uuid::Uuid::now_v7().simple()));
