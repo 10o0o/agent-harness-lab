@@ -1,0 +1,259 @@
+{
+  "measured_at": "2026-12-30T14:18:31.455639+00:00",
+  "startup_runs": 15,
+  "harnesses": [
+    {
+      "harness": "baekji",
+      "cmd": [
+        "/home/jake/workspace/projects/baekji/target/release/baekji",
+        "--version"
+      ],
+      "resolved_path": "/home/jake/workspace/projects/baekji/target/release/baekji",
+      "primary_binary_mb": 10.94,
+      "install_dir_mb": 10.94,
+      "runtime_stack": "Native Rust (ELF)",
+      "external_runtime_count": 0,
+      "external_runtimes": [],
+      "dynamic_so_count": 3,
+      "dynamic_so_libs": [
+        "libgcc_s.so.1",
+        "libm.so.6",
+        "libc.so.6"
+      ],
+      "npm_package_count": 0,
+      "startup": {
+        "version": "baekji 0.0.1",
+        "runs": 15,
+        "samples_ms": [
+          2.52,
+          2.34,
+          2.05,
+          2.07,
+          2.08,
+          1.98,
+          2.35,
+          4.89,
+          2.09,
+          2.05,
+          4.52,
+          2.11,
+          2.19,
+          2.28,
+          2.13
+        ],
+        "min_ms": 1.98,
+        "median_ms": 2.13,
+        "p95_ms": 4.63,
+        "mean_ms": 2.51,
+        "cold_max_rss_mb": 6.89
+      }
+    },
+    {
+      "harness": "codex-cli",
+      "cmd": [
+        "/usr/local/lib/node_modules/@openai/codex/bin/codex.js",
+        "--version"
+      ],
+      "resolved_path": "/usr/local/lib/node_modules/@openai/codex/bin/codex.js",
+      "primary_binary_mb": 302.71,
+      "install_dir_mb": 416.18,
+      "runtime_stack": "Node.js launcher + Rust/musl binary",
+      "external_runtime_count": 1,
+      "external_runtimes": [
+        "node"
+      ],
+      "dynamic_so_count": 0,
+      "dynamic_so_libs": [],
+      "npm_package_count": 1,
+      "startup": {
+        "version": "codex-cli 0.180.0",
+        "runs": 15,
+        "samples_ms": [
+          76.5,
+          75.8,
+          74.69,
+          73.56,
+          75.89,
+          75.52,
+          75.3,
+          77.31,
+          74.77,
+          74.51,
+          91.36,
+          84.24,
+          76.51,
+          95.19,
+          80.66
+        ],
+        "min_ms": 73.56,
+        "median_ms": 75.89,
+        "p95_ms": 92.51,
+        "mean_ms": 78.79,
+        "cold_max_rss_mb": 59.13
+      }
+    },
+    {
+      "harness": "dsh",
+      "cmd": [
+        "/home/jake/.local/lib/dsh/node_modules/@deepseek-ai/dsh/lib/bin.js",
+        "--version"
+      ],
+      "resolved_path": "/home/jake/.local/lib/dsh/node_modules/@deepseek-ai/dsh/lib/bin.js",
+      "primary_binary_mb": 0.0015,
+      "install_dir_mb": 738.84,
+      "runtime_stack": "Node.js + npm dependency tree",
+      "external_runtime_count": 1,
+      "external_runtimes": [
+        "node"
+      ],
+      "dynamic_so_count": 0,
+      "dynamic_so_libs": [],
+      "npm_package_count": 824,
+      "startup": {
+        "version": "0.4.0-rc.2",
+        "runs": 15,
+        "samples_ms": [
+          119.67,
+          139.66,
+          132.55,
+          133.22,
+          109.38,
+          124.11,
+          117.92,
+          118.77,
+          113.76,
+          114.93,
+          117.41,
+          112.8,
+          114.77,
+          123.62,
+          114.46
+        ],
+        "min_ms": 109.38,
+        "median_ms": 117.92,
+        "p95_ms": 135.15,
+        "mean_ms": 120.47,
+        "cold_max_rss_mb": 77.5
+      }
+    },
+    {
+      "harness": "opencode",
+      "cmd": [
+        "/home/jake/.opencode/bin/opencode",
+        "--version"
+      ],
+      "resolved_path": "/home/jake/.opencode/bin/opencode",
+      "primary_binary_mb": 258.72,
+      "install_dir_mb": 258.72,
+      "runtime_stack": "Bundled Bun/JS ELF",
+      "external_runtime_count": 0,
+      "external_runtimes": [],
+      "dynamic_so_count": 4,
+      "dynamic_so_libs": [
+        "libc.so.6",
+        "libpthread.so.0",
+        "libdl.so.2",
+        "libm.so.6"
+      ],
+      "npm_package_count": 0,
+      "startup": {
+        "version": "opencode v2.6.7",
+        "runs": 15,
+        "samples_ms": [
+          65.75,
+          68.14,
+          46.93,
+          48.46,
+          52.35,
+          48.98,
+          48.58,
+          52.16,
+          46.48,
+          48.45,
+          46.06,
+          48.91,
+          50.1,
+          50.98,
+          46.03
+        ],
+        "min_ms": 46.03,
+        "median_ms": 48.91,
+        "p95_ms": 66.47,
+        "mean_ms": 51.22,
+        "cold_max_rss_mb": 84.5
+      }
+    }
+  ],
+  "prompt_tax": [
+    {
+      "harness": "baekji",
+      "model_family": "deepseek",
+      "model": "opencode-go/deepseek-v4.1-flash#high",
+      "duration_sec": 1.52,
+      "first_turn_input_tokens": 1202,
+      "peak_context_tokens": 1202,
+      "steps": 1,
+      "input_tokens": 1202,
+      "cache_read_tokens": 0,
+      "output_tokens": 2,
+      "reasoning_tokens": 78,
+      "cost_usd": 0.000228
+    },
+    {
+      "harness": "dsh",
+      "model_family": "deepseek",
+      "model": "opencode-go/deepseek-v4.1-flash#high",
+      "duration_sec": 2.59,
+      "first_turn_input_tokens": 5063,
+      "peak_context_tokens": 5063,
+      "steps": 1,
+      "input_tokens": 199,
+      "cache_read_tokens": 4864,
+      "output_tokens": 22,
+      "reasoning_tokens": 0,
+      "cost_usd": 5.8e-05
+    },
+    {
+      "harness": "opencode",
+      "model_family": "deepseek",
+      "model": "opencode-go/deepseek-v4.1-flash#high",
+      "duration_sec": 3.97,
+      "first_turn_input_tokens": 5459,
+      "peak_context_tokens": 5459,
+      "steps": 1,
+      "input_tokens": 4435,
+      "cache_read_tokens": 1024,
+      "output_tokens": 2,
+      "reasoning_tokens": 14,
+      "cost_usd": 0.000678
+    },
+    {
+      "harness": "baekji",
+      "model_family": "gpt62",
+      "model": "openai-codex/gpt-6.2-sol#medium",
+      "duration_sec": 2.52,
+      "first_turn_input_tokens": 985,
+      "peak_context_tokens": 985,
+      "steps": 1,
+      "input_tokens": 985,
+      "cache_read_tokens": 0,
+      "output_tokens": 5,
+      "reasoning_tokens": 0,
+      "cost_usd": 0.00202
+    },
+    {
+      "harness": "codex-cli",
+      "model_family": "gpt62",
+      "model": "openai-codex/gpt-6.2-sol#medium",
+      "duration_sec": 4.4,
+      "first_turn_input_tokens": 12067,
+      "peak_context_tokens": 12067,
+      "steps": 1,
+      "input_tokens": 2083,
+      "cache_read_tokens": 9984,
+      "output_tokens": 5,
+      "reasoning_tokens": 0,
+      "cost_usd": 0.005214
+    }
+  ]
+}
