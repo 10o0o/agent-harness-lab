@@ -1,0 +1,556 @@
+{
+  "arm": "rust-async-shadow",
+  "duration_sec": 218.392,
+  "breakdown_sec": {
+    "llm_ttft": 108.267,
+    "llm_decode": 95.966,
+    "llm_total": 204.233,
+    "tools_total": 14.118,
+    "tools_by_category": {
+      "test_shell": 13.443,
+      "read": 0.0,
+      "other_shell": 0.641,
+      "grep": 0.022,
+      "apply_patch": 0.012
+    },
+    "startup_gaps_shutdown": 0.041,
+    "shadow_coalesced_count": 0,
+    "async_detached_count": 0
+  },
+  "turns": [
+    {
+      "step": 1,
+      "start_s": 0.028,
+      "end_s": 2.704,
+      "ttft_s": 1.554,
+      "decode_s": 1.122,
+      "input": 2265,
+      "cache_read": 0,
+      "output": 69,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 2,
+      "start_s": 2.723,
+      "end_s": 4.134,
+      "ttft_s": 1.175,
+      "decode_s": 0.235,
+      "input": 641,
+      "cache_read": 2262,
+      "output": 27,
+      "reasoning": 0,
+      "tools": [
+        "read"
+      ]
+    },
+    {
+      "step": 3,
+      "start_s": 4.134,
+      "end_s": 7.575,
+      "ttft_s": 1.279,
+      "decode_s": 2.162,
+      "input": 5726,
+      "cache_read": 2900,
+      "output": 124,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 4,
+      "start_s": 7.588,
+      "end_s": 10.878,
+      "ttft_s": 1.102,
+      "decode_s": 2.188,
+      "input": 331,
+      "cache_read": 8623,
+      "output": 125,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 5,
+      "start_s": 10.894,
+      "end_s": 12.388,
+      "ttft_s": 1.171,
+      "decode_s": 0.323,
+      "input": 2375,
+      "cache_read": 8951,
+      "output": 33,
+      "reasoning": 0,
+      "tools": [
+        "read"
+      ]
+    },
+    {
+      "step": 6,
+      "start_s": 12.389,
+      "end_s": 21.073,
+      "ttft_s": 6.556,
+      "decode_s": 2.127,
+      "input": 3215,
+      "cache_read": 11323,
+      "output": 126,
+      "reasoning": 139,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 7,
+      "start_s": 21.081,
+      "end_s": 22.655,
+      "ttft_s": 1.208,
+      "decode_s": 0.366,
+      "input": 457,
+      "cache_read": 14535,
+      "output": 30,
+      "reasoning": 0,
+      "tools": [
+        "read"
+      ]
+    },
+    {
+      "step": 8,
+      "start_s": 22.655,
+      "end_s": 24.2,
+      "ttft_s": 1.419,
+      "decode_s": 0.126,
+      "input": 241,
+      "cache_read": 14989,
+      "output": 34,
+      "reasoning": 0,
+      "tools": [
+        "read"
+      ]
+    },
+    {
+      "step": 9,
+      "start_s": 24.201,
+      "end_s": 33.385,
+      "ttft_s": 7.349,
+      "decode_s": 1.835,
+      "input": 250,
+      "cache_read": 15227,
+      "output": 36,
+      "reasoning": 232,
+      "tools": [
+        "read"
+      ]
+    },
+    {
+      "step": 10,
+      "start_s": 33.385,
+      "end_s": 48.446,
+      "ttft_s": 12.585,
+      "decode_s": 2.475,
+      "input": 1002,
+      "cache_read": 15474,
+      "output": 47,
+      "reasoning": 262,
+      "tools": [
+        "grep"
+      ]
+    },
+    {
+      "step": 11,
+      "start_s": 48.469,
+      "end_s": 60.008,
+      "ttft_s": 9.316,
+      "decode_s": 2.223,
+      "input": 350,
+      "cache_read": 16473,
+      "output": 33,
+      "reasoning": 218,
+      "tools": [
+        "read"
+      ]
+    },
+    {
+      "step": 12,
+      "start_s": 60.008,
+      "end_s": 86.71,
+      "ttft_s": 8.714,
+      "decode_s": 17.988,
+      "input": 542,
+      "cache_read": 16820,
+      "output": 1175,
+      "reasoning": 99,
+      "tools": [
+        "apply_patch"
+      ]
+    },
+    {
+      "step": 13,
+      "start_s": 86.72,
+      "end_s": 124.424,
+      "ttft_s": 6.576,
+      "decode_s": 31.128,
+      "input": 1304,
+      "cache_read": 17359,
+      "output": 1643,
+      "reasoning": 186,
+      "tools": [
+        "apply_patch"
+      ]
+    },
+    {
+      "step": 14,
+      "start_s": 124.424,
+      "end_s": 130.666,
+      "ttft_s": 6.197,
+      "decode_s": 0.045,
+      "input": 1859,
+      "cache_read": 18660,
+      "output": 98,
+      "reasoning": 31,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 15,
+      "start_s": 131.274,
+      "end_s": 141.983,
+      "ttft_s": 7.251,
+      "decode_s": 3.458,
+      "input": 312,
+      "cache_read": 20516,
+      "output": 56,
+      "reasoning": 157,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 16,
+      "start_s": 142.035,
+      "end_s": 170.821,
+      "ttft_s": 8.871,
+      "decode_s": 19.916,
+      "input": 387,
+      "cache_read": 20825,
+      "output": 1190,
+      "reasoning": 202,
+      "tools": [
+        "apply_patch"
+      ]
+    },
+    {
+      "step": 17,
+      "start_s": 170.823,
+      "end_s": 173.009,
+      "ttft_s": 1.275,
+      "decode_s": 0.911,
+      "input": 1424,
+      "cache_read": 21209,
+      "output": 61,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 18,
+      "start_s": 176.212,
+      "end_s": 188.287,
+      "ttft_s": 9.372,
+      "decode_s": 2.702,
+      "input": 5999,
+      "cache_read": 22630,
+      "output": 67,
+      "reasoning": 141,
+      "tools": [
+        "apply_patch"
+      ]
+    },
+    {
+      "step": 19,
+      "start_s": 188.288,
+      "end_s": 191.141,
+      "ttft_s": 1.954,
+      "decode_s": 0.899,
+      "input": 240,
+      "cache_read": 28626,
+      "output": 62,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 20,
+      "start_s": 201.289,
+      "end_s": 207.617,
+      "ttft_s": 6.281,
+      "decode_s": 0.047,
+      "input": 651,
+      "cache_read": 28863,
+      "output": 74,
+      "reasoning": 122,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 21,
+      "start_s": 207.635,
+      "end_s": 218.387,
+      "ttft_s": 7.062,
+      "decode_s": 3.69,
+      "input": 503,
+      "cache_read": 29511,
+      "output": 174,
+      "reasoning": 213,
+      "tools": []
+    }
+  ],
+  "tool_events": [
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 2.704,
+      "end_s": 2.723,
+      "dur_s": 0.019,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "git status --short; ls packages/api-key; ls packages/api-key/src; rg -n 'secondaryStorage|fallbackToDatabase' packages/api-key/src; ls -a | grep -E 'vitest|lock'; command -v live-test-exec"
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 4.134,
+      "end_s": 4.134,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 7.575,
+      "end_s": 7.588,
+      "dur_s": 0.013,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "rg -n 'fallbackToDatabase|SecondaryStorage' packages/api-key/src/types.ts docs/content/docs/plugins/api-key* packages/core/src/db/type.ts; rg -n 'describe\\(|it\\(' packages/api-key/src/api-key.test.ts | tail -100; cat vitest.config.ts; sed -n '1,240p' packages/api-key/src/routes/list-api-keys.ts; rg -n 'fallbackToDatabase|setApiKey\\(' packages/api-key/src/routes/create-api-key.ts"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 10.878,
+      "end_s": 10.894,
+      "dur_s": 0.016,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "rg -n 'fallbackToDatabase|secondary storage' packages/api-key/src/types.ts docs/content/docs/plugins/api-key*; rg -n 'describe\\(|it\\(' packages/api-key/src/api-key.test.ts | grep -E 'list|storage|fallback|custom|concurr'; rg -n 'export interface SecondaryStorage' packages/core; sed -n '280,440p' packages/api-key/src/routes/list-api-keys.ts; ls packages/api-key/src; cat packages/api-key/package.jso"
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 12.389,
+      "end_s": 12.389,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 21.073,
+      "end_s": 21.081,
+      "dur_s": 0.008,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "sed -n '305,355p' packages/core/src/db/type.ts; sed -n '478,514p' docs/content/docs/plugins/api-key/advanced.mdx; sed -n '278,358p' packages/api-key/src/routes/list-api-keys.ts; sed -n '720,756p' packages/api-key/src/adapter.ts; sed -n '1,34p;2447,2486p' packages/api-key/src/api-key.test.ts; cat vitest.config.ts | head -95"
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 22.655,
+      "end_s": 22.655,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 24.2,
+      "end_s": 24.201,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 33.385,
+      "end_s": 33.385,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "grep",
+      "category": "grep",
+      "start_s": 48.446,
+      "end_s": 48.469,
+      "dur_s": 0.022,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 60.008,
+      "end_s": 60.008,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "apply_patch",
+      "category": "apply_patch",
+      "start_s": 86.71,
+      "end_s": 86.72,
+      "dur_s": 0.01,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "apply_patch",
+      "category": "apply_patch",
+      "start_s": 124.424,
+      "end_s": 124.424,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 130.666,
+      "end_s": 131.274,
+      "dur_s": 0.607,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "ls packages/api-key -a; sed -n '1,40p' packages/api-key/src/api-key.test.ts; rg -n 'Promise.withResolvers|let release|await vi.waitFor' packages/api-key packages/better-auth/src | head -25; live-test-exec 'node -v && pnpm -v && test -d node_modules'"
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 141.983,
+      "end_s": 142.034,
+      "dur_s": 0.052,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "head -20 packages/api-key/src/api-key.test.ts; cat tsconfig.json; cat packages/api-key/vitest.config.ts; rg -n 'Promise.withResolvers' packages | head"
+    },
+    {
+      "tool": "apply_patch",
+      "category": "apply_patch",
+      "start_s": 170.822,
+      "end_s": 170.823,
+      "dur_s": 0.001,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 173.009,
+      "end_s": 176.212,
+      "dur_s": 3.203,
+      "is_error": false,
+      "exit_code": 1,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "live-test-exec 'pnpm exec vitest run packages/api-key/src/api-key.test.ts -t \"should keep every key|should read cached API keys|should not replace keys\"'"
+    },
+    {
+      "tool": "apply_patch",
+      "category": "apply_patch",
+      "start_s": 188.287,
+      "end_s": 188.288,
+      "dur_s": 0.001,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 191.141,
+      "end_s": 201.288,
+      "dur_s": 10.148,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "live-test-exec 'pnpm exec vitest run --project @better-auth/api-key && pnpm exec biome check packages/api-key/src/adapter.ts packages/api-key/src/api-key.test.ts'"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 207.617,
+      "end_s": 207.635,
+      "dur_s": 0.018,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "git diff --check; git diff --stat; cat packages/api-key/tsconfig.json; rg -n 'function safeJSONParse' packages/core/src/utils/json.ts; rg -n 'secondaryStorage:' packages/core/src packages/better-auth/src/context | head -15"
+    }
+  ]
+}

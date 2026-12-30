@@ -1,0 +1,352 @@
+{
+  "arm": "codex-cli-vanilla",
+  "duration_sec": 139.525,
+  "breakdown_sec": {
+    "startup": 1.556,
+    "shutdown": 0.605,
+    "llm_est_total": 86.723,
+    "tools_total": 50.641,
+    "tools_by_category": {
+      "other_shell": 12.373,
+      "apply_patch": 0.008,
+      "test_shell": 38.26
+    },
+    "tool_counts_by_category": {
+      "other_shell": 13,
+      "apply_patch": 2,
+      "test_shell": 1
+    }
+  },
+  "session_steps": [
+    {
+      "timestamp": "2026-12-30T00:09:04.642Z",
+      "input": 13955,
+      "cache_read": 9984,
+      "output": 109,
+      "reasoning": 0
+    },
+    {
+      "timestamp": "2026-12-30T00:09:07.794Z",
+      "input": 16971,
+      "cache_read": 13952,
+      "output": 119,
+      "reasoning": 0
+    },
+    {
+      "timestamp": "2026-12-30T00:09:14.048Z",
+      "input": 25231,
+      "cache_read": 16968,
+      "output": 271,
+      "reasoning": 173
+    },
+    {
+      "timestamp": "2026-12-30T00:09:22.958Z",
+      "input": 28892,
+      "cache_read": 25228,
+      "output": 406,
+      "reasoning": 87
+    },
+    {
+      "timestamp": "2026-12-30T00:09:30.068Z",
+      "input": 29654,
+      "cache_read": 28889,
+      "output": 308,
+      "reasoning": 0
+    },
+    {
+      "timestamp": "2026-12-30T00:09:37.545Z",
+      "input": 30211,
+      "cache_read": 29614,
+      "output": 339,
+      "reasoning": 128
+    },
+    {
+      "timestamp": "2026-12-30T00:09:41.871Z",
+      "input": 30684,
+      "cache_read": 30208,
+      "output": 179,
+      "reasoning": 80
+    },
+    {
+      "timestamp": "2026-12-30T00:09:46.481Z",
+      "input": 30985,
+      "cache_read": 30681,
+      "output": 179,
+      "reasoning": 86
+    },
+    {
+      "timestamp": "2026-12-30T00:10:00.462Z",
+      "input": 31703,
+      "cache_read": 30982,
+      "output": 662,
+      "reasoning": 152
+    },
+    {
+      "timestamp": "2026-12-30T00:10:04.249Z",
+      "input": 32389,
+      "cache_read": 31700,
+      "output": 149,
+      "reasoning": 90
+    },
+    {
+      "timestamp": "2026-12-30T00:10:21.901Z",
+      "input": 33702,
+      "cache_read": 32386,
+      "output": 787,
+      "reasoning": 60
+    },
+    {
+      "timestamp": "2026-12-30T00:10:25.820Z",
+      "input": 34564,
+      "cache_read": 33699,
+      "output": 59,
+      "reasoning": 8
+    },
+    {
+      "timestamp": "2026-12-30T00:10:31.481Z",
+      "input": 35769,
+      "cache_read": 34545,
+      "output": 49,
+      "reasoning": 14
+    },
+    {
+      "timestamp": "2026-12-30T00:10:35.840Z",
+      "input": 35906,
+      "cache_read": 35766,
+      "output": 126,
+      "reasoning": 0
+    },
+    {
+      "timestamp": "2026-12-30T00:10:46.378Z",
+      "input": 36107,
+      "cache_read": 35890,
+      "output": 479,
+      "reasoning": 268
+    },
+    {
+      "timestamp": "2026-12-30T00:10:54.578Z",
+      "input": 36725,
+      "cache_read": 36088,
+      "output": 108,
+      "reasoning": 73
+    },
+    {
+      "timestamp": "2026-12-30T00:10:58.733Z",
+      "input": 36891,
+      "cache_read": 36722,
+      "output": 176,
+      "reasoning": 129
+    },
+    {
+      "timestamp": "2026-12-30T00:11:06.205Z",
+      "input": 37866,
+      "cache_read": 36888,
+      "output": 88,
+      "reasoning": 53
+    },
+    {
+      "timestamp": "2026-12-30T00:11:09.733Z",
+      "input": 38011,
+      "cache_read": 37863,
+      "output": 133,
+      "reasoning": 80
+    },
+    {
+      "timestamp": "2026-12-30T00:11:13.287Z",
+      "input": 38714,
+      "cache_read": 38008,
+      "output": 141,
+      "reasoning": 106
+    },
+    {
+      "timestamp": "2026-12-30T00:11:17.905Z",
+      "input": 38943,
+      "cache_read": 38711,
+      "output": 195,
+      "reasoning": 0
+    }
+  ],
+  "timeline": [
+    {
+      "ts": 1.556,
+      "type": "turn.started"
+    },
+    {
+      "ts": 4.485,
+      "type": "agent_message",
+      "dt_from_prev": 2.929,
+      "text_head": "Stage-0의 커밋 및 롤백 경로를 확인하고, 무시된 경로와 스테이징 실패에 대한 회귀 검증을 진행하겠습니다."
+    },
+    {
+      "ts": 95.028,
+      "type": "agent_message",
+      "dt_from_prev": 2.548,
+      "text_head": "Git에서 무시된 `.serena/` 제외 패턴 때문에 실패하는 현상을 재현했습니다. 실제 변경 경로를 NUL 구분 목록으로 추려 스테이징하고, 실패 시 기존 롤백 경로를 사용하도록 수정했습니다. Stage-0 테스"
+    },
+    {
+      "ts": 138.905,
+      "type": "agent_message",
+      "dt_from_prev": 4.616,
+      "text_head": "Ralph Stage-0 로컬 커밋 버그를 수정했습니다.\n\n- [ralph.sh](.assets/shared/ralph/ralph.sh)에서 변경된 스토리 파일만 스테이징하도록 수정했습니다. `scripts/ralp"
+    },
+    {
+      "ts": 138.92,
+      "type": "turn.completed",
+      "usage": {
+        "input_tokens": 673873,
+        "cached_input_tokens": 644772,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 5062,
+        "reasoning_output_tokens": 1587
+      }
+    }
+  ],
+  "tool_events": [
+    {
+      "tool": "command_execution",
+      "category": "other_shell",
+      "start_s": 5.632,
+      "end_s": 5.633,
+      "dur_s": 0.001,
+      "exit_code": 0,
+      "command": "/bin/bash -lc \"git status --short --branch; rg -n --hidden 'Stage-0|stage-0|stage_0|:\\\\(exclude\\\\)' --glob '\"'!.git/**'\"'\""
+    },
+    {
+      "tool": "command_execution",
+      "category": "other_shell",
+      "start_s": 8.768,
+      "end_s": 8.77,
+      "dur_s": 0.002,
+      "exit_code": 0,
+      "command": "/bin/bash -lc \"sed -n '1150,1220p;1810,1965p' .assets/shared/ralph/ralph.sh; sed -n '3420,3800p' .tests/test_ralph_helpers.py; rg -n 'REL_RALPH=|restore_outside_ralph|dirty_outside_ralph' .assets/shared/ralph/ralph.sh; find .assets .tests -name AGENTS.md -print\""
+    },
+    {
+      "tool": "command_execution",
+      "category": "other_shell",
+      "start_s": 15.038,
+      "end_s": 15.04,
+      "dur_s": 0.002,
+      "exit_code": 0,
+      "command": "/bin/bash -lc \"sed -n '1000,1085p' .assets/shared/ralph/ralph.sh; sed -n '3130,3320p' .tests/test_ralph_helpers.py; rg -n 'def _make_helper_repo|\"'^class '\"' .tests/test_ralph_helpers.py; git --version; command -v shellcheck; command -v jq\""
+    },
+    {
+      "tool": "command_execution",
+      "category": "other_shell",
+      "start_s": 31.058,
+      "end_s": 31.06,
+      "dur_s": 0.002,
+      "exit_code": 0,
+      "command": "/bin/bash -lc 'd=$(mktemp -d)\ncd \"$d\"\ngit init -q\ngit config user.email test@example.com\ngit config user.name test\nmkdir -p .serena scripts/ralph tasks\ntouch .serena/project.yml scripts/ralph/prd.json tasks/prd-a.md\nprintf '\"'.serena/\\\\n' > .gitignore\ngit add .gitignore\ngit commit -qm init\ntouch feature\ngit add -A -- . ':(exclude)scripts/ralph' ':(exclude)tasks/prd-*.md' ':(exclude).serena'; git status --short\ngit reset -q\ngit add -A -- ':(exclude)scripts/ralph' ':(exclude)tasks/prd-*.md' ':(exc"
+    },
+    {
+      "tool": "command_execution",
+      "category": "other_shell",
+      "start_s": 38.537,
+      "end_s": 38.539,
+      "dur_s": 0.002,
+      "exit_code": 0,
+      "command": "/bin/bash -lc 'd=$(mktemp -d)\ncd \"$d\"\ngit init -q\ngit config user.email test@example.com\ngit config user.name test\nmkdir -p .serena scripts/ralph tasks\ntouch .serena/project.yml scripts/ralph/prd.json tasks/prd-a.md\nprintf '\"'.serena/\\\\n' > .gitignore\ngit add .gitignore\ngit commit -qm init\ntouch feature\ngit add feature scripts/ralph/prd.json\ngit commit --only -m test -- . ':(exclude)scripts/ralph' ':(exclude)tasks/prd-*.md' ':(exclude).serena'\ngit show --stat --oneline HEAD\ngit status --short\ngi"
+    },
+    {
+      "tool": "command_execution",
+      "category": "other_shell",
+      "start_s": 42.865,
+      "end_s": 42.866,
+      "dur_s": 0.001,
+      "exit_code": 0,
+      "command": "/bin/bash -lc 'd=$(mktemp -d)\ncd \"$d\"\ngit init -q\ntouch excluded\ngit --literal-pathspecs add -A --pathspec-from-file=- --pathspec-file-nul </dev/null\ngit status --short\nrg -n '\"'set -e|cd \\\"\\\\\"'$PROJECT_ROOT\"'\"' \\\"\"'$OLDPWD/.assets/shared/ralph/ralph.sh\"\n'"
+    },
+    {
+      "tool": "command_execution",
+      "category": "other_shell",
+      "start_s": 47.474,
+      "end_s": 47.475,
+      "dur_s": 0.001,
+      "exit_code": 0,
+      "command": "/bin/bash -lc \"rg -n 'xargs -0|pathspec-from-file|mapfile -d' .assets/shared/ralph .bootstrap/lib | head -40; sed -n '3320,3355p' .tests/test_ralph_helpers.py; rg -n 'def _init_mock_ralph_repo' .tests/test_ralph_helpers.py\""
+    },
+    {
+      "tool": "file_change",
+      "category": "apply_patch",
+      "start_s": 61.454,
+      "end_s": 61.457,
+      "dur_s": 0.004,
+      "paths": [
+        "/home/jake/.cache/agent-harness-bench/t/exp18-gh-ralph-h1kjbfv2/repo/.assets/shared/ralph/ralph.sh"
+      ]
+    },
+    {
+      "tool": "command_execution",
+      "category": "other_shell",
+      "start_s": 65.243,
+      "end_s": 65.244,
+      "dur_s": 0.001,
+      "exit_code": 0,
+      "command": "/bin/bash -lc \"head -35 .tests/test_ralph_helpers.py; sed -n '524,595p' .tests/test_ralph_helpers.py; git diff --stat; git diff --check\""
+    },
+    {
+      "tool": "file_change",
+      "category": "apply_patch",
+      "start_s": 81.732,
+      "end_s": 81.736,
+      "dur_s": 0.004,
+      "paths": [
+        "/home/jake/.cache/agent-harness-bench/t/exp18-gh-ralph-h1kjbfv2/repo/.tests/test_ralph_helpers.py"
+      ]
+    },
+    {
+      "tool": "command_execution",
+      "category": "other_shell",
+      "start_s": 85.043,
+      "end_s": 86.817,
+      "dur_s": 1.773,
+      "exit_code": 0,
+      "command": "/bin/bash -lc 'git diff -- .tests/test_ralph_helpers.py; shellcheck .assets/shared/ralph/ralph.sh'"
+    },
+    {
+      "tool": "command_execution",
+      "category": "other_shell",
+      "start_s": 81.896,
+      "end_s": 92.478,
+      "dur_s": 10.583,
+      "exit_code": 0,
+      "command": "/bin/bash -lc 'git diff --check; python3 .tests/test_ralph_helpers.py TestRalphLocalFirstStageZero'"
+    },
+    {
+      "tool": "command_execution",
+      "category": "other_shell",
+      "start_s": 107.374,
+      "end_s": 107.376,
+      "dur_s": 0.001,
+      "exit_code": 0,
+      "command": "/bin/bash -lc 'd=$(mktemp -d)\ncd \"$d\"\ngit init -q\ngit config user.email test@example.com\ngit config user.name test\nmkdir .serena\ntouch .serena/project.yml\nprintf '\"'.serena/\\\\n' > .gitignore\ntouch tracked\ngit add .gitignore tracked\ngit commit -qm init\nrm tracked\ngit ls-files -z --modified --others --exclude-standard -- . ':(exclude)scripts/ralph' ':(exclude)tasks/prd-*.md' ':(exclude).serena' > paths\nGIT_LITERAL_PATHSPECS=1 git add -A --pathspec-from-file=paths --pathspec-file-nul\ngit commit --o"
+    },
+    {
+      "tool": "command_execution",
+      "category": "other_shell",
+      "start_s": 119.693,
+      "end_s": 119.695,
+      "dur_s": 0.002,
+      "exit_code": 0,
+      "command": "/bin/bash -lc 'git diff --check; git status --short --branch; git diff -- .assets/shared/ralph/ralph.sh'"
+    },
+    {
+      "tool": "command_execution",
+      "category": "other_shell",
+      "start_s": 130.729,
+      "end_s": 130.731,
+      "dur_s": 0.002,
+      "exit_code": 0,
+      "command": "/bin/bash -lc \"rg -n 'commit|커밋' .assets/shared/ralph/ralph.sh | head -35; git status --short --branch\""
+    },
+    {
+      "tool": "command_execution",
+      "category": "test_shell",
+      "start_s": 95.835,
+      "end_s": 134.095,
+      "dur_s": 38.26,
+      "exit_code": 0,
+      "command": "/bin/bash -lc \"python3 -m unittest discover -s .tests -p 'test_ralph_helpers.py'\""
+    }
+  ]
+}

@@ -1,0 +1,1308 @@
+[
+  {
+    "short": "gh-ralph",
+    "task_id": "large-ralph-ignored-exclude",
+    "arm": "rust-sync",
+    "duration_sec": 198.954,
+    "returncode": 0,
+    "timed_out": false,
+    "stderr_tail": "",
+    "judge": {
+      "passed": true,
+      "baseline_passed": true,
+      "oracle_passed": true,
+      "output_tail": ".\n----------------------------------------------------------------------\nRan 1 test in 0.309s\n\nOK",
+      "details": {
+        "start_commit": "6bd7602236d8",
+        "solution_commit": "56034ba1d70e"
+      }
+    },
+    "ledger": {
+      "source": "pi_json_stream",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "pi-lean": 1
+      },
+      "parent_steps": 16,
+      "total_tree_steps": 16,
+      "first_turn_input_tokens": 2236,
+      "parent_max_context_tokens": 25762,
+      "tree_max_context_tokens": 25762,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 1,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 2,
+      "verify_calls_after_last_edit": 1,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 25807,
+        "output": 3338,
+        "reasoning": 1541,
+        "cache_read": 218402,
+        "cache_write": 0
+      },
+      "total_tokens": 249088,
+      "frontier_tokens": 249088,
+      "flash_tokens": 0,
+      "offloaded_token_share_pct": 0.0,
+      "cache_hit_pct": 89.43,
+      "run_cost_usd": 0.122244,
+      "frontier_cost_usd": 0.122244,
+      "flash_cost_usd": 0.0,
+      "pre_final_review_cost_usd": 0.122244,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.122244
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "apply_patch": 2,
+        "bash": 11,
+        "read": 2
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c447-53e1-776a-b7eb-de760904997b",
+          "is_root": true,
+          "agent": "pi-lean",
+          "model": "openai-codex/gpt-6.2-sol",
+          "tier": "frontier",
+          "steps": 16,
+          "max_context_tokens": 25762,
+          "tokens": {
+            "input": 25807,
+            "output": 3338,
+            "reasoning": 1541,
+            "cache_read": 218402,
+            "cache_write": 0
+          },
+          "total_tokens": 249088,
+          "cost_usd": 0.122244
+        }
+      ]
+    },
+    "trace_summary": {
+      "llm_ttft": 78.112,
+      "llm_decode": 52.571,
+      "llm_total": 130.683,
+      "tools_total": 68.235,
+      "tools_by_category": {
+        "other_shell": 25.509,
+        "read": 0.0,
+        "apply_patch": 0.025,
+        "test_shell": 42.701
+      },
+      "startup_gaps_shutdown": 0.036,
+      "shadow_coalesced_count": 0,
+      "async_detached_count": 0
+    }
+  },
+  {
+    "short": "gh-ralph",
+    "task_id": "large-ralph-ignored-exclude",
+    "arm": "rust-async-shadow",
+    "duration_sec": 191.039,
+    "returncode": 0,
+    "timed_out": false,
+    "stderr_tail": "",
+    "judge": {
+      "passed": true,
+      "baseline_passed": true,
+      "oracle_passed": true,
+      "output_tail": ".\n----------------------------------------------------------------------\nRan 1 test in 0.315s\n\nOK",
+      "details": {
+        "start_commit": "6bd7602236d8",
+        "solution_commit": "56034ba1d70e"
+      }
+    },
+    "ledger": {
+      "source": "pi_json_stream",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "pi-lean": 1
+      },
+      "parent_steps": 21,
+      "total_tree_steps": 21,
+      "first_turn_input_tokens": 2269,
+      "parent_max_context_tokens": 27047,
+      "tree_max_context_tokens": 27047,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 2,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 3,
+      "verify_calls_after_last_edit": 2,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 27107,
+        "output": 3807,
+        "reasoning": 1753,
+        "cache_read": 360814,
+        "cache_write": 0
+      },
+      "total_tokens": 393481,
+      "frontier_tokens": 393481,
+      "flash_tokens": 0,
+      "offloaded_token_share_pct": 0.0,
+      "cache_hit_pct": 93.01,
+      "run_cost_usd": 0.145895,
+      "frontier_cost_usd": 0.145895,
+      "flash_cost_usd": 0.0,
+      "pre_final_review_cost_usd": 0.145895,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.145895
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "apply_patch": 3,
+        "bash": 17
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c447-5470-77a9-8b04-f1aa9ff9dc95",
+          "is_root": true,
+          "agent": "pi-lean",
+          "model": "openai-codex/gpt-6.2-sol",
+          "tier": "frontier",
+          "steps": 21,
+          "max_context_tokens": 27047,
+          "tokens": {
+            "input": 27107,
+            "output": 3807,
+            "reasoning": 1753,
+            "cache_read": 360814,
+            "cache_write": 0
+          },
+          "total_tokens": 393481,
+          "cost_usd": 0.145895
+        }
+      ]
+    },
+    "trace_summary": {
+      "llm_ttft": 103.884,
+      "llm_decode": 59.185,
+      "llm_total": 163.069,
+      "tools_total": 27.937,
+      "tools_by_category": {
+        "other_shell": 2.266,
+        "apply_patch": 0.025,
+        "test_shell": 25.646
+      },
+      "startup_gaps_shutdown": 0.033,
+      "shadow_coalesced_count": 0,
+      "async_detached_count": 1
+    }
+  },
+  {
+    "short": "gh-ralph",
+    "task_id": "large-ralph-ignored-exclude",
+    "arm": "pi-lean-v1.5",
+    "duration_sec": 190.714,
+    "returncode": 0,
+    "timed_out": false,
+    "stderr_tail": "",
+    "judge": {
+      "passed": true,
+      "baseline_passed": true,
+      "oracle_passed": true,
+      "output_tail": ".\n----------------------------------------------------------------------\nRan 1 test in 0.318s\n\nOK",
+      "details": {
+        "start_commit": "6bd7602236d8",
+        "solution_commit": "56034ba1d70e"
+      }
+    },
+    "ledger": {
+      "source": "pi_json_stream",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "pi-lean": 1
+      },
+      "parent_steps": 21,
+      "total_tree_steps": 21,
+      "first_turn_input_tokens": 4508,
+      "parent_max_context_tokens": 23782,
+      "tree_max_context_tokens": 23782,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 1,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 4,
+      "verify_calls_after_last_edit": 1,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 23842,
+        "output": 3799,
+        "reasoning": 1335,
+        "cache_read": 320762,
+        "cache_write": 0
+      },
+      "total_tokens": 349738,
+      "frontier_tokens": 349738,
+      "flash_tokens": 0,
+      "offloaded_token_share_pct": 0.0,
+      "cache_hit_pct": 93.08,
+      "run_cost_usd": 0.1311,
+      "frontier_cost_usd": 0.1311,
+      "flash_cost_usd": 0.0,
+      "pre_final_review_cost_usd": 0.1311,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.1311
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "apply_patch": 4,
+        "bash": 14,
+        "read": 2
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c447-565a-75c0-a3ee-2db908ad6e88",
+          "is_root": true,
+          "agent": "pi-lean",
+          "model": "openai-codex/gpt-6.2-sol",
+          "tier": "frontier",
+          "steps": 21,
+          "max_context_tokens": 23782,
+          "tokens": {
+            "input": 23842,
+            "output": 3799,
+            "reasoning": 1335,
+            "cache_read": 320762,
+            "cache_write": 0
+          },
+          "total_tokens": 349738,
+          "cost_usd": 0.1311
+        }
+      ]
+    },
+    "trace_summary": {
+      "llm_ttft": 23.264,
+      "llm_decode": 110.588,
+      "llm_total": 133.852,
+      "tools_total": 48.514,
+      "tools_by_category": {
+        "other_shell": 10.106,
+        "read": 0.005,
+        "apply_patch": 0.039,
+        "test_shell": 38.364
+      },
+      "tool_counts_by_category": {
+        "other_shell": 13,
+        "read": 2,
+        "apply_patch": 4,
+        "test_shell": 1
+      },
+      "startup_gaps_shutdown": 8.348
+    }
+  },
+  {
+    "short": "gh-ralph",
+    "task_id": "large-ralph-ignored-exclude",
+    "arm": "codex-cli-vanilla",
+    "duration_sec": 139.525,
+    "returncode": 0,
+    "timed_out": false,
+    "stderr_tail": "it config user.email test@example.com\\\\ngit config user.name test\\\\nmkdir -p .serena scripts/ralph tasks\\\\ntouch .serena/project.yml scripts/ralph/prd.json tasks/prd-a.md\\\\nprintf '\\\\\\\"'.serena/\\\\\\\\\\\\\\\\n' > .gitignore\\\\ngit add .gitignore\\\\ngit commit -qm init\\\\ntouch feature\\\\ngit add -A -- . ':(exclude)scripts/ralph' ':(excl…227 chars truncated…)scripts/ralph' ':(exclude)tasks/prd-*.md' ':(exclude,glob).serena/**'; git status --short\\\\ngit reset -q\\\\ngit ls-files -z --modified --others --exclude-standard -- . ':(exclude)scripts/ralph' ':(exclude)tasks/prd-*.md' ':(exclude).serena' | git --literal-pathspecs add -A --pathspec-from-file=- --pathspec-file-nul; git status --short\\\\ncd /; rm -rf \\\\\\\\\\\\\\\"\\\\\\\"'$d\\\\\\\"'` rejected: rm -f style commands are not permitted. Use a safer approach\\\")\" }\n",
+    "judge": {
+      "passed": true,
+      "baseline_passed": true,
+      "oracle_passed": true,
+      "output_tail": ".\n----------------------------------------------------------------------\nRan 1 test in 0.322s\n\nOK",
+      "details": {
+        "start_commit": "6bd7602236d8",
+        "solution_commit": "56034ba1d70e"
+      }
+    },
+    "ledger": {
+      "source": "codex_cli_json",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "codex-vanilla": 1
+      },
+      "parent_steps": 21,
+      "total_tree_steps": 21,
+      "first_turn_input_tokens": 13955,
+      "parent_max_context_tokens": 38943,
+      "tree_max_context_tokens": 38943,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 0,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 2,
+      "verify_calls_after_last_edit": 0,
+      "last_verify_exit_code": null,
+      "tokens": {
+        "input": 29101,
+        "output": 3475,
+        "reasoning": 1587,
+        "cache_read": 644772,
+        "cache_write": 0
+      },
+      "total_tokens": 678935,
+      "frontier_tokens": 678935,
+      "flash_tokens": 0,
+      "offloaded_token_share_pct": 0.0,
+      "cache_hit_pct": 95.68,
+      "run_cost_usd": 0.173299,
+      "frontier_cost_usd": 0.173299,
+      "flash_cost_usd": 0.0,
+      "pre_final_review_cost_usd": 0.173299,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.173299
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "exec": 20,
+        "file_change": 2
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c447-574e-7bb0-8cf4-1e611f033cec",
+          "is_root": true,
+          "agent": "codex-vanilla",
+          "model": "openai-codex/gpt-6.2-sol",
+          "tier": "frontier",
+          "steps": 21,
+          "max_context_tokens": 38943,
+          "tokens": {
+            "input": 29101,
+            "output": 3475,
+            "reasoning": 1587,
+            "cache_read": 644772,
+            "cache_write": 0
+          },
+          "total_tokens": 678935,
+          "cost_usd": 0.173299
+        }
+      ]
+    },
+    "trace_summary": {
+      "startup": 1.556,
+      "shutdown": 0.605,
+      "llm_est_total": 86.723,
+      "tools_total": 50.641,
+      "tools_by_category": {
+        "other_shell": 12.373,
+        "apply_patch": 0.008,
+        "test_shell": 38.26
+      },
+      "tool_counts_by_category": {
+        "other_shell": 13,
+        "apply_patch": 2,
+        "test_shell": 1
+      }
+    }
+  },
+  {
+    "short": "tb-cython",
+    "task_id": "build-cython-ext",
+    "arm": "rust-sync",
+    "duration_sec": 244.932,
+    "returncode": 0,
+    "timed_out": false,
+    "stderr_tail": "",
+    "judge": {
+      "passed": true,
+      "baseline_passed": true,
+      "oracle_passed": true,
+      "output_tail": "==\nPASSED ../tests/test_outputs.py::test_numpy_version\nPASSED ../tests/test_outputs.py::test_repo_cloned\nPASSED ../tests/test_outputs.py::test_pyknotid_core_import\nPASSED ../tests/test_outputs.py::test_chelpers_cython_extension\nPASSED ../tests/test_outputs.py::test_ccomplexity_cython_extension\nPASSED ../tests/test_outputs.py::test_cinvariants_cython_extension\nPASSED ../tests/test_outputs.py::test_chelpers\nPASSED ../tests/test_outputs.py::test_ccomplexity\nPASSED ../tests/test_outputs.py::test_cinvariants_python_vs_cython\nPASSED ../tests/test_outputs.py::test_example_usage\nPASSED ../tests/test_outputs.py::test_pyknotid_repository_tests\n============================== 11 passed in 1.96s ==============================\n\nWARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.\n\n[notice] A new release of pip is available: 26.2.2 -> 26.3.1\n[notice] To update, run: pip install --upgrade pip",
+      "details": {
+        "format": "harbor",
+        "returncode": 0,
+        "reward": "1"
+      }
+    },
+    "ledger": {
+      "source": "pi_json_stream",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "pi-lean": 1
+      },
+      "parent_steps": 28,
+      "total_tree_steps": 28,
+      "first_turn_input_tokens": 1469,
+      "parent_max_context_tokens": 29424,
+      "tree_max_context_tokens": 29424,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 23,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 0,
+      "verify_calls_after_last_edit": 23,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 29505,
+        "output": 5394,
+        "reasoning": 773,
+        "cache_read": 389121,
+        "cache_write": 0
+      },
+      "total_tokens": 424793,
+      "frontier_tokens": 424793,
+      "flash_tokens": 0,
+      "offloaded_token_share_pct": 0.0,
+      "cache_hit_pct": 92.95,
+      "run_cost_usd": 0.159592,
+      "frontier_cost_usd": 0.159592,
+      "flash_cost_usd": 0.0,
+      "pre_final_review_cost_usd": 0.159592,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.159592
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "bash": 23,
+        "read": 7
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c44a-67e3-77c4-9080-74134d2b0f3f",
+          "is_root": true,
+          "agent": "pi-lean",
+          "model": "openai-codex/gpt-6.2-sol",
+          "tier": "frontier",
+          "steps": 28,
+          "max_context_tokens": 29424,
+          "tokens": {
+            "input": 29505,
+            "output": 5394,
+            "reasoning": 773,
+            "cache_read": 389121,
+            "cache_write": 0
+          },
+          "total_tokens": 424793,
+          "cost_usd": 0.159592
+        }
+      ]
+    },
+    "trace_summary": {
+      "llm_ttft": 97.082,
+      "llm_decode": 65.11,
+      "llm_total": 162.192,
+      "tools_total": 82.702,
+      "tools_by_category": {
+        "build_shell": 48.495,
+        "other_shell": 0.708,
+        "read": 0.0,
+        "test_shell": 33.499
+      },
+      "startup_gaps_shutdown": 0.038,
+      "shadow_coalesced_count": 0,
+      "async_detached_count": 0
+    }
+  },
+  {
+    "short": "tb-cython",
+    "task_id": "build-cython-ext",
+    "arm": "rust-async-shadow",
+    "duration_sec": 220.818,
+    "returncode": 0,
+    "timed_out": false,
+    "stderr_tail": "",
+    "judge": {
+      "passed": true,
+      "baseline_passed": true,
+      "oracle_passed": true,
+      "output_tail": "==\nPASSED ../tests/test_outputs.py::test_numpy_version\nPASSED ../tests/test_outputs.py::test_repo_cloned\nPASSED ../tests/test_outputs.py::test_pyknotid_core_import\nPASSED ../tests/test_outputs.py::test_chelpers_cython_extension\nPASSED ../tests/test_outputs.py::test_ccomplexity_cython_extension\nPASSED ../tests/test_outputs.py::test_cinvariants_cython_extension\nPASSED ../tests/test_outputs.py::test_chelpers\nPASSED ../tests/test_outputs.py::test_ccomplexity\nPASSED ../tests/test_outputs.py::test_cinvariants_python_vs_cython\nPASSED ../tests/test_outputs.py::test_example_usage\nPASSED ../tests/test_outputs.py::test_pyknotid_repository_tests\n============================== 11 passed in 2.08s ==============================\n\nWARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.\n\n[notice] A new release of pip is available: 26.2.2 -> 26.3.1\n[notice] To update, run: pip install --upgrade pip",
+      "details": {
+        "format": "harbor",
+        "returncode": 0,
+        "reward": "1"
+      }
+    },
+    "ledger": {
+      "source": "pi_json_stream",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "pi-lean": 1
+      },
+      "parent_steps": 37,
+      "total_tree_steps": 37,
+      "first_turn_input_tokens": 1502,
+      "parent_max_context_tokens": 33405,
+      "tree_max_context_tokens": 33405,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 25,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 0,
+      "verify_calls_after_last_edit": 25,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 33513,
+        "output": 5447,
+        "reasoning": 713,
+        "cache_read": 568901,
+        "cache_write": 0
+      },
+      "total_tokens": 608574,
+      "frontier_tokens": 608574,
+      "flash_tokens": 0,
+      "offloaded_token_share_pct": 0.0,
+      "cache_hit_pct": 94.44,
+      "run_cost_usd": 0.185516,
+      "frontier_cost_usd": 0.185516,
+      "flash_cost_usd": 0.0,
+      "pre_final_review_cost_usd": 0.185516,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.185516
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "bash": 26,
+        "read": 10
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c44a-62b1-77b5-b66d-a2641cedd4bd",
+          "is_root": true,
+          "agent": "pi-lean",
+          "model": "openai-codex/gpt-6.2-sol",
+          "tier": "frontier",
+          "steps": 37,
+          "max_context_tokens": 33405,
+          "tokens": {
+            "input": 33513,
+            "output": 5447,
+            "reasoning": 713,
+            "cache_read": 568901,
+            "cache_write": 0
+          },
+          "total_tokens": 608574,
+          "cost_usd": 0.185516
+        }
+      ]
+    },
+    "trace_summary": {
+      "llm_ttft": 107.614,
+      "llm_decode": 72.598,
+      "llm_total": 180.212,
+      "tools_total": 40.569,
+      "tools_by_category": {
+        "other_shell": 2.283,
+        "build_shell": 16.116,
+        "read": 0.0,
+        "test_shell": 22.17
+      },
+      "startup_gaps_shutdown": 0.037,
+      "shadow_coalesced_count": 0,
+      "async_detached_count": 1
+    }
+  },
+  {
+    "short": "tb-cython",
+    "task_id": "build-cython-ext",
+    "arm": "pi-lean-v1.5",
+    "duration_sec": 250.829,
+    "returncode": 0,
+    "timed_out": false,
+    "stderr_tail": "",
+    "judge": {
+      "passed": true,
+      "baseline_passed": true,
+      "oracle_passed": true,
+      "output_tail": "==\nPASSED ../tests/test_outputs.py::test_numpy_version\nPASSED ../tests/test_outputs.py::test_repo_cloned\nPASSED ../tests/test_outputs.py::test_pyknotid_core_import\nPASSED ../tests/test_outputs.py::test_chelpers_cython_extension\nPASSED ../tests/test_outputs.py::test_ccomplexity_cython_extension\nPASSED ../tests/test_outputs.py::test_cinvariants_cython_extension\nPASSED ../tests/test_outputs.py::test_chelpers\nPASSED ../tests/test_outputs.py::test_ccomplexity\nPASSED ../tests/test_outputs.py::test_cinvariants_python_vs_cython\nPASSED ../tests/test_outputs.py::test_example_usage\nPASSED ../tests/test_outputs.py::test_pyknotid_repository_tests\n============================== 11 passed in 2.08s ==============================\n\nWARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.\n\n[notice] A new release of pip is available: 26.2.2 -> 26.3.1\n[notice] To update, run: pip install --upgrade pip",
+      "details": {
+        "format": "harbor",
+        "returncode": 0,
+        "reward": "1"
+      }
+    },
+    "ledger": {
+      "source": "pi_json_stream",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "pi-lean": 1
+      },
+      "parent_steps": 33,
+      "total_tree_steps": 33,
+      "first_turn_input_tokens": 2124,
+      "parent_max_context_tokens": 28758,
+      "tree_max_context_tokens": 28758,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 27,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 0,
+      "verify_calls_after_last_edit": 27,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 28854,
+        "output": 5078,
+        "reasoning": 527,
+        "cache_read": 494121,
+        "cache_write": 0
+      },
+      "total_tokens": 528580,
+      "frontier_tokens": 528580,
+      "flash_tokens": 0,
+      "offloaded_token_share_pct": 0.0,
+      "cache_hit_pct": 94.48,
+      "run_cost_usd": 0.16317,
+      "frontier_cost_usd": 0.16317,
+      "flash_cost_usd": 0.0,
+      "pre_final_review_cost_usd": 0.16317,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.16317
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "bash": 29,
+        "read": 9
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c44a-657d-7465-8799-5b25b35e1d71",
+          "is_root": true,
+          "agent": "pi-lean",
+          "model": "openai-codex/gpt-6.2-sol",
+          "tier": "frontier",
+          "steps": 33,
+          "max_context_tokens": 28758,
+          "tokens": {
+            "input": 28854,
+            "output": 5078,
+            "reasoning": 527,
+            "cache_read": 494121,
+            "cache_write": 0
+          },
+          "total_tokens": 528580,
+          "cost_usd": 0.16317
+        }
+      ]
+    },
+    "trace_summary": {
+      "llm_ttft": 49.359,
+      "llm_decode": 116.227,
+      "llm_total": 165.586,
+      "tools_total": 77.843,
+      "tools_by_category": {
+        "other_shell": 2.18,
+        "build_shell": 62.371,
+        "test_shell": 13.288,
+        "read": 0.004
+      },
+      "tool_counts_by_category": {
+        "other_shell": 11,
+        "build_shell": 10,
+        "test_shell": 8,
+        "read": 9
+      },
+      "startup_gaps_shutdown": 7.4
+    }
+  },
+  {
+    "short": "tb-cython",
+    "task_id": "build-cython-ext",
+    "arm": "codex-cli-vanilla",
+    "duration_sec": 142.16,
+    "returncode": 0,
+    "timed_out": false,
+    "stderr_tail": "",
+    "judge": {
+      "passed": true,
+      "baseline_passed": true,
+      "oracle_passed": true,
+      "output_tail": "==\nPASSED ../tests/test_outputs.py::test_numpy_version\nPASSED ../tests/test_outputs.py::test_repo_cloned\nPASSED ../tests/test_outputs.py::test_pyknotid_core_import\nPASSED ../tests/test_outputs.py::test_chelpers_cython_extension\nPASSED ../tests/test_outputs.py::test_ccomplexity_cython_extension\nPASSED ../tests/test_outputs.py::test_cinvariants_cython_extension\nPASSED ../tests/test_outputs.py::test_chelpers\nPASSED ../tests/test_outputs.py::test_ccomplexity\nPASSED ../tests/test_outputs.py::test_cinvariants_python_vs_cython\nPASSED ../tests/test_outputs.py::test_example_usage\nPASSED ../tests/test_outputs.py::test_pyknotid_repository_tests\n============================== 11 passed in 2.02s ==============================\n\nWARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.\n\n[notice] A new release of pip is available: 26.2.2 -> 26.3.1\n[notice] To update, run: pip install --upgrade pip",
+      "details": {
+        "format": "harbor",
+        "returncode": 0,
+        "reward": "1"
+      }
+    },
+    "ledger": {
+      "source": "codex_cli_json",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "codex-vanilla": 1
+      },
+      "parent_steps": 30,
+      "total_tree_steps": 30,
+      "first_turn_input_tokens": 12635,
+      "parent_max_context_tokens": 54173,
+      "tree_max_context_tokens": 54173,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 0,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 0,
+      "verify_calls_after_last_edit": 0,
+      "last_verify_exit_code": null,
+      "tokens": {
+        "input": 44450,
+        "output": 3895,
+        "reasoning": 366,
+        "cache_read": 1081636,
+        "cache_write": 0
+      },
+      "total_tokens": 1130347,
+      "frontier_tokens": 1130347,
+      "flash_tokens": 0,
+      "offloaded_token_share_pct": 0.0,
+      "cache_hit_pct": 96.05,
+      "run_cost_usd": 0.239674,
+      "frontier_cost_usd": 0.239674,
+      "flash_cost_usd": 0.0,
+      "pre_final_review_cost_usd": 0.239674,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.239674
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "exec": 28,
+        "wait": 1
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c44a-672b-76a1-900f-b5113ed9dfd8",
+          "is_root": true,
+          "agent": "codex-vanilla",
+          "model": "openai-codex/gpt-6.2-sol",
+          "tier": "frontier",
+          "steps": 30,
+          "max_context_tokens": 54173,
+          "tokens": {
+            "input": 44450,
+            "output": 3895,
+            "reasoning": 366,
+            "cache_read": 1081636,
+            "cache_write": 0
+          },
+          "total_tokens": 1130347,
+          "cost_usd": 0.239674
+        }
+      ]
+    },
+    "trace_summary": {
+      "startup": 1.274,
+      "shutdown": 0.43,
+      "llm_est_total": 75.104,
+      "tools_total": 65.352,
+      "tools_by_category": {
+        "build_shell": 52.83,
+        "other_shell": 0.879,
+        "test_shell": 11.643
+      },
+      "tool_counts_by_category": {
+        "build_shell": 10,
+        "other_shell": 8,
+        "test_shell": 5
+      }
+    }
+  },
+  {
+    "short": "better-auth-fix-api-key-run",
+    "task_id": "better-auth-fix-api-key-run",
+    "arm": "rust-sync",
+    "duration_sec": 223.763,
+    "returncode": 0,
+    "timed_out": false,
+    "stderr_tail": "",
+    "judge": {
+      "passed": true,
+      "baseline_passed": true,
+      "oracle_passed": true,
+      "output_tail": "\n\nrdering preserved\",\"status\":\"passed\",\"title\":\"list_correctness: returns exactly the reference's keys with ordering preserved\",\"duration\":62.371928000000025,\"failureMessages\":[],\"meta\":{}},{\"ancestorTitles\":[\"api-key parallel storage (secondary-storage + fallback)\"],\"fullName\":\"api-key parallel storage (secondary-storage + fallback) parallel_populate_no_per_key_reflist: rebuild fans per-key writes out and writes the ref index once\",\"status\":\"passed\",\"title\":\"parallel_populate_no_per_key_reflist: rebuild fans per-key writes out and writes the ref index once\",\"duration\":74.35114899999996,\"failureMessages\":[],\"meta\":{}},{\"ancestorTitles\":[\"api-key parallel storage (secondary-storage + fallback)\"],\"fullName\":\"api-key parallel storage (secondary-storage + fallback) concurrent_creates_no_lost_id: two simultaneous creates both appear in a later list\",\"status\":\"passed\",\"title\":\"concurrent_creates_no_lost_id: two simultaneous creates both appear in a later list\",\"duration\":116.71639400000004,\"failureMessages\":[],\"meta\":{}}],\"startTime\":1798590408685,\"endTime\":1798590409039.7163,\"status\":\"passed\",\"message\":\"\",\"name\":\"/repo/better-auth/packages/api-key/src/verify_api_key_parallel.test.ts\"}]}",
+      "details": {
+        "docker_image": "senior-swe-bench/better-auth-fix-api-key-run:bench",
+        "returncode": 0,
+        "tests_passed": 4,
+        "tests_total": 4,
+        "verifier_error": null
+      }
+    },
+    "ledger": {
+      "source": "pi_json_stream",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "pi-lean": 1
+      },
+      "parent_steps": 23,
+      "total_tree_steps": 23,
+      "first_turn_input_tokens": 2231,
+      "parent_max_context_tokens": 26843,
+      "tree_max_context_tokens": 26843,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 9,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 5,
+      "verify_calls_after_last_edit": 1,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 26909,
+        "output": 5948,
+        "reasoning": 1909,
+        "cache_read": 368219,
+        "cache_write": 0
+      },
+      "total_tokens": 402985,
+      "frontier_tokens": 402985,
+      "flash_tokens": 0,
+      "offloaded_token_share_pct": 0.0,
+      "cache_hit_pct": 93.19,
+      "run_cost_usd": 0.16921,
+      "frontier_cost_usd": 0.16921,
+      "flash_cost_usd": 0.0,
+      "pre_final_review_cost_usd": 0.16921,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.16921
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "apply_patch": 5,
+        "bash": 13,
+        "read": 4
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c453-9cdb-7296-9db6-1af25793bb4e",
+          "is_root": true,
+          "agent": "pi-lean",
+          "model": "openai-codex/gpt-6.2-sol",
+          "tier": "frontier",
+          "steps": 23,
+          "max_context_tokens": 26843,
+          "tokens": {
+            "input": 26909,
+            "output": 5948,
+            "reasoning": 1909,
+            "cache_read": 368219,
+            "cache_write": 0
+          },
+          "total_tokens": 402985,
+          "cost_usd": 0.16921
+        }
+      ]
+    },
+    "trace_summary": {
+      "llm_ttft": 95.113,
+      "llm_decode": 104.736,
+      "llm_total": 199.849,
+      "tools_total": 23.826,
+      "tools_by_category": {
+        "other_shell": 0.179,
+        "read": 0.0,
+        "test_shell": 23.644,
+        "apply_patch": 0.003
+      },
+      "startup_gaps_shutdown": 0.088,
+      "shadow_coalesced_count": 0,
+      "async_detached_count": 0
+    }
+  },
+  {
+    "short": "better-auth-fix-api-key-run",
+    "task_id": "better-auth-fix-api-key-run",
+    "arm": "rust-async-shadow",
+    "duration_sec": 218.392,
+    "returncode": 0,
+    "timed_out": false,
+    "stderr_tail": "",
+    "judge": {
+      "passed": true,
+      "baseline_passed": true,
+      "oracle_passed": true,
+      "output_tail": "\n\nordering preserved\",\"status\":\"passed\",\"title\":\"list_correctness: returns exactly the reference's keys with ordering preserved\",\"duration\":65.05949599999985,\"failureMessages\":[],\"meta\":{}},{\"ancestorTitles\":[\"api-key parallel storage (secondary-storage + fallback)\"],\"fullName\":\"api-key parallel storage (secondary-storage + fallback) parallel_populate_no_per_key_reflist: rebuild fans per-key writes out and writes the ref index once\",\"status\":\"passed\",\"title\":\"parallel_populate_no_per_key_reflist: rebuild fans per-key writes out and writes the ref index once\",\"duration\":79.33392499999991,\"failureMessages\":[],\"meta\":{}},{\"ancestorTitles\":[\"api-key parallel storage (secondary-storage + fallback)\"],\"fullName\":\"api-key parallel storage (secondary-storage + fallback) concurrent_creates_no_lost_id: two simultaneous creates both appear in a later list\",\"status\":\"passed\",\"title\":\"concurrent_creates_no_lost_id: two simultaneous creates both appear in a later list\",\"duration\":118.51889099999994,\"failureMessages\":[],\"meta\":{}}],\"startTime\":1798590405277,\"endTime\":1798590405637.5188,\"status\":\"passed\",\"message\":\"\",\"name\":\"/repo/better-auth/packages/api-key/src/verify_api_key_parallel.test.ts\"}]}",
+      "details": {
+        "docker_image": "senior-swe-bench/better-auth-fix-api-key-run:bench",
+        "returncode": 0,
+        "tests_passed": 4,
+        "tests_total": 4,
+        "verifier_error": null
+      }
+    },
+    "ledger": {
+      "source": "pi_json_stream",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "pi-lean": 1
+      },
+      "parent_steps": 21,
+      "total_tree_steps": 21,
+      "first_turn_input_tokens": 2265,
+      "parent_max_context_tokens": 30014,
+      "tree_max_context_tokens": 30014,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 7,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 4,
+      "verify_calls_after_last_edit": 2,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 30074,
+        "output": 5284,
+        "reasoning": 2002,
+        "cache_read": 335776,
+        "cache_write": 0
+      },
+      "total_tokens": 373136,
+      "frontier_tokens": 373136,
+      "flash_tokens": 0,
+      "offloaded_token_share_pct": 0.0,
+      "cache_hit_pct": 91.78,
+      "run_cost_usd": 0.166586,
+      "frontier_cost_usd": 0.166586,
+      "flash_cost_usd": 0.0,
+      "pre_final_review_cost_usd": 0.166586,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.166586
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "apply_patch": 4,
+        "bash": 9,
+        "grep": 1,
+        "read": 6
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c453-ab62-74f2-9d91-65dec8baf904",
+          "is_root": true,
+          "agent": "pi-lean",
+          "model": "openai-codex/gpt-6.2-sol",
+          "tier": "frontier",
+          "steps": 21,
+          "max_context_tokens": 30014,
+          "tokens": {
+            "input": 30074,
+            "output": 5284,
+            "reasoning": 2002,
+            "cache_read": 335776,
+            "cache_write": 0
+          },
+          "total_tokens": 373136,
+          "cost_usd": 0.166586
+        }
+      ]
+    },
+    "trace_summary": {
+      "llm_ttft": 108.267,
+      "llm_decode": 95.966,
+      "llm_total": 204.233,
+      "tools_total": 14.118,
+      "tools_by_category": {
+        "test_shell": 13.443,
+        "read": 0.0,
+        "other_shell": 0.641,
+        "grep": 0.022,
+        "apply_patch": 0.012
+      },
+      "startup_gaps_shutdown": 0.041,
+      "shadow_coalesced_count": 0,
+      "async_detached_count": 0
+    }
+  },
+  {
+    "short": "better-auth-fix-api-key-run",
+    "task_id": "better-auth-fix-api-key-run",
+    "arm": "pi-lean-v1.5",
+    "duration_sec": 295.672,
+    "returncode": 0,
+    "timed_out": false,
+    "stderr_tail": "",
+    "judge": {
+      "passed": true,
+      "baseline_passed": true,
+      "oracle_passed": true,
+      "output_tail": "\n\nordering preserved\",\"status\":\"passed\",\"title\":\"list_correctness: returns exactly the reference's keys with ordering preserved\",\"duration\":63.41892199999995,\"failureMessages\":[],\"meta\":{}},{\"ancestorTitles\":[\"api-key parallel storage (secondary-storage + fallback)\"],\"fullName\":\"api-key parallel storage (secondary-storage + fallback) parallel_populate_no_per_key_reflist: rebuild fans per-key writes out and writes the ref index once\",\"status\":\"passed\",\"title\":\"parallel_populate_no_per_key_reflist: rebuild fans per-key writes out and writes the ref index once\",\"duration\":76.84685799999988,\"failureMessages\":[],\"meta\":{}},{\"ancestorTitles\":[\"api-key parallel storage (secondary-storage + fallback)\"],\"fullName\":\"api-key parallel storage (secondary-storage + fallback) concurrent_creates_no_lost_id: two simultaneous creates both appear in a later list\",\"status\":\"passed\",\"title\":\"concurrent_creates_no_lost_id: two simultaneous creates both appear in a later list\",\"duration\":118.10023000000001,\"failureMessages\":[],\"meta\":{}}],\"startTime\":1798590471309,\"endTime\":1798590471661.1003,\"status\":\"passed\",\"message\":\"\",\"name\":\"/repo/better-auth/packages/api-key/src/verify_api_key_parallel.test.ts\"}]}",
+      "details": {
+        "docker_image": "senior-swe-bench/better-auth-fix-api-key-run:bench",
+        "returncode": 0,
+        "tests_passed": 4,
+        "tests_total": 4,
+        "verifier_error": null
+      }
+    },
+    "ledger": {
+      "source": "pi_json_stream",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "pi-lean": 1
+      },
+      "parent_steps": 25,
+      "total_tree_steps": 25,
+      "first_turn_input_tokens": 3619,
+      "parent_max_context_tokens": 35946,
+      "tree_max_context_tokens": 35946,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 10,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 5,
+      "verify_calls_after_last_edit": 1,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 36018,
+        "output": 5895,
+        "reasoning": 3912,
+        "cache_read": 511057,
+        "cache_write": 0
+      },
+      "total_tokens": 556882,
+      "frontier_tokens": 556882,
+      "flash_tokens": 0,
+      "offloaded_token_share_pct": 0.0,
+      "cache_hit_pct": 93.42,
+      "run_cost_usd": 0.221212,
+      "frontier_cost_usd": 0.221212,
+      "flash_cost_usd": 0.0,
+      "pre_final_review_cost_usd": 0.221212,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.221212
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "apply_patch": 5,
+        "bash": 16,
+        "read": 3
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c453-95f8-7060-ad1e-d5f7fe9a7077",
+          "is_root": true,
+          "agent": "pi-lean",
+          "model": "openai-codex/gpt-6.2-sol",
+          "tier": "frontier",
+          "steps": 25,
+          "max_context_tokens": 35946,
+          "tokens": {
+            "input": 36018,
+            "output": 5895,
+            "reasoning": 3912,
+            "cache_read": 511057,
+            "cache_write": 0
+          },
+          "total_tokens": 556882,
+          "cost_usd": 0.221212
+        }
+      ]
+    },
+    "trace_summary": {
+      "llm_ttft": 27.134,
+      "llm_decode": 233.239,
+      "llm_total": 260.373,
+      "tools_total": 25.521,
+      "tools_by_category": {
+        "other_shell": 0.789,
+        "read": 0.005,
+        "test_shell": 24.72,
+        "apply_patch": 0.007
+      },
+      "tool_counts_by_category": {
+        "other_shell": 9,
+        "read": 3,
+        "test_shell": 7,
+        "apply_patch": 5
+      },
+      "startup_gaps_shutdown": 9.778
+    }
+  },
+  {
+    "short": "better-auth-fix-api-key-run",
+    "task_id": "better-auth-fix-api-key-run",
+    "arm": "codex-cli-vanilla",
+    "duration_sec": 191.09,
+    "returncode": 0,
+    "timed_out": false,
+    "stderr_tail": "",
+    "judge": {
+      "passed": true,
+      "baseline_passed": true,
+      "oracle_passed": true,
+      "output_tail": "\n\neys with ordering preserved\",\"status\":\"passed\",\"title\":\"list_correctness: returns exactly the reference's keys with ordering preserved\",\"duration\":66.595102,\"failureMessages\":[],\"meta\":{}},{\"ancestorTitles\":[\"api-key parallel storage (secondary-storage + fallback)\"],\"fullName\":\"api-key parallel storage (secondary-storage + fallback) parallel_populate_no_per_key_reflist: rebuild fans per-key writes out and writes the ref index once\",\"status\":\"passed\",\"title\":\"parallel_populate_no_per_key_reflist: rebuild fans per-key writes out and writes the ref index once\",\"duration\":84.46310800000015,\"failureMessages\":[],\"meta\":{}},{\"ancestorTitles\":[\"api-key parallel storage (secondary-storage + fallback)\"],\"fullName\":\"api-key parallel storage (secondary-storage + fallback) concurrent_creates_no_lost_id: two simultaneous creates both appear in a later list\",\"status\":\"passed\",\"title\":\"concurrent_creates_no_lost_id: two simultaneous creates both appear in a later list\",\"duration\":132.8361829999999,\"failureMessages\":[],\"meta\":{}}],\"startTime\":1798590373354,\"endTime\":1798590373736.8362,\"status\":\"passed\",\"message\":\"\",\"name\":\"/repo/better-auth/packages/api-key/src/verify_api_key_parallel.test.ts\"}]}",
+      "details": {
+        "docker_image": "senior-swe-bench/better-auth-fix-api-key-run:bench",
+        "returncode": 0,
+        "tests_passed": 4,
+        "tests_total": 4,
+        "verifier_error": null
+      }
+    },
+    "ledger": {
+      "source": "codex_cli_json",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "codex-vanilla": 1
+      },
+      "parent_steps": 23,
+      "total_tree_steps": 23,
+      "first_turn_input_tokens": 12549,
+      "parent_max_context_tokens": 61512,
+      "tree_max_context_tokens": 61512,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 0,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 0,
+      "verify_calls_after_last_edit": 0,
+      "last_verify_exit_code": null,
+      "tokens": {
+        "input": 51792,
+        "output": 5807,
+        "reasoning": 1744,
+        "cache_read": 886434,
+        "cache_write": 0
+      },
+      "total_tokens": 945777,
+      "frontier_tokens": 945777,
+      "flash_tokens": 0,
+      "offloaded_token_share_pct": 0.0,
+      "cache_hit_pct": 94.48,
+      "run_cost_usd": 0.267737,
+      "frontier_cost_usd": 0.267737,
+      "flash_cost_usd": 0.0,
+      "pre_final_review_cost_usd": 0.267737,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.267737
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "exec": 22
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c453-a52b-7900-9fea-9e1d252c6974",
+          "is_root": true,
+          "agent": "codex-vanilla",
+          "model": "openai-codex/gpt-6.2-sol",
+          "tier": "frontier",
+          "steps": 23,
+          "max_context_tokens": 61512,
+          "tokens": {
+            "input": 51792,
+            "output": 5807,
+            "reasoning": 1744,
+            "cache_read": 886434,
+            "cache_write": 0
+          },
+          "total_tokens": 945777,
+          "cost_usd": 0.267737
+        }
+      ]
+    },
+    "trace_summary": {
+      "startup": 1.675,
+      "shutdown": 0.414,
+      "llm_est_total": 158.593,
+      "tools_total": 30.408,
+      "tools_by_category": {
+        "other_shell": 4.531,
+        "test_shell": 25.877
+      },
+      "tool_counts_by_category": {
+        "other_shell": 11,
+        "test_shell": 5
+      }
+    }
+  }
+]

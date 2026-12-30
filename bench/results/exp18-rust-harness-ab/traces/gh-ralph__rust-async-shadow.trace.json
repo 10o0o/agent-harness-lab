@@ -1,0 +1,554 @@
+{
+  "arm": "rust-async-shadow",
+  "duration_sec": 191.039,
+  "breakdown_sec": {
+    "llm_ttft": 103.884,
+    "llm_decode": 59.185,
+    "llm_total": 163.069,
+    "tools_total": 27.937,
+    "tools_by_category": {
+      "other_shell": 2.266,
+      "apply_patch": 0.025,
+      "test_shell": 25.646
+    },
+    "startup_gaps_shutdown": 0.033,
+    "shadow_coalesced_count": 0,
+    "async_detached_count": 1
+  },
+  "turns": [
+    {
+      "step": 1,
+      "start_s": 0.024,
+      "end_s": 2.337,
+      "ttft_s": 1.901,
+      "decode_s": 0.411,
+      "input": 2269,
+      "cache_read": 0,
+      "output": 53,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 2,
+      "start_s": 2.352,
+      "end_s": 4.5,
+      "ttft_s": 1.339,
+      "decode_s": 0.81,
+      "input": 1625,
+      "cache_read": 2266,
+      "output": 59,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 3,
+      "start_s": 4.512,
+      "end_s": 8.019,
+      "ttft_s": 1.521,
+      "decode_s": 1.987,
+      "input": 3433,
+      "cache_read": 3888,
+      "output": 112,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 4,
+      "start_s": 8.028,
+      "end_s": 11.005,
+      "ttft_s": 1.366,
+      "decode_s": 1.611,
+      "input": 2351,
+      "cache_read": 7318,
+      "output": 102,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 5,
+      "start_s": 11.015,
+      "end_s": 13.815,
+      "ttft_s": 1.317,
+      "decode_s": 1.482,
+      "input": 3046,
+      "cache_read": 9666,
+      "output": 89,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 6,
+      "start_s": 13.82,
+      "end_s": 24.9,
+      "ttft_s": 8.403,
+      "decode_s": 2.677,
+      "input": 1992,
+      "cache_read": 12709,
+      "output": 98,
+      "reasoning": 164,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 7,
+      "start_s": 24.906,
+      "end_s": 37.178,
+      "ttft_s": 7.835,
+      "decode_s": 4.436,
+      "input": 1966,
+      "cache_read": 14698,
+      "output": 323,
+      "reasoning": 239,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 8,
+      "start_s": 37.208,
+      "end_s": 50.247,
+      "ttft_s": 9.934,
+      "decode_s": 3.104,
+      "input": 1139,
+      "cache_read": 16661,
+      "output": 263,
+      "reasoning": 283,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 9,
+      "start_s": 50.264,
+      "end_s": 60.571,
+      "ttft_s": 7.032,
+      "decode_s": 3.275,
+      "input": 744,
+      "cache_read": 17797,
+      "output": 77,
+      "reasoning": 197,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 10,
+      "start_s": 60.578,
+      "end_s": 78.047,
+      "ttft_s": 9.63,
+      "decode_s": 7.839,
+      "input": 716,
+      "cache_read": 18538,
+      "output": 617,
+      "reasoning": 209,
+      "tools": [
+        "apply_patch"
+      ]
+    },
+    {
+      "step": 11,
+      "start_s": 78.051,
+      "end_s": 102.823,
+      "ttft_s": 6.31,
+      "decode_s": 18.462,
+      "input": 860,
+      "cache_read": 19251,
+      "output": 1070,
+      "reasoning": 125,
+      "tools": [
+        "apply_patch"
+      ]
+    },
+    {
+      "step": 12,
+      "start_s": 102.834,
+      "end_s": 105.299,
+      "ttft_s": 1.336,
+      "decode_s": 1.129,
+      "input": 1226,
+      "cache_read": 20108,
+      "output": 71,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 13,
+      "start_s": 115.945,
+      "end_s": 122.215,
+      "ttft_s": 5.504,
+      "decode_s": 0.767,
+      "input": 323,
+      "cache_read": 21331,
+      "output": 82,
+      "reasoning": 15,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 14,
+      "start_s": 124.321,
+      "end_s": 129.874,
+      "ttft_s": 1.056,
+      "decode_s": 4.498,
+      "input": 636,
+      "cache_read": 21651,
+      "output": 235,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 15,
+      "start_s": 129.904,
+      "end_s": 136.104,
+      "ttft_s": 6.189,
+      "decode_s": 0.012,
+      "input": 1371,
+      "cache_read": 22284,
+      "output": 73,
+      "reasoning": 45,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 16,
+      "start_s": 136.109,
+      "end_s": 143.364,
+      "ttft_s": 7.214,
+      "decode_s": 0.041,
+      "input": 1405,
+      "cache_read": 23652,
+      "output": 123,
+      "reasoning": 83,
+      "tools": [
+        "apply_patch"
+      ]
+    },
+    {
+      "step": 17,
+      "start_s": 143.375,
+      "end_s": 145.772,
+      "ttft_s": 1.576,
+      "decode_s": 0.821,
+      "input": 237,
+      "cache_read": 25054,
+      "output": 59,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 18,
+      "start_s": 160.773,
+      "end_s": 171.38,
+      "ttft_s": 7.791,
+      "decode_s": 2.816,
+      "input": 154,
+      "cache_read": 25288,
+      "output": 45,
+      "reasoning": 247,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 19,
+      "start_s": 171.388,
+      "end_s": 180.531,
+      "ttft_s": 9.103,
+      "decode_s": 0.039,
+      "input": 1065,
+      "cache_read": 25439,
+      "output": 39,
+      "reasoning": 119,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 20,
+      "start_s": 180.536,
+      "end_s": 186.532,
+      "ttft_s": 5.956,
+      "decode_s": 0.04,
+      "input": 216,
+      "cache_read": 26501,
+      "output": 64,
+      "reasoning": 27,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 21,
+      "start_s": 186.537,
+      "end_s": 191.036,
+      "ttft_s": 1.571,
+      "decode_s": 2.928,
+      "input": 333,
+      "cache_read": 26714,
+      "output": 153,
+      "reasoning": 0,
+      "tools": []
+    }
+  ],
+  "tool_events": [
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 2.337,
+      "end_s": 2.352,
+      "dur_s": 0.015,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "git status --short; cat AGENTS.md; rg --hidden -n 'Stage[- ]0|:\\(exclude\\)' -g '!.git' | head -130"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 4.5,
+      "end_s": 4.512,
+      "dur_s": 0.011,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "git status --short --branch; git grep -in -E 'stage[- ]0|:\\(exclude\\)' | head -135; git ls-files '*ralph*' '*AGENTS.md'"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 8.019,
+      "end_s": 8.028,
+      "dur_s": 0.008,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "sed -n '1145,1215p;1825,1965p' .assets/shared/ralph/ralph.sh; rg -n '^class |def test_.*local|REL_RALPH=|cd .*REPO' .tests/test_ralph_helpers.py .assets/shared/ralph/ralph.sh; sed -n '3150,3335p;3590,3795p' .tests/test_ralph_helpers.py"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 11.005,
+      "end_s": 11.015,
+      "dur_s": 0.01,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "sed -n '1854,1959p' .assets/shared/ralph/ralph.sh; rg -n '^class |def _make_helper_repo|def test_.*local|REL_RALPH=|^cd ' .tests/test_ralph_helpers.py .assets/shared/ralph/ralph.sh; sed -n '3230,3325p' .tests/test_ralph_helpers.py"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 13.815,
+      "end_s": 13.82,
+      "dur_s": 0.006,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "sed -n '3150,3240p;3320,3358p' .tests/test_ralph_helpers.py; rg -A28 '^rollback_failed_local_attempt' .assets/shared/ralph/ralph.sh; sed -n '1927,1946p' .assets/shared/ralph/ralph.sh; git --version"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 24.9,
+      "end_s": 24.906,
+      "dur_s": 0.006,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "sed -n '1000,1065p' .assets/shared/ralph/ralph.sh; rg -n -A60 'def _init_mock_ralph_repo' .tests/test_ralph_helpers.py; sed -n '1,26p' .assets/shared/ralph/ralph.sh; git commit -h | grep -E 'only|pathspec'"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 37.178,
+      "end_s": 37.208,
+      "dur_s": 0.03,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "d=$(mktemp -d); (cd \"$d\"; git init -q; git config user.name Test; git config user.email t@example.org; printf '.serena/\\n' > .gitignore; echo old > orig; git add .; git commit -qm init; mkdir -p .serena scripts/ralph tasks; touch .serena/project.yml; echo new > story; echo new > scripts/ralph/prd.json; echo new > tasks/prd-skip.md; rm orig; git add -A -- . ':(exclude)scripts/ralph' ':(exclude)task"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 50.247,
+      "end_s": 50.264,
+      "dur_s": 0.017,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "d=$(mktemp -d); (cd \"$d\"; git init -q; printf '.serena/\\nscripts/ralph/\\ntasks/prd-ignored.md\\n' > .gitignore; mkdir -p .serena scripts/ralph tasks; touch .serena/project.yml story scripts/ralph/prd.json tasks/prd-ignored.md tasks/prd-skip.md; for opts in full glob star; do case $opts in full) ex=(':(exclude)scripts/ralph' ':(exclude)tasks/prd-*.md' ':(exclude).serena');; glob) ex=(':(exclude,glob"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 60.571,
+      "end_s": 60.577,
+      "dur_s": 0.006,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "rg -n 'git (add|commit)|shutil' .assets/shared/ralph/ralph.sh .tests/test_ralph_helpers.py | head -35; sed -n '1,26p' .tests/test_ralph_helpers.py; command -v jq shellcheck"
+    },
+    {
+      "tool": "apply_patch",
+      "category": "apply_patch",
+      "start_s": 78.047,
+      "end_s": 78.051,
+      "dur_s": 0.004,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "apply_patch",
+      "category": "apply_patch",
+      "start_s": 102.823,
+      "end_s": 102.834,
+      "dur_s": 0.011,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 105.299,
+      "end_s": 115.944,
+      "dur_s": 10.645,
+      "is_error": false,
+      "exit_code": 1,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "git diff --check && bash -n .assets/shared/ralph/ralph.sh && python3 -m unittest discover -s .tests -p 'test_ralph_helpers.py' -k 'TestRalphLocalFirstStageZero'"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 122.215,
+      "end_s": 124.32,
+      "dur_s": 2.105,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "rg -n 'git .*reset|git .*checkout|git .*stash|git .*switch|prd-.*\\.md' .assets/shared/ralph/ralph.sh | tail -45; git diff --stat; shellcheck .assets/shared/ralph/ralph.sh"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 129.874,
+      "end_s": 129.904,
+      "dur_s": 0.029,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "sed -n '2045,2090p' .assets/shared/ralph/ralph.sh; sed -n '753,798p' .assets/shared/ralph/ralph.sh; d=$(mktemp -d); (cd \"$d\"; git init -q; git config user.name Test; git config user.email t@example.org; touch x; git add x; git commit -qm init; mkdir tasks; touch tasks/prd-local.md story; git add tasks/prd-local.md story; git commit --only -m story -- . ':(exclude)scripts/ralph' ':(exclude)tasks/pr"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 136.104,
+      "end_s": 136.109,
+      "dur_s": 0.005,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "git diff -- .tests/test_ralph_helpers.py | head -100; rg -n 'unstage|restore --staged|archive|rm -' .assets/shared/ralph/ralph.sh | grep -E 'git|prd|ARCHIVE'"
+    },
+    {
+      "tool": "apply_patch",
+      "category": "apply_patch",
+      "start_s": 143.364,
+      "end_s": 143.374,
+      "dur_s": 0.01,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 145.772,
+      "end_s": 160.773,
+      "dur_s": 15.001,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": "backgrounded",
+      "command": "git diff --check && shellcheck .assets/shared/ralph/ralph.sh && python3 -m unittest discover -s .tests -p 'test_ralph_helpers.py'"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 171.38,
+      "end_s": 171.388,
+      "dur_s": 0.008,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "git status --short --branch; git diff --numstat; git diff -- .assets/shared/ralph/ralph.sh"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 180.531,
+      "end_s": 180.536,
+      "dur_s": 0.005,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "git diff --check; git ls-files --stage .assets/shared/ralph/ralph.sh"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 186.532,
+      "end_s": 186.537,
+      "dur_s": 0.005,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "rg -n 'stage_local_story_changes|Stage-0 local git add failed|def test_local_first_(success|staging_failure)' .assets/shared/ralph/ralph.sh .tests/test_ralph_helpers.py"
+    }
+  ]
+}
