@@ -1,6 +1,6 @@
 # Agent Harness Lab
 
-코딩 에이전트 하네스(`OpenCode`, `Pi`, `Codex CLI`, 자체 Rust 하네스) 비교·정량 벤치마크 프레임워크(`1,264`회 클린룸 실측 원장), 27편 리서치 기록, 동결된 극경량 `Pi` 기준선(`prototypes/pi-lean/`)을 관리하는 **벤치마크·리서치 저장소**입니다.
+코딩 에이전트 하네스(`OpenCode`, `Pi`, `Codex CLI`, 자체 Rust 하네스 `baekji`) 비교·정량 벤치마크 프레임워크(`1,361`회 클린룸 실측 원장), 28편 리서치 기록, 동결된 극경량 `Pi` 기준선(`prototypes/pi-lean/`)을 관리하는 **벤치마크·리서치 저장소**입니다.
 
 > **제품 코드 분리:** 이 연구의 최종 산출물인 초경량 멀티-프로바이더 Rust 코딩 에이전트 **`baekji` (구 코드명 `ah`)** 는 독립 오픈소스 저장소([10o0o/baekji](https://github.com/10o0o/baekji))로 분리되었습니다. 벤치마크 러너(`bench/`)는 `$PATH`에 설치된 `baekji` 바이너리를 참조합니다.
 
@@ -44,6 +44,7 @@
   - [24. exp22 (P0-2) 풀스택 3계층 불변식 클린룸 v2 (Docker 0 GB) — 12/12 PASS·ah-gpt62 순정 Codex CLI 전 축 완승·ah-flash 16배 저렴 완파 (누적 1,229트라이얼)](docs/research/24-exp22-p02-fullstack-v2-2026.md)
   - [25. exp23 Rust 타깃 워크로드 미니 검증 (FFI·unsafe·클로저 라이프타임) — 9/9 PASS·비용 -23.0%·피크 -56.3% 및 1,238트라이얼 캠페인 최종 졸업](docs/research/25-exp23-rust-target-mini-validation-2026.md)
   - [26. exp24–27 GPT-6.3 Astra (#medium/#high/#xhigh/#max) · prompt.rs 카나리아 KEEP — #max 전 사다리 천장 확증 및 동일 #max에서 ah 비용 -49.8%·피크 -54.8% 완승 (누적 1,264트라이얼)](docs/research/26-exp24-gpt63-astra-rescue-ab-2026.md)
+  - [27. exp28 Docker 0 GB 3계층 평가(L1·L2·L3) 구축 및 DeepSeek v4.1 Flash 기준 baekji vs opencode-vanilla 전방위 비교 — L1 k=3 HTTP 429 재시도 결함 적발·복구(pass^3 100%) 및 Hard 3과제 3/3 완승 (누적 1,361트라이얼)](docs/research/27-exp28-l1-l3-and-deepseek-baekji-vs-opencode-2026.md)
 - **극경량 `Pi` 프로토타입 (`prototypes/pi-lean/`)**
   - [`Oppi` I/O · 엄격 스키마 + 내장 `grep` · `$0` `repo_map` · `fatal-lint` · 실시간 `cache %` 배지 무의존성 확장](prototypes/pi-lean/README.md)
 - **재사용형 A/B 벤치마크 프레임워크**
@@ -56,12 +57,12 @@
 ├── AGENTS.md          # 저장소 불변식, 문서 소유권, 검증 게이트
 ├── README.md          # 프로젝트 개요, 결론 요약, 문서 진입점
 ├── configs/           # 벤치마크용 비시크릿 2계층 YAML 설정 (`harness.yaml`, `profiles.yaml`)
-├── bench/             # 재사용형 A/B 벤치마크 엔진(ab.py), 9종 어댑터, 5대 스위트, 원장
+├── bench/             # 재사용형 A/B 벤치마크 엔진(ab.py), 11종 어댑터, L1/L2/L3 평가기, 5대 스위트, 원장
 ├── prototypes/        # 벤치마크 검증 기반 극경량 Pi 확장 기준선(pi-lean v1.5)
 └── docs/
     ├── README.md      # 문서 카테고리 인덱스
     ├── architecture.md# Rust 자체 하네스(baekji) 4계층 설계도 및 마일스톤
-    └── research/      # 하네스 비교·정량 벤치마크·약관 조사·실측·분해 결산 리포트 27편
+    └── research/      # 하네스 비교·정량 벤치마크·약관 조사·실측·분해 결산 리포트 28편
 ```
 
 ## 검증 명령
