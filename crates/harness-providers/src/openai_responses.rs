@@ -148,7 +148,8 @@ impl OpenAiResponsesProvider {
                 ThinkingLevel::Low => "low",
                 ThinkingLevel::Medium => "medium",
                 ThinkingLevel::High => "high",
-                ThinkingLevel::Xhigh | ThinkingLevel::Max => "high",
+                ThinkingLevel::Xhigh => "xhigh",
+                ThinkingLevel::Max => "max",
             };
             body["reasoning"] = json!({
                 "effort": effort,
@@ -423,6 +424,40 @@ impl NativeProvider for OpenAiResponsesProvider {
         let mut guard = self.ws_state.lock().await;
         if let Some(mut st) = guard.take() {
             let _ = st.stream.close(None).await;
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use harness_protocol::Message;
+
+    #[test]
+    fn passes_xhigh_and_max_reasoning_effort_to_responses_body() {
+        let provider = OpenAiResponsesProvider::api_key(
+            "openai-codex",
+            "https://chatgpt.com/backend-api/codex/responses",
+            "test-key",
+            vec![],
+        );
+        for (level, expected) in [
+            (ThinkingLevel::High, "high"),
+            (ThinkingLevel::Xhigh, "xhigh"),
+            (ThinkingLevel::Max, "max"),
+        ] {
+            let req = TurnRequest {
+                session_id: "s1".into(),
+                model_id: "gpt-6.3-astra".into(),
+                system_prompt: "sys".into(),
+                messages: vec![Message::user("hi")],
+                tools: vec![],
+                thinking: Some(level),
+                max_tokens: None,
+                transport: TransportMode::Auto,
+            };
+            let body = provider.build_request_body(&req, true);
+            assert_eq!(body["reasoning"]["effort"], expected);
         }
     }
 }
