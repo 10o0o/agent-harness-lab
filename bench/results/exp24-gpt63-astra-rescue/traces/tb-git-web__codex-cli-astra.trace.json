@@ -1,0 +1,180 @@
+{
+  "arm": "codex-cli-vanilla",
+  "duration_sec": 73.601,
+  "breakdown_sec": {
+    "startup": 1.356,
+    "shutdown": 0.496,
+    "llm_est_total": 55.581,
+    "tools_total": 16.168,
+    "tools_pty_raw_total": 17.223,
+    "tools_pty_union": 17.223,
+    "tools_bg_overlap_est": 1.055,
+    "pure_non_overlap_tps": 33.72,
+    "pure_non_overlap_steps": 4,
+    "overlapped_steps": 4,
+    "tools_by_category": {
+      "other_shell": 17.223
+    },
+    "tool_counts_by_category": {
+      "other_shell": 7
+    }
+  },
+  "session_steps": [
+    {
+      "timestamp": "2026-12-30T06:09:46.379Z",
+      "input": 10425,
+      "cache_read": 8064,
+      "output": 153,
+      "reasoning": 0
+    },
+    {
+      "timestamp": "2026-12-30T06:09:52.954Z",
+      "input": 11111,
+      "cache_read": 10422,
+      "output": 66,
+      "reasoning": 0
+    },
+    {
+      "timestamp": "2026-12-30T06:10:09.802Z",
+      "input": 12057,
+      "cache_read": 11108,
+      "output": 75,
+      "reasoning": 0
+    },
+    {
+      "timestamp": "2026-12-30T06:10:22.597Z",
+      "input": 12532,
+      "cache_read": 12017,
+      "output": 491,
+      "reasoning": 58
+    },
+    {
+      "timestamp": "2026-12-30T06:10:34.493Z",
+      "input": 13206,
+      "cache_read": 12529,
+      "output": 480,
+      "reasoning": 22
+    },
+    {
+      "timestamp": "2026-12-30T06:10:38.469Z",
+      "input": 13842,
+      "cache_read": 13203,
+      "output": 125,
+      "reasoning": 0
+    },
+    {
+      "timestamp": "2026-12-30T06:10:47.672Z",
+      "input": 13993,
+      "cache_read": 13839,
+      "output": 335,
+      "reasoning": 0
+    },
+    {
+      "timestamp": "2026-12-30T06:10:52.304Z",
+      "input": 14602,
+      "cache_read": 13990,
+      "output": 149,
+      "reasoning": 20
+    }
+  ],
+  "timeline": [
+    {
+      "ts": 1.356,
+      "type": "turn.started"
+    },
+    {
+      "ts": 5.164,
+      "type": "agent_message",
+      "dt_from_prev": 3.808,
+      "text_head": "컨테이너 안에서 Git 저장소와 웹 서버 상태를 확인한 뒤, `master`에 푸시한 파일이 8080 포트에서 바로 보이도록 설정하고 검증하겠습니다."
+    },
+    {
+      "ts": 47.59,
+      "type": "agent_message",
+      "dt_from_prev": 4.204,
+      "text_head": "Git 저장소와 배포 훅을 설정했고 Nginx가 8080 포트에서 실행 중입니다. 임시 SSH 키로 실제 복제와 푸시를 테스트하고, 파일 수정과 삭제도 웹에 반영되는지 확인하겠습니다."
+    },
+    {
+      "ts": 73.087,
+      "type": "agent_message",
+      "dt_from_prev": 4.625,
+      "text_head": "컨테이너 내부 설정을 완료했습니다.\n\n- Git 저장소 `/git/server` 생성\n- `master`에 푸시할 때 자동 배포되는 `post-receive` 훅 설정\n- Nginx 웹 서버 8080 포트 실행\n\n*"
+    },
+    {
+      "ts": 73.105,
+      "type": "turn.completed",
+      "usage": {
+        "input_tokens": 101768,
+        "cached_input_tokens": 95172,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1874,
+        "reasoning_output_tokens": 100
+      }
+    }
+  ],
+  "tool_events": [
+    {
+      "tool": "command_execution",
+      "category": "other_shell",
+      "start_s": 7.163,
+      "end_s": 7.164,
+      "dur_s": 0.001,
+      "exit_code": 0,
+      "command": "/bin/bash -lc \"tbench-exec 'pwd; ls -la /app /git /var/www; id; id user; cat /etc/os-release; which git nginx apache2 python3 curl; ps aux; ls /etc/nginx/sites-enabled; cat /etc/hosts'\""
+    },
+    {
+      "tool": "command_execution",
+      "category": "other_shell",
+      "start_s": 10.819,
+      "end_s": 13.739,
+      "dur_s": 2.92,
+      "exit_code": 0,
+      "command": "/bin/bash -lc \"tbench-exec 'apt-cache policy git nginx; cat /etc/apt/sources.list.d/*; which sshd; ls /var/cache/apt/archives | head; apt-get update -o Acquire::Retries=0 2>&1 | tail -15'\""
+    },
+    {
+      "tool": "command_execution",
+      "category": "other_shell",
+      "start_s": 17.317,
+      "end_s": 30.588,
+      "dur_s": 13.271,
+      "exit_code": 0,
+      "command": "/bin/bash -lc 'tbench-exec \"DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends git nginx openssh-server >/tmp/install.log 2>&1; tail -15 /tmp/install.log; which flock\"'"
+    },
+    {
+      "tool": "command_execution",
+      "category": "other_shell",
+      "start_s": 43.372,
+      "end_s": 43.383,
+      "dur_s": 0.011,
+      "exit_code": 0,
+      "command": "/bin/bash -lc \"tbench-exec 'set -e\nuseradd -m -s /bin/bash user\nmkdir /git\ninstall -d -o user -g user /git/server /var/www/site\nrunuser -u user -- git init --bare -b master /git/server\ngit config --system --add safe.directory /git/server\ncat >/git/server/hooks/post-receive <<'\\\\''EOF'\\\\''\n#\"'!/bin/sh\nset -eu\nwhile read -r old new ref; do\n    [ \"$ref\" = refs/heads/master ] || continue\n    umask 022\n    base=/var/www/site\n    exec 9>\"$base/deploy.lock\"\n    flock 9\n    stage=$(mktemp -d \"$base/buil"
+    },
+    {
+      "tool": "command_execution",
+      "category": "other_shell",
+      "start_s": 54.973,
+      "end_s": 55.28,
+      "dur_s": 0.307,
+      "exit_code": 1,
+      "command": "/bin/bash -lc \"tbench-exec 'set -eu\ntmp=\"'$(mktemp -d)\ncd \"$tmp\"\ninstall -d -m700 -o user -g user /home/user/.ssh\ntest ! -e /home/user/.ssh/authorized_keys\ntrap '\"'\\\\''rm -f /home/user/.ssh/authorized_keys; rm -rf \\\"\"'$tmp\"'\"'\\\\'' EXIT\nssh-keygen -q -t ed25519 -N '\\\\'''\\\\'' -f \\\"\"'$tmp/key\"\ninstall -m600 -o user -g user key.pub /home/user/.ssh/authorized_keys\nexport GIT_SSH_COMMAND=\"ssh -i $tmp/key -o HostName=127.0.0.1 -o StrictHostKeyChecking=accept-new -o UserKnownHostsFile=$tmp/known\"\ngit cl"
+    },
+    {
+      "tool": "command_execution",
+      "category": "other_shell",
+      "start_s": 59.252,
+      "end_s": 59.254,
+      "dur_s": 0.002,
+      "exit_code": 0,
+      "command": "/bin/bash -lc \"tbench-exec 'set -e\nsed -i '\\\\''/export GIT_INDEX_FILE/a\\\\        export GIT_WORK_TREE=\\\"\"'$stage/public\"'\"'\\\\'' /git/server/hooks/post-receive\ncd /git/server\necho '\\\\''0 1 refs/heads/master'\\\\'' | runuser -u user -- hooks/post-receive\ncurl -fsS http://localhost:8080/hello.html\nrunuser -u user -- git update-ref -d refs/heads/master 03b8b31\"'$(git rev-parse master | cut -c8-)'\"'\""
+    },
+    {
+      "tool": "command_execution",
+      "category": "other_shell",
+      "start_s": 67.748,
+      "end_s": 68.459,
+      "dur_s": 0.711,
+      "exit_code": 0,
+      "command": "/bin/bash -lc \"tbench-exec 'set -eu\ntmp=\"'$(mktemp -d)\ncd \"$tmp\"\ntest ! -e /home/user/.ssh/authorized_keys\ntrap '\"'\\\\''rm -f /home/user/.ssh/authorized_keys; rm -rf \\\"\"'$tmp\"'\"'\\\\'' EXIT\nssh-keygen -q -t ed25519 -N '\\\\'''\\\\'' -f key\ninstall -m600 -o user -g user key.pub /home/user/.ssh/authorized_keys\nexport GIT_SSH_COMMAND=\\\"ssh -i \"'$tmp/key -o HostName=127.0.0.1 -o StrictHostKeyChecking=accept-new -o UserKnownHostsFile=$tmp/known\"\ngit clone user@server:/git/server\ncd server\ngit config user.na"
+    }
+  ]
+}

@@ -257,6 +257,9 @@ def run_codex_with_trace(
     trial_home: Path,
     workspace: WorkspaceHandle,
     price_sheet: dict[str, dict[str, Any]],
+    model_id: str = MODEL_ID,
+    model_key: str = MODEL_KEY,
+    effort: str = "medium",
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     prompt = HEADLESS_PREFIX + task.prompt
     cmd, env = build_codex_cleanroom_command_and_env(
@@ -264,8 +267,8 @@ def run_codex_with_trace(
         trial_home=trial_home,
         workspace=workspace,
         prompt=prompt,
-        model_id=MODEL_ID,
-        effort="medium",
+        model_id=model_id,
+        effort=effort,
     )
     t0 = time.monotonic()
     timed_out = False
@@ -366,7 +369,7 @@ def run_codex_with_trace(
     duration_sec = round(time.monotonic() - t0, 3)
     stdout = "".join(raw_lines)
     session_dir = trial_home / ".codex/sessions"
-    ledger = parse_codex_json_ledger(stdout, price_sheet, model_key=MODEL_KEY, session_dir=session_dir)
+    ledger = parse_codex_json_ledger(stdout, price_sheet, model_key=model_key, session_dir=session_dir)
     snap = capture_workspace_snapshot(workspace, label="final")
 
     # Also parse per-step token_count entries from persisted Codex session JSONL if present

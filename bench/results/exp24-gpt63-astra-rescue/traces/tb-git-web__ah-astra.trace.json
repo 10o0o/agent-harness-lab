@@ -1,0 +1,189 @@
+{
+  "arm": "ah-astra",
+  "duration_sec": 62.228,
+  "breakdown_sec": {
+    "llm_ttft": 31.105,
+    "llm_decode": 14.426,
+    "llm_total": 45.531,
+    "tools_total": 16.663,
+    "tools_by_category": {
+      "other_shell": 16.663
+    },
+    "startup_gaps_shutdown": 0.034,
+    "shadow_launches": 0,
+    "shadow_coalesced_count": 0,
+    "async_detached_count": 0
+  },
+  "turns": [
+    {
+      "step": 1,
+      "start_s": 0.029,
+      "end_s": 3.454,
+      "ttft_s": 2.449,
+      "decode_s": 0.976,
+      "input": 1219,
+      "cache_read": 0,
+      "output": 67,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 2,
+      "start_s": 3.541,
+      "end_s": 6.875,
+      "ttft_s": 1.434,
+      "decode_s": 1.9,
+      "input": 498,
+      "cache_read": 1216,
+      "output": 111,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 3,
+      "start_s": 21.857,
+      "end_s": 29.347,
+      "ttft_s": 7.341,
+      "decode_s": 0.149,
+      "input": 535,
+      "cache_read": 1711,
+      "output": 55,
+      "reasoning": 61,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 4,
+      "start_s": 29.432,
+      "end_s": 40.744,
+      "ttft_s": 7.233,
+      "decode_s": 4.079,
+      "input": 310,
+      "cache_read": 2243,
+      "output": 440,
+      "reasoning": 73,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 5,
+      "start_s": 40.904,
+      "end_s": 51.756,
+      "ttft_s": 5.764,
+      "decode_s": 5.088,
+      "input": 589,
+      "cache_read": 2550,
+      "output": 422,
+      "reasoning": 48,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 6,
+      "start_s": 53.023,
+      "end_s": 58.173,
+      "ttft_s": 4.914,
+      "decode_s": 0.236,
+      "input": 748,
+      "cache_read": 3136,
+      "output": 100,
+      "reasoning": 8,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 7,
+      "start_s": 58.257,
+      "end_s": 62.225,
+      "ttft_s": 1.97,
+      "decode_s": 1.998,
+      "input": 184,
+      "cache_read": 3881,
+      "output": 99,
+      "reasoning": 0,
+      "tools": []
+    }
+  ],
+  "tool_events": [
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 3.454,
+      "end_s": 3.541,
+      "dur_s": 0.087,
+      "is_error": false,
+      "exit_code": 2,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec 'id; pwd; ls -la /app /git /var/www; cat /etc/os-release; which git nginx apache2 python3 busybox sshd; ps aux; getent passwd user; ls /tests'"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 6.875,
+      "end_s": 21.857,
+      "dur_s": 14.982,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec 'ls /var/lib/apt/lists; cat /etc/apt/sources.list.d/*; which curl; apt-get update >/tmp/apt-update.log 2>&1; tail /tmp/apt-update.log; DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends git nginx curl openssh-server >/tmp/apt-install.log 2>&1; tail /tmp/apt-install.log'"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 29.347,
+      "end_s": 29.432,
+      "dur_s": 0.084,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec 'which flock runuser; ls /etc/nginx/sites-enabled; git --version; hostname; cat /etc/hosts; ls -la /home'"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 40.744,
+      "end_s": 40.904,
+      "dur_s": 0.16,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec \"$(cat <<'CMD'\nset -eu\nuseradd -m -s /bin/bash user\ninstall -d -o user -g user /git/server /var/www/site\nrunuser -u user -- git init --bare --shared=group -b master /git/server\ngit config --system --add safe.directory /git/server\ncat >/git/server/hooks/post-receive <<'HOOK'\n#!/bin/bash\nset -euo pipefail\nwhile read -r old new ref; do\n    [[ $ref == refs/heads/master ]] || continue\n    c"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 51.756,
+      "end_s": 53.022,
+      "dur_s": 1.266,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec \"$(cat <<'CMD'\nset -eu\nwork=$(mktemp -d)\ntrap 'rm -rf \"$work\" /home/user/.ssh/authorized_keys' EXIT\nssh-keygen -q -t ed25519 -N '' -f \"$work/key\"\ninstall -d -m700 -o user -g user /home/user/.ssh\ninstall -m600 -o user -g user \"$work/key.pub\" /home/user/.ssh/authorized_keys\nexport GIT_SSH_COMMAND=\"ssh -i $work/key -o StrictHostKeyChecking=accept-new -o UserKnownHostsFile=$work/known_host"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 58.173,
+      "end_s": 58.257,
+      "dur_s": 0.084,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec 'set -e; runuser -u user -- git --git-dir=/git/server prune --expire=now; git --git-dir=/git/server fsck; git ls-remote /git/server; nginx -t; service ssh status; curl -s -o /dev/null -w \"%{http_code}\\n\" http://localhost:8080/hello.html'"
+    }
+  ]
+}
