@@ -125,8 +125,8 @@ pub fn draw_screen<B: ratatui::backend::Backend>(
     let _ = crossterm::execute!(io::stdout(), BeginSynchronizedUpdate);
     let res = terminal.draw(|frame| {
         let area = frame.area();
-        if area.height < 9 || area.width < 24 {
-            let msg = Paragraph::new("Terminal too small (min 24x9)")
+        if area.height < 7 || area.width < 24 {
+            let msg = Paragraph::new("Terminal too small (min 24x7)")
                 .style(Style::default().fg(theme::MUTED));
             frame.render_widget(msg, area);
             return;
@@ -163,9 +163,7 @@ pub fn draw_screen<B: ratatui::backend::Backend>(
         };
 
         let mut constraints = vec![
-            Constraint::Length(1), // clean top header bar (transparent bg)
-            Constraint::Length(1), // subtle hairline separator
-            Constraint::Min(3),    // scrollable transcript + scrollbar
+            Constraint::Min(3), // full-height scrollable transcript + scrollbar
         ];
         if activity_height > 0 {
             constraints.push(Constraint::Length(activity_height));
@@ -176,7 +174,7 @@ pub fn draw_screen<B: ratatui::backend::Backend>(
         if pop_height > 0 {
             constraints.push(Constraint::Length(pop_height));
         }
-        constraints.push(Constraint::Length(input_box_height)); // rounded prompt input
+        constraints.push(Constraint::Length(input_box_height)); // rounded prompt input w/ unified model/thinking header
         constraints.push(Constraint::Length(1)); // clean bottom meta bar
 
         let chunks = Layout::default()
@@ -185,19 +183,6 @@ pub fn draw_screen<B: ratatui::backend::Backend>(
             .split(area);
 
         let mut idx = 0usize;
-        render_header_bar(
-            frame,
-            inset_h(chunks[idx], 1),
-            &state.header_model,
-            &state.header_thinking,
-            state.header_thinking_supported,
-            &state.header_right,
-        );
-        idx += 1;
-
-        render_hairline(frame, inset_h(chunks[idx], 1));
-        idx += 1;
-
         render_transcript(
             frame,
             inset_h(chunks[idx], 1),
@@ -233,14 +218,7 @@ pub fn draw_screen<B: ratatui::backend::Backend>(
             idx += 1;
         }
 
-        render_prompt_box(
-            frame,
-            inset_h(chunks[idx], 1),
-            state.input,
-            state.busy,
-            state.queued_count,
-            state.secret_prompt_provider,
-        );
+        render_prompt_box(frame, inset_h(chunks[idx], 1), state);
         idx += 1;
 
         render_footer_bar(
@@ -267,72 +245,6 @@ fn inset_h(area: Rect, pad: u16) -> Rect {
         width: area.width - pad * 2,
         height: area.height,
     }
-}
-
-fn render_hairline(frame: &mut ratatui::Frame<'_>, area: Rect) {
-    let line = "─".repeat(area.width as usize);
-    frame.render_widget(
-        Paragraph::new(Line::from(Span::styled(
-            line,
-            Style::default().fg(theme::BORDER),
-        ))),
-        area,
-    );
-}
-
-fn render_header_bar(
-    frame: &mut ratatui::Frame<'_>,
-    area: Rect,
-    model_label: &str,
-    thinking_label: &str,
-    thinking_supported: bool,
-    right: &str,
-) {
-    let total_w = area.width as usize;
-    let brand = "ah";
-    let sep = " · ";
-    let th_style = if thinking_supported {
-        Style::default()
-            .fg(theme::AMBER)
-            .add_modifier(Modifier::BOLD)
-    } else {
-        Style::default().fg(theme::DIM)
-    };
-
-    // Always prioritize model + thinking; truncate right repo label gracefully with `…` if narrow.
-    let left_prefix_w = brand.width() + sep.width();
-    let th_w = sep.width() + thinking_label.width();
-    let max_model_w = total_w.saturating_sub(left_prefix_w + th_w).max(8);
-    let model_fit = truncate_to_width(model_label.trim(), max_model_w);
-
-    let mut spans = vec![
-        Span::styled(
-            brand,
-            Style::default()
-                .fg(theme::ACCENT)
-                .add_modifier(Modifier::BOLD),
-        ),
-        Span::styled(sep, Style::default().fg(theme::DIM)),
-        Span::styled(
-            model_fit.clone(),
-            Style::default()
-                .fg(theme::TEXT)
-                .add_modifier(Modifier::BOLD),
-        ),
-        Span::styled(sep, Style::default().fg(theme::DIM)),
-        Span::styled(thinking_label.trim().to_string(), th_style),
-    ];
-
-    let left_used = left_prefix_w + model_fit.width() + th_w;
-    let rem = total_w.saturating_sub(left_used);
-    if rem >= 6 && !right.trim().is_empty() {
-        let right_fit = truncate_to_width(right.trim(), rem.saturating_sub(2));
-        let pad = rem.saturating_sub(right_fit.width());
-        spans.push(Span::raw(" ".repeat(pad)));
-        spans.push(Span::styled(right_fit, Style::default().fg(theme::DIM)));
-    }
-
-    frame.render_widget(Paragraph::new(Line::from(spans)), area);
 }
 
 fn render_transcript(
@@ -743,14 +655,11 @@ fn render_suggestion_picker(frame: &mut ratatui::Frame<'_>, area: Rect, sug: &Su
     frame.render_widget(widget, area);
 }
 
-fn render_prompt_box(
-    frame: &mut ratatui::Frame<'_>,
-    area: Rect,
-    input: &InputBuffer,
-    busy: bool,
-    queued_count: usize,
-    secret_prompt_provider: Option<&str>,
-) {
+fn render_prompt_box(frame: &mut ratatui::Frame<'_>, area: Rect, state: &ScreenState<'_>) {
+    let input = state.input;
+    let busy = state.busy;
+    let queued_count = state.queued_count;
+    let secret_prompt_provider = state.secret_prompt_provider;
     let inner_width = area.width.saturating_sub(2).max(4);
     let inner_height = area.height.saturating_sub(2).max(1);
 
@@ -802,20 +711,62 @@ fn render_prompt_box(
     let border_color = if busy { theme::AMBER } else { theme::BORDER };
     let prompt_color = if busy { theme::AMBER } else { theme::ACCENT };
 
+    // Bottom-unified prompt header: model + thinking on left border, repo/branch on right border.
+    let title_budget = inner_width.saturating_sub(2) as usize;
+    let sep = " · ";
+    let th_str = state.header_thinking.trim();
+    let th_style = if state.header_thinking_supported {
+        Style::default()
+            .fg(theme::AMBER)
+            .add_modifier(Modifier::BOLD)
+    } else {
+        Style::default().fg(theme::DIM)
+    };
+    let queue_tag = if busy && queued_count > 0 {
+        format!(" · queued: {queued_count}")
+    } else {
+        String::new()
+    };
+    let fixed_w = 2 + sep.width() + th_str.width() + queue_tag.width();
+    let max_model_w = title_budget.saturating_sub(fixed_w).max(8);
+    let model_fit = truncate_to_width(state.header_model.trim(), max_model_w);
+
+    let mut left_spans = vec![
+        Span::raw(" "),
+        Span::styled(
+            model_fit.clone(),
+            Style::default()
+                .fg(theme::TEXT)
+                .add_modifier(Modifier::BOLD),
+        ),
+        Span::styled(sep, Style::default().fg(theme::DIM)),
+        Span::styled(th_str.to_string(), th_style),
+    ];
+    if !queue_tag.is_empty() {
+        left_spans.push(Span::styled(
+            queue_tag.clone(),
+            Style::default().fg(theme::AMBER),
+        ));
+    }
+    left_spans.push(Span::raw(" "));
+
     let mut block = Block::default()
         .borders(Borders::ALL)
         .border_type(BorderType::Rounded)
-        .border_style(Style::default().fg(border_color));
-    if busy {
-        let q = if queued_count > 0 {
-            format!(" · queued: {queued_count}")
-        } else {
-            String::new()
-        };
-        block = block.title(Span::styled(
-            format!(" Type-ahead{q} "),
-            Style::default().fg(theme::AMBER),
-        ));
+        .border_style(Style::default().fg(border_color))
+        .title_top(Line::from(left_spans).left_aligned());
+
+    let left_used = 2 + model_fit.width() + sep.width() + th_str.width() + queue_tag.width();
+    let rem_right = title_budget.saturating_sub(left_used + 4);
+    if rem_right >= 6 && !state.header_right.trim().is_empty() {
+        let right_fit = truncate_to_width(state.header_right.trim(), rem_right);
+        block = block.title_top(
+            Line::from(Span::styled(
+                format!(" {right_fit} "),
+                Style::default().fg(theme::DIM),
+            ))
+            .right_aligned(),
+        );
     }
 
     let content_lines: Vec<Line<'static>> = if input.is_empty() {
