@@ -1,0 +1,104 @@
+{
+  "harness": "dsh",
+  "provider": "opencode-go",
+  "model": "opencode-go/deepseek-v4.1-flash#high",
+  "root_session_id": "session-af60edc4-9d32-4570-8cb8-9fc18c2b08b5",
+  "tool_events": [
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"ls -la /app && ls -la /app/documents && find /app -maxdepth 2 -type f | sort\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"which pdftotext pdfimages tesseract python3; python3 -c 'import pytesseract, PIL, pdfplumber, fitz; print(\\\"ok\\\")' 2>&1; ls /usr/share/tesseract-ocr 2>/dev/null\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"cat /etc/os-release; echo PATH=\\$PATH; ls /usr/bin | head -100; command -v pdftotext; command -v tesseract; command -v python; command -v node; command -v mutool; command -v gs\""
+    },
+    {
+      "tool": "bash",
+      "command": "which python3 pdftotext tesseract pdfimages convert magick; python3 -c 'import PIL, pytesseract, fitz, pdfplumber; print(\"ok\")' 2>&1; ls -la"
+    },
+    {
+      "tool": "bash",
+      "command": "cat .tbench-readme.txt; ls -la documents; cmp documents/1h0aWrcXRjDW.jpg <(tbench-exec \"cat /app/documents/1h0aWrcXRjDW.jpg\") && echo same || echo diff; cat /proc/self/mountinfo | grep -E 'documents|app' | head"
+    },
+    {
+      "tool": "bash",
+      "command": "md5sum documents/* | sort -k2 > /tmp/host.md5; tbench-exec \"cd /app/documents && md5sum *\" | sort -k2 > /tmp/cont.md5; diff -u /tmp/host.md5 /tmp/cont.md5 || true; cat /tmp/host.md5"
+    },
+    {
+      "tool": "bash",
+      "command": "for f in documents/*.pdf; do echo \"===== $f =====\"; pdftotext -layout \"$f\" - 2>&1; done"
+    },
+    {
+      "tool": "bash",
+      "command": "python3 -c \"from PIL import Image; import glob; [print(f, Image.open(f).size) for f in sorted(glob.glob('documents/*.jpg'))]\" 2>&1"
+    },
+    {
+      "tool": "read_image",
+      "command": ""
+    },
+    {
+      "tool": "read_image",
+      "command": ""
+    },
+    {
+      "tool": "read_image",
+      "command": ""
+    },
+    {
+      "tool": "read_image",
+      "command": ""
+    },
+    {
+      "tool": "read_image",
+      "command": ""
+    },
+    {
+      "tool": "read_image",
+      "command": ""
+    },
+    {
+      "tool": "read_image",
+      "command": ""
+    },
+    {
+      "tool": "read_image",
+      "command": ""
+    },
+    {
+      "tool": "read_image",
+      "command": ""
+    },
+    {
+      "tool": "read_image",
+      "command": ""
+    },
+    {
+      "tool": "read_image",
+      "command": ""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"cd /app/documents && md5sum -- *\" | sort -k2 > /tmp/cont.md5; sed 's#documents/##' /tmp/host.md5 | sort -k2 > /tmp/host2.md5; diff -u /tmp/host2.md5 /tmp/cont.md5 && echo \"ALL MATCH\""
+    },
+    {
+      "tool": "bash",
+      "command": "python3 - <<'PY'\nfrom decimal import Decimal\ntot=Decimal('0'); vat=Decimal('0')\nrows=[\n('1h0aWrcXRjDW.jpg','6860.45','623.68'),\n('HYt6ua14oANk.jpg','9963.00','0.00'),\n('NV4d5WJS8ej6.pdf','4031.00','0.00'),\n('cJq803YO4r5D.pdf','896.00','0.00'),\n('d662kPBl4pzZ.jpg','6558.00','0.00'),\n('kDVyFhz1w9Rk.jpg','797.91','72.54'),\n('pnKY4JlaGDDw.jpg','819.06','74.46'),\n('xfYNVKX9kOWf.pdf','440.00','0.00'),\n('z7HvftFkzXuH.jpg','6204.19','564.02'),\n('zoLjt1DO4er3.jpg','44745.59','4067.78'),\n]\nfor _,a,b in rows:\n    tot+=Decimal(a); vat+=Decimal(b)\nprint(tot, vat)\nPY"
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec '\nset -e\nmkdir -p /app/invoices /app/other\ncd /app/documents\nmv -- 1h0aWrcXRjDW.jpg HYt6ua14oANk.jpg NV4d5WJS8ej6.pdf cJq803YO4r5D.pdf d662kPBl4pzZ.jpg kDVyFhz1w9Rk.jpg pnKY4JlaGDDw.jpg xfYNVKX9kOWf.pdf z7HvftFkzXuH.jpg zoLjt1DO4er3.jpg /app/invoices/\nmv -- -O4Zte-qVxIM.pdf B5Casy48S8Qe.jpg GnUM3qhsdRJQ.jpg QEyRpAJXKdUO.jpg dvIp-UyoYD4s.pdf gJgC63g0htNZ.jpg r8_EZrtc5rQy.pdf /app/other/\ncat > /app/invoices/summary.csv <<\"EOF\"\nfilename,total_amount,vat_amount\n1h0aWrcXRjDW.jpg,6860.45,623.68\nHYt6ua14oANk.jpg,9963.00,0.00\nNV4d5WJS8ej6.pdf,4031.00,0.00\ncJq803YO4r5D.pdf,896.00,0.00\nd662kPBl4pzZ.jpg,6558.00,0.00\nkDVyFhz1w9Rk.jpg,797.91,72.54\npnKY4JlaGDDw.jpg,819.06,74.46\nxfYNVKX9kOWf.pdf,440.00,0.00\nz7HvftFkzXuH.jpg,6204.19,564.02\nzoLjt1DO4er3.jpg,44745.59,4067.78\ntotal,81315.20,5402.48\nEOF\n'"
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"echo '--- tree ---'; find /app -maxdepth 2 -printf '%y %p\\n' | sort; echo '--- invoices ---'; ls -la /app/invoices; echo '--- other ---'; ls -la /app/other; echo '--- documents count ---'; find /app/documents -mindepth 1 | wc -l; echo '--- summary ---'; cat /app/invoices/summary.csv\""
+    }
+  ],
+  "breakdown_sec": {
+    "total": 73.884,
+    "async_detached_count": 0
+  }
+}

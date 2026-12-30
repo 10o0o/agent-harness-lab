@@ -1,0 +1,76 @@
+{
+  "harness": "dsh",
+  "provider": "opencode-go",
+  "model": "opencode-go/deepseek-v4.1-flash#high",
+  "root_session_id": "session-3a703b78-07c6-4c00-91b1-e0a68dfe9813",
+  "tool_events": [
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"ls -la /app && file /app/*\""
+    },
+    {
+      "tool": "bash",
+      "command": "ls -la; tbench-exec \"pwd; ls -la /\""
+    },
+    {
+      "tool": "read_image",
+      "command": ""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"which python3 stockfish; python3 -c 'import chess; print(chess.__version__)' 2>&1; ls /usr/games 2>/dev/null\"; which stockfish python3; python3 -c 'import chess; print(chess.__version__)' 2>&1"
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"python3 -m pip --version 2>&1; which apt-get; ls /usr/bin | grep -Ei 'stock|chess|fairy|gnuchess' | head\"; ls /usr/bin | grep -Ei 'stock|chess|fairy|gnuchess' | head"
+    },
+    {
+      "tool": "bash",
+      "command": "python3 -m pip install --quiet python-chess 2>&1 | tail -5"
+    },
+    {
+      "tool": "bash",
+      "command": "python3 -m venv /tmp/chessenv && /tmp/chessenv/bin/pip install python-chess 2>&1 | tail -5"
+    },
+    {
+      "tool": "bash",
+      "command": "apt-cache policy stockfish 2>/dev/null | head -10; /tmp/chessenv/bin/python - <<'PY'\nimport chess\nfen='r1bq1r2/p4pp1/p1n1p3/3nPkbP/8/P1N5/1P2QPP1/R1B1K2R w KQkq - 0 1'\nb=chess.Board(fen)\nprint(b)\nprint(b.is_valid(), b.is_check())\nprint('legal',len(list(b.legal_moves)))\nfor m in b.legal_moves:\n    b.push(m)\n    if b.is_checkmate(): print('mate', m)\n    b.pop()\nPY"
+    },
+    {
+      "tool": "bash",
+      "command": "id; apt-get download stockfish 2>&1 | tail -5; ls -la stockfish*.deb 2>/dev/null"
+    },
+    {
+      "tool": "bash",
+      "command": "mkdir -p /tmp/sf && dpkg-deb -x stockfish_17-1build1_amd64.deb /tmp/sf && find /tmp/sf -maxdepth 4 -type f | head -20"
+    },
+    {
+      "tool": "bash",
+      "command": "printf 'uci\\nsetoption name MultiPV value 10\\nposition fen r1bq1r2/p4pp1/p1n1p3/3nPkbP/8/P1N5/1P2QPP1/R1B1K2R w KQ - 0 1\\ngo depth 30\\n' | /tmp/sf/usr/games/stockfish 2>/dev/null | grep -E 'info depth (1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|20|25|30) .* pv |bestmove' | tail -30"
+    },
+    {
+      "tool": "bash",
+      "command": "printf 'uci\\nsetoption name MultiPV value 10\\nposition fen r1bq1r2/p4pp1/p1n1p3/3nPkbP/8/P1N5/1P2QPP1/R1B1K2R w KQ - 0 1\\ngo depth 20\\n' | /tmp/sf/usr/games/stockfish | tail -60"
+    },
+    {
+      "tool": "bash",
+      "command": "printf 'uci\\nsetoption name MultiPV value 10\\nisready\\nposition fen r1bq1r2/p4pp1/p1n1p3/3nPkbP/8/P1N5/1P2QPP1/R1B1K2R w KQ - 0 1\\ngo depth 20\\nquit\\n' | /tmp/sf/usr/games/stockfish 2>&1 | grep -E '^info depth|^bestmove' | tail -25"
+    },
+    {
+      "tool": "bash",
+      "command": "printf 'uci\\nisready\\nposition startpos\\ngo depth 5\\nquit\\n' | /tmp/sf/usr/games/stockfish 2>&1 | tail -30"
+    },
+    {
+      "tool": "bash",
+      "command": "/tmp/chessenv/bin/python - <<'PY'\nimport subprocess, time\np=subprocess.Popen(['/tmp/sf/usr/games/stockfish'],stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True)\ndef send(s): p.stdin.write(s+'\\n'); p.stdin.flush()\nsend('uci')\nwhile True:\n    line=p.stdout.readline()\n    if line.startswith('uciok'): break\nsend('setoption name MultiPV value 10')\nsend('isready')\nwhile p.stdout.readline().strip()!='readyok': pass\nsend('position fen r1bq1r2/p4pp1/p1n1p3/3nPkbP/8/P1N5/1P2QPP1/R1B1K2R w KQ - 0 1')\nsend('go depth 20')\nlines=[]\nwhile True:\n    line=p.stdout.readline().strip()\n    if line.startswith('info depth') and ' pv ' in line:\n        lines.append(line)\n    if line.startswith('bestmove'):\n        print(line); break\nfor l in lines[-20:]: print(l)\nsend('quit')\nPY"
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"printf 'e2e4\\ng2g4\\n' > /app/move.txt && cat /app/move.txt && ls -l /app/move.txt\""
+    }
+  ],
+  "breakdown_sec": {
+    "total": 76.794,
+    "async_detached_count": 0
+  }
+}

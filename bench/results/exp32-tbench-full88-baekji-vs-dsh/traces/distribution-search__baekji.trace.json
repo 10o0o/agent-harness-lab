@@ -1,0 +1,163 @@
+{
+  "arm": "baekji",
+  "duration_sec": 34.751,
+  "breakdown_sec": {
+    "llm_ttft": 6.207,
+    "llm_decode": 26.759,
+    "llm_total": 32.966,
+    "tools_total": 1.727,
+    "tools_by_category": {
+      "other_shell": 1.727
+    },
+    "startup_gaps_shutdown": 0.058,
+    "shadow_launches": 0,
+    "shadow_coalesced_count": 0,
+    "async_detached_count": 0
+  },
+  "turns": [
+    {
+      "step": 1,
+      "start_s": 0.052,
+      "end_s": 1.488,
+      "ttft_s": 1.15,
+      "decode_s": 0.286,
+      "input": 1638,
+      "cache_read": 0,
+      "output": 75,
+      "reasoning": 10,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 2,
+      "start_s": 1.642,
+      "end_s": 9.216,
+      "ttft_s": 1.039,
+      "decode_s": 6.535,
+      "input": 267,
+      "cache_read": 1536,
+      "output": 326,
+      "reasoning": 803,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 3,
+      "start_s": 9.579,
+      "end_s": 23.139,
+      "ttft_s": 1.047,
+      "decode_s": 12.513,
+      "input": 1793,
+      "cache_read": 1792,
+      "output": 365,
+      "reasoning": 1903,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 4,
+      "start_s": 23.681,
+      "end_s": 29.963,
+      "ttft_s": 1.058,
+      "decode_s": 5.223,
+      "input": 563,
+      "cache_read": 5632,
+      "output": 516,
+      "reasoning": 582,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 5,
+      "start_s": 30.497,
+      "end_s": 32.598,
+      "ttft_s": 0.858,
+      "decode_s": 1.243,
+      "input": 245,
+      "cache_read": 7168,
+      "output": 249,
+      "reasoning": 51,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 6,
+      "start_s": 32.733,
+      "end_s": 34.747,
+      "ttft_s": 1.055,
+      "decode_s": 0.959,
+      "input": 711,
+      "cache_read": 7168,
+      "output": 172,
+      "reasoning": 1,
+      "tools": []
+    }
+  ],
+  "tool_events": [
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 1.488,
+      "end_s": 1.642,
+      "dur_s": 0.154,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec \"ls -la /app && python3 --version && python3 -c 'import numpy, scipy; print(numpy.__version__, scipy.__version__)'\""
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 9.216,
+      "end_s": 9.579,
+      "dur_s": 0.363,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec \"python3 - <<'PY'\nimport numpy as np\nfrom scipy.optimize import least_squares\n\ndef eqs(x):\n    a,b,r=x\n    if a<=0 or b<=0 or r<=0 or r>=1: return [1e3,1e3,1e3]\n    m1 = r*a+(1-r)*b - 1\n    m2 = r*np.log(a)+(1-r)*np.log(b) + 10\n    m3 = r*a*np.log(a)+(1-r)*b*np.log(b) - 10\n    return [m1,m2,m3]\n\nfor guess in [(0.001,1.5,0.001),(0.0001,1.2,0.01),(0.5,1.5,0.1),(1e-5,1.05,1e-4),(1e-4,2,1e"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 23.139,
+      "end_s": 23.681,
+      "dur_s": 0.542,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec \"python3 - <<'PY'\nimport numpy as np\nfrom scipy.stats import norm\nfrom scipy.special import logsumexp\nfrom scipy.optimize import root\n\nN=150000\nu=(np.arange(N)+0.5)/N\nz=norm.ppf(u)\nprint('z mean/std/min/max', z.mean(), z.std(), z.min(), z.max())\nlogN=np.log(N)\nlogtarget=logN+10\n\ndef residual(x):\n    a,c=x\n    logits=a*z + c*(z*z-1)\n    lse=logsumexp(logits)\n    p=np.exp(logits-lse)\n   "
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 29.963,
+      "end_s": 30.497,
+      "dur_s": 0.534,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec \"cat > /app/solve.py <<'PY'\nimport numpy as np\nfrom scipy.stats import norm\nfrom scipy.special import logsumexp\nfrom scipy.optimize import root\n\nN = 150_000\nTARGET = 10.0\n\n# Deterministic symmetric standard-normal quantiles (exact mean 0).\nu = (np.arange(N) + 0.5) / N\nz = norm.ppf(u)\nz = (z - z.mean()) / z.std()\nlogN = np.log(N)\n\n# Family: p = softmax(a*z + c*(z^2 - 1)); solve so both "
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 32.598,
+      "end_s": 32.733,
+      "dur_s": 0.134,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec \"python3 - <<'PY'\nimport numpy as np\np = np.load('/app/dist.npy')\nN = len(p)\nU = np.full(N, 1.0/N)\nkl_pu = np.sum(p * np.log(p / U))\nkl_up = np.sum(U * np.log(U / p))\nprint(N, p.dtype, p.shape)\nprint('finite:', np.all(np.isfinite(p)), 'nonneg:', np.all(p >= 0), 'sum:', p.sum())\nprint('KL(P||U)=', kl_pu, 'KL(U||P)=', kl_up)\nassert p.shape == (150000,)\nassert np.all(p >= 0) and abs(p.sum"
+    }
+  ]
+}

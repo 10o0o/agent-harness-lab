@@ -1,0 +1,230 @@
+{
+  "arm": "baekji",
+  "duration_sec": 28.756,
+  "breakdown_sec": {
+    "llm_ttft": 8.231,
+    "llm_decode": 19.331,
+    "llm_total": 27.562,
+    "tools_total": 1.132,
+    "tools_by_category": {
+      "read": 0.0,
+      "other_shell": 1.058,
+      "test_shell": 0.074
+    },
+    "startup_gaps_shutdown": 0.062,
+    "shadow_launches": 0,
+    "shadow_coalesced_count": 0,
+    "async_detached_count": 0
+  },
+  "turns": [
+    {
+      "step": 1,
+      "start_s": 0.057,
+      "end_s": 1.994,
+      "ttft_s": 1.133,
+      "decode_s": 0.805,
+      "input": 1496,
+      "cache_read": 0,
+      "output": 159,
+      "reasoning": 45,
+      "tools": [
+        "read",
+        "read",
+        "read",
+        "bash"
+      ]
+    },
+    {
+      "step": 2,
+      "start_s": 2.065,
+      "end_s": 12.385,
+      "ttft_s": 1.101,
+      "decode_s": 9.219,
+      "input": 1911,
+      "cache_read": 1280,
+      "output": 245,
+      "reasoning": 1403,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 3,
+      "start_s": 12.521,
+      "end_s": 18.483,
+      "ttft_s": 1.357,
+      "decode_s": 4.604,
+      "input": 386,
+      "cache_read": 4608,
+      "output": 96,
+      "reasoning": 746,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 4,
+      "start_s": 18.653,
+      "end_s": 20.742,
+      "ttft_s": 1.248,
+      "decode_s": 0.841,
+      "input": 219,
+      "cache_read": 5632,
+      "output": 80,
+      "reasoning": 111,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 5,
+      "start_s": 20.817,
+      "end_s": 24.017,
+      "ttft_s": 0.988,
+      "decode_s": 2.212,
+      "input": 309,
+      "cache_read": 5888,
+      "output": 447,
+      "reasoning": 122,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 6,
+      "start_s": 24.563,
+      "end_s": 26.7,
+      "ttft_s": 1.23,
+      "decode_s": 0.907,
+      "input": 160,
+      "cache_read": 6656,
+      "output": 68,
+      "reasoning": 105,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 7,
+      "start_s": 26.836,
+      "end_s": 28.753,
+      "ttft_s": 1.174,
+      "decode_s": 0.743,
+      "input": 367,
+      "cache_read": 6656,
+      "output": 93,
+      "reasoning": 29,
+      "tools": []
+    }
+  ],
+  "tool_events": [
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 1.995,
+      "end_s": 1.995,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 1.995,
+      "end_s": 1.995,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 1.995,
+      "end_s": 1.995,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 1.995,
+      "end_s": 2.065,
+      "dur_s": 0.07,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec \"ls -la /app && cat /app/test_outputs.py && echo '---FILTER---' && cat /app/filter.py\""
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 12.385,
+      "end_s": 12.521,
+      "dur_s": 0.136,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec \"python - <<'PY'\nimport bs4\nprint(bs4.__version__)\nfrom bs4 import BeautifulSoup\ntests = {\n'a':'<svg><style><img src=x onerror=alert(1)></style></svg>',\n'b':'<noscript><p title=\\\"</noscript><img src=x onerror=alert(1)>\\\">',\n'c':'<math><mtext><table><mglyph><style><!--</style><img title=\\\"--><img src=1 onerror=alert(1)>\\\">',\n'd':'<svg></p><style><a id=\\\"</style><img src=1 onerror=alert("
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 18.483,
+      "end_s": 18.653,
+      "dur_s": 0.17,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec \"printf '%s' '<svg><style><img src=x onerror=alert(1)></style></svg>' > /app/out.html && python /app/test_outputs.py\""
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 20.742,
+      "end_s": 20.817,
+      "dur_s": 0.074,
+      "is_error": false,
+      "exit_code": 1,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec \"ls -la /app /tests; python -m pytest -q /app/test_outputs.py -s\""
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 24.017,
+      "end_s": 24.563,
+      "dur_s": 0.546,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec \"python - <<'PY'\nimport subprocess,tempfile,sys\nfrom pathlib import Path\nfrom selenium import webdriver\nfrom selenium.common.exceptions import TimeoutException\nfrom selenium.webdriver.chrome.options import Options\nfrom selenium.webdriver.chrome.service import Service\nfrom selenium.webdriver.support import expected_conditions as EC\nfrom selenium.webdriver.support.ui import WebDriverWait"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 26.7,
+      "end_s": 26.836,
+      "dur_s": 0.136,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec \"cat /app/out.html; echo; python /app/filter.py /tmp/verify.html 2>/dev/null || true\""
+    }
+  ]
+}

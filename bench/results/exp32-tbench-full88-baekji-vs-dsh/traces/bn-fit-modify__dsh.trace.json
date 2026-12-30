@@ -1,0 +1,60 @@
+{
+  "harness": "dsh",
+  "provider": "vercel",
+  "model": "vercel/deepseek/deepseek-v4.1-flash-1214#high",
+  "root_session_id": "session-ea012807-5802-4e56-b19c-69d662cd9ca9",
+  "tool_events": [
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"ls -la /app && head -5 /app/bn_sample_10k.csv && wc -l /app/bn_sample_10k.csv\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"python -c 'import sys; print(sys.version); import pandas; print(pandas.__version__)' 2>&1; pip list 2>/dev/null | head -50\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"which python3; python3 --version; pip list; ls /usr/bin | grep -i -E 'python|conda'; cat /etc/os-release | head -3\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"ls -la /; ls -la /root 2>/dev/null; find / -maxdepth 3 -name 'python*' -type f 2>/dev/null | head -20\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"python3 -m pip --version; timeout 20 python3 -m pip install pandas numpy scipy 2>&1 | tail -20\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"timeout 120 python3 -m pip install --break-system-packages pandas numpy scipy pgmpy 2>&1 | tail -25\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"cat > /app/analyze.py <<'PY'\nimport pandas as pd, numpy as np, itertools\nfrom scipy import stats\ndf = pd.read_csv('/app/bn_sample_10k.csv')\nprint(df.describe().T)\nprint('corr')\nprint(df.corr())\nprint('precision corr')\nprec = np.linalg.inv(df.corr().values)\nd = np.sqrt(np.diag(prec))\npcorr = -prec/np.outer(d,d)\nnp.fill_diagonal(pcorr,1)\nprint(pd.DataFrame(pcorr, index=df.columns, columns=df.columns))\nPY\npython3 /app/analyze.py\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"cat > /app/ci_check.py <<'PY'\nimport pandas as pd, numpy as np, itertools\nfrom scipy import stats\ndf = pd.read_csv('/app/bn_sample_10k.csv')\ncols=list(df.columns)\nC=df.corr().values\nidx={c:i for i,c in enumerate(cols)}\nn=len(df)\ndef pcorr(i,j,cond):\n    S=[i]+[idx[c] for c in cond]+[j]\n    sub=C[np.ix_(S,S)]\n    P=np.linalg.inv(sub)\n    return -P[0,-1]/np.sqrt(P[0,0]*P[-1,-1])\nfor i,j in itertools.combinations(range(5),2):\n    others=[c for k,c in enumerate(cols) if k not in (i,j)]\n    print('PAIR',cols[i],cols[j])\n    for r in range(len(others)+1):\n        for cond in itertools.combinations(others,r):\n            pc=pcorr(i,j,cond)\n            z=np.arctanh(pc)*np.sqrt(n-len(cond)-3)\n            p=2*stats.norm.sf(abs(z))\n            # print significant ones and the smallest\n            if r==0 or p<0.05/1:\n                pass\n    vals=[]\n    for r in range(len(others)+1):\n        for cond in itertools.combinations(others,r):\n            pc=pcorr(i,j,cond); z=np.arctanh(pc)*np.sqrt(n-len(cond)-3); p=2*stats.norm.sf(abs(z))\n            vals.append((p,pc,cond))\n    vals.sort(key=lambda x:abs(x[1]))\n    print(' min abs partial:', [(round(v[1],4), round(v[0],4), v[2]) for v in vals[:4]])\nPY\npython3 /app/ci_check.py\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"python3 - <<'PY'\nimport pgmpy, inspect\nprint(pgmpy.__version__)\nimport pgmpy.models as m\nprint([x for x in dir(m) if 'Model' in x or 'Gaussian' in x or 'Bayesian' in x])\nfrom pgmpy.models import LinearGaussianBayesianNetwork\nprint(inspect.signature(LinearGaussianBayesianNetwork))\nprint([x for x in dir(LinearGaussianBayesianNetwork) if not x.startswith('_')])\nPY\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"python3 - <<'PY'\nimport inspect\nfrom pgmpy.models import LinearGaussianBayesianNetwork as LG\nfor name in ['fit','do','simulate','to_joint_gaussian','check_model']:\n    f=getattr(LG,name)\n    print('===',name)\n    print(inspect.signature(f))\n    print(inspect.getdoc(f)[:1500] if inspect.getdoc(f) else '')\nPY\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"python3 - <<'PY'\nimport pandas as pd, numpy as np, inspect\nfrom pgmpy.models import LinearGaussianBayesianNetwork as LG\ndf=pd.read_csv('/app/bn_sample_10k.csv')\nedges=[('U','Y'),('U','R'),('U','D'),('U','M'),('Y','D'),('R','M')]\nmodel=LG(edges)\nmodel.fit(df)\nprint('cpds:')\nfor c in model.cpds:\n    print(c)\nprint('check', model.check_model())\ndo=model.do('Y')\nprint('do type',type(do))\nprint('do edges', sorted(do.edges()))\nprint('orig edges', sorted(model.edges()))\ns=model.simulate(n_samples=10000, do={'Y':0.0}, seed=42)\nprint(s.head())\nprint(s.dtypes)\nprint(s.describe().T)\nprint('Y unique', s['Y'].nunique(), s['Y'].min(), s['Y'].max())\nPY\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"cat > /app/solve_bn.py <<'PY'\nimport csv\nimport pandas as pd\nimport numpy as np\nfrom pgmpy.models import LinearGaussianBayesianNetwork\n\ndata_path = '/app/bn_sample_10k.csv'\ndf = pd.read_csv(data_path)\ncols = list(df.columns)\n\n# Recovered DAG (to <- from; edges listed as (from, to))\nedges = [\n    ('U', 'Y'),\n    ('U', 'R'),\n    ('U', 'D'),\n    ('U', 'M'),\n    ('Y', 'D'),\n    ('R', 'M'),\n]\n\n# 1) Save recovered DAG in to,from format\nwith open('/app/learned_dag.csv', 'w', newline='') as f:\n    w = csv.writer(f)\n    w.writerow(['to', 'from'])\n    for fr, to in edges:\n        w.writerow([to, fr])\n\n# 2) Learn Bayesian Network from the data using recovered DAG\nmodel = LinearGaussianBayesianNetwork(edges)\nmodel.fit(df)\nassert model.check_model()\n\n# 3) Causal intervention on Y: do(Y = 0.0)\nintervened = model.do('Y')\nwith open('/app/intervened_dag.csv', 'w', newline='') as f:\n    w = csv.writer(f)\n    w.writerow(['to', 'from'])\n    for fr, to in intervened.edges():\n        w.writerow([to, fr])\n\n# 4) Sample 10k points from intervened BN, same column names as original\nsample = model.simulate(n_samples=10000, do={'Y': 0.0}, seed=42)\nsample = sample[cols]\nsample.to_csv('/app/final_bn_sample.csv', index=False, quoting=csv.QUOTE_NONNUMERIC)\nPY\npython3 /app/solve_bn.py\necho '--- learned_dag.csv ---'; cat /app/learned_dag.csv\necho '--- intervened_dag.csv ---'; cat /app/intervened_dag.csv\necho '--- final head ---'; head -3 /app/final_bn_sample.csv; wc -l /app/final_bn_sample.csv\npython3 - <<'PY'\nimport pandas as pd, numpy as np\ns=pd.read_csv('/app/final_bn_sample.csv')\nprint('columns:', list(s.columns), 'shape:', s.shape)\nprint('Y min/max:', s['Y'].min(), s['Y'].max())\nprint(s.describe().T[['mean','std']])\nprint('corr:'); print(s.corr())\nPY\nrm -f /app/analyze.py /app/ci_check.py\""
+    }
+  ],
+  "breakdown_sec": {
+    "total": 89.449,
+    "async_detached_count": 0
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "harness": "dsh",
+  "provider": "vercel",
+  "model": "vercel/deepseek/deepseek-v4.1-flash-1214#high",
+  "root_session_id": "session-8e05904d-af01-4c6a-bcfd-7827ceb0580e",
+  "tool_events": [
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"ls -la /app\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"which sqlite3; sqlite3 --version; cd /app && sqlite3 main.db '.tables' && sqlite3 main.db 'select * from items;'\" 2>&1; tbench-exec \"xxd /app/main.db | head -20\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"xxd /app/main.db-wal | head -60\"; echo '---'; tbench-exec \"python3 --version\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"ls -la /app; md5sum /app/main.db\"; tbench-exec \"find / -name 'main.db*' 2>/dev/null\""
+    },
+    {
+      "tool": "bash",
+      "command": "which tbench-exec; type tbench-exec; ls -la; find . -maxdepth 3 -type f | head -50"
+    },
+    {
+      "tool": "bash",
+      "command": "cat /home/jake/.cache/agent-harness-bench/t/fs-db-wal-recover-dsh-lbe9juma/home/.local/bin/tbench-exec; echo '---'; cat .tbench-readme.txt; echo '---'; git log --stat --oneline; ls -la .git"
+    },
+    {
+      "tool": "bash",
+      "command": "xxd main.db-wal | head -40; echo '---frame starts---'; python3 - <<'EOF'\ndata=open('main.db-wal','rb').read()\nprint(len(data))\nfor i in range(0,len(data),32):\n    pass\nimport struct\nhdr=data[:32]\nprint('hdr',hdr.hex())\nmagic,ver,psz,ckpt,salt1,salt2,c1,c2=struct.unpack('>IIIIIIII',hdr)\nprint(hex(magic),ver,psz,ckpt,hex(salt1),hex(salt2),hex(c1),hex(c2))\noff=32\nframe=24+psz\nfor i in range((len(data)-32)//frame):\n    f=data[off+i*frame:off+(i+1)*frame]\n    pgno,commit,s1,s2,fc1,fc2=struct.unpack('>IIIIII',f[:24])\n    print(i, 'pgno',pgno,'commit',commit,'salt',hex(s1),hex(s2),'c',hex(fc1),hex(fc2),'pagehead',f[24:40].hex())\nEOF"
+    },
+    {
+      "tool": "bash",
+      "command": "mkdir -p /tmp/waltest && cp main.db main.db-wal /tmp/waltest/ && python3 - <<'EOF'\np='/tmp/waltest/main.db-wal'\nd=open(p,'rb').read()\nopen(p,'wb').write(bytes(b^0x42 for b in d))\nEOF\ncd /tmp/waltest && sqlite3 main.db 'select * from items;' && echo '--- schema ---' && sqlite3 main.db '.schema' && ls -la /tmp/waltest"
+    },
+    {
+      "tool": "bash",
+      "command": "python3 - <<'EOF'\nimport sqlite3, os\ncon=sqlite3.connect('/tmp/waltest/main.db')\nprint(con.execute(\"select sql from sqlite_master\").fetchall())\nprint(con.execute(\"select * from items order by id\").fetchall())\ncon.close()\nprint(os.listdir('/tmp/waltest'))\nEOF"
+    },
+    {
+      "tool": "bash",
+      "command": "md5sum main.db main.db-wal; base64 -w0 /tmp/waltest/main.db >/dev/null; python3 - <<'EOF'\nimport json\nrows=[(1,'apple',150),(2,'banana',250),(3,'cherry',300),(4,'date',400),(5,'elderberry',500),(6,'fig',600),(7,'grape',700),(8,'honeydew',800),(9,'kiwi',900),(10,'lemon',1000),(11,'mango',1100)]\ndata=[{\"id\":i,\"name\":n,\"value\":v} for i,n,v in rows]\nopen('/tmp/recovered.json','w').write(json.dumps(data))\nprint(json.dumps(data))\nEOF\nwc -c /tmp/recovered.json"
+    },
+    {
+      "tool": "bash",
+      "command": "WAL_B64=$(base64 -w0 /tmp/waltest/main.db-wal); JSON_B64=$(base64 -w0 /tmp/recovered.json); tbench-exec \"printf '%s' '$WAL_B64' | base64 -d > /app/main.db-wal && printf '%s' '$JSON_B64' | base64 -d > /app/recovered.json && ls -la /app && md5sum /app/main.db /app/main.db-wal /app/recovered.json\""
+    },
+    {
+      "tool": "bash",
+      "command": "python3 - <<'EOF'\nd=open('main.db-wal','rb').read()\nopen('/tmp/fixed-main.db-wal','wb').write(bytes(b^0x42 for b in d))\nEOF\nmd5sum /tmp/fixed-main.db-wal; WAL_B64=$(base64 -w0 /tmp/fixed-main.db-wal); tbench-exec \"printf '%s' '$WAL_B64' | base64 -d > /app/main.db-wal && ls -la /app && md5sum /app/main.db /app/main.db-wal /app/recovered.json && cat /app/recovered.json\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"rm -rf /tmp/verify && mkdir -p /tmp/verify && cp /app/main.db /app/main.db-wal /tmp/verify/ && sqlite3 /tmp/verify/main.db 'select id,name,value from items order by id;' && python3 -c \\\"import json; d=json.load(open('/app/recovered.json')); print(len(d), d[0], d[-1])\\\" && ls -la /app\""
+    }
+  ],
+  "breakdown_sec": {
+    "total": 37.352,
+    "async_detached_count": 0
+  }
+}

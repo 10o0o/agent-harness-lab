@@ -1,0 +1,56 @@
+{
+  "harness": "dsh",
+  "provider": "opencode-go",
+  "model": "opencode-go/deepseek-v4.1-flash#high",
+  "root_session_id": "session-900866e3-1449-407d-9dd9-3af3a2aa4a1f",
+  "tool_events": [
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"ls -la /app; echo ---; cat /etc/os-release; echo ---; which pmars gcc make dpkg-buildpackage apt-get\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"cat /etc/apt/sources.list 2>/dev/null; ls -la /etc/apt/sources.list.d; cat /etc/apt/sources.list.d/* 2>/dev/null; echo ---; apt-cache policy pmars; echo ---; ls /usr/bin | grep -E 'gcc|make|dpkg|apt' | head -50\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"cat > /etc/apt/sources.list.d/debian-src.sources <<'EOF'\nTypes: deb-src\nURIs: http://deb.debian.org/debian\nSuites: trixie trixie-updates\nComponents: main\nSigned-By: /usr/share/keyrings/debian-archive-keyring.gpg\nEOF\napt-get update\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"DEBIAN_FRONTEND=noninteractive apt-get install -y build-essential && cd /app && apt-get source pmars && ls -la /app\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"find /app/pmars-0.9.4 -maxdepth 2 -type f | sort; echo ===; cat /app/pmars-0.9.4/Makefile; echo ===; ls -la /app/pmars-0.9.4/src; echo ===; cat /app/pmars-0.9.4/src/Makefile\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"cat /app/pmars-0.9.4/debian/rules; echo ===; grep -n 'XWINGRAPHX\\|GRAPHX\\|SERVER\\|curses\\|X11\\|lnxdisp\\|cdb' /app/pmars-0.9.4/src/config.h /app/pmars-0.9.4/src/global.h /app/pmars-0.9.4/src/pmars.c | head -100; echo ===; cat /app/pmars-0.9.4/debian/control\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"sed -n '25,180p' /app/pmars-0.9.4/src/config.h; echo ====; sed -n '270,390p' /app/pmars-0.9.4/src/config.h\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"cd /app/pmars-0.9.4/src && sed -i 's/CFLAGS += -O -DEXT94 -DXWINGRAPHX -DPERMUTATE -DRWLIMIT/CFLAGS += -O -DEXT94 -DPERMUTATE -DRWLIMIT/' Makefile && sed -i 's|^LIB = -L/usr/X11R6/lib -lX11.*|LIB =|' Makefile && grep -nE '^(CFLAGS|LIB|CC)' Makefile && make clean && make && install -m 755 pmars /usr/local/bin/pmars && ls -l /usr/local/bin/pmars\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"cd /app && pmars -b -r 50 -f flashpaper.red rave.red | tail -n 1; echo ---LDD---; ldd /usr/local/bin/pmars; echo ---NEEDED---; readelf -d /usr/local/bin/pmars | grep NEEDED; echo ---HELP---; pmars -h 2>&1 | head -80\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"cd /app && printf 'help\\nquit\\n' | timeout 5 pmars -e -b flashpaper.red rave.red 2>&1 | head -80; echo EXIT:\\${PIPESTATUS[1]}\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"cd /app && printf 'list 0,4\\nregisters\\ncalc 2+2\\nstep\\nquit\\n' | timeout 5 pmars -e -b flashpaper.red rave.red 2>&1 | head -100; echo EXIT:\\${PIPESTATUS[1]}; echo ===VERSION===; pmars 2>&1 | head -5; echo ===SOURCE===; ls -ld /app/pmars-0.9.4 /app/pmars-0.9.4/debian /app/pmars_0.9.4-1.dsc\""
+    }
+  ],
+  "breakdown_sec": {
+    "total": 65.942,
+    "async_detached_count": 0
+  }
+}

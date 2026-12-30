@@ -1,0 +1,138 @@
+{
+  "arm": "baekji",
+  "duration_sec": 17.706,
+  "breakdown_sec": {
+    "llm_ttft": 3.216,
+    "llm_decode": 14.263,
+    "llm_total": 17.479,
+    "tools_total": 0.16,
+    "tools_by_category": {
+      "other_shell": 0.16,
+      "read": 0.0
+    },
+    "startup_gaps_shutdown": 0.067,
+    "shadow_launches": 0,
+    "shadow_coalesced_count": 0,
+    "async_detached_count": 0
+  },
+  "turns": [
+    {
+      "step": 1,
+      "start_s": 0.064,
+      "end_s": 1.574,
+      "ttft_s": 0.946,
+      "decode_s": 0.564,
+      "input": 1992,
+      "cache_read": 0,
+      "output": 154,
+      "reasoning": 0,
+      "tools": [
+        "bash",
+        "bash"
+      ]
+    },
+    {
+      "step": 2,
+      "start_s": 1.657,
+      "end_s": 2.743,
+      "ttft_s": 0.828,
+      "decode_s": 0.258,
+      "input": 1851,
+      "cache_read": 2048,
+      "output": 60,
+      "reasoning": 0,
+      "tools": [
+        "read"
+      ]
+    },
+    {
+      "step": 3,
+      "start_s": 2.743,
+      "end_s": 15.895,
+      "ttft_s": 0.804,
+      "decode_s": 12.347,
+      "input": 857,
+      "cache_read": 3840,
+      "output": 1580,
+      "reasoning": 0,
+      "tools": [
+        "bash",
+        "bash"
+      ]
+    },
+    {
+      "step": 4,
+      "start_s": 15.973,
+      "end_s": 17.704,
+      "ttft_s": 0.638,
+      "decode_s": 1.094,
+      "input": 389,
+      "cache_read": 6272,
+      "output": 114,
+      "reasoning": 0,
+      "tools": []
+    }
+  ],
+  "tool_events": [
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 1.574,
+      "end_s": 1.59,
+      "dur_s": 0.016,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "ls -la && cat .tbench-readme.txt && echo \"---ALICE---\" && cat alice_calendar.ics && echo \"---BOB---\" && cat bob_calendar.ics && echo \"---CAROL---\" && cat carol_calendar.ics"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 1.59,
+      "end_s": 1.657,
+      "dur_s": 0.067,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec \"ls -la /app\" 2>&1 || echo \"tbench-exec failed\""
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 2.743,
+      "end_s": 2.743,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 15.895,
+      "end_s": 15.966,
+      "dur_s": 0.071,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec \"cat > /app/meeting_scheduled.ics <<'EOF'\nBEGIN:VCALENDAR\nVERSION:2.0\nPRODID:-//Terminal-Bench//Scheduled Meeting//EN\nCALSCALE:GREGORIAN\nMETHOD:PUBLISH\n\nBEGIN:VEVENT\nUID:team-planning-meeting-20240117@example.com\nDTSTART:20240117T110000Z\nDTEND:20240117T120000Z\nSUMMARY:Team Planning Meeting\nDESCRIPTION:1-hour team planning meeting for Alice, Bob, and Carol\nLOCATION:Conference Room\nATTEN"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 15.966,
+      "end_s": 15.973,
+      "dur_s": 0.006,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "md5sum alice_calendar.ics bob_calendar.ics carol_calendar.ics"
+    }
+  ]
+}

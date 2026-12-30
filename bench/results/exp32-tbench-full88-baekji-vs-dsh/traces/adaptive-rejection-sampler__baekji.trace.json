@@ -1,0 +1,399 @@
+{
+  "arm": "baekji",
+  "duration_sec": 234.056,
+  "breakdown_sec": {
+    "llm_ttft": 21.328,
+    "llm_decode": 180.123,
+    "llm_total": 201.451,
+    "tools_total": 32.544,
+    "tools_by_category": {
+      "other_shell": 32.543,
+      "read": 0.0,
+      "apply_patch": 0.001
+    },
+    "startup_gaps_shutdown": 0.061,
+    "shadow_launches": 0,
+    "shadow_coalesced_count": 0,
+    "async_detached_count": 2
+  },
+  "turns": [
+    {
+      "step": 1,
+      "start_s": 0.054,
+      "end_s": 1.608,
+      "ttft_s": 1.21,
+      "decode_s": 0.344,
+      "input": 1928,
+      "cache_read": 0,
+      "output": 61,
+      "reasoning": 9,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 2,
+      "start_s": 1.676,
+      "end_s": 3.272,
+      "ttft_s": 1.035,
+      "decode_s": 0.561,
+      "input": 320,
+      "cache_read": 1792,
+      "output": 107,
+      "reasoning": 17,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 3,
+      "start_s": 18.274,
+      "end_s": 45.393,
+      "ttft_s": 1.096,
+      "decode_s": 26.024,
+      "input": 289,
+      "cache_read": 2048,
+      "output": 53,
+      "reasoning": 4142,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 4,
+      "start_s": 45.462,
+      "end_s": 47.403,
+      "ttft_s": 1.056,
+      "decode_s": 0.884,
+      "input": 4255,
+      "cache_read": 2304,
+      "output": 107,
+      "reasoning": 54,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 5,
+      "start_s": 62.405,
+      "end_s": 64.314,
+      "ttft_s": 1.057,
+      "decode_s": 0.853,
+      "input": 429,
+      "cache_read": 6400,
+      "output": 42,
+      "reasoning": 116,
+      "tools": [
+        "read"
+      ]
+    },
+    {
+      "step": 6,
+      "start_s": 64.314,
+      "end_s": 114.589,
+      "ttft_s": 1.11,
+      "decode_s": 49.164,
+      "input": 133,
+      "cache_read": 6912,
+      "output": 89,
+      "reasoning": 7630,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 7,
+      "start_s": 114.66,
+      "end_s": 162.384,
+      "ttft_s": 1.333,
+      "decode_s": 46.391,
+      "input": 586,
+      "cache_read": 14592,
+      "output": 83,
+      "reasoning": 8509,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 8,
+      "start_s": 162.455,
+      "end_s": 202.207,
+      "ttft_s": 1.538,
+      "decode_s": 38.214,
+      "input": 767,
+      "cache_read": 23552,
+      "output": 10366,
+      "reasoning": 30,
+      "tools": [
+        "apply_patch"
+      ]
+    },
+    {
+      "step": 9,
+      "start_s": 202.207,
+      "end_s": 204.642,
+      "ttft_s": 1.849,
+      "decode_s": 0.585,
+      "input": 177,
+      "cache_read": 34560,
+      "output": 128,
+      "reasoning": 26,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 10,
+      "start_s": 204.877,
+      "end_s": 207.388,
+      "ttft_s": 1.75,
+      "decode_s": 0.761,
+      "input": 356,
+      "cache_read": 34560,
+      "output": 108,
+      "reasoning": 76,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 11,
+      "start_s": 207.531,
+      "end_s": 209.588,
+      "ttft_s": 1.673,
+      "decode_s": 0.383,
+      "input": 323,
+      "cache_read": 34816,
+      "output": 72,
+      "reasoning": 25,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 12,
+      "start_s": 210.287,
+      "end_s": 220.065,
+      "ttft_s": 1.422,
+      "decode_s": 8.356,
+      "input": 784,
+      "cache_read": 35072,
+      "output": 469,
+      "reasoning": 1094,
+      "tools": [
+        "apply_patch"
+      ]
+    },
+    {
+      "step": 13,
+      "start_s": 220.068,
+      "end_s": 222.117,
+      "ttft_s": 1.649,
+      "decode_s": 0.4,
+      "input": 321,
+      "cache_read": 37120,
+      "output": 104,
+      "reasoning": 6,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 14,
+      "start_s": 222.961,
+      "end_s": 227.511,
+      "ttft_s": 1.802,
+      "decode_s": 2.748,
+      "input": 794,
+      "cache_read": 37376,
+      "output": 151,
+      "reasoning": 376,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 15,
+      "start_s": 227.85,
+      "end_s": 234.053,
+      "ttft_s": 1.748,
+      "decode_s": 4.455,
+      "input": 162,
+      "cache_read": 38656,
+      "output": 197,
+      "reasoning": 579,
+      "tools": []
+    }
+  ],
+  "tool_events": [
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 1.608,
+      "end_s": 1.676,
+      "dur_s": 0.068,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec \"ls -la /app; which R Rscript; cat /etc/os-release | head -5\""
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 3.272,
+      "end_s": 18.273,
+      "dur_s": 15.001,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": "backgrounded",
+      "command": "tbench-exec \"apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq r-base-core\" 2>&1 | tail -20; tbench-exec \"which Rscript && Rscript --version\""
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 45.393,
+      "end_s": 45.462,
+      "dur_s": 0.069,
+      "is_error": false,
+      "exit_code": 127,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec \"which Rscript; Rscript --version\" 2>&1"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 47.403,
+      "end_s": 62.404,
+      "dur_s": 15.002,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": "backgrounded",
+      "command": "sleep 20; tbench-exec \"which Rscript || (ps aux | grep -E 'apt|dpkg' | grep -v grep | head; tail -5 /var/log/apt/term.log 2>/dev/null)\" 2>&1"
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 64.314,
+      "end_s": 64.314,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 114.589,
+      "end_s": 114.66,
+      "dur_s": 0.071,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec \"which Rscript || true; ps aux | grep -E 'apt|dpkg' | grep -v grep | head -5\" 2>&1"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 162.384,
+      "end_s": 162.455,
+      "dur_s": 0.071,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec \"dpkg -l r-base-core 2>/dev/null | tail -1; pgrep -a apt-get || true\""
+    },
+    {
+      "tool": "apply_patch",
+      "category": "apply_patch",
+      "start_s": 202.207,
+      "end_s": 202.207,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 204.642,
+      "end_s": 204.877,
+      "dur_s": 0.236,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "B64=$(base64 -w0 ars.R); printf '%s' \"$B64\" | tbench-exec \"base64 -d > /app/ars.R\" && tbench-exec \"wc -l /app/ars.R && Rscript -e 'source(\\\"/app/ars.R\\\"); cat(\\\"sourced ok\\\\n\\\")'\""
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 207.388,
+      "end_s": 207.531,
+      "dur_s": 0.143,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "B64=$(base64 -w0 ars.R); tbench-exec \"echo '$B64' | base64 -d > /app/ars.R\"; tbench-exec \"wc -l /app/ars.R; head -2 /app/ars.R\""
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 209.588,
+      "end_s": 210.287,
+      "dur_s": 0.699,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec \"cd /app && time Rscript ars.R\" 2>&1"
+    },
+    {
+      "tool": "apply_patch",
+      "category": "apply_patch",
+      "start_s": 220.065,
+      "end_s": 220.066,
+      "dur_s": 0.001,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 222.117,
+      "end_s": 222.961,
+      "dur_s": 0.844,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "B64=$(base64 -w0 ars.R); tbench-exec \"echo '$B64' | base64 -d > /app/ars.R\"; tbench-exec \"cd /app && Rscript ars.R\" 2>&1"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 227.511,
+      "end_s": 227.85,
+      "dur_s": 0.339,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec \"ls -l /app; Rscript -e 'source(\\\"/app/ars.R\\\"); x <- ars(2000, dexp, lower=0, upper=Inf, rate=2); cat(mean(x), sd(x), min(x), \\\"\\\\n\\\"); y <- ars(1000, function(x) exp(-x^4)); cat(mean(y), sd(y), \\\"\\\\n\\\")'\" 2>&1"
+    }
+  ]
+}

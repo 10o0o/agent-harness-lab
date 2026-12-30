@@ -1,0 +1,72 @@
+{
+  "harness": "dsh",
+  "provider": "opencode-go",
+  "model": "opencode-go/deepseek-v4.1-flash#high",
+  "root_session_id": "session-241e3d5f-0706-4174-bb9b-61b739d0ecdf",
+  "tool_events": [
+    {
+      "tool": "bash",
+      "command": "ls -la"
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"ls -la /app\""
+    },
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "bash",
+      "command": "cat .tbench-readme.txt; tbench-exec \"cat /app/base_terminal.py; echo '---'; which python python3 pip pip3; python3 --version; ls /usr/bin | grep -E 'python|bash' | head -30\""
+    },
+    {
+      "tool": "bash",
+      "command": "git log --oneline --all --decorate -20; git branch -a; git status; find .. -maxdepth 3 -type f -not -path '*/.git/*' -print"
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"pip list 2>/dev/null; ls -la /app; find / -maxdepth 3 -iname '*test*terminal*' 2>/dev/null | head -20\""
+    },
+    {
+      "tool": "write",
+      "command": ""
+    },
+    {
+      "tool": "edit",
+      "command": ""
+    },
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "bash",
+      "command": "base64 -w0 headless_terminal.py | { read b64; tbench-exec \"printf '%s' '$b64' | base64 -d > /app/headless_terminal.py && ls -la /app && python3 -m py_compile /app/headless_terminal.py\"; }"
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"cd /app && cat > /tmp/test_ht.py <<'PY'\nimport os, time, tempfile, pathlib, sys\nsys.path.insert(0, '/app')\nfrom headless_terminal import HeadlessTerminal\nfrom base_terminal import BaseTerminal\n\nt = HeadlessTerminal()\nassert isinstance(t, BaseTerminal)\ntime.sleep(.3)\nt.send_keystrokes('echo HELLO > /tmp/ht_out1\\n', wait_sec=.5)\nassert pathlib.Path('/tmp/ht_out1').read_text().strip() == 'HELLO', t.output\n\n# check interactive shell and TERM\nt.send_keystrokes('echo \\\"$-\\\" > /tmp/ht_flags; echo \\\"$TERM\\\" > /tmp/ht_term\\n', wait_sec=.5)\nflags = pathlib.Path('/tmp/ht_flags').read_text()\nassert 'i' in flags, flags\nprint('TERM=', pathlib.Path('/tmp/ht_term').read_text().strip())\n\n# ctrl-C\nt.send_keystrokes('sleep 30\\n', wait_sec=.3)\nt.send_keystrokes('\\x03', wait_sec=.3)\nt.send_keystrokes('echo AFTER_CTRL_C > /tmp/ht_out2\\n', wait_sec=.5)\nassert pathlib.Path('/tmp/ht_out2').read_text().strip() == 'AFTER_CTRL_C', t.output\n\n# interactive python\nt.send_keystrokes('python3\\n', wait_sec=.5)\nt.send_keystrokes('x = 6 * 7\\nprint(x)\\n', wait_sec=.5)\nt.send_keystrokes('exit()\\n', wait_sec=.5)\nt.send_keystrokes('echo AFTER_PY > /tmp/ht_out3\\n', wait_sec=.5)\nassert pathlib.Path('/tmp/ht_out3').read_text().strip() == 'AFTER_PY', t.output\nassert '42' in t.output, t.output[-500:]\nprint('OUTPUT LEN', len(t.output))\nt.close()\nprint('OK')\nPY\npython3 /tmp/test_ht.py\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"cd /app && python3 - <<'PY'\nimport time, os\nfrom headless_terminal import HeadlessTerminal\nt=HeadlessTerminal()\nprint('shell', t.shell, 'pid', t.pid)\ntime.sleep(.5)\nt.send_keystrokes('echo PID=\\\\u0024\\\\u0024; ps -o pid,ppid,stat,args -p \\\\$\\\\$; echo FLAGS=\\\\$-; echo PS1=\\\\$PS1\\n', wait_sec=1)\nprint(repr(t.output))\nprint('alive', t.is_alive())\nPY\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"bash -ic 'echo FLAGS=\\$-\\)' 2>&1; echo ---; cat /root/.bashrc 2>/dev/null | head -50; echo ---; ls -la /root\""
+    },
+    {
+      "tool": "bash",
+      "command": "cat > /tmp/test_ht.py <<'PY'\nimport os, time, pathlib, sys\nsys.path.insert(0, '/app')\nfrom headless_terminal import HeadlessTerminal\nfrom base_terminal import BaseTerminal\n\nt = HeadlessTerminal()\nassert isinstance(t, BaseTerminal)\ntime.sleep(.3)\nt.send_keystrokes('echo HELLO > /tmp/ht_out1\\n', wait_sec=.5)\nassert pathlib.Path('/tmp/ht_out1').read_text().strip() == 'HELLO', t.output\n\n# check interactive shell and TERM\nt.send_keystrokes('echo \"$-\" > /tmp/ht_flags; echo \"$TERM\" > /tmp/ht_term\\n', wait_sec=.5)\nflags = pathlib.Path('/tmp/ht_flags').read_text()\nassert 'i' in flags, flags\nprint('FLAGS=', flags.strip(), 'TERM=', pathlib.Path('/tmp/ht_term').read_text().strip())\n\n# ctrl-C\nt.send_keystrokes('sleep 30\\n', wait_sec=.3)\nt.send_keystrokes('\\x03', wait_sec=.3)\nt.send_keystrokes('echo AFTER_CTRL_C > /tmp/ht_out2\\n', wait_sec=.5)\nassert pathlib.Path('/tmp/ht_out2').read_text().strip() == 'AFTER_CTRL_C', t.output\n\n# interactive python\nt.send_keystrokes('python3\\n', wait_sec=.5)\nt.send_keystrokes('x = 6 * 7\\nprint(x)\\n', wait_sec=.5)\nt.send_keystrokes('exit()\\n', wait_sec=.5)\nt.send_keystrokes('echo AFTER_PY > /tmp/ht_out3\\n', wait_sec=.5)\nassert pathlib.Path('/tmp/ht_out3').read_text().strip() == 'AFTER_PY', t.output\nassert '42' in t.output, t.output[-500:]\nprint('OUTPUT LEN', len(t.output))\nt.close()\nprint('OK')\nPY\nb64=$(base64 -w0 /tmp/test_ht.py); tbench-exec \"printf '%s' '$b64' | base64 -d > /tmp/test_ht.py && python3 /tmp/test_ht.py\""
+    },
+    {
+      "tool": "bash",
+      "command": "cat > /tmp/test_bashrc.py <<'PY'\nimport os, time, pathlib, sys, tempfile\nsys.path.insert(0, '/app')\nhome = tempfile.mkdtemp()\npathlib.Path(home, '.bashrc').write_text('export FROM_BASHRC=yesvalue\\nalias greet=\"echo hi_from_alias\"\\n')\nos.environ['HOME'] = home\nfrom headless_terminal import HeadlessTerminal\nt = HeadlessTerminal()\ntime.sleep(.3)\nt.send_keystrokes('echo \"$FROM_BASHRC\" > /tmp/ht_bashrc; greet > /tmp/ht_alias\\n', wait_sec=.5)\nassert pathlib.Path('/tmp/ht_bashrc').read_text().strip() == 'yesvalue', t.output\nassert pathlib.Path('/tmp/ht_alias').read_text().strip() == 'hi_from_alias', t.output\nt.close()\nprint('BASHRC OK')\nPY\nb64=$(base64 -w0 /tmp/test_bashrc.py); tbench-exec \"printf '%s' '$b64' | base64 -d > /tmp/test_bashrc.py && python3 /tmp/test_bashrc.py && rm -f /tmp/test_ht.py /tmp/test_bashrc.py /tmp/ht_out* /tmp/ht_flags /tmp/ht_term /tmp/ht_bashrc /tmp/ht_alias && rm -rf /app/__pycache__ && ls -la /app\""
+    }
+  ],
+  "breakdown_sec": {
+    "total": 94.245,
+    "async_detached_count": 0
+  }
+}

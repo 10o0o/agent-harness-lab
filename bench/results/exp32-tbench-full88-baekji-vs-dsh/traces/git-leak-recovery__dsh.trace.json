@@ -1,0 +1,52 @@
+{
+  "harness": "dsh",
+  "provider": "vercel",
+  "model": "vercel/deepseek/deepseek-v4.1-flash-1214#high",
+  "root_session_id": "session-fe951626-5ac7-41d9-bd03-cbc415c0e043",
+  "tool_events": [
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"ls -la /app && echo '---' && ls -la /app/repo\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"cd /app/repo && git status && echo '---' && git log --all --oneline --graph --decorate\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"cd /app/repo && git fsck --full --unreachable --no-reflogs 2>&1; echo '--- reflog'; git reflog --all; echo '--- refs'; find .git/refs -type f -exec sh -c 'echo \\$1; cat \\$1' _ {} \\;; cat .git/packed-refs 2>/dev/null; echo '--- logs'; find .git/logs -type f\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"cd /app/repo && git rev-list --objects --all; echo '--- show commits'; git show --stat 88a0fed; git show --stat 7ab0db8; echo '--- files'; cat README.md\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"cd /app/repo && echo '--- commit'; git show --stat --format=fuller d098e38080562b777a92ed5ba9cb740fcc587197; echo '--- tree'; git ls-tree -r d098e38080562b777a92ed5ba9cb740fcc587197; echo '--- blob'; git cat-file -p 52d18a091cd9755bacb8eaccab2882a24b080dc7; echo '--- tree obj'; git ls-tree aa7dfd0c18e6582cdc8959609bc02653870cd96a\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"cd /app/repo && git cat-file -p 88a0fed; echo '---'; git cat-file -p 7ab0db8; echo '--- current tree'; git ls-tree -r HEAD; echo '--- readme blobs'; git cat-file -p 95b4cf817169b39ffb3edf07598c905d304e9c1b; echo '==='; git cat-file -p 76b5bc97f7be571ac47e07457c73fa5048d9d04c\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"printf 'secret[lost_and_found_in_git]\\n' > /app/secret.txt && cat /app/secret.txt\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"cd /app/repo && git reflog expire --expire=now --expire-unreachable=now --all && git gc --prune=now --aggressive\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"cd /app/repo && echo '--- fsck'; git fsck --full --unreachable 2>&1; echo '--- log'; git log --all --oneline --decorate; echo '--- status'; git status; echo '--- readme'; cat README.md; echo '--- grep'; grep -R -a -n 'secret\\[' /app/repo || echo 'NO_SECRET_FOUND'; echo '--- reflog'; git reflog --all; echo '--- objects'; find .git/objects -type f | wc -l; git count-objects -v\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"ls -l /app/secret.txt && cat /app/secret.txt; echo '--- raw scan'; grep -R -a -l 'lost_and_found_in_git' /app/repo 2>/dev/null || echo CLEAN\""
+    }
+  ],
+  "breakdown_sec": {
+    "total": 16.868,
+    "async_detached_count": 0
+  }
+}

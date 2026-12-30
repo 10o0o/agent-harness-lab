@@ -1,0 +1,267 @@
+{
+  "arm": "baekji",
+  "duration_sec": 35.456,
+  "breakdown_sec": {
+    "llm_ttft": 10.961,
+    "llm_decode": 21.478,
+    "llm_total": 32.439,
+    "tools_total": 2.959,
+    "tools_by_category": {
+      "other_shell": 2.959
+    },
+    "startup_gaps_shutdown": 0.058,
+    "shadow_launches": 0,
+    "shadow_coalesced_count": 0,
+    "async_detached_count": 0
+  },
+  "turns": [
+    {
+      "step": 1,
+      "start_s": 0.054,
+      "end_s": 1.692,
+      "ttft_s": 1.15,
+      "decode_s": 0.488,
+      "input": 1603,
+      "cache_read": 0,
+      "output": 111,
+      "reasoning": 9,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 2,
+      "start_s": 1.766,
+      "end_s": 3.443,
+      "ttft_s": 1.049,
+      "decode_s": 0.628,
+      "input": 428,
+      "cache_read": 1536,
+      "output": 139,
+      "reasoning": 16,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 3,
+      "start_s": 3.515,
+      "end_s": 4.985,
+      "ttft_s": 0.967,
+      "decode_s": 0.503,
+      "input": 570,
+      "cache_read": 1792,
+      "output": 115,
+      "reasoning": 11,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 4,
+      "start_s": 5.053,
+      "end_s": 6.411,
+      "ttft_s": 1.182,
+      "decode_s": 0.176,
+      "input": 597,
+      "cache_read": 2304,
+      "output": 73,
+      "reasoning": 1,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 5,
+      "start_s": 6.417,
+      "end_s": 9.532,
+      "ttft_s": 1.209,
+      "decode_s": 1.906,
+      "input": 550,
+      "cache_read": 2816,
+      "output": 179,
+      "reasoning": 163,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 6,
+      "start_s": 9.61,
+      "end_s": 17.774,
+      "ttft_s": 1.053,
+      "decode_s": 7.111,
+      "input": 481,
+      "cache_read": 3584,
+      "output": 475,
+      "reasoning": 861,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 7,
+      "start_s": 17.953,
+      "end_s": 19.901,
+      "ttft_s": 1.056,
+      "decode_s": 0.892,
+      "input": 226,
+      "cache_read": 5376,
+      "output": 107,
+      "reasoning": 80,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 8,
+      "start_s": 20.99,
+      "end_s": 24.513,
+      "ttft_s": 1.194,
+      "decode_s": 2.33,
+      "input": 407,
+      "cache_read": 5632,
+      "output": 410,
+      "reasoning": 136,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 9,
+      "start_s": 25.835,
+      "end_s": 31.712,
+      "ttft_s": 1.052,
+      "decode_s": 4.826,
+      "input": 463,
+      "cache_read": 6400,
+      "output": 210,
+      "reasoning": 624,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 10,
+      "start_s": 31.785,
+      "end_s": 35.452,
+      "ttft_s": 1.049,
+      "decode_s": 2.618,
+      "input": 440,
+      "cache_read": 7680,
+      "output": 297,
+      "reasoning": 127,
+      "tools": []
+    }
+  ],
+  "tool_events": [
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 1.692,
+      "end_s": 1.766,
+      "dur_s": 0.074,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec \"ls -la /app && cat /app/.tbench-readme.txt 2>/dev/null; echo '---'; cat /etc/os-release; echo '---'; which git nginx sshd; echo '---'; ls /etc/nginx/sites-enabled 2>/dev/null; ls /git 2>/dev/null; id\""
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 3.443,
+      "end_s": 3.515,
+      "dur_s": 0.072,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cat /tmp/baekji-logs/bash-93213d1d30294459858da574a317945a.log | head -20; echo '==='; tbench-exec \"ls -la /app; cat /app/.tbench-readme.txt 2>/dev/null; echo '---users'; getent passwd | tail -5; echo '---nginx'; cat /etc/nginx/sites-enabled/default | head -50; echo '---ps'; ps aux\""
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 4.985,
+      "end_s": 5.052,
+      "dur_s": 0.067,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec \"cat /etc/nginx/sites-enabled/default; echo '---'; ls -la /var/www /var/www/html /var/www/dev /git 2>&1; echo '---'; ls -la /etc/ssh; echo '---'; cat /etc/ssh/sshd_config | grep -v '^#' | grep -v '^$'\""
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 6.411,
+      "end_s": 6.417,
+      "dur_s": 0.006,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cat /tmp/baekji-logs/bash-e9afce48f78b4c04b1b1dffbe81ec7bd.log | head -40"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 9.532,
+      "end_s": 9.61,
+      "dur_s": 0.078,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec \"ls -l /etc/ssl/certs/nginx-selfsigned.crt /etc/ssl/private/nginx-selfsigned.key 2>&1; getent passwd git; ls -la /etc/nginx/sites-available /etc/nginx/sites-enabled; ls -la /etc/nginx/conf.d; ss -tlnp 2>&1 | head -20; ls /etc/ssh/sshd_config.d; cat /etc/ssh/sshd_config.d/* 2>/dev/null; grep -E 'PasswordAuthentication|PermitRootLogin|UsePAM|ChallengeResponse' /etc/ssh/sshd_config\""
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 17.774,
+      "end_s": 17.953,
+      "dur_s": 0.179,
+      "is_error": false,
+      "exit_code": 255,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec \"set -e\nid git >/dev/null 2>&1 || useradd -m -s /bin/bash git\necho 'git:password' | chpasswd\nmkdir -p /git\nchown -R git:git /git\nif [ ! -d /git/project ]; then\n  su - git -c 'git init --bare /git/project'\nfi\nmkdir -p /var/www/html /var/www/dev\nchown -R git:www-data /var/www/html /var/www/dev\nchmod 775 /var/www/html /var/www/dev\ncat > /git/project/hooks/post-receive <<'EOF'\n#!/bin/bash\n"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 19.901,
+      "end_s": 20.99,
+      "dur_s": 1.088,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec \"mkdir -p /run/sshd; /usr/sbin/sshd; sleep 1; ss -tlnp | grep -E ':(22|8443)'; echo '---hook'; cat /git/project/hooks/post-receive; echo '---'; which sshpass curl; git --version\""
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 24.513,
+      "end_s": 25.835,
+      "dur_s": 1.322,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "head -12 /tmp/baekji-logs/bash-ad7aa063a46d4eb1a501d5cc2bfa8fe3.log; tbench-exec \"cat > /tmp/askpass.sh <<'EOF'\n#!/bin/sh\necho password\nEOF\nchmod +x /tmp/askpass.sh\nrm -rf /tmp/testwork /tmp/testclone\nmkdir -p /tmp/testwork\ncd /tmp/testwork\ngit init -q .\ngit config user.email test@example.com\ngit config user.name test\necho 'main branch content' > index.html\ngit checkout -q -b main\ngit add index.ht"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 31.712,
+      "end_s": 31.785,
+      "dur_s": 0.073,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec \"git -C /git/project update-ref -d refs/heads/main 2>/dev/null || true\ngit -C /git/project update-ref -d refs/heads/dev 2>/dev/null || true\ngit -C /git/project symbolic-ref HEAD refs/heads/main\nrm -rf /tmp/testwork /tmp/testclone /tmp/askpass.sh\necho 'refs:'; git -C /git/project show-ref || echo '(empty)'\nrm -f /var/www/html/index.html /var/www/dev/index.html\nchown -R git:www-data /var"
+    }
+  ]
+}

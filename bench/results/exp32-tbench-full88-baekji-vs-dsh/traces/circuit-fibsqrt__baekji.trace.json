@@ -1,0 +1,374 @@
+{
+  "arm": "baekji",
+  "duration_sec": 275.948,
+  "breakdown_sec": {
+    "llm_ttft": 14.351,
+    "llm_decode": 259.942,
+    "llm_total": 274.293,
+    "tools_total": 1.603,
+    "tools_by_category": {
+      "other_shell": 1.321,
+      "read": 0.0,
+      "build_shell": 0.241,
+      "apply_patch": 0.041
+    },
+    "startup_gaps_shutdown": 0.052,
+    "shadow_launches": 0,
+    "shadow_coalesced_count": 0,
+    "async_detached_count": 0
+  },
+  "turns": [
+    {
+      "step": 1,
+      "start_s": 0.045,
+      "end_s": 1.47,
+      "ttft_s": 1.112,
+      "decode_s": 0.314,
+      "input": 1629,
+      "cache_read": 0,
+      "output": 79,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 2,
+      "start_s": 1.542,
+      "end_s": 2.43,
+      "ttft_s": 0.681,
+      "decode_s": 0.207,
+      "input": 233,
+      "cache_read": 1664,
+      "output": 72,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 3,
+      "start_s": 2.496,
+      "end_s": 3.779,
+      "ttft_s": 0.76,
+      "decode_s": 0.523,
+      "input": 238,
+      "cache_read": 1920,
+      "output": 75,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 4,
+      "start_s": 3.847,
+      "end_s": 5.167,
+      "ttft_s": 0.653,
+      "decode_s": 0.667,
+      "input": 204,
+      "cache_read": 2176,
+      "output": 147,
+      "reasoning": 0,
+      "tools": [
+        "read",
+        "read",
+        "read"
+      ]
+    },
+    {
+      "step": 5,
+      "start_s": 5.167,
+      "end_s": 6.024,
+      "ttft_s": 0.697,
+      "decode_s": 0.16,
+      "input": 2978,
+      "cache_read": 2432,
+      "output": 61,
+      "reasoning": 0,
+      "tools": [
+        "read"
+      ]
+    },
+    {
+      "step": 6,
+      "start_s": 6.024,
+      "end_s": 67.906,
+      "ttft_s": 0.649,
+      "decode_s": 61.233,
+      "input": 581,
+      "cache_read": 5376,
+      "output": 6304,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 7,
+      "start_s": 67.973,
+      "end_s": 229.508,
+      "ttft_s": 0.93,
+      "decode_s": 160.605,
+      "input": 219,
+      "cache_read": 12160,
+      "output": 16384,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 8,
+      "start_s": 229.508,
+      "end_s": 260.092,
+      "ttft_s": 1.081,
+      "decode_s": 29.502,
+      "input": 4548,
+      "cache_read": 24576,
+      "output": 5792,
+      "reasoning": 0,
+      "tools": [
+        "apply_patch"
+      ]
+    },
+    {
+      "step": 9,
+      "start_s": 260.134,
+      "end_s": 261.984,
+      "ttft_s": 1.115,
+      "decode_s": 0.735,
+      "input": 121,
+      "cache_read": 34816,
+      "output": 89,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 10,
+      "start_s": 261.995,
+      "end_s": 264.446,
+      "ttft_s": 1.637,
+      "decode_s": 0.814,
+      "input": 35053,
+      "cache_read": 0,
+      "output": 109,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 11,
+      "start_s": 264.538,
+      "end_s": 267.173,
+      "ttft_s": 1.514,
+      "decode_s": 1.121,
+      "input": 35205,
+      "cache_read": 0,
+      "output": 165,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 12,
+      "start_s": 267.347,
+      "end_s": 271.517,
+      "ttft_s": 1.847,
+      "decode_s": 2.323,
+      "input": 35395,
+      "cache_read": 0,
+      "output": 350,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 13,
+      "start_s": 272.532,
+      "end_s": 275.945,
+      "ttft_s": 1.675,
+      "decode_s": 1.738,
+      "input": 35764,
+      "cache_read": 0,
+      "output": 306,
+      "reasoning": 0,
+      "tools": []
+    }
+  ],
+  "tool_events": [
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 1.47,
+      "end_s": 1.542,
+      "dur_s": 0.071,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec \"ls -la /app && cat /app/sim.c && head -50 /app/gates.txt && wc -l /app/gates.txt\""
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 2.43,
+      "end_s": 2.496,
+      "dur_s": 0.066,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec \"cat /app/sim.c; echo '---GATES---'; cat /app/gates.txt\""
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 3.779,
+      "end_s": 3.846,
+      "dur_s": 0.067,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec \"cat /app/sim.c\" | head -100"
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 5.167,
+      "end_s": 5.167,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 5.167,
+      "end_s": 5.167,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 5.167,
+      "end_s": 5.167,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 6.024,
+      "end_s": 6.024,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "build_shell",
+      "start_s": 67.906,
+      "end_s": 67.973,
+      "dur_s": 0.067,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec \"ls -la /app; which python3; which gcc; file /app/sim 2>/dev/null || true\""
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 229.508,
+      "end_s": 229.508,
+      "dur_s": 0.0,
+      "is_error": true,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "apply_patch",
+      "category": "apply_patch",
+      "start_s": 260.092,
+      "end_s": 260.134,
+      "dur_s": 0.041,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 261.984,
+      "end_s": 261.994,
+      "dur_s": 0.011,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "wc -c gen.py; base64 -w0 gen.py > /tmp/gen.b64; wc -c /tmp/gen.b64"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 264.446,
+      "end_s": 264.537,
+      "dur_s": 0.091,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "B64=$(cat /tmp/gen.b64); tbench-exec \"echo $B64 | base64 -d > /app/gen.py && python3 /app/gen.py && wc -l /app/gates.txt\""
+    },
+    {
+      "tool": "bash",
+      "category": "build_shell",
+      "start_s": 267.173,
+      "end_s": 267.347,
+      "dur_s": 0.174,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec \"cd /app && gcc -O2 -o sim sim.c && ./sim 208 && ./sim 20000 && ./sim 0 && ./sim 1\""
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 271.517,
+      "end_s": 272.531,
+      "dur_s": 1.015,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec \"cd /app && python3 - << 'PY'\nimport subprocess, math, random\ndef fib(n):\n    if n==0: return 0\n    a,b=0,1\n    for _ in range(n): a,b=b,(a+b)&0xffffffff\n    return a\nvals=[0,1,2,3,4,15,16,208,255,256,999,1000,20000,65535,65536,2**32-1,123456789,987654321]\nvals += [random.randrange(0,2**32) for _ in range(20)]\nfor n in vals:\n    out=subprocess.check_output(['./sim',str(n)], text=True)."
+    }
+  ]
+}

@@ -1,0 +1,255 @@
+{
+  "arm": "baekji",
+  "duration_sec": 148.666,
+  "breakdown_sec": {
+    "llm_ttft": 7.484,
+    "llm_decode": 130.395,
+    "llm_total": 137.879,
+    "tools_total": 10.674,
+    "tools_by_category": {
+      "other_shell": 10.674,
+      "read": 0.0
+    },
+    "startup_gaps_shutdown": 0.113,
+    "shadow_launches": 0,
+    "shadow_coalesced_count": 0,
+    "async_detached_count": 0
+  },
+  "turns": [
+    {
+      "step": 1,
+      "start_s": 0.105,
+      "end_s": 1.561,
+      "ttft_s": 0.937,
+      "decode_s": 0.519,
+      "input": 1495,
+      "cache_read": 0,
+      "output": 146,
+      "reasoning": 0,
+      "tools": [
+        "bash",
+        "read",
+        "read"
+      ]
+    },
+    {
+      "step": 2,
+      "start_s": 1.727,
+      "end_s": 3.288,
+      "ttft_s": 0.936,
+      "decode_s": 0.624,
+      "input": 1137,
+      "cache_read": 1536,
+      "output": 148,
+      "reasoning": 0,
+      "tools": [
+        "bash",
+        "bash"
+      ]
+    },
+    {
+      "step": 3,
+      "start_s": 3.52,
+      "end_s": 49.179,
+      "ttft_s": 0.87,
+      "decode_s": 44.789,
+      "input": 602,
+      "cache_read": 2816,
+      "output": 5406,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 4,
+      "start_s": 49.527,
+      "end_s": 75.923,
+      "ttft_s": 0.792,
+      "decode_s": 25.604,
+      "input": 575,
+      "cache_read": 8704,
+      "output": 3480,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 5,
+      "start_s": 76.076,
+      "end_s": 107.949,
+      "ttft_s": 0.974,
+      "decode_s": 30.899,
+      "input": 1081,
+      "cache_read": 12672,
+      "output": 4973,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 6,
+      "start_s": 109.237,
+      "end_s": 129.131,
+      "ttft_s": 0.968,
+      "decode_s": 18.925,
+      "input": 136,
+      "cache_read": 18688,
+      "output": 3152,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 7,
+      "start_s": 137.144,
+      "end_s": 144.979,
+      "ttft_s": 1.022,
+      "decode_s": 6.812,
+      "input": 117,
+      "cache_read": 21888,
+      "output": 828,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 8,
+      "start_s": 145.454,
+      "end_s": 148.662,
+      "ttft_s": 0.985,
+      "decode_s": 2.223,
+      "input": 131,
+      "cache_read": 22784,
+      "output": 324,
+      "reasoning": 0,
+      "tools": []
+    }
+  ],
+  "tool_events": [
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 1.561,
+      "end_s": 1.727,
+      "dur_s": 0.166,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec \"ls -la /app && cat /app/feal.py && echo '---' && cat /app/.tbench-readme.txt 2>/dev/null || true\""
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 1.727,
+      "end_s": 1.727,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 1.727,
+      "end_s": 1.727,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 3.288,
+      "end_s": 3.399,
+      "dur_s": 0.111,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec \"ls -la /app; find /app -maxdepth 2 -type f -printf '%p\\n'\""
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 3.399,
+      "end_s": 3.519,
+      "dur_s": 0.121,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec \"cat /app/feal.py | head -n 40; echo ===; cat /app/attack.py 2>/dev/null || true; echo ===; ls -la /app/..\""
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 49.179,
+      "end_s": 49.526,
+      "dur_s": 0.347,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "python3 - << 'PY'\nimport sys, random, itertools, collections\nsys.path.insert(0,'.')\nimport feal\n\ndef F(x): return feal.f_function(x)\n\n# search for high-prob differentials through F for simple input xors\ncands=[0x80000000,0x00800000,0x00008000,0x00000080,\n       0x80800000,0x80008000,0x80000080,0x00800080,\n       0x80808080,0x01000000,0x00010000,0x00000100,0x00000001]\nfor d in cands:\n    c=collecti"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 75.923,
+      "end_s": 76.076,
+      "dur_s": 0.153,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "python3 - << 'PY'\nimport sys, random, collections\nsys.path.insert(0,'.')\nimport feal\nF=feal.f_function\n\ndef top(d,N=20000):\n    c=collections.Counter(F(x)^F(x^d) for x in (random.getrandbits(32) for _ in range(N)))\n    return [(hex(k),v/N) for k,v in c.most_common(5)]\n\nfor d in [0x80800000,0x80800002,0x00000002,0x00008000,0x00008080,0x80000000,\n          0x82800000,0x02000000,0x02000002,0x80008000"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 107.949,
+      "end_s": 109.237,
+      "dur_s": 1.288,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "python3 - << 'PY'\nimport sys, random, time\nsys.path.insert(0,'.')\nimport feal\n\nMASK=0xFFFFFFFF\ndef g(a,b,x):\n    t=(a+b+x)&0xFF\n    return ((t<<2)|(t>>6))&0xFF\ndef F(v):\n    x=[v&0xFF,(v>>8)&0xFF,(v>>16)&0xFF,(v>>24)&0xFF]\n    y=[0]*4\n    y[2]=g(x[3]^x[2], x[1]^x[0], 1)\n    y[3]=g(x[3], y[2], 0)\n    y[1]=g(x[1]^x[0], y[2], 0)\n    y[0]=g(x[0], y[1], 1)\n    return y[0]|(y[1]<<8)|(y[2]<<16)|(y[3]<<24"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 129.131,
+      "end_s": 137.144,
+      "dur_s": 8.013,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec \"cat > /app/attack.py <<'EOF'\n#!/usr/bin/env python3\n\\\"\\\"\\\"Chosen-plaintext differential attack recovering FEAL round key key[5].\\\"\\\"\\\"\n\nimport random\n\nMASK32 = 0xFFFFFFFF\nKEY_MULT = 1234567\n\n\ndef _g(a, b, x):\n    t = (a + b + x) & 0xFF\n    return ((t << 2) | (t >> 6)) & 0xFF\n\n\ndef _f(v):\n    x0 = v & 0xFF\n    x1 = (v >> 8) & 0xFF\n    x2 = (v >> 16) & 0xFF\n    x3 = (v >> 24) & 0xFF\n\n  "
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 144.979,
+      "end_s": 145.454,
+      "dur_s": 0.475,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec \"python3 - <<'PY'\nimport sys, time\nsys.path.insert(0, '/app')\nimport feal, attack\nfor s in (0, 1, 540, 32768, 65535):\n    seeds = [123, 456, 789, 1011, 1213, s]\n    for i in range(6):\n        feal.key[i] = (seeds[i] * 1234567) & 0xFFFFFFFF\n    t0 = time.time()\n    got = attack.attack(feal.encrypt)\n    dt = time.time() - t0\n    print(s, got == feal.key[5], f'{dt:.3f}s')\nPY\nls -l /app/at"
+    }
+  ]
+}

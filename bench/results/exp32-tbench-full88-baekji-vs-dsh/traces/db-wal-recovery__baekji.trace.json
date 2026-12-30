@@ -1,0 +1,319 @@
+{
+  "arm": "baekji",
+  "duration_sec": 63.239,
+  "breakdown_sec": {
+    "llm_ttft": 9.552,
+    "llm_decode": 52.734,
+    "llm_total": 62.286,
+    "tools_total": 0.904,
+    "tools_by_category": {
+      "other_shell": 0.904
+    },
+    "startup_gaps_shutdown": 0.049,
+    "shadow_launches": 0,
+    "shadow_coalesced_count": 0,
+    "async_detached_count": 0
+  },
+  "turns": [
+    {
+      "step": 1,
+      "start_s": 0.044,
+      "end_s": 1.462,
+      "ttft_s": 1.049,
+      "decode_s": 0.369,
+      "input": 1557,
+      "cache_read": 0,
+      "output": 83,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 2,
+      "start_s": 1.537,
+      "end_s": 3.062,
+      "ttft_s": 0.822,
+      "decode_s": 0.703,
+      "input": 391,
+      "cache_read": 1536,
+      "output": 156,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 3,
+      "start_s": 3.137,
+      "end_s": 10.12,
+      "ttft_s": 0.789,
+      "decode_s": 6.194,
+      "input": 494,
+      "cache_read": 2048,
+      "output": 1160,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 4,
+      "start_s": 10.194,
+      "end_s": 15.656,
+      "ttft_s": 0.632,
+      "decode_s": 4.83,
+      "input": 335,
+      "cache_read": 3584,
+      "output": 694,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 5,
+      "start_s": 15.735,
+      "end_s": 27.987,
+      "ttft_s": 0.658,
+      "decode_s": 11.593,
+      "input": 374,
+      "cache_read": 4608,
+      "output": 1577,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 6,
+      "start_s": 28.057,
+      "end_s": 32.878,
+      "ttft_s": 0.629,
+      "decode_s": 4.192,
+      "input": 345,
+      "cache_read": 6528,
+      "output": 766,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 7,
+      "start_s": 32.952,
+      "end_s": 43.574,
+      "ttft_s": 1.115,
+      "decode_s": 9.506,
+      "input": 248,
+      "cache_read": 7552,
+      "output": 1369,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 8,
+      "start_s": 43.668,
+      "end_s": 45.569,
+      "ttft_s": 0.812,
+      "decode_s": 1.089,
+      "input": 168,
+      "cache_read": 9088,
+      "output": 243,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 9,
+      "start_s": 45.67,
+      "end_s": 47.561,
+      "ttft_s": 0.781,
+      "decode_s": 1.111,
+      "input": 70,
+      "cache_read": 9472,
+      "output": 320,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 10,
+      "start_s": 47.633,
+      "end_s": 54.679,
+      "ttft_s": 0.664,
+      "decode_s": 6.383,
+      "input": 71,
+      "cache_read": 9856,
+      "output": 867,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 11,
+      "start_s": 54.776,
+      "end_s": 59.768,
+      "ttft_s": 0.837,
+      "decode_s": 4.154,
+      "input": 158,
+      "cache_read": 10752,
+      "output": 635,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 12,
+      "start_s": 59.862,
+      "end_s": 63.236,
+      "ttft_s": 0.764,
+      "decode_s": 2.61,
+      "input": 198,
+      "cache_read": 11520,
+      "output": 204,
+      "reasoning": 0,
+      "tools": []
+    }
+  ],
+  "tool_events": [
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 1.462,
+      "end_s": 1.537,
+      "dur_s": 0.075,
+      "is_error": false,
+      "exit_code": 127,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cat .tbench-readme.txt; echo ---; ls -la; echo ---; tbench-exec \"ls -la /app; file /app/* 2>/dev/null\""
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 3.062,
+      "end_s": 3.137,
+      "dur_s": 0.075,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec \"cd /app && ls -la && which sqlite3 python3 xxd hexdump od; python3 - <<'PY'\nfor p in ['main.db','main.db-wal']:\n    d=open(p,'rb').read()\n    print(p,len(d))\n    print(d[:64].hex())\n    print(d[:64])\nPY\""
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 10.12,
+      "end_s": 10.194,
+      "dur_s": 0.074,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec \"cd /app && python3 - <<'PY'\nd=open('main.db-wal','rb').read()\nx=bytes(b^0x42 for b in d)\nprint('xor42 header:',x[:32].hex())\nfor i in range(4):\n    off=32+i*4120\n    print('frame',i,'pgno',int.from_bytes(x[off:off+4],'big'),'dbsize',int.from_bytes(x[off+4:off+8],'big'),'hdr',x[off:off+24].hex())\nprint('non-42 cipher counts', sum(1 for b in d if b==0x42), len(d))\nPY\""
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 15.656,
+      "end_s": 15.735,
+      "dur_s": 0.079,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec \"cd /app && python3 - <<'PY'\nd=open('main.db-wal','rb').read()\nx=bytes(b^0x42 for b in d)\nopen('/tmp/wal_xor42','wb').write(x)\nfor i in range(4):\n    off=32+i*4120\n    p=x[off+24:off+4120]\n    print('---frame',i, int.from_bytes(x[off:off+4],'big'))\n    print(p[:64].hex())\n    # printable strings\n    import re\n    print(re.findall(rb'[ -~]{4,}',p)[:20])\nPY\""
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 27.987,
+      "end_s": 28.057,
+      "dur_s": 0.07,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec \"cd /app && python3 - <<'PY'\nimport struct\nd=open('main.db-wal','rb').read()\nx=bytes(b^0x42 for b in d)\ndef cksum(data,s=(0,0),le=True):\n    s1,s2=s\n    fmt='<II' if le else '>II'\n    for i in range(0,len(data),8):\n        a,b=struct.unpack(fmt,data[i:i+8])\n        s1=(s1+a+s2)&0xffffffff\n        s2=(s2+b+s1)&0xffffffff\n    return s1,s2\n# header cksum over bytes 0..23\nfor le in (True,F"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 32.878,
+      "end_s": 32.952,
+      "dur_s": 0.074,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec \"cd /app && python3 - <<'PY'\nimport struct\nd=open('main.db-wal','rb').read()\nx=bytes(b^0x42 for b in d)\ndef cksum(data,s=(0,0)):\n    s1,s2=s\n    for i in range(0,len(data),8):\n        a,b=struct.unpack('<II',data[i:i+8])\n        s1=(s1+a+s2)&0xffffffff\n        s2=(s2+b+s1)&0xffffffff\n    return s1,s2\ns=cksum(x[:24])\nfor i in range(4):\n    off=32+i*4120\n    hdr=x[off:off+24]\n    pg=x[of"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 43.574,
+      "end_s": 43.668,
+      "dur_s": 0.094,
+      "is_error": false,
+      "exit_code": 1,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec \"cd /tmp && rm -f t.db t.db-wal && sqlite3 t.db 'PRAGMA journal_mode=WAL; PRAGMA wal_autocheckpoint=0; CREATE TABLE t(x); INSERT INTO t VALUES(1);' && ls -l t.db* && python3 - <<'PY'\nd=open('/tmp/t.db-wal','rb').read()\nprint(d[:32].hex())\nPY\""
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 45.569,
+      "end_s": 45.67,
+      "dur_s": 0.101,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec \"cd /tmp && rm -f t.db t.db-wal && python3 - <<'PY'\nimport sqlite3,shutil\nc=sqlite3.connect('/tmp/t.db')\nc.execute('PRAGMA journal_mode=WAL')\nc.execute('PRAGMA wal_autocheckpoint=0')\nc.execute('CREATE TABLE t(x)')\nc.execute('INSERT INTO t VALUES(1)')\nc.commit()\nshutil.copy('/tmp/t.db-wal','/tmp/copy.wal')\nc.close()\nd=open('/tmp/copy.wal','rb').read()\nprint(len(d), d[:32].hex())\nPY\""
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 47.561,
+      "end_s": 47.633,
+      "dur_s": 0.071,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec \"cd /tmp && python3 - <<'PY'\nimport struct\nd=open('/tmp/copy.wal','rb').read()\ndef cksum(data,s=(0,0)):\n    s1,s2=s\n    for i in range(0,len(data),8):\n        a,b=struct.unpack('<II',data[i:i+8])\n        s1=(s1+a+s2)&0xffffffff\n        s2=(s2+b+s1)&0xffffffff\n    return s1,s2\nprint([hex(v) for v in cksum(d[:24])], d[24:32].hex())\n# big endian parse\ndef cksumBE(data,s=(0,0)):\n    s1,s2="
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 54.679,
+      "end_s": 54.776,
+      "dur_s": 0.097,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec \"cd /tmp && rm -rf rec && mkdir rec && cp /app/main.db rec/main.db && python3 - <<'PY'\nd=open('/app/main.db-wal','rb').read()\nopen('/tmp/rec/main.db-wal','wb').write(bytes(b^0x42 for b in d))\nPY\nsqlite3 /tmp/rec/main.db '.schema' && echo --- && sqlite3 /tmp/rec/main.db 'SELECT id,name,value FROM items ORDER BY id;' && echo --- && sqlite3 /tmp/rec/main.db 'SELECT count(*) FROM items;'\""
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 59.768,
+      "end_s": 59.862,
+      "dur_s": 0.094,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec \"cd /app && python3 - <<'PY'\nimport json, sqlite3, tempfile, shutil, os\n# Decode/fix the XOR-obfuscated WAL into a valid SQLite WAL file\nwal_path = '/app/main.db-wal'\nraw = open(wal_path, 'rb').read()\nfixed = bytes(b ^ 0x42 for b in raw)\nassert fixed[:4] == bytes.fromhex('377f0682')\nopen(wal_path, 'wb').write(fixed)\n\n# Read in an isolated copy so /app keeps a valid WAL that SQLite will"
+    }
+  ]
+}

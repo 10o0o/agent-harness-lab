@@ -1,0 +1,241 @@
+{
+  "arm": "baekji",
+  "duration_sec": 26.241,
+  "breakdown_sec": {
+    "llm_ttft": 7.161,
+    "llm_decode": 18.486,
+    "llm_total": 25.647,
+    "tools_total": 0.546,
+    "tools_by_category": {
+      "other_shell": 0.546
+    },
+    "startup_gaps_shutdown": 0.048,
+    "shadow_launches": 0,
+    "shadow_coalesced_count": 0,
+    "async_detached_count": 0
+  },
+  "turns": [
+    {
+      "step": 1,
+      "start_s": 0.049,
+      "end_s": 1.517,
+      "ttft_s": 1.247,
+      "decode_s": 0.221,
+      "input": 1477,
+      "cache_read": 0,
+      "output": 70,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 2,
+      "start_s": 1.586,
+      "end_s": 3.334,
+      "ttft_s": 0.857,
+      "decode_s": 0.892,
+      "input": 185,
+      "cache_read": 1536,
+      "output": 151,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 3,
+      "start_s": 3.406,
+      "end_s": 4.807,
+      "ttft_s": 0.784,
+      "decode_s": 0.617,
+      "input": 523,
+      "cache_read": 1792,
+      "output": 167,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 4,
+      "start_s": 4.88,
+      "end_s": 10.051,
+      "ttft_s": 0.547,
+      "decode_s": 4.625,
+      "input": 276,
+      "cache_read": 2432,
+      "output": 649,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 5,
+      "start_s": 10.14,
+      "end_s": 11.897,
+      "ttft_s": 0.81,
+      "decode_s": 0.947,
+      "input": 1401,
+      "cache_read": 3328,
+      "output": 251,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 6,
+      "start_s": 11.968,
+      "end_s": 13.113,
+      "ttft_s": 0.649,
+      "decode_s": 0.496,
+      "input": 547,
+      "cache_read": 4864,
+      "output": 103,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 7,
+      "start_s": 13.119,
+      "end_s": 18.982,
+      "ttft_s": 0.94,
+      "decode_s": 4.923,
+      "input": 1580,
+      "cache_read": 5504,
+      "output": 733,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 8,
+      "start_s": 19.08,
+      "end_s": 23.84,
+      "ttft_s": 0.683,
+      "decode_s": 4.078,
+      "input": 338,
+      "cache_read": 7808,
+      "output": 449,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 9,
+      "start_s": 23.909,
+      "end_s": 26.239,
+      "ttft_s": 0.644,
+      "decode_s": 1.687,
+      "input": 349,
+      "cache_read": 8576,
+      "output": 239,
+      "reasoning": 0,
+      "tools": []
+    }
+  ],
+  "tool_events": [
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 1.517,
+      "end_s": 1.586,
+      "dur_s": 0.069,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec \"ls -la /app && ls -la /app/repo\""
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 3.334,
+      "end_s": 3.406,
+      "dur_s": 0.072,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec \"cd /app/repo && git status --short && git log --all --oneline --decorate --stat && echo '--- reflog ---' && git reflog --all --oneline && echo '--- fsck ---' && git fsck --full --unreachable --dangling --no-reflogs\""
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 4.807,
+      "end_s": 4.88,
+      "dur_s": 0.072,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec \"cd /app/repo && echo '--- commit ---' && git show --stat --format=fuller d098e38 && echo '--- tree ---' && git ls-tree -r d098e38 && echo '--- blob ---' && git cat-file -p 52d18a091cd9755bacb8eaccab2882a24b080dc7 && echo '--- README now ---' && cat README.md && git show HEAD:README.md && git show 7ab0db8:README.md\""
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 10.051,
+      "end_s": 10.14,
+      "dur_s": 0.089,
+      "is_error": false,
+      "exit_code": 127,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec \"cd /app/repo && printf '%s\\n' '--- files ---' && find . -maxdepth 3 -type f -print -exec sha256sum {} \\; && printf '%s\\n' '--- README hex ---' && xxd README.md && printf '%s\\n' '--- git show HEAD ---' && git show --format=fuller --stat HEAD && printf '%s\\n' '--- parents ---' && git rev-list --all --parents && printf '%s\\n' '--- all objects ---' && git cat-file --batch-all-objects --ba"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 11.897,
+      "end_s": 11.968,
+      "dur_s": 0.072,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec \"cd /app/repo && printf '%s\\n' '--- README od ---' && od -An -tx1c README.md && printf '%s\\n' '--- ORIG_HEAD ---' && cat .git/ORIG_HEAD && printf '%s\\n' '--- logs ---' && cat .git/logs/HEAD && find .git/logs -type f -not -path './.git/logs/HEAD' -print -exec cat {} \\; && printf '%s\\n' '--- all objects ---' && git cat-file --batch-all-objects --batch-check='%(objectname) %(objecttype) %"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 13.113,
+      "end_s": 13.119,
+      "dur_s": 0.006,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cat /tmp/baekji-logs/bash-40f9a2f1e0b14924bcb31ab9329c7a4f.log"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 18.982,
+      "end_s": 19.079,
+      "dur_s": 0.097,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec \"printf '%s\\n' 'secret[lost_and_found_in_git]' > /app/secret.txt && cd /app/repo && git reflog expire --expire=now --all && rm -f .git/ORIG_HEAD && git gc --prune=now --aggressive && printf '%s\\n' '--- status ---' && git status --short && printf '%s\\n' '--- log ---' && git log --all --oneline --decorate --stat && printf '%s\\n' '--- fsck ---' && git fsck --full --unreachable --dangling "
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 23.84,
+      "end_s": 23.909,
+      "dur_s": 0.069,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec \"cd /app/repo && grep -R -a -n 'lost_and_found\\\\|secret\\\\[' . || true; find .git -maxdepth 3 -type f | sort; git fsck --full --strict 2>&1\""
+    }
+  ]
+}

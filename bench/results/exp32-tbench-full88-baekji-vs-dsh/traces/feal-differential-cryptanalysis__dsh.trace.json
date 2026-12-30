@@ -1,0 +1,64 @@
+{
+  "harness": "dsh",
+  "provider": "vercel",
+  "model": "vercel/deepseek/deepseek-v4.1-flash-1214#high",
+  "root_session_id": "session-d3fec14f-df5d-4825-9c2a-0e7180453383",
+  "tool_events": [
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"ls -la /app && echo '---' && cat /app/feal.py\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"python3 --version && pwd && ls -la /\""
+    },
+    {
+      "tool": "bash",
+      "command": "ls -la"
+    },
+    {
+      "tool": "bash",
+      "command": "cat > /tmp/explore.py <<'PY'\nimport random, collections, sys\nsys.path.insert(0,'.')\nfrom feal import f_function\n\ndef dist(delta, n=20000):\n    c=collections.Counter()\n    for _ in range(n):\n        x=random.getrandbits(32)\n        c[f_function(x)^f_function(x^delta)]+=1\n    return c.most_common(5)\n\n# test single byte high-bit and byte combos\ncands = []\nfor byte in range(4):\n    for val in [0x80,0x01,0xff]:\n        cands.append((byte,val,val<<(8*byte)))\nfor b1 in range(4):\n    for b2 in range(b1+1,4):\n        cands.append((b1,b2,(0x80<<(8*b1))|(0x80<<(8*b2))))\nfor desc,delta in [(str(c),c[2]) for c in cands]:\n    top=dist(delta,5000)\n    best=top[0]\n    if best[1] >= 100: # prob >=.02\n        print(f\"delta={delta:08x} top={top[:3]} prob={best[1]/5000:.4f}\")\nPY\npython3 /tmp/explore.py"
+    },
+    {
+      "tool": "bash",
+      "command": "cat > /tmp/explore2.py <<'PY'\nimport random, collections, sys\nsys.path.insert(0,'.')\nfrom feal import f_function\nfor mask in range(1,16):\n    delta=0\n    for b in range(4):\n        if mask>>b &1: delta |= 0x80<<(8*b)\n    c=collections.Counter()\n    for _ in range(3000):\n        x=random.getrandbits(32)\n        c[f_function(x)^f_function(x^delta)]+=1\n    top=c.most_common(3)\n    print(f\"delta={delta:08x} top={[(hex(a),b) for a,b in top]} prob={top[0][1]/3000:.3f}\")\nPY\npython3 /tmp/explore2.py"
+    },
+    {
+      "tool": "bash",
+      "command": "python3 - <<'PY'\nS={0:0,0x00008080:2,0x80800000:0x02000000,0x80808080:0x02000002}\nfor dr0,f0 in S.items():\n  for dr1,f1 in S.items():\n    dr2=dr0^f1\n    if dr2 not in S: continue\n    f2=S[dr2]\n    dr3=dr1^f2\n    dl3=dr2\n    dl0=dr1^f0\n    print(f\"dR0={dr0:08x} dR1={dr1:08x} dR2/dL3={dr2:08x} dR3={dr3:08x} | dL0={dl0:08x} dF=({f0:x},{f1:x},{f2:x})\")\nPY"
+    },
+    {
+      "tool": "bash",
+      "command": "python3 - <<'PY'\nimport random,collections,sys\nsys.path.insert(0,'.')\nfrom feal import f_function\nfor delta in [2,0x02000000,0x02000002,0x00008080,0x80800000,0x00000202,0x02000200,0x00000200,0x00000002]:\n    c=collections.Counter()\n    for _ in range(20000):\n        x=random.getrandbits(32)\n        c[f_function(x)^f_function(x^delta)]+=1\n    top=c.most_common(8)\n    print(f\"delta={delta:08x}: \"+\", \".join(f\"{hex(a)}:{b/20000:.4f}\" for a,b in top))\nPY"
+    },
+    {
+      "tool": "bash",
+      "command": "cat > /tmp/test_attack.py <<'PY'\nimport random, time, sys\nsys.path.insert(0,'.')\nimport feal\n\ndef encrypt_with_keys(pt, keys):\n    feal.key[:] = keys\n    return feal.encrypt(pt)\n\ndef attack(encrypt_fn, verbose=False):\n    cands = [((x*1234567)&0xFFFFFFFF) for x in range(65536)]\n    # expected diff: dL0=2, dR0=0x00008080 -> dP_L=2, dP_R=dR0^dL0=0x00008082\n    dP = (2<<32) | 0x00008082\n    p = random.getrandbits(64)\n    p2 = p ^ dP\n    c1 = encrypt_fn(p); c2 = encrypt_fn(p2)\n    L1,R1 = (c1>>32)&0xffffffff, c1&0xffffffff\n    L2,R2 = (c2>>32)&0xffffffff, c2&0xffffffff\n    r3_1 = L1^R1; r4_1=L1\n    r3_2 = L2^R2; r4_2=L2\n    assert (r3_1^r3_2)==2, (hex(r3_1^r3_2))\n    expected=0x00008080\n    passers=[]\n    for k in cands:\n        l3_1 = r4_1 ^ feal.f_function(r3_1 ^ k)\n        l3_2 = r4_2 ^ feal.f_function(r3_2 ^ k)\n        if (l3_1^l3_2)==expected:\n            passers.append(k)\n    if verbose: print(\"num passers\", len(passers))\n    return passers\n\nif __name__=='__main__':\n  for trial in range(5):\n    random.seed(100+trial)\n    feal.create_random_keys()\n    keys=feal.key[:]\n    enc=lambda pt: (feal.key.__setitem__(slice(None), keys) or feal.encrypt(pt))\n    t=time.time()\n    passers=attack(enc, verbose=True)\n    print(f\"trial {trial}: key5={keys[5]:08x} found={[hex(x) for x in passers]} time={time.time()-t:.3f}\")\nPY\npython3 /tmp/test_attack.py"
+    },
+    {
+      "tool": "bash",
+      "command": "cat > /tmp/test_attack2.py <<'PY'\nimport random, time, sys\nsys.path.insert(0,'.')\nimport feal\n\nC=1234567\nCANDS=[(x*C)&0xFFFFFFFF for x in range(65536)]\ndP=(2<<32)|0x00008082\nexpected=0x00008080\n\ndef attack(encrypt_fn):\n    # deterministic bases from fixed LCG / constants\n    rng=random.Random(0x1234abcd)\n    cands=CANDS\n    for pair_idx in range(12):\n        p = rng.getrandbits(64)\n        p2 = p ^ dP\n        c1=encrypt_fn(p); c2=encrypt_fn(p2)\n        r4_1=(c1>>32)&0xFFFFFFFF; r4_2=(c2>>32)&0xFFFFFFFF\n        r3_1=((c1>>32)^c1)&0xFFFFFFFF; r3_2=((c2>>32)^c2)&0xFFFFFFFF\n        if (r3_1^r3_2)!=2:\n            continue\n        new=[]\n        f=feal.f_function\n        for k in cands:\n            l3_1=r4_1 ^ f(r3_1 ^ k)\n            l3_2=r4_2 ^ f(r3_2 ^ k)\n            if (l3_1^l3_2)==expected:\n                new.append(k)\n        cands=new\n        if len(cands)<=1:\n            break\n    if len(cands)!=1:\n        print(\"WARNING len\",len(cands),[hex(x) for x in cands])\n    return cands[0]\n\nif __name__=='__main__':\n  fails=0; maxpairs=0; times=[]\n  for trial in range(100):\n    random.seed(1000+trial)\n    feal.create_random_keys()\n    keys=feal.key[:]\n    def enc(pt, keys=keys):\n        feal.key[:] = keys\n        return feal.encrypt(pt)\n    t=time.time(); got=attack(enc); dt=time.time()-t; times.append(dt)\n    if got!=keys[5]:\n        fails+=1\n        print(\"FAIL\",trial,hex(keys[5]),hex(got))\n  print(\"fails\",fails,\"avg time\",sum(times)/len(times),\"max\",max(times))\nPY\npython3 /tmp/test_attack2.py"
+    },
+    {
+      "tool": "bash",
+      "command": "cat > /tmp/attack_proto.py <<'PY'\nimport random, time, sys\nsys.path.insert(0,'.')\nimport feal\n\nKEY_MULT=1234567\nMASK32=0xFFFFFFFF\n\ndef g_function(a,b,x):\n    temp=(a+b+x)&0xFF\n    return ((temp<<2)|(temp>>6))&0xFF\n\ndef f_function(input_val):\n    v=input_val\n    x=[0]*4\n    for i in range(4):\n        x[i]=v&0xFF\n        v>>=8\n    y=[0]*4\n    y[2]=g_function(x[3]^x[2], x[1]^x[0], 1)\n    y[3]=g_function(x[3], y[2], 0)\n    y[1]=g_function(x[1]^x[0], y[2], 0)\n    y[0]=g_function(x[0], y[1], 1)\n    out=0\n    for i in range(4):\n        out |= y[i]<<(8*i)\n    return out & MASK32\n\n# (plaintext XOR diff, expected dR3, expected dL3)\nCHARS=[\n    ((2<<32)|0x00008082, 0x00000002, 0x00008080),\n    ((0x02000000<<32)|0x82800000, 0x02000000, 0x80800000),\n    ((0x02000002<<32)|0x82828082, 0x02000002, 0x80808080),\n]\n\ndef attack(encrypt_fn):\n    candidates=[((x*KEY_MULT)&MASK32) for x in range(65536)]\n    state=0x123456789abcdef\n    used=0\n    for i in range(96):\n        dp, exp_dr3, exp_dl3 = CHARS[i % len(CHARS)]\n        state=(state*6364136223846793005 + 1442695040888963407)&((1<<64)-1)\n        p=state\n        c1=encrypt_fn(p); c2=encrypt_fn(p^dp)\n        r4_1=(c1>>32)&MASK32; r4_2=(c2>>32)&MASK32\n        r3_1=((c1>>32)^c1)&MASK32; r3_2=((c2>>32)^c2)&MASK32\n        if (r3_1^r3_2)!=exp_dr3:\n            continue\n        used+=1\n        f=f_function\n        new=[]\n        for k in candidates:\n            if ((r4_1 ^ f(r3_1^k)) ^ (r4_2 ^ f(r3_2^k))) == exp_dl3:\n                new.append(k)\n        candidates=new\n        if len(candidates)==1:\n            break\n    return candidates, used\n\nif __name__=='__main__':\n    fails=0; maxused=0; maxtime=0; leftover=0\n    for trial in range(200):\n        random.seed(5000+trial)\n        feal.create_random_keys()\n        keys=feal.key[:]\n        def enc(pt,keys=keys):\n            feal.key[:]=keys\n            return feal.encrypt(pt)\n        t=time.time(); cands,used=attack(enc); dt=time.time()-t\n        maxtime=max(maxtime,dt); maxused=max(maxused,used)\n        if len(cands)!=1 or cands[0]!=keys[5]:\n            fails+=1\n            print(\"FAIL\",trial,hex(keys[5]),[hex(x) for x in cands],used)\n        if len(cands)>1: leftover+=1\n    print(\"fails\",fails,\"leftover\",leftover,\"maxused\",maxused,\"maxtime\",maxtime)\nPY\npython3 /tmp/attack_proto.py"
+    },
+    {
+      "tool": "bash",
+      "command": "cat > /tmp/attack_final.py <<'PY'\n#!/usr/bin/env python3\n\"\"\"Chosen-plaintext differential attack recovering key[5] of the FEAL-like cipher.\"\"\"\n\nKEY_MULT = 1234567\nMASK32 = 0xFFFFFFFF\n\n\ndef _g(a, b, x):\n    temp = (a + b + x) & 0xFF\n    return ((temp << 2) | (temp >> 6)) & 0xFF\n\n\ndef _f(input_val):\n    v = input_val\n    x = [0] * 4\n    for i in range(4):\n        x[i] = v & 0xFF\n        v >>= 8\n    y = [0] * 4\n    y[2] = _g(x[3] ^ x[2], x[1] ^ x[0], 1)\n    y[3] = _g(x[3], y[2], 0)\n    y[1] = _g(x[1] ^ x[0], y[2], 0)\n    y[0] = _g(x[0], y[1], 1)\n    out = 0\n    for i in range(4):\n        out |= y[i] << (8 * i)\n    return out & MASK32\n\n\n# Three deterministic 3-round differential characteristics.\n# Each entry: (plaintext XOR difference, expected input diff to last round,\n#              expected other-half diff before the last round).\n_CHARACTERISTICS = (\n    ((0x00000002 << 32) | 0x00008082, 0x00000002, 0x00008080),\n    ((0x02000000 << 32) | 0x82800000, 0x02000000, 0x80800000),\n    ((0x02000002 << 32) | 0x82828082, 0x02000002, 0x80808080),\n)\n\n\ndef attack(encrypt_fn):\n    \"\"\"Recover the 32-bit value of key[5] using chosen plaintexts.\"\"\"\n    # Every round key is (seed * 1234567) & 0xFFFFFFFF for a 16-bit seed.\n    candidates = [((x * KEY_MULT) & MASK32) for x in range(65536)]\n\n    state = 0x0123456789ABCDEF\n    for i in range(96):\n        dp, expected_dr3, expected_dl3 = _CHARACTERISTICS[i % 3]\n        state = (state * 6364136223846793005 + 1442695040888963407) & ((1 << 64) - 1)\n        p = state\n\n        c1 = encrypt_fn(p)\n        c2 = encrypt_fn(p ^ dp)\n\n        r4_1 = (c1 >> 32) & MASK32\n        r4_2 = (c2 >> 32) & MASK32\n        # The ciphertext (C_L, C_R) reveals R3 = L4 = C_L ^ C_R.\n        r3_1 = ((c1 >> 32) ^ c1) & MASK32\n        r3_2 = ((c2 >> 32) ^ c2) & MASK32\n\n        if (r3_1 ^ r3_2) != expected_dr3:\n            continue\n\n        new_candidates = []\n        for k in candidates:\n            l3_1 = r4_1 ^ _f(r3_1 ^ k)\n            l3_2 = r4_2 ^ _f(r3_2 ^ k)\n            if (l3_1 ^ l3_2) == expected_dl3:\n                new_candidates.append(k)\n        candidates = new_candidates\n\n        if len(candidates) == 1:\n            return candidates[0]\n        if not candidates:\n            break\n\n    return candidates[0] if candidates else 0\nPY\nbase64 -w0 /tmp/attack_final.py | tbench-exec \"base64 -d > /app/attack.py\" && tbench-exec \"ls -la /app && python3 - <<'PY'\nimport random, time, sys\nsys.path.insert(0, '/app')\nimport feal, attack\n\nfails = 0\nt0 = time.time()\nfor trial in range(20):\n    random.seed(9000 + trial)\n    feal.create_random_keys()\n    keys = feal.key[:]\n    enc = lambda pt, keys=keys: (feal.key.__setitem__(slice(None), keys) or feal.encrypt(pt))\n    got = attack.attack(enc)\n    if got != keys[5]:\n        fails += 1\n        print('FAIL', trial, hex(keys[5]), hex(got))\nprint('fails=', fails, 'avg_time=', (time.time() - t0) / 20)\nPY\""
+    },
+    {
+      "tool": "bash",
+      "command": "B64=$(base64 -w0 /tmp/attack_final.py)\ntbench-exec \"echo $B64 | base64 -d > /app/attack.py && ls -la /app/attack.py && head -n 5 /app/attack.py\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"python3 - <<'PY'\nimport random, time, sys\nsys.path.insert(0, '/app')\nimport feal, attack\n\nfails = 0\ntimes = []\nfor trial in range(50):\n    random.seed(9000 + trial)\n    feal.create_random_keys()\n    keys = feal.key[:]\n    enc = lambda pt, keys=keys: (feal.key.__setitem__(slice(None), keys) or feal.encrypt(pt))\n    t = time.time(); got = attack.attack(enc); times.append(time.time() - t)\n    if got != keys[5]:\n        fails += 1\n        print('FAIL', trial, hex(keys[5]), hex(got))\nprint('fails=', fails, 'avg_time=', sum(times)/len(times), 'max_time=', max(times))\n# Also test degenerate hardcoded key5 comment case if any\nPY\""
+    }
+  ],
+  "breakdown_sec": {
+    "total": 193.568,
+    "async_detached_count": 0
+  }
+}

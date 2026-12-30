@@ -1,0 +1,20 @@
+{
+  "harness": "dsh",
+  "provider": "opencode-go",
+  "model": "opencode-go/deepseek-v4.1-flash#high",
+  "root_session_id": "session-e6eaee82-6ac7-4b7e-830a-92cdbe9db138",
+  "tool_events": [
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"ls -la /app; which R || echo NO_R; cat /etc/os-release | head -5\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq r-base-core\""
+    }
+  ],
+  "breakdown_sec": {
+    "total": 228.355,
+    "async_detached_count": 0
+  }
+}

@@ -1,0 +1,163 @@
+{
+  "arm": "baekji",
+  "duration_sec": 80.811,
+  "breakdown_sec": {
+    "llm_ttft": 4.987,
+    "llm_decode": 74.222,
+    "llm_total": 79.209,
+    "tools_total": 1.473,
+    "tools_by_category": {
+      "other_shell": 1.473
+    },
+    "startup_gaps_shutdown": 0.129,
+    "shadow_launches": 0,
+    "shadow_coalesced_count": 0,
+    "async_detached_count": 0
+  },
+  "turns": [
+    {
+      "step": 1,
+      "start_s": 0.125,
+      "end_s": 1.324,
+      "ttft_s": 0.886,
+      "decode_s": 0.314,
+      "input": 1492,
+      "cache_read": 0,
+      "output": 77,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 2,
+      "start_s": 1.412,
+      "end_s": 12.317,
+      "ttft_s": 0.768,
+      "decode_s": 10.137,
+      "input": 114,
+      "cache_read": 1536,
+      "output": 1238,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 3,
+      "start_s": 12.398,
+      "end_s": 62.069,
+      "ttft_s": 0.991,
+      "decode_s": 48.68,
+      "input": 570,
+      "cache_read": 2816,
+      "output": 5452,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 4,
+      "start_s": 62.223,
+      "end_s": 66.006,
+      "ttft_s": 0.789,
+      "decode_s": 2.994,
+      "input": 46,
+      "cache_read": 8832,
+      "output": 712,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 5,
+      "start_s": 66.464,
+      "end_s": 70.968,
+      "ttft_s": 0.786,
+      "decode_s": 3.718,
+      "input": 171,
+      "cache_read": 9472,
+      "output": 734,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 6,
+      "start_s": 71.663,
+      "end_s": 80.808,
+      "ttft_s": 0.767,
+      "decode_s": 8.379,
+      "input": 64,
+      "cache_read": 10368,
+      "output": 948,
+      "reasoning": 0,
+      "tools": []
+    }
+  ],
+  "tool_events": [
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 1.324,
+      "end_s": 1.411,
+      "dur_s": 0.087,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec \"ls -la /app; python3 --version; which python python3; cat /app/* 2>/dev/null | head -100\""
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 12.317,
+      "end_s": 12.398,
+      "dur_s": 0.081,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec \"ls -la /; find / -maxdepth 3 -iname '*test*' 2>/dev/null | head -50; python3 -c 'import sys; print(sys.version)'\""
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 62.069,
+      "end_s": 62.222,
+      "dur_s": 0.153,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec \"cat > /app/run.py <<'PY'\nimport asyncio\nimport inspect\nimport signal\nfrom typing import Awaitable, Callable\n\n\nasync def run_tasks(\n    tasks: list[Callable[[], Awaitable[None]]], max_concurrent: int\n) -> None:\n    \\\"\\\"\\\"Run async tasks with at most ``max_concurrent`` running at once.\n\n    Ctrl-C (SIGINT) and cancellation of the surrounding task cancel all\n    outstanding tasks and wai"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 66.006,
+      "end_s": 66.464,
+      "dur_s": 0.458,
+      "is_error": false,
+      "exit_code": 1,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec \"cd /app && python3 - <<'PY'\nimport asyncio, time, os, signal, subprocess, sys, textwrap, tempfile\n\nfrom run import run_tasks\n\n# basic concurrency\nactive = 0\npeak = 0\ndone = []\nasync def work(i):\n    global active, peak\n    active += 1\n    peak = max(peak, active)\n    await asyncio.sleep(0.05)\n    active -= 1\n    done.append(i)\n\nasync def main():\n    await run_tasks([lambda i=i: work(i"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 70.969,
+      "end_s": 71.663,
+      "dur_s": 0.694,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec \"cd /app && python3 - <<'PY'\nimport asyncio, time, os, signal, subprocess, sys, textwrap, tempfile\nfrom run import run_tasks\n\nstarted = set(); cleaned = []\nasync def sleeper(i):\n    started.add(i)\n    try:\n        await asyncio.sleep(100)\n    finally:\n        await asyncio.sleep(0.01)\n        cleaned.append(i)\n\nasync def cancel_main():\n    t = asyncio.create_task(run_tasks([lambda i=i:"
+    }
+  ]
+}

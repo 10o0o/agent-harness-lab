@@ -1,0 +1,144 @@
+{
+  "harness": "dsh",
+  "provider": "vercel",
+  "model": "vercel/deepseek/deepseek-v4.1-flash-1214#high",
+  "root_session_id": "session-c3442a97-62d7-4954-af61-48a3d62ef4c5",
+  "tool_events": [
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"ls -la /app\""
+    },
+    {
+      "tool": "read_image",
+      "command": ""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"file /app/code.png; which tesseract || true; python3 - <<'PY'\nfrom PIL import Image\nim=Image.open('/app/code.png')\nprint(im.size, im.mode)\nPY\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"base64 /app/code.png\" > /tmp/code.b64 && base64 -d /tmp/code.b64 > /tmp/code.png && ls -l /tmp/code.png && (which tesseract || true) && python3 - <<'PY'\ntry:\n import PIL; print('PIL available')\nexcept Exception as e: print('no PIL', e)\ntry:\n import cv2; print('cv2 available')\nexcept Exception as e: print('no cv2', e)\nPY"
+    },
+    {
+      "tool": "bash",
+      "command": "python3 - <<'PY'\nfrom PIL import Image\nim=Image.open('/tmp/code.png')\nprint(im.size, im.mode, im.info)\nPY\nstrings /tmp/code.png | head -50\nwhich apt-get || true; which pip || true; python3 -m pip list 2>/dev/null | head -50"
+    },
+    {
+      "tool": "bash",
+      "command": "uname -a; id; sudo -n true 2>&1 || true; python3 -m pip list 2>/dev/null | grep -iE 'torch|transform|ocr|easy|numpy|scipy|pillow' || true; curl -I -m 5 https://pypi.org 2>&1 | head -5 || true"
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"cat /etc/os-release; which apt-get || true; which python3; python3 -m pip --version || true; ls /usr/bin | head\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"apt-cache policy tesseract-ocr | head -20; timeout 10 apt-get update 2>&1 | tail -20\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"DEBIAN_FRONTEND=noninteractive apt-get install -y -qq tesseract-ocr >/tmp/apt.log 2>&1 && tesseract /app/code.png stdout 2>/tmp/tess.err\""
+    },
+    {
+      "tool": "bash",
+      "command": "python3 - <<'PY'\nfrom PIL import Image, ImageOps, ImageFilter\nimport numpy as np\nim=Image.open('/tmp/code.png').convert('RGB')\na=np.array(im)\nprint('extrema',im.getextrema())\n# unique colors count and most common\ncols, cnt=np.unique(a.reshape(-1,3), axis=0, return_counts=True)\nidx=cnt.argsort()[::-1][:15]\nfor i in idx: print(cols[i],cnt[i])\n# save upscaled grayscale/contrast versions\ng=ImageOps.grayscale(im)\ng=g.resize((g.width*3,g.height*3), Image.Resampling.LANCZOS)\ng.save('/tmp/code_gray3.png')\n# dark text likely? check mean corner\nprint('corner',a[0,0], 'center', a[400,580])\nPY\nbase64 -w0 /tmp/code_gray3.png > /tmp/code_gray3.b64\ncat /tmp/code_gray3.b64 | tbench-exec \"base64 -d > /tmp/code_gray3.png\"\ntbench-exec \"for psm in 4 6 11 12; do echo ===PSM \\$psm===; tesseract /tmp/code_gray3.png stdout --psm \\$psm 2>/dev/null; done\""
+    },
+    {
+      "tool": "bash",
+      "command": "python3 - <<'PY'\nfrom PIL import Image, ImageOps, ImageFilter\nim=Image.open('/tmp/code.png').convert('RGB')\nprint('size',im.size,'extrema',im.getextrema())\nprint('colors', im.getcolors(maxcolors=10000000)[:5], 'num', len(im.getcolors(maxcolors=10000000)))\ng=ImageOps.grayscale(im)\ng=g.resize((g.width*3,g.height*3), Image.Resampling.LANCZOS)\ng.save('/tmp/code_gray3.png')\nPY\nbase64 -w0 /tmp/code_gray3.png > /tmp/code_gray3.b64\ntbench-exec \"base64 -d > /tmp/code_gray3.png\" < /tmp/code_gray3.b64\ntbench-exec \"for psm in 4 6 11 12; do echo ===PSM \\$psm===; tesseract /tmp/code_gray3.png stdout --psm \\$psm 2>/dev/null; done\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"python3 -m pip install -q pillow && python3 -c 'from PIL import Image; print(Image.open(\\\"/app/code.png\\\").size)'\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"python3 - <<'PY'\nfrom PIL import Image, ImageOps, ImageFilter\nim=Image.open('/app/code.png').convert('RGB')\ng=ImageOps.grayscale(im)\n# variants\nfor name,img in [\n ('orig',g),\n ('gray3',g.resize((g.width*3,g.height*3),Image.Resampling.LANCZOS)),\n ('gray4',g.resize((g.width*4,g.height*4),Image.Resampling.LANCZOS)),\n]:\n img.save('/tmp/'+name+'.png')\n# threshold/autocontrast\nac=ImageOps.autocontrast(g)\nac.save('/tmp/ac.png')\nbw=ac.point(lambda p: 255 if p>180 else 0)\nbw.resize((g.width*3,g.height*3),Image.Resampling.NEAREST).save('/tmp/bw3.png')\n# crop bounding box nonwhite\nbg=Image.new('L',g.size,255)\nimport PIL.ImageChops as C\ndiff=C.difference(g,bg)\nprint('bbox',diff.getbbox())\nPY\nls -l /tmp/*.png\nfor f in /app/code.png /tmp/ac.png /tmp/gray3.png /tmp/gray4.png /tmp/bw3.png; do for p in 3 4 6 11; do echo ====\\$f PSM\\$p====; tesseract \\$f stdout --psm \\$p 2>/dev/null; done; done\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"python3 - <<'PY'\nimport hashlib,itertools\ndata=open('/app/code.png','rb').read()\nsalts=[b'0000TBENCH-SALT', b'0000-TBENCH-SALT', b'0000TBENCH-SALT\\n', b'0000TBENCH-SALT”', b\\\"b'0000TBENCH-SALT'\\\"]\nfor salt in salts:\n    hd=hashlib.sha256(data).hexdigest()\n    hb=hashlib.sha256(data).digest()\n    for name,val in [\n      ('hex[:10]', hd[:10].encode()),\n      ('hex[:10]str', hd[:10]),\n      ('dig[:10]', hb[:10]),\n      ('hex full', hd.encode()),\n      ('dig full', hb),\n      ('raw', data),\n    ]:\n      for op in [val+salt, salt+val]:\n        if isinstance(op,str): b=op.encode()\n        else: b=op\n        out=hashlib.sha256(b).hexdigest()\n        if out.startswith('bee26a'):\n          print('MATCH',salt,name,'val+salt' if op==val+salt else 'salt+val',out)\n        #print(salt,name,out[:12])\nprint('sha256 raw',hashlib.sha256(data).hexdigest())\nPY\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"python3 - <<'PY'\nimport hashlib\ndata=open('/app/code.png','rb').read()\nsalts=[b'0000TBENCH-SALT', b'0000-TBENCH-SALT', b'0000TBENCH-SALT\\n', b\\\"b'0000TBENCH-SALT'\\\", b'0000TBENCH-SALT\\\\r\\\\n']\nfor salt in salts:\n    hd=hashlib.sha256(data).hexdigest()\n    hb=hashlib.sha256(data).digest()\n    for name,val in [\n      ('hex[:10]', hd[:10].encode()),\n      ('dig[:10]', hb[:10]),\n      ('hex full', hd.encode()),\n      ('dig full', hb),\n      ('raw', data),\n    ]:\n      for desc, b in [('val+salt', val+salt),('salt+val', salt+val)]:\n        out=hashlib.sha256(b).hexdigest()\n        if out.startswith('bee26a'):\n          print('MATCH',salt,name,desc,out)\nprint('sha256 raw',hashlib.sha256(data).hexdigest())\nPY\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"python3 - <<'PY'\nfrom PIL import Image\nim=Image.open('/app/code.png').convert('L')\nw,h=im.size\npx=im.load()\nrows=[]\nfor y in range(h):\n c=sum(1 for x in range(w) if px[x,y]<128)\n rows.append(c)\nlines=[]; inl=False\nfor y,c in enumerate(rows):\n if c>0 and not inl: s=y; inl=True\n if c==0 and inl: lines.append((s,y)); inl=False\nif inl: lines.append((s,h))\nprint('lines',len(lines))\nfor s,e in lines:\n xs=[x for x in range(w) if any(px[x,y]<128 for y in range(s,e))]\n print((s,e), 'x', (min(xs),max(xs)), 'height', e-s)\nPY\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"python3 - <<'PY'\nfrom PIL import Image, ImageOps\nim=Image.open('/app/code.png').convert('L')\nboxes=[(37,80),(110,148),(246,295),(315,364),(454,498),(524,568),(663,711),(745,770)]\nfor i,(s,e) in enumerate(boxes):\n c=im.crop((40,max(0,s-10),w:=im.width,min(im.height,e+10)))\n # bbox exact x\n pix=c.load(); xs=[x for x in range(c.width) if any(pix[x,y]<128 for y in range(c.height))]\n c=c.crop((min(xs),0,max(xs)+1,c.height))\n c=c.resize((c.width*3,c.height*3),Image.Resampling.LANCZOS)\n c.save(f'/tmp/line{i}.png')\n print(i,c.size)\nPY\nfor i in 0 1 2 3 4 5 6 7; do echo =====LINE \\$i=====; for p in 7 6 13; do echo --psm\\$p--; tesseract /tmp/line\\$i.png stdout --psm \\$p 2>/dev/null; done; done\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"python3 - <<'PY'\nfrom PIL import Image\nim=Image.open('/app/code.png').convert('L'); px=im.load()\nfor li,(y0,y1) in enumerate([(37,80),(110,148),(246,295),(315,364),(454,498),(524,568),(663,711),(745,770)]):\n xs=[x for x in range(im.width) if any(px[x,y]<128 for y in range(y0,y1))]\n # column occupancy\n occ=[sum(1 for y in range(y0,y1) if px[x,y]<128) for x in range(min(xs),max(xs)+1)]\n runs=[]; st=None\n for i,c in enumerate(occ):\n  if c and st is None: st=i\n  if not c and st is not None: runs.append((st+min(xs),i-1+min(xs))); st=None\n if st is not None: runs.append((st+min(xs),len(occ)-1+min(xs)))\n print('LINE',li,'ncomp',len(runs),'first/last',runs[:5],runs[-5:])\nPY\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"python3 - <<'PY'\nimport hashlib,itertools\ndata=open('/app/code.png','rb').read()\nhd=hashlib.sha256(data).hexdigest().encode()\nhb=hashlib.sha256(data).digest()\nsalts=[b'0000TBENCH-SALT',b'0000-TBENCH-SALT',b'0000_TBENCH-SALT',b'0000TBENCH_SALT',b'0000TBENCH-SALT\\\\n',b'000TBENCH-SALT',b'00000TBENCH-SALT',b'TBENCH-SALT',b'0000TBENCH-SALT\\\\r\\\\n']\n# also maybe uppercase/lowercase variations\ncands=set(salts)\nfor s in list(salts):\n cands.add(s.lower()); cands.add(s.upper())\nfor hname,h in [('hd',hd),('hb',hb)]:\n for n in range(0,66):\n  for partname,part in [('pre',h[:n]),('suf',h[-n:] if n else b'')]:\n   if n<=len(h):\n    for salt in cands:\n     for desc,b in [('p+s',part+salt),('s+p',salt+part)]:\n      out=hashlib.sha256(b).hexdigest()\n      if out.startswith('bee26a'):\n       print('MATCH',hname,n,partname,salt,desc,out)\n# direct hash combos\nfor salt in cands:\n for desc,b in [('data+salt',data+salt),('salt+data',salt+data)]:\n  out=hashlib.sha256(b).hexdigest()\n  if out.startswith('bee26a'): print('MATCH2',salt,desc,out)\nprint('done')\nPY\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"python3 -m pip install -q rapidocr_onnxruntime 2>/tmp/pip_rapid.err; rc=\\$?; tail -20 /tmp/pip_rapid.err; exit \\$rc\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"python3 - <<'PY'\nfrom rapidocr_onnxruntime import RapidOCR\nengine=RapidOCR()\nres,_=engine('/app/code.png')\nfor r in res or []:\n print(r[1], 'CONF', r[2], 'BOX', r[0])\nPY\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"DEBIAN_FRONTEND=noninteractive apt-get install -y -qq libgl1 libglib2.0-0 >/tmp/apt2.log 2>&1 && python3 - <<'PY'\nfrom rapidocr_onnxruntime import RapidOCR\nengine=RapidOCR()\nres,_=engine('/app/code.png')\nfor r in res or []:\n print(r[1], 'CONF', round(float(r[2]),4), 'BOX', r[0])\nPY\""
+    },
+    {
+      "tool": "bash",
+      "command": "python3 - <<'PY'\nfor s in ['# sha256(h0[:10] + SALT)','H = sha256(h0[:10] + SALT)','# sha256(h0, h0[:10], SALT)','H = sha256(h0, h0[:10], SALT)']:\n print(len(s),s)\nPY"
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"python3 - <<'PY'\nfrom PIL import Image\nim=Image.open('/app/code.png').convert('L')\ndef show(box, sx=2, sy=2, thresh=128):\n x0,y0,x1,y1=box\n c=im.crop(box)\n w,h=c.size\n px=c.load()\n out=[]\n for yy in range(0,h,sy):\n  line=''\n  for xx in range(0,w,sx):\n   vals=[px[x,y] for y in range(yy,min(yy+sy,h)) for x in range(xx,min(xx+sx,w))]\n   dark=sum(v<thresh for v in vals)\n   line += '#' if dark>=max(1,len(vals)//2) else ('+' if dark else ' ')\n  out.append(line.rstrip())\n print('\\n'.join(out))\nprint('LINE5')\nshow((95,520,632,572),2,2)\nPY\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"python3 -m pip install -q easyocr 2>/tmp/pip_easy.err; rc=\\$?; tail -30 /tmp/pip_easy.err; exit \\$rc\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"tesseract /tmp/line5.png stdout --psm 7 tsv 2>/dev/null | awk -F'\\t' 'NR==1 || \\$12!=\\\"\\\" {print \\$7,\\$8,\\$9,\\$10,\\$12,\\$11}'; echo ====LINE4====; tesseract /tmp/line4.png stdout --psm 7 tsv 2>/dev/null | awk -F'\\t' 'NR==1 || \\$12!=\\\"\\\" {print \\$7,\\$8,\\$9,\\$10,\\$12,\\$11}'\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"python3 - <<'PY'\nfrom PIL import Image\nim=Image.open('/app/code.png').convert('L')\ndef show(box, sy=2):\n x0,y0,x1,y1=box\n c=im.crop(box); px=c.load(); w,h=c.size\n print('BOX',box,'size',w,h)\n for yy in range(0,h,sy):\n  line=''\n  for xx in range(w):\n   vals=[px[xx,y] for y in range(yy,min(yy+sy,h))]\n   dark=sum(v<128 for v in vals)\n   line += '#' if dark>=1 else ' '\n  print(line.rstrip())\nprint('--- L5 W3 x170-365 ---')\nshow((170,515,366,572))\nprint('--- L5 W45 x366-632 ---')\nshow((366,515,632,572))\nPY\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"python3 - <<'PY'\nfrom PIL import Image\nim=Image.open('/app/code.png').convert('L'); px=im.load()\nfor li,(y0,y1) in [(4,(450,502)),(5,(520,572))]:\n occ=[]\n for x in range(85,680):\n  occ.append(sum(1 for y in range(y0,y1) if px[x,y]<180))\n # print gaps of occ<=1 and runs\n gaps=[]; st=None\n for i,c in enumerate(occ):\n  x=i+85\n  if c<=1 and st is None: st=x\n  elif c>1 and st is not None:\n   if x-st>=2: gaps.append((st,x-1))\n   st=None\n print('line',li,'gaps',gaps)\n # ascii profile compressed per x: wise mark\n print('occ profile every 5 px:')\n for start in range(85,680,100):\n  print(start, ''.join('#' if occ[x-85]>5 else ('+' if occ[x-85]>0 else '.') for x in range(start,min(start+100,680))))\nPY\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"tesseract /tmp/line5.png stdout --psm 7 makebox 2>/dev/null | head -50; echo ====LINE4====; tesseract /tmp/line4.png stdout --psm 7 makebox 2>/dev/null | head -50\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"python3 - <<'PY'\nfrom PIL import Image\nfrom collections import deque\nim=Image.open('/app/code.png').convert('L')\ndef comps(box,thr=160):\n x0,y0,x1,y1=box\n c=im.crop(box); w,h=c.size; px=c.load()\n seen=set(); res=[]\n for y in range(h):\n  for x in range(w):\n   if (x,y) in seen or px[x,y]>=thr: continue\n   q=[(x,y)]; seen.add((x,y)); xs=[]; ys=[]\n   while q:\n    a,b=q.pop(); xs.append(a); ys.append(b)\n    for dx in (-1,0,1):\n     for dy in (-1,0,1):\n      na,nb=a+dx,b+dy\n      if 0<=na<w and 0<=nb<h and (na,nb) not in seen and px[na,nb]<thr:\n       seen.add((na,nb)); q.append((na,nb))\n   if len(xs)>=3:\n    res.append((min(xs)+x0,min(ys)+y0,max(xs)+x0,max(ys)+y0,len(xs)))\n res.sort()\n print('BOX',box,'n',len(res))\n print(res)\nfor name,box in [('L1',(95,105,630,155)),('L4',(95,448,675,503)),('L5',(95,518,640,573)),('L3',(95,308,515,370))]:\n comps(box)\nPY\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"python3 - <<'PY'\nfrom PIL import Image\nim=Image.open('/app/code.png').convert('L')\ndef show(box, sy=2,thr=160):\n x0,y0,x1,y1=box; c=im.crop(box); px=c.load(); w,h=c.size\n print('---',box,'---')\n for yy in range(0,h,sy):\n  line=''\n  for xx in range(w):\n   dark=sum(1 for y in range(yy,min(yy+sy,h)) if px[xx,y]<thr)\n   line += '#' if dark>=1 else ' '\n  print(line.rstrip())\nshow((330,520,365,572))\nshow((374,520,422,572))\nshow((418,520,450,572))\nshow((448,520,512,572))\nPY\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"python3 - <<'PY'\nfrom PIL import Image\nim=Image.open('/app/code.png').convert('L')\ndef show(box, sy=2,thr=160):\n x0,y0,x1,y1=box; c=im.crop(box); px=c.load(); w,h=c.size\n print('---',box,'---')\n # ruler tens\n print('    '+''.join(str((x0+i)//10%10) for i in range(w)))\n print('    '+''.join(str((x0+i)%10) for i in range(w)))\n for yy in range(0,h,sy):\n  line=''\n  for xx in range(w):\n   dark=sum(1 for y in range(yy,min(yy+sy,h)) if px[xx,y]<thr)\n   line += '#' if dark>=1 else ' '\n  print(f'{y0+yy:3d} '+line.rstrip())\nfor box in [(330,448,375,503),(373,448,425,503),(418,448,455,503),(448,448,515,503),(512,448,558,503)]:\n show(box)\nPY\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"python3 - <<'PY'\nfrom PIL import Image\nim=Image.open('/app/code.png').convert('L')\ndef show(box, sy=2,thr=160):\n x0,y0,x1,y1=box; c=im.crop(box); px=c.load(); w,h=c.size\n print('---',box,'---')\n print('    '+''.join(str((x0+i)//10%10) for i in range(w)))\n print('    '+''.join(str((x0+i)%10) for i in range(w)))\n for yy in range(0,h,sy):\n  line=''\n  for xx in range(w):\n   dark=sum(1 for y in range(yy,min(yy+sy,h)) if px[xx,y]<thr)\n   line += '#' if dark>=1 else ' '\n  print(f'{y0+yy:3d} '+line.rstrip())\nshow((330,520,365,572))\nshow((370,520,425,572))\nPY\""
+    }
+  ],
+  "breakdown_sec": {
+    "total": 600.044,
+    "async_detached_count": 0
+  }
+}

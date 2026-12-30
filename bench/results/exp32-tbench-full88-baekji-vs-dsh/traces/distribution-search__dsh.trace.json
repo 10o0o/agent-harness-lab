@@ -1,0 +1,48 @@
+{
+  "harness": "dsh",
+  "provider": "opencode-go",
+  "model": "opencode-go/deepseek-v4.1-flash#high",
+  "root_session_id": "session-d48b2b88-ca83-4b9f-a17e-d13d5ceb1de1",
+  "tool_events": [
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"ls -la /app && python -c 'import numpy, scipy; print(numpy.__version__, scipy.__version__)'\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"python - <<'PY'\nimport numpy as np\nfrom scipy.optimize import root\n\ndef eqs(v):\n    A,B=v\n    a=np.exp(A); b=np.exp(B)\n    x=(1-b)/(a-b)\n    f1=x*A+(1-x)*B+10\n    f2=x*a*A+(1-x)*b*B-10\n    return [f1,f2]\n\nfor guess in ([10,-10],[12,-8],[8,-12],[11,-9],[9.5,-10.5]):\n    sol=root(eqs,guess)\n    A,B=sol.x\n    a,b=np.exp(A),np.exp(B)\n    x=(1-b)/(a-b)\n    print(guess, sol.success, A,B,x,eqs(sol.x))\nPY\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"python - <<'PY'\nimport numpy as np\nfrom scipy.optimize import root\nN=150000\ndef solve(counts, guesses):\n    f=np.array(counts,float)/N\n    def eqs(v):\n        # v are log q\n        q=np.exp(v)\n        return [np.sum(f*q)-1, np.sum(f*q*v)-10, np.sum(f*v)+10]\n    sols=[]\n    for g in guesses:\n        sol=root(eqs,g,method='hybr')\n        res=np.max(np.abs(eqs(sol.x)))\n        sols.append((sol.success,res,sol.x))\n    return f,sols\n\nfor counts in ([6,1,N-7],[7,1,N-8],[6,N-6],[7,N-7],[8,N-8]):\n    guesses=[]\n    for amb in [-10,-5,-2,0,2,5,10]:\n        if len(counts)==3:\n            guesses.append([10,-10,amb])\n            guesses.append([10,amb,-10])\n            guesses.append([amb,-10,10])\n        else:\n            guesses.append([10,-10])\n    f,sols=solve(counts,guesses)\n    print('counts',counts,'fractions',f)\n    for ok,res,v in sols:\n        if res<1e-8:\n            q=np.exp(v)\n            print('  FOUND',ok,res,v,'q',q)\n            break\n    else:\n        best=min(sols,key=lambda s:s[1])\n        print('  none best res',best[1],'v',best[2])\nPY\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"python - <<'PY'\nimport numpy as np\nfrom scipy.stats import norm\nN=150000\nmu=-10.0; sig=np.sqrt(20.0)\n# midpoint quantiles\nu=(np.arange(N)+0.5)/N\nq=np.exp(mu+sig*norm.ppf(u))\nq/=q.mean()\nfwd=np.mean(q*np.log(q))\nbwd=-np.mean(np.log(q))\nprint('raw',fwd,bwd,q.min(),q.max(),q.sum())\n# symmetric grid maybe\nPY\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"python - <<'PY'\nimport numpy as np\nfrom scipy.stats import norm\nN=150000\nz=norm.ppf((np.arange(N)+0.5)/N)\nfor sig in [4.0,4.47,4.8,5.0,5.5,6.0,7.0]:\n    r=np.exp(sig*z)\n    q=r/r.mean()\n    fwd=np.mean(q*np.log(q))\n    bwd=-np.mean(np.log(q))\n    print(sig,fwd,bwd,q.min(),q.max())\nPY\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"python - <<'PY'\nimport numpy as np\nfrom scipy.optimize import root\nN=150000\ndef eqs(v,f):\n    q=np.exp(v)\n    return np.array([np.sum(f*q)-1, np.sum(f*q*v)-10, np.sum(f*v)+10])\n\ndef scan(counts):\n    f=np.array(counts,float)/N\n    print('--- counts',counts)\n    found=[]\n    for ah in np.linspace(9,12,7):\n      for am in np.linspace(-12,12,13):\n        for al in [-11,-10,-9,-8,-6]:\n          sol=root(eqs,[ah,am,al],args=(f,),method='hybr')\n          res=np.max(np.abs(eqs(sol.x,f)))\n          if res<1e-8 and np.all(sol.x>-700):\n            key=tuple(np.round(sol.x,4))\n            if key not in [k for k,v in found]:\n                found.append((key,sol.x,res))\n    for k,v,res in found[:20]:\n        q=np.exp(v)\n        # verify actual constraints\n        fw=np.sum(f*q*v); bw=-np.sum(f*v)\n        print(' v',np.round(v,6),'q',q,'res',res,'fw',fw,'bw',bw)\n    if not found:\n        print('none')\n\nfor counts in ([6,1,N-7],[7,1,N-8],[5,2,N-7],[6,2,N-8],[4,3,N-7],[7,2,N-9]):\n    scan(counts)\nPY\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"python - <<'PY'\nimport numpy as np\nfrom scipy.optimize import root\nN=150000\ndef eqs(v,f):\n    with np.errstate(over='ignore',invalid='ignore'):\n        q=np.exp(v)\n        return np.array([np.sum(f*q)-1, np.sum(f*q*v)-10, np.sum(f*v)+10])\n\ndef scan(counts):\n    f=np.array(counts,float)/N\n    print('--- counts',counts)\n    seen=set(); found=[]\n    with np.errstate(all='ignore'):\n      for ah in np.linspace(9,12,7):\n        for am in np.linspace(-12,12,13):\n          for al in [-11,-10,-9,-8,-6]:\n            sol=root(eqs,[ah,am,al],args=(f,),method='hybr')\n            res=np.max(np.abs(eqs(sol.x,f)))\n            if np.isfinite(res) and res<1e-8 and np.all(sol.x>-700):\n                key=tuple(np.round(sol.x,4))\n                if key not in seen:\n                    seen.add(key); found.append((sol.x,res))\n    for v,res in found[:20]:\n        q=np.exp(v)\n        fw=np.sum(f*q*v); bw=-np.sum(f*v)\n        print(' v',np.round(v,6),'q',q,'res',res,'fw',fw,'bw',bw)\n    if not found:\n        print('none')\n\nfor counts in ([6,1,N-7],[7,1,N-8],[5,2,N-7],[6,2,N-8],[4,3,N-7],[7,2,N-9]):\n    scan(counts)\nPY\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"cat > /app/solve.py <<'PY'\nimport numpy as np\nfrom scipy.optimize import root\n\nN = 150000\n# Three groups: 7 high entries, 1 very-high entry, and N-8 uniform low entries.\ncounts = np.array([7, 1, N - 8], dtype=np.int64)\nf = counts.astype(np.float64) / N\n\ndef equations(v):\n    q = np.exp(v)  # q = N * p, so mean(q) = 1 for a valid distribution\n    return np.array([\n        np.sum(f * q) - 1.0,          # normalization\n        np.sum(f * q * v) - 10.0,     # forward KL(P||U) = E_q[log q]\n        -np.sum(f * v) - 10.0,        # backward KL(U||P) = -E_u[log q]\n    ], dtype=np.float64)\n\nguess = np.array([9.547644, 10.857299, -10.001051], dtype=np.float64)\nsol = root(equations, guess, method='hybr', tol=1e-13)\nassert sol.success, sol.message\nv = sol.x\nq = np.exp(v)\n\n# Construct the full probability vector p = q / N.\np = np.empty(N, dtype=np.float64)\ni = 0\nfor cnt, qv in zip(counts, q):\n    p[i:i + cnt] = qv / N\n    i += cnt\nassert i == N\n\np = p / p.sum()  # remove tiny floating-point normalization residue\nnp.save('/app/dist.npy', p)\n\n# Validate\nU = 1.0 / N\nforward = np.sum(p * np.log(p / U))\nbackward = np.sum(U * np.log(U / p))\nprint('shape:', p.shape, 'dtype:', p.dtype)\nprint('min:', p.min(), 'max:', p.max(), 'sum:', p.sum())\nprint('forward KL:', forward, 'error:', abs(forward - 10.0))\nprint('backward KL:', backward, 'error:', abs(backward - 10.0))\nassert np.all(np.isfinite(p)) and np.all(p > 0)\nassert abs(p.sum() - 1.0) < 1e-12\nassert abs(forward - 10.0) <= 0.001\nassert abs(backward - 10.0) <= 0.001\nprint('Saved /app/dist.npy successfully')\nPY\npython /app/solve.py\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"python - <<'PY'\nimport numpy as np\np = np.load('/app/dist.npy')\nN = len(p)\nU = 1.0 / N\nfwd = np.sum(p * np.log(p / U))\nbwd = np.sum(U * np.log(U / p))\nprint(N, p.shape, p.dtype, p.min() > 0, abs(p.sum()-1), fwd, bwd)\nPY\nls -l /app/dist.npy\""
+    }
+  ],
+  "breakdown_sec": {
+    "total": 81.837,
+    "async_detached_count": 0
+  }
+}
