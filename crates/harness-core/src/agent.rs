@@ -11,8 +11,8 @@ use harness_protocol::{
     Message, ModelRef, SessionTree, StopReason, StreamDelta, ThinkingLevel, TokenUsage, ToolDef,
 };
 use harness_providers::{
-    DelegatedEvaluator, NativeProvider, ProviderError, ResolvedRoute, SubscriptionRouter,
-    TurnRequest,
+    DelegatedEvaluator, NativeProvider, NativeProviderEvaluator, ProviderError, ResolvedRoute,
+    SubscriptionRouter, TurnRequest,
 };
 use harness_tools::{
     ReadCache, RepoMapCache, apply_landlock_if_enabled, assert_readable_target,
@@ -400,27 +400,56 @@ impl AgentKernel {
         event_tx: mpsc::UnboundedSender<EvalStreamEvent>,
         cancel: CancellationToken,
     ) -> Result<EvalVerdict> {
+        self.review_diff(spec_summary, true, event_tx, cancel).await
+    }
+
+    /// Runs a read-only diff review either via the active native provider (default, works
+    /// with any connected provider) or via the external `claude -p` CLI when requested.
+    pub async fn review_diff(
+        &self,
+        spec_summary: &str,
+        use_claude_cli: bool,
+        event_tx: mpsc::UnboundedSender<EvalStreamEvent>,
+        cancel: CancellationToken,
+    ) -> Result<EvalVerdict> {
         let diff_out = Command::new("git")
             .args(["-C", &self.cwd.to_string_lossy(), "diff", "HEAD"])
             .output()
             .context("failed to run git diff HEAD")?;
         let git_diff = String::from_utf8_lossy(&diff_out.stdout).to_string();
+        if git_diff.trim().is_empty() {
+            anyhow::bail!("working tree diff is clean — nothing to review");
+        }
         let verify_summary = format!(
             "{} | cache={}",
             self.verify_state.format_badge(),
             self.cache_meter.format_badge()
         );
-        let verdict = self
-            .evaluator
-            .evaluate_diff(
-                &self.cwd,
-                spec_summary,
-                &git_diff,
-                &verify_summary,
-                event_tx,
-                cancel,
-            )
-            .await?;
+        let verdict = if use_claude_cli {
+            self.evaluator
+                .evaluate_diff(
+                    &self.cwd,
+                    spec_summary,
+                    &git_diff,
+                    &verify_summary,
+                    event_tx,
+                    cancel,
+                )
+                .await?
+        } else {
+            let native_eval =
+                NativeProviderEvaluator::new(self.provider.clone(), self.active_model.clone());
+            native_eval
+                .evaluate_diff(
+                    &self.cwd,
+                    spec_summary,
+                    &git_diff,
+                    &verify_summary,
+                    event_tx,
+                    cancel,
+                )
+                .await?
+        };
         Ok(verdict)
     }
 

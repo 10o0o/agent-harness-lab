@@ -5,7 +5,7 @@ use clap::{Parser, Subcommand, ValueEnum};
 use harness_core::AgentKernel;
 use harness_protocol::{
     ApprovalMode, EvalStreamEvent, HarnessConfig, JsonStreamEvent, ProfilesConfig, StreamDelta,
-    TransportMode,
+    TransportMode, UserPreferences,
 };
 use harness_providers::{AuthStore, OpenAiPkceClient, SubscriptionRouter, is_in_peak_window};
 use std::io::{self, Write};
@@ -59,7 +59,7 @@ impl From<CliApprovalMode> for ApprovalMode {
 #[command(
     name = "ah",
     version,
-    about = "Agent Harness Lab — 4-subscription lightweight Rust coding agent harness"
+    about = "ah — lightweight, multi-provider Rust coding agent harness"
 )]
 struct Cli {
     /// Non-interactive prompt text (runs headless and exits).
@@ -91,14 +91,14 @@ struct Cli {
     approval: Option<CliApprovalMode>,
 
     /// Disable zero-poll async bash auto-detach (for OFAT A/B benchmarking).
-    #[arg(long = "no-async-bash")]
+    #[arg(long = "no-async-bash", hide = true)]
     no_async_bash: bool,
 
     /// Disable speculative Shadow Verification prefetch (for OFAT A/B benchmarking).
-    #[arg(long = "no-shadow-verify")]
+    #[arg(long = "no-shadow-verify", hide = true)]
     no_shadow_verify: bool,
 
-    /// Run isolated Claude CLI (`stream-json`) diff evaluation after completion (or standalone when `-p` is omitted).
+    /// Run read-only diff review after completion (or standalone when `-p` is omitted).
     #[arg(long = "eval")]
     eval_spec: Option<Option<String>>,
 
@@ -190,12 +190,24 @@ fn load_configs(cli: &Cli) -> Result<(HarnessConfig, ProfilesConfig)> {
         h.shadow_verify.enabled = false;
     }
 
-    let p = ProfilesConfig::load(&p_path).with_context(|| {
-        format!(
-            "failed to load profiles config from {} (pass --profiles <path>)",
-            p_path.display()
-        )
-    })?;
+    let p = if p_path.is_file() {
+        ProfilesConfig::load(&p_path).with_context(|| {
+            format!(
+                "failed to load profiles config from {} (pass --profiles <path>)",
+                p_path.display()
+            )
+        })?
+    } else if cli.profiles_path.is_some() {
+        ProfilesConfig::load(&p_path)
+            .with_context(|| format!("failed to load profiles config from {}", p_path.display()))?
+    } else {
+        ProfilesConfig::default()
+    };
+    if !p.profiles.contains_key(&h.default_profile)
+        && let Some(first) = p.profiles.keys().next()
+    {
+        h.default_profile = first.clone();
+    }
     Ok((h, p))
 }
 
@@ -215,12 +227,19 @@ fn default_session_path(cwd: &Path) -> PathBuf {
 #[tokio::main]
 async fn main() -> Result<()> {
     let cli = Cli::parse();
-    let (harness_cfg, profiles_cfg) = load_configs(&cli)?;
+    let (mut harness_cfg, profiles_cfg) = load_configs(&cli)?;
     let cwd = cli
         .cwd
         .clone()
         .unwrap_or_else(|| std::env::current_dir().unwrap_or_else(|_| PathBuf::from(".")));
     let auth_store = AuthStore::new(AuthStore::default_path()).with_dotenv_search(&cwd);
+    let prefs = UserPreferences::load(UserPreferences::default_path());
+
+    // Safe default for interactive TUI (`auto-edit` unless overridden by CLI or saved preference);
+    // headless `-p` keeps `full-auto` unless explicitly overridden so automation/benches stay non-blocking.
+    if cli.prompt.is_none() && cli.approval.is_none() {
+        harness_cfg.sandbox.approval_mode = prefs.approval_mode.unwrap_or(ApprovalMode::AutoEdit);
+    }
 
     if let Some(cmd) = &cli.command {
         return match cmd {
@@ -233,6 +252,23 @@ async fn main() -> Result<()> {
         };
     }
 
+    let persisted_model_override =
+        if cli.prompt.is_none() && cli.model.is_none() && cli.profile.is_none() && !cli.frontier {
+            prefs.last_model.as_deref().and_then(|spec| {
+                let parsed = harness_protocol::ModelRef::parse(spec).ok()?;
+                if auth_store.is_connected(&parsed.provider) {
+                    Some(match prefs.last_thinking {
+                        Some(th) if !spec.contains('#') => format!("{spec}#{}", th.as_str()),
+                        _ => spec.to_string(),
+                    })
+                } else {
+                    None
+                }
+            })
+        } else {
+            None
+        };
+
     let router = Arc::new(SubscriptionRouter::new(
         harness_cfg.clone(),
         profiles_cfg.clone(),
@@ -240,7 +276,7 @@ async fn main() -> Result<()> {
     ));
     let route = router.resolve_initial_route(
         cli.profile.as_deref(),
-        cli.model.as_deref(),
+        cli.model.as_deref().or(persisted_model_override.as_deref()),
         cli.frontier,
         chrono::Utc::now(),
     )?;
@@ -457,58 +493,60 @@ fn run_profiles(h: &HarnessConfig, p: &ProfilesConfig) -> Result<()> {
 
 fn run_doctor(h: &HarnessConfig, p: &ProfilesConfig, store: &AuthStore) -> Result<()> {
     println!(
-        "[PASS] configs/harness.yaml   schema_v={} async_bash={} shadow_verify={}",
-        h.schema_version, h.async_bash.enabled, h.shadow_verify.enabled
+        "[PASS] config                 schema_v={} approval={} async_bash={}",
+        h.schema_version,
+        h.sandbox.approval_mode.as_str(),
+        h.async_bash.enabled
     );
     println!(
-        "[PASS] configs/profiles.yaml  {} profiles loaded",
-        p.profiles.len()
+        "[PASS] profiles               {} profile(s) loaded (default={})",
+        p.profiles.len(),
+        h.default_profile
     );
+    println!("[INFO] auth store             {}", store.path().display());
 
-    let auth_data = store.load().unwrap_or_default();
-    let openai_oauth = auth_data.openai_codex.is_some();
-    let openai_env = store
-        .resolve_api_key("openai", &["OPENAI_API_KEY"])
-        .is_some();
-    let go_key = store
-        .resolve_api_key("opencode-go", &["OPENCODE_API_KEY"])
-        .is_some();
-    let vercel_key = store
-        .resolve_api_key("vercel", &["AI_GATEWAY_API_KEY"])
-        .is_some();
+    let providers = [
+        ("openai-codex", "ChatGPT Plus/Pro OAuth"),
+        ("openai", "OPENAI_API_KEY"),
+        ("anthropic", "ANTHROPIC_API_KEY"),
+        ("openrouter", "OPENROUTER_API_KEY"),
+        ("opencode-go", "OPENCODE_API_KEY"),
+        ("vercel", "AI_GATEWAY_API_KEY"),
+    ];
+    let mut connected_count = 0usize;
+    for (id, hint) in providers {
+        let ok = store.is_connected(id);
+        if ok {
+            connected_count += 1;
+        }
+        println!(
+            "[{}] provider:{id:<13} connected={ok:<5} ({hint})",
+            if ok { "PASS" } else { "INFO" }
+        );
+    }
+    if connected_count == 0 {
+        println!("[WARN] no providers connected yet — run `ah` and type `/connect`");
+    }
 
-    println!(
-        "[{}] openai                 oauth={} env(OPENAI_API_KEY)={} store={}",
-        if openai_oauth || openai_env {
-            "PASS"
-        } else {
-            "WARN"
-        },
-        openai_oauth,
-        openai_env,
-        store.path().display()
-    );
-    println!(
-        "[{}] opencode-go            env/store(OPENCODE_API_KEY)={}",
-        if go_key { "PASS" } else { "WARN" },
-        go_key
-    );
-    println!(
-        "[{}] vercel-token-pass      env/store(AI_GATEWAY_API_KEY)={}",
-        if vercel_key { "PASS" } else { "WARN" },
-        vercel_key
-    );
-
-    for bin in ["claude", "bwrap", "git", "rg"] {
+    for (bin, required) in [
+        ("git", true),
+        ("rg", false),
+        ("bwrap", false),
+        ("claude", false),
+    ] {
         let ok = std::process::Command::new("which")
             .arg(bin)
             .output()
             .map(|o| o.status.success())
             .unwrap_or(false);
-        println!(
-            "[{}] cli:{bin:18} available={ok}",
-            if ok { "PASS" } else { "WARN" }
-        );
+        let tag = if ok {
+            "PASS"
+        } else if required {
+            "WARN"
+        } else {
+            "INFO"
+        };
+        println!("[{tag}] cli:{bin:<18} available={ok}");
     }
     Ok(())
 }

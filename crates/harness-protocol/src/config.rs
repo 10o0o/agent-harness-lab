@@ -222,7 +222,7 @@ impl Default for ContextConfig {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct PeakRoutingConfig {
-    #[serde(default = "default_true")]
+    #[serde(default)]
     pub enabled: bool,
     #[serde(default = "default_timezone")]
     pub timezone: String,
@@ -233,7 +233,7 @@ pub struct PeakRoutingConfig {
 impl Default for PeakRoutingConfig {
     fn default() -> Self {
         Self {
-            enabled: true,
+            enabled: false,
             timezone: default_timezone(),
             weekday_windows: default_weekday_windows(),
         }
@@ -407,6 +407,72 @@ pub struct ProfilesConfig {
     pub profiles: BTreeMap<String, ProfileEntry>,
 }
 
+impl Default for ProfilesConfig {
+    fn default() -> Self {
+        let mut profiles = BTreeMap::new();
+        profiles.insert(
+            "default".to_string(),
+            ProfileEntry {
+                description: "Default neutral multi-provider profile".to_string(),
+                worker_default: "openai-codex/gpt-6.2-sol#medium".to_string(),
+                peak_worker: "openai-codex/gpt-6.2-sol#medium".to_string(),
+                frontier_default: "openai-codex/gpt-6.3-astra#medium".to_string(),
+                evaluator_cmd: default_evaluator_cmd(),
+                evaluator_model: default_evaluator_model(),
+                fallback_chain: vec![
+                    "openai-codex/gpt-6.2-sol#medium".to_string(),
+                    "openai/gpt-6.2-sol#medium".to_string(),
+                    "anthropic/claude-sonnet-4-6#high".to_string(),
+                    "openrouter/deepseek/deepseek-v3.2#high".to_string(),
+                    "opencode-go/deepseek-v4.1-flash#high".to_string(),
+                    "vercel/deepseek/deepseek-v4.1-flash-1214#high".to_string(),
+                ],
+            },
+        );
+        Self {
+            schema_version: 1,
+            profiles,
+        }
+    }
+}
+
+/// Non-secret user UI preferences persisted in `~/.config/agent-harness/preferences.json`.
+#[derive(Debug, Default, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct UserPreferences {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub last_model: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub last_thinking: Option<ThinkingLevel>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub approval_mode: Option<ApprovalMode>,
+}
+
+impl UserPreferences {
+    pub fn default_path() -> std::path::PathBuf {
+        dirs::config_dir()
+            .unwrap_or_else(|| std::path::PathBuf::from("."))
+            .join("agent-harness")
+            .join("preferences.json")
+    }
+
+    pub fn load(path: impl AsRef<Path>) -> Self {
+        let Ok(raw) = fs::read_to_string(path.as_ref()) else {
+            return Self::default();
+        };
+        serde_json::from_str(&raw).unwrap_or_default()
+    }
+
+    pub fn save(&self, path: impl AsRef<Path>) -> Result<()> {
+        let path = path.as_ref();
+        if let Some(parent) = path.parent() {
+            fs::create_dir_all(parent)?;
+        }
+        let body = serde_json::to_string_pretty(self)? + "\n";
+        fs::write(path, body)?;
+        Ok(())
+    }
+}
+
 impl ProfilesConfig {
     pub fn load(path: impl AsRef<Path>) -> Result<Self> {
         let path = path.as_ref();
@@ -445,7 +511,7 @@ fn default_true() -> bool {
     true
 }
 fn default_profile_name() -> String {
-    "canonical".to_string()
+    "default".to_string()
 }
 fn default_bash_timeout_sec() -> u64 {
     120
@@ -544,5 +610,27 @@ mod tests {
         assert!(p.profiles.contains_key("openai-go"));
         assert!(p.profiles.contains_key("vercel-only"));
         assert!(p.profiles["vercel-only"].frontier_default.is_empty());
+    }
+
+    #[test]
+    fn default_configs_boot_without_yaml_and_preferences_roundtrip() {
+        let h = HarnessConfig::default();
+        assert_eq!(h.default_profile, "default");
+        assert!(!h.peak_routing.enabled);
+        let p = ProfilesConfig::default();
+        assert!(p.get(&h.default_profile).is_ok());
+
+        let pref_path = std::env::temp_dir().join(format!(
+            "ah-prefs-test-{}.json",
+            uuid::Uuid::now_v7().simple()
+        ));
+        let prefs = UserPreferences {
+            last_model: Some("openrouter/deepseek/deepseek-v3.2".into()),
+            last_thinking: Some(ThinkingLevel::High),
+            approval_mode: Some(ApprovalMode::AutoEdit),
+        };
+        prefs.save(&pref_path).unwrap();
+        assert_eq!(UserPreferences::load(&pref_path), prefs);
+        let _ = fs::remove_file(&pref_path);
     }
 }

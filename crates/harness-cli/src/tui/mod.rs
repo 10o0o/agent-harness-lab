@@ -11,7 +11,9 @@ pub use sessions::{find_latest_session_for_cwd, sessions_root_dir};
 
 use anyhow::Result;
 use catalog::ModelCatalog;
-use commands::{SlashOutcome, handle_slash_command, run_user_shell_escape};
+use commands::{
+    SlashOutcome, handle_slash_command, run_user_shell_escape, save_kernel_preferences,
+};
 use completion::{CompletionPopup, FileIndex, compute_completion};
 use crossterm::event::{
     DisableBracketedPaste, DisableMouseCapture, EnableBracketedPaste, EnableMouseCapture, Event,
@@ -569,12 +571,14 @@ fn build_header_parts(kernel: &AgentKernel, catalog: &ModelCatalog, repo_loc: &s
         let lvl = m.thinking.map(|t| t.as_str()).unwrap_or("default");
         (format!("thinking: {lvl}"), true)
     };
-    let peak_badge = if kernel.route().used_peak_window {
-        " [PEAK]"
+    let profile = kernel.route().profile_name.as_str();
+    let right = if kernel.route().used_peak_window {
+        format!("{repo_loc} · {profile} [PEAK]")
+    } else if matches!(profile, "default" | "canonical") {
+        repo_loc.to_string()
     } else {
-        ""
+        format!("{repo_loc} · {profile}")
     };
-    let right = format!("{repo_loc} · {}{peak_badge}", kernel.route().profile_name);
     HeaderParts {
         model,
         thinking,
@@ -598,6 +602,7 @@ fn cycle_thinking_level(kernel: &mut AgentKernel, catalog: &ModelCatalog) -> Str
     };
     let next = supported[next_idx];
     kernel.set_thinking_level(Some(next));
+    save_kernel_preferences(kernel);
     format!("Thinking -> {}", next.as_str())
 }
 
@@ -626,6 +631,7 @@ async fn activate_newly_connected_provider(
         if kernel.switch_model(&spec).await.is_ok() {
             kernel.set_thinking_level(first.default_thinking);
             kernel.set_context_budget(first.context_window);
+            save_kernel_preferences(kernel);
             return format!("active model set to {spec}");
         }
     }
@@ -1252,7 +1258,7 @@ fn push_welcome_card(
         make_row(
             "Commands",
             vec![Span::styled(
-                truncate_to_width("/connect · /model · /mode · /undo · /diff · @file", 55),
+                truncate_to_width("/connect · /model · /mode · /undo · /review · @file", 55),
                 text_st,
             )],
         ),

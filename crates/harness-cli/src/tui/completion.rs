@@ -61,9 +61,12 @@ const SLASH_COMMANDS: &[(&str, &str)] = &[
     ("/resume", "Resume a recent workspace session"),
     ("/diff", "Show colored git diff for workspace"),
     ("/tree", "Show session branch tree"),
-    ("/fork", "Fork active branch (/fork <id>)"),
+    ("/fork", "Fork active branch from a prior message"),
     ("/compact", "Compact earlier messages to free context"),
-    ("/eval", "Run isolated Claude CLI diff audit"),
+    (
+        "/review",
+        "Read-only diff review (active model or `--claude`)",
+    ),
     ("/skills", "List discovered SKILL.md entries"),
     ("/copy", "Copy last response to clipboard"),
     ("/mouse", "Toggle wheel scroll vs native drag select"),
@@ -141,6 +144,9 @@ pub fn compute_completion(
         let sessions = discover_recent_sessions(&sessions_root_dir(), kernel.cwd(), 10);
         return compute_resume_completion(&before, input.cursor(), &sessions);
     }
+    if before.starts_with("/fork ") {
+        return compute_fork_completion(&before, input.cursor(), kernel);
+    }
     let active = kernel.active_model();
     let supported_levels = catalog.supported_thinking_levels(&active.provider, &active.model_id);
     let skills: Vec<(String, String)> = kernel
@@ -195,6 +201,72 @@ fn compute_resume_completion(
     }
     Some(CompletionPopup {
         title: "Recent Sessions".into(),
+        items,
+        selected: 0,
+        replace_start,
+        replace_end: cursor,
+    })
+}
+
+fn compute_fork_completion(
+    before_cursor: &str,
+    cursor: usize,
+    kernel: &AgentKernel,
+) -> Option<CompletionPopup> {
+    let query = before_cursor
+        .strip_prefix("/fork ")
+        .unwrap_or("")
+        .trim()
+        .to_ascii_lowercase();
+    let replace_start = "/fork ".chars().count();
+    let items: Vec<CompletionItem> = kernel
+        .session()
+        .entries()
+        .iter()
+        .rev()
+        .filter_map(|e| {
+            let short_id = &e.id[..e.id.len().min(8)];
+            let (role_tag, preview) = match &e.kind {
+                harness_protocol::SessionEntryKind::Message { message } => {
+                    let role = match message.role {
+                        harness_protocol::Role::System => "system",
+                        harness_protocol::Role::User => "user",
+                        harness_protocol::Role::Assistant => "assistant",
+                        harness_protocol::Role::ToolResult => "tool",
+                        harness_protocol::Role::Custom => "notice",
+                    };
+                    let txt = message
+                        .plain_text()
+                        .lines()
+                        .find(|l| !l.trim().is_empty())
+                        .unwrap_or("")
+                        .trim()
+                        .to_string();
+                    (role, txt)
+                }
+                _ => return None,
+            };
+            if !query.is_empty()
+                && !short_id.to_ascii_lowercase().contains(&query)
+                && !preview.to_ascii_lowercase().contains(&query)
+            {
+                return None;
+            }
+            Some(CompletionItem {
+                label: short_id.to_string(),
+                description: format!("{role_tag} · {}", truncate_desc(&preview, 46)),
+                replacement: short_id.to_string(),
+                auto_submit_on_enter: true,
+                is_active: false,
+            })
+        })
+        .take(12)
+        .collect();
+    if items.is_empty() {
+        return None;
+    }
+    Some(CompletionPopup {
+        title: "Fork from Message".into(),
         items,
         selected: 0,
         replace_start,
@@ -618,6 +690,7 @@ pub fn compute_completion_with_state(
                         | "/mode"
                         | "/resume"
                         | "/fork"
+                        | "/review"
                         | "/eval"
                 );
                 CompletionItem {

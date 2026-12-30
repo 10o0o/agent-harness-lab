@@ -11,7 +11,7 @@ pub use anthropic_messages::AnthropicMessagesProvider;
 pub use auth::{
     AuthStore, OAuthCredentials, OpenAiLoginMethod, OpenAiPkceClient, resolve_api_key_from_env,
 };
-pub use claude_evaluator::ClaudeCliEvaluator;
+pub use claude_evaluator::{ClaudeCliEvaluator, NativeProviderEvaluator};
 pub use openai_completions::OpenAiCompletionsProvider;
 pub use openai_responses::OpenAiResponsesProvider;
 pub use router::{ResolvedRoute, SubscriptionRouter, is_in_peak_window};

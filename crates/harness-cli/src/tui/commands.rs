@@ -8,7 +8,7 @@ use base64::Engine as _;
 use crossterm::event::{Event, EventStream, KeyCode, KeyEventKind, KeyModifiers, MouseEventKind};
 use futures::StreamExt;
 use harness_core::AgentKernel;
-use harness_protocol::{ApprovalMode, EvalStreamEvent, ThinkingLevel};
+use harness_protocol::{ApprovalMode, EvalStreamEvent, ThinkingLevel, UserPreferences};
 use harness_providers::AuthStore;
 use ratatui::Terminal;
 use ratatui::style::{Color, Modifier, Style};
@@ -188,13 +188,17 @@ pub async fn handle_slash_command<B: ratatui::backend::Backend>(
                 Line::from("  /resume [id|idx]    List or resume a recent workspace session"),
                 Line::from("  /diff [git-args]    Show colored git diff for current workspace"),
                 Line::from("  /tree               Show append-only session branch tree"),
-                Line::from("  /fork <id-prefix>   Fork active branch from a prior entry"),
+                Line::from("  /fork <id-prefix>   Fork active branch from a prior message"),
                 Line::from("  /compact            Compact earlier messages to free context"),
-                Line::from("  /eval [spec]        Run isolated official `claude -p` diff audit"),
+                Line::from(
+                    "  /review [--claude]  Read-only diff review (active model or claude CLI)",
+                ),
                 Line::from("  /skills             List discovered ~/.agents/skills/*/SKILL.md"),
                 Line::from("  /skill:<name> ...   Inject a skill body on demand"),
                 Line::from("  /copy               Copy last assistant response to clipboard"),
-                Line::from("  /mouse              Toggle mouse wheel scrolling vs drag select"),
+                Line::from(
+                    "  /mouse              Toggle wheel scroll vs drag select (Shift+drag works anytime)",
+                ),
                 Line::from("  /clear              Clear conversation viewport (Ctrl+L)"),
                 Line::from("  !<shell command>    Run a local shell command inline"),
                 Line::from("  /quit               Exit ah cleanly"),
@@ -284,6 +288,7 @@ pub async fn handle_slash_command<B: ratatui::backend::Backend>(
                             .thinking
                             .map(|t| t.as_str())
                             .unwrap_or("n/a");
+                        save_kernel_preferences(kernel);
                         transcript.push_line(Line::from(Span::styled(
                             format!("  ✓ model -> {key}  (thinking: {th_label})"),
                             Style::default().fg(Color::Green),
@@ -370,6 +375,7 @@ pub async fn handle_slash_command<B: ratatui::backend::Backend>(
                             Ok(SlashOutcome::Note(msg))
                         } else {
                             kernel.set_thinking_level(Some(lvl));
+                            save_kernel_preferences(kernel);
                             let msg = format!("Thinking -> {} ({})", lvl.as_str(), m.model_id);
                             transcript.push_line(Line::from(Span::styled(
                                 format!("  ✓ {msg}"),
@@ -427,6 +433,7 @@ pub async fn handle_slash_command<B: ratatui::backend::Backend>(
                 match ApprovalMode::parse(arg) {
                     Ok(m) => {
                         kernel.set_approval_mode(m);
+                        save_kernel_preferences(kernel);
                         let msg = format!("Approval mode -> {}", m.as_str());
                         transcript.push_line(Line::from(Span::styled(
                             format!("  ✓ {msg}"),
@@ -692,13 +699,18 @@ pub async fn handle_slash_command<B: ratatui::backend::Backend>(
             transcript.scroll_to_bottom();
             Ok(SlashOutcome::Note("Listed available skills".into()))
         }
-        "/eval" => {
-            let spec = if arg.is_empty() {
+        "/review" | "/eval" => {
+            let (use_claude_cli, clean_arg) = if let Some(rest) = arg.strip_prefix("--claude") {
+                (true, rest.trim())
+            } else {
+                (false, arg)
+            };
+            let spec = if clean_arg.is_empty() {
                 "Audit current git diff for correctness, edge cases, and regressions."
             } else {
-                arg
+                clean_arg
             };
-            let note = run_streaming_claude_eval(
+            let note = run_streaming_diff_review(
                 terminal,
                 transcript,
                 kernel,
@@ -708,6 +720,7 @@ pub async fn handle_slash_command<B: ratatui::backend::Backend>(
                 header_thinking_supported,
                 header_right,
                 show_trace,
+                use_claude_cli,
                 spec,
             )
             .await?;
@@ -725,8 +738,22 @@ pub async fn handle_slash_command<B: ratatui::backend::Backend>(
     }
 }
 
+pub fn save_kernel_preferences(kernel: &AgentKernel) {
+    let m = kernel.active_model();
+    let prefs = UserPreferences {
+        last_model: if kernel.is_provider_configured() {
+            Some(m.canonical_key())
+        } else {
+            None
+        },
+        last_thinking: m.thinking,
+        approval_mode: Some(kernel.approval_mode()),
+    };
+    let _ = prefs.save(UserPreferences::default_path());
+}
+
 #[allow(clippy::too_many_arguments)]
-async fn run_streaming_claude_eval<B: ratatui::backend::Backend>(
+async fn run_streaming_diff_review<B: ratatui::backend::Backend>(
     terminal: &mut Terminal<B>,
     transcript: &mut Transcript,
     kernel: &AgentKernel,
@@ -736,28 +763,33 @@ async fn run_streaming_claude_eval<B: ratatui::backend::Backend>(
     header_thinking_supported: bool,
     header_right: &str,
     show_trace: bool,
+    use_claude_cli: bool,
     spec: &str,
 ) -> Result<String> {
     let cancel = CancellationToken::new();
     let (etx, mut erx) = mpsc::unbounded_channel();
-    let eval_fut = kernel.evaluate_with_claude(spec, etx, cancel.clone());
+    let reviewer_label = if use_claude_cli {
+        format!(
+            "{}:{}",
+            kernel.route().evaluator_cmd,
+            kernel.route().evaluator_model
+        )
+    } else {
+        kernel.active_model().canonical_key()
+    };
+    let eval_fut = kernel.review_diff(spec, use_claude_cli, etx, cancel.clone());
     tokio::pin!(eval_fut);
 
     let started = Instant::now();
     let mut tick_interval = tokio::time::interval(Duration::from_millis(100));
     let mut spinner_tick = 0usize;
     let empty_input = InputBuffer::default();
-    let mut live_headline = "Waiting for isolated claude -p stream...".to_string();
+    let mut live_headline = format!("Running read-only review ({reviewer_label})...");
 
     transcript.push_lines(vec![
         Line::from(""),
         Line::from(Span::styled(
-            format!(
-                "  ▶ /eval ({}:{}) {}",
-                kernel.route().evaluator_cmd,
-                kernel.route().evaluator_model,
-                spec
-            ),
+            format!("  ▶ /review ({reviewer_label}) {spec}"),
             Style::default()
                 .fg(Color::Cyan)
                 .add_modifier(Modifier::BOLD),
@@ -772,11 +804,7 @@ async fn run_streaming_claude_eval<B: ratatui::backend::Backend>(
             header_thinking: header_thinking.to_string(),
             header_thinking_supported,
             header_right: header_right.to_string(),
-            status_left: format!(
-                "/eval ({}:{}) · {elapsed:.1}s",
-                kernel.route().evaluator_cmd,
-                kernel.route().evaluator_model
-            ),
+            status_left: format!("/review ({reviewer_label}) · {elapsed:.1}s"),
             status_right: format!("Esc cancel · scroll: {}", transcript.scroll_badge()),
             status_warn: false,
             busy: true,
@@ -869,17 +897,17 @@ async fn run_streaming_claude_eval<B: ratatui::backend::Backend>(
                 ("FAIL", Color::Red)
             };
             transcript.push_line(Line::from(Span::styled(
-                format!("  ✓ /eval ({}) -> {badge}", v.model),
+                format!("  ✓ /review ({}) -> {badge}", v.model),
                 Style::default().fg(color).add_modifier(Modifier::BOLD),
             )));
-            Ok(format!("Claude eval ({}): {badge}", v.model))
+            Ok(format!("Review ({}): {badge}", v.model))
         }
         Err(e) => {
             transcript.push_line(Line::from(Span::styled(
-                format!("  ✗ /eval error: {e}"),
+                format!("  ✗ /review error: {e}"),
                 Style::default().fg(Color::Red),
             )));
-            Ok(format!("Claude eval error: {e}"))
+            Ok(format!("Review error: {e}"))
         }
     }
 }
