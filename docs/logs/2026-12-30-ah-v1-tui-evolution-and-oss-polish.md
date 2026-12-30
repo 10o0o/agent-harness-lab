@@ -3,7 +3,7 @@
 # `ah` v1.0 Rust 네이티브 TUI 구축·고도화 및 오픈소스 퍼블릭 릴리즈 정제 회고
 
 - **작성일:** 2026-12-30
-- **범위:** Rust 5크레이트 코어(`ah`) 위에 붙인 대화형 TUI 선정·시행착오·10단계 점진적 고도화(`7eee2a8` → `6ebcecb`) 및 단일 바이너리 제로-컨피그 오픈소스 정제
+- **범위:** Rust 5크레이트 코어(`ah`) 위에 붙인 대화형 TUI 선정·시행착오·전체 v1.0 완성 체인(`7eee2a8` → `6cb616e`) 및 단일 바이너리 제로-컨피그 오픈소스 정제
 - **핵심 커밋 체인:**
   - `7eee2a8`: 풀스크린 `AlternateScreen` TUI, `/connect` 온보딩, 자동 갱신 `ModelCatalog`, 모델/Thinking UI 분리
   - `ba59bfe`: TrueColor 라운드 리디자인, `Shift+Tab` 추론 순환, 자동 포커스·`●` 배지, 1키 `Backspace` 뒤로가기, `openai/` vs `openai-codex/` 인증 판정 버그 수정
@@ -15,6 +15,11 @@
   - `946fbf3`: 마크다운 표 스트리밍 중 행 소실 버그 수정(`live_table_preview` 실시간 열 정렬 미리보기)
   - `d43fb5b`: 실행 파일 심볼릭 링크 상위 폴더 설정 누수 제거(`current_exe().ancestors()` 삭제) 및 `CatalogConfig::default()` 기본 Thinking 규칙 내장
   - `6ebcecb`: 상단 고정 헤더·구분선 2줄 제거 및 입력창 상단 테두리 하단 통합 레이아웃 적용(Codex/Claude Code 스타일)
+  - `41c492a`: 마크다운 표 36자 하드캡 제거·실제 렌더 `Span` 폭 칼정렬 및 좁은 터미널용 셀 내부 자동 줄바꿈 적용
+  - `88ed242`: Codex 스타일 `bash` 승인 완화(`auto-edit`에서 읽기 전용 조회 + 로컬 테스트/빌드/린트 자동 통과, 리다이렉션·명령치환·시크릿·파괴/설치/git 변경 차단)
+  - `9ea8fcc`: 런타임 테마 전환(`/theme dark|light|ansi` + 영속화), 통합 `/rewind`(`Esc`×2 대화+파일 동시 되감기·프롬프트 복원), 도구 출력 `Ctrl+O` 접기/펼치기
+  - `798e5d3` · `68269df` · `073c6fb` → `db46349`: 멀티모달 이미지 첨부(`ContentBlock::Image` + 3대 와이어 직렬화, 매직 바이트·5MB 검증, WSL2 `powershell.exe -STA` `stdin` EOF 클립보드 캡처 + `Alt+V`, Codex 스타일 인라인 `[Image #N]` 원자적 `Backspace` 삭제 및 슬래시 명령 자동 분리 보존)
+  - `6cb616e`: 터미널 마우스 드래그 복사 기본 활성화(`mouse_enabled = false`) 및 팝업·슬래시 명령 실행 시 뒤쪽 작성 중 텍스트 원상 보존
 
 ---
 
@@ -71,52 +76,65 @@
 - **심볼릭 링크 설정 누수 차단 (`d43fb5b`):** `~/.local/bin/ah`가 개발 리포의 `target/release/ah` 심볼릭 링크일 때 `current_exe().ancestors()` 탐색이 다른 프로젝트 폴더에서도 `agent-harness-lab/configs/harness.yaml`(`canonical [PEAK]`)을 몰래 읽어 들이는 문제를 제거했다. 탐색 순서를 `~/.config/agent-harness/{harness,profiles}.yaml` → `<cwd>/configs/...` → 중립 내장 기본값으로 고정하고, `CatalogConfig::default()`에 기본 Thinking 규칙(`openai-codex/*`, `*deepseek*`, `anthropic/*`)을 내장했다.
 - **상·하단 분산 헤더 → 하단 입력창 통합 레이아웃 (`6ebcecb`):** 상단 고정 헤더(1줄) + 가로선(1줄)을 없애 대화 영역에 2줄을 돌려주고, `모델 · thinking`(좌)과 `repo (branch)`(우)를 입력창 상단 라운드 테두리 타이틀로 내려 시선이 입력창 한곳에 모이도록 통합했다.
 
+### 2-7. 실사용 피드백 기반 최종 5% 마감 (`41c492a` → `6cb616e`)
+- **표 테두리 삐져나옴 포렌식 및 수정 (`41c492a`):** 스크린샷 검증에서 `.min(36)` 열 너비 하드캡이 긴 인라인 코드 셀(`53`칸)을 자르지 않은 채 36칸으로만 정렬해 오른쪽 `│`가 튀어나오는 문제를 포착했다. 실제 렌더 `Span`의 `UnicodeWidthStr` 합계로 1셀 오차 없이 열을 계산하고, 터미널 폭 초과 시에만 가장 넓은 열부터 축소해 셀 내부 다중 줄 래핑(`wrap_spans_to_width`)으로 해결했다.
+- **승인 피로도 해소 (`88ed242`):** 기존 `auto-edit`이 `git status`, `ls`, `rg` 같은 단순 조회 `bash`까지 매번 묻던 과도한 마찰을 Codex CLI 스타일로 완화했다. 원본 전체 명령을 파싱해 순수 읽기 전용 조회(`suggest`/`auto-edit`)와 로컬 검증·테스트·빌드·린트(`auto-edit`)만 자동 통과시키고, 리다이렉션(`>`/`>>`)·명령치환(`$(...)`/백틱)·시크릿 경로·`PATH`/`LD_*` 변조·체인 내 안전하지 않은 명령은 엄격히 차단했다.
+- **경쟁 하네스 대비 마지막 4대 갭 일괄 해소 (`9ea8fcc` → `db46349`):**
+  1. **라이트/ANSI 테마 (`/theme`):** `AtomicU8` 기반 0ns 동적 팔레트(`dark` / `light` / `ansi`) + 영속화 및 즉시 화면 재렌더.
+  2. **통합 Rewind (`/rewind`, `Esc`×2):** 직전 사용자 턴 대화 분기와 파일 체크포인트를 한 번에 되감고 프롬프트를 입력창에 복원.
+  3. **도구 출력 확장 (`Ctrl+O`):** 컴팩트 2–6줄 기본 표시 ↔ 40–80줄 전체 확장 토글.
+  4. **멀티모달 이미지 첨부 (외부 크레이트 0개):** `ContentBlock::Image` + 3대 와이어 직렬화, 매직 바이트·5MB 검증, WSL2 `powershell.exe -NoProfile -NonInteractive -InputFormat None -STA` (`stdin` EOF 고정으로 행 방지) + `Alt+V` 캡처. 초기 별도 첨부 바를 거쳐 최종적으로 **Codex 스타일 인라인 `[Image #N]` + 원자적 `Backspace` 통째 삭제 + 슬래시 명령 자동 분리 보존**으로 수렴했다. 실사용에서 `deepseek-v4.1-flash`까지 네이티브 비전으로 스크린샷을 읽는 것을 확인했다.
+- **터미널 드래그 복사 & 작성 중 모델 전환 보존 (`6cb616e`):** `EnableMouseCapture` 기본 ON이 일반 드래그 복사를 가로막는 문제를 `mouse_enabled = false` 기본값으로 해소하고, `"안녕하세요"` 작성 중 커서를 맨 앞으로 옮겨 `/model` 팝업을 골랐을 때 뒤쪽 텍스트가 모델명에 붙던 버그를 `handle_popup_key` 커서 분할(`cmd` / `trailing`) + `split_slash_command_and_trailing` 이중 방어로 원천 차단했다.
+
 ---
 
 ## 3. 핵심 구현 요약 (How)
 
 ### 3-1. 주요 모듈 및 파일 변화
 - **프로토콜·설정 계층 (`crates/harness-protocol`):**
-  - `crates/harness-protocol/src/config.rs`: `ApprovalMode`, `CatalogConfig`(`auto_refresh_hours`, `exclude_patterns`, `thinking_overrides` 및 중립 기본 규칙 내장), `HooksConfig`/`HookRule`, `ContextConfig::inject_project_instructions`, `ProfilesConfig::default()`, `UserPreferences`(`~/.config/agent-harness/preferences.json` 영속화) 추가.
+  - `crates/harness-protocol/src/config.rs`: `ApprovalMode`, `CatalogConfig`(`auto_refresh_hours`, `exclude_patterns`, `thinking_overrides` 및 중립 기본 규칙 내장), `HooksConfig`/`HookRule`, `ContextConfig::inject_project_instructions`, `ProfilesConfig::default()`, `UserPreferences`(`last_model`, `last_thinking`, `approval_mode`, `theme` 영속화) 추가.
+  - `crates/harness-protocol/src/messages.rs` & `session.rs`: `ContentBlock::Image`, `Message::user_with_blocks`, `SessionTree::rewind_last_user_turn` 추가.
 - **프로바이더·평가 계층 (`crates/harness-providers`):**
   - `crates/harness-providers/src/auth.rs`: `AuthStore::is_connected("openai")`가 `openai-codex` OAuth를 오탐하던 버그 수정, 마스킹 API 키 `0600` 저장 및 `/disconnect` 삭제 메서드 추가.
-  - `crates/harness-providers/src/anthropic_messages.rs`: `Max`/`Xhigh` 추론 버짓(`24,576`) 요청 시 기본 `max_tokens`를 `32,768`로 자동 상향해 버짓 절삭(`15,360`) 방지.
+  - `crates/harness-providers/src/responses_wire.rs` · `openai_completions.rs` · `anthropic_messages.rs`: 3대 와이어 모두 `ContentBlock::Image` 직렬화(`input_image` / `image_url` / `source.type=base64`) 지원, Anthropic/DeepSeek `max` 토큰 버짓(`32,768`) 정합성 확보.
   - `crates/harness-providers/src/claude_evaluator.rs`: 프롬프트 다국어 중립화 + 외부 CLI 없이 연결된 자체 프로바이더로 스트리밍 리뷰하는 `NativeProviderEvaluator` 추가.
 - **에이전트 코어 계층 (`crates/harness-core`):**
-  - `crates/harness-core/src/approval.rs`: 모드별 승인 정책 및 세션 `always_allowed` 캐시, 취소 인지 `ApprovalGate`.
+  - `crates/harness-core/src/approval.rs`: Codex 스타일 2단계 `bash` 화이트리스트(`is_safe_readonly_bash`, `is_safe_local_verify_bash`), 세션 `always_allowed` 캐시, 취소 인지 `ApprovalGate`.
   - `crates/harness-core/src/checkpoint.rs`: `apply_patch` 사전 스냅샷(`CheckpointStack`, 최대 20턴) 및 `undo_last`.
   - `crates/harness-core/src/hooks.rs`: `pre_tool`(비정상 종료 시 도구 차단) · `post_edit`(`path_glob` 매칭 파일별 실행 + `ReadCache` 자동 무효화, `stdin` EOF 및 타임아웃 가드) 0토큰 `HookRunner`.
   - `crates/harness-core/src/prompt.rs`: `AGENTS.md` / `CLAUDE.md` 4KB 상한 자동 주입.
-  - `crates/harness-core/src/agent.rs`: `@path[:start-end]` 안전 확장(`canonicalize` + `assert_readable_target`), 턴 체크포인트 수명주기, `review_diff` 범용화, 제로-컨피그 `new_interactive` 연결 검증 보정.
+  - `crates/harness-core/src/agent.rs`: `@path[:start-end]` 안전 확장, `@image`/드래그앤드롭/WSL Windows 경로 이미지 자동 추출(매직 바이트·5MB·`assert_readable_target`), 통합 `rewind_last_turn`, `review_diff` 범용화.
 - **CLI·TUI 계층 (`crates/harness-cli`):**
-  - `crates/harness-cli/src/tui/viewport.rs`: `AlternateScreen` + `SynchronizedUpdate`, TrueColor `theme` 팔레트, 상단 고정 헤더 제거·하단 입력창 테두리 통합 타이틀(`모델 · thinking` 좌측 + `repo (branch)` 우측), `live_preview` 실시간 표 스트리밍 렌더링, 동적 폭 팝업 + `…` 말줄임, 세로 `Scrollbar`, 인라인 승인 카드(`render_approval_card`), `wrap_styled_line` CJK 정확 래핑.
-  - `crates/harness-cli/src/tui/render.rs`: 유저 메시지 `▎` 블록, 라운드 코드 블록 + 무의존성 구문 강조, `render_table_rows` + `live_table_preview()` 실시간 정렬 테이블, `*italic*`/`[label](url)`, 1줄 턴 요약 푸터.
-  - `crates/harness-cli/src/tui/catalog.rs`: 자체 모델 카탈로그(24시간 백그라운드 갱신, `models.dev` + `/v1/models` + 2계층 `thinking_overrides`).
-  - `crates/harness-cli/src/tui/suggestions.rs`: 제로-토큰 역제안 감지 `SuggestionPicker`.
-  - `crates/harness-cli/src/tui/completion.rs` & `commands.rs` & `mod.rs`: `/connect`, `/disconnect`, `/model`, `/thinking`, `/mode`, `/undo`, `/review`(`/eval`), `/hooks`, `/resume`, `/diff`, `/tree`, `/fork`(자동완성 팝업), `/compact`, `/skills`, `/copy`, `/mouse`, Type-ahead 큐, 영속 히스토리 및 `UserPreferences` 자동 저장.
-  - `crates/harness-cli/src/main.rs`: 설정 파일 없는 단일 바이너리 부팅, 심볼릭 링크 상위 탐색 제거(`~/.config/agent-harness/` → `<cwd>/configs/`), `.ah/hooks.yaml` 자동 병합, 대화형 `auto-edit` vs 헤드리스 `full-auto` 분리, `--approval` 플래그, 벤치 전용 플래그 `hide = true`, `ah doctor` 6개 프로바이더·훅 수 통합 출력.
+  - `crates/harness-cli/src/tui/viewport.rs`: `AlternateScreen` + `SynchronizedUpdate`, 런타임 3종 테마(`dark`/`light`/`ansi`), 하단 입력창 테두리 통합 타이틀, 인라인 `[Image #N]` 보라색 배지 스타일링, `live_preview` 실시간 표 스트리밍, 인라인 승인 카드, 세로 `Scrollbar`, CJK 정확 래핑.
+  - `crates/harness-cli/src/tui/render.rs`: 유저 메시지 `▎` 블록, 라운드 코드 블록 + 구문 강조, 실제 스팬 폭 기반 칼정렬·다중 줄 셀 래핑 마크다운 표, 접기/펼치기(`expanded`) 도구 카드, 1줄 턴 요약 푸터.
+  - `crates/harness-cli/src/tui/input.rs`: 한글 2셀 커서·멀티라인·영속 히스토리 + `[Image #N]` 원자적 `Backspace` 통째 삭제.
+  - `crates/harness-cli/src/tui/catalog.rs` & `suggestions.rs`: 24시간 자동 갱신 모델 카탈로그(2계층 `thinking_overrides`) 및 제로-토큰 역제안 감지 `SuggestionPicker`.
+  - `crates/harness-cli/src/tui/completion.rs` & `commands.rs` & `mod.rs`: 전체 슬래시 명령(`/connect`, `/disconnect`, `/model`, `/thinking`, `/mode`, `/undo`, `/rewind`, `/theme`, `/review`, `/hooks`, `/paste-image`, `/resume`, `/diff`, `/tree`, `/fork`, `/compact`, `/skills`, `/copy`, `/mouse`), WSL2 PowerShell STA + Linux/macOS 클립보드 캡처(`Alt+V`/`Ctrl+V`), 마우스 드래그 복사 기본 활성화, 팝업·슬래시 명령 실행 시 작성 중 텍스트·이미지 원상 보존.
+  - `crates/harness-cli/src/main.rs`: 설정 파일 없는 단일 바이너리 부팅, 심볼릭 링크 상위 탐색 제거, `.ah/hooks.yaml` 자동 병합, 대화형 `auto-edit` vs 헤드리스 `full-auto` 분리, `ah doctor` 6개 프로바이더·훅 수 통합 출력.
 
 ---
 
 ## 4. 검증·벤치마크 결과 및 회고 (Results & Takeaways)
 
 ### 4-1. 정량 검증 결과
-- **Rust 워크스페이스 전체 검증 (`6ebcecb` 기준):**
+- **Rust 워크스페이스 전체 검증 (`6cb616e` 기준):**
   - `cargo fmt --all -- --check`: 통과 (`exit 0`)
   - `cargo clippy --workspace --all-targets -- -D warnings`: 경고 0건 (`exit 0`)
-  - `cargo test --workspace`: **53/53 통과** (`harness-cli` 15 + `harness-core` 10 + `harness-protocol` 6 + `harness-providers` 13 + `harness-tools` 9; `blocks_pre_tool_on_nonzero_and_runs_matching_post_edit_glob`, `streams_table_preview_live_without_vanishing_rows` 포함)
+  - `cargo test --workspace`: **62/62 통과** (`harness-cli` 19 + `harness-core` 11 + `harness-protocol` 6 + `harness-providers` 17 + `harness-tools` 9; 표 칼정렬·줄바꿈, Codex `bash` 승인 14케이스, `Ctrl+O` 확장, 3대 와이어 이미지 직렬화, PNG 매직 바이트·위장 차단, `[Image #N]` 원자적 `Backspace` 삭제, 팝업·슬래시 명령 작성 중 글 보존 테스트 모두 포함)
   - 릴리즈 바이너리(`target/release/ah`, `~/.local/bin/ah` 링크) 빌드 완료, 신규 외부 크레이트 추가 0개.
 - **회귀·문서·벤치 무결성 검증:**
   - `git diff --check`: 통과
   - `audit_docs.py . --strict`: `ERROR 0건 / WARN 0건`
   - `bench/tests` 단위 테스트: `35 OK` (skipped 2)
   - `bench/ab.py doctor`: `14/14 [PASS]`
-- **실전 PTY 및 단일 바이너리 제로-컨피그 검증:**
-  - 라이브 PTY(`120×30`, `xterm-256color`): `/mode`, `/undo`, `/quit`, `mode:auto-edit` 배지, 한글 프롬프트, API 키 마스킹(`•••••`), 하단 통합 입력창 헤더 렌더링 확인.
+- **실전 PTY · WSL2 · 단일 바이너리 검증:**
+  - 라이브 PTY(`120×30`, `xterm-256color`): `/mode`, `/undo`, `/theme light`, `Ctrl+O`, `Esc`×2 Rewind, 한글 프롬프트, API 키 마스킹(`•••••`), 하단 통합 입력창 헤더 렌더링 확인.
+  - WSL2 실사용 검증: `powershell.exe -STA` 닫힌 `stdin` 즉시 응답, `Alt+V` 스크린샷 인라인 `[Image #1]` 첨부 후 `deepseek-v4.1-flash` 비전 응답 성공, 마우스 드래그 복사 및 글 작성 중 `/model` 전환 보존 확인.
   - 고립 디렉터리(`/tmp/ah-standalone`)에 바이너리 단일 파일만 복사해 `configs/` 없이 실행: `ah --help`, `ah doctor`(6개 프로바이더 표시), TUI 부팅(`mode:auto-edit`, `canonical` 미노출, `/review` 표시, `/quit` 정상 종료 `exit 0`), `.ah/hooks.yaml` 자동 로드(`hooks=1`), `ah --cwd /tmp doctor`(`default=default` 격리) 100% 통과.
 
 ### 4-2. 시행착오와 배운 점
 1. **터미널 UI는 추측 말고 PTY 이스케이프 시퀀스로 검증해야 한다:** `Viewport::Inline`의 스크롤백 겹침, `KeyEventKind::Release` 이중 입력, `ratatui` diff 렌더링에서의 좁은 폭(80컬럼) 푸터 잘림 모두 실제 PTY 자동화 검증으로 원인을 단번에 특정할 수 있었다.
 2. **가짜 연결(`is_connected`) 판정은 온보딩 경험의 적이다:** `OpenAiResponsesProvider::codex_oauth`가 지연 토큰 로드로 `Ok(...)`를 반환하거나, `openai`가 `openai-codex` OAuth를 공유 판정하던 작은 버그가 "연결 안 됐는데 연결된 것처럼 보이는" 혼란을 만들었다. 프로바이더별 인증 판정은 1:1로 엄격히 분리해야 한다.
 3. **"내 연구실 도구"와 "오픈소스 제품"의 경계는 기본값과 탐색 경로에서 갈린다:** 코어 엔진이 아무리 빨라도 `configs/profiles.yaml` 필수 요구, `current_exe().ancestors()`를 통한 리포 설정 누수(`canonical [PEAK]`), 외부 `claude` CLI 전용 `/eval`, 대화형 `full-auto` 기본값 같은 개인 설정이 노출되면 처음 쓰는 사용자에게 바로 벽이 된다. **엔진 기본값은 중립·안전·제로-컨피그로 두고, 연구실 프로파일은 명시적 설정 파일로 계층 분리**함으로써 벤치마크 회귀 0건과 오픈소스 배포 품질을 동시에 달성했다.
-4. **스트리밍 버퍼링과 시선 집중이 체감 UX를 좌우한다:** 표 열 정렬을 위해 완료 전까지 행을 숨기면 "한 줄 적고 지워지는" 어색한 깜빡임이 생기고, 모델·상태 정보를 상·하단에 쪼개 두면 시선이 분산된다. **버퍼링 중 실시간 미리보기(`live_preview`)** 와 **입력창 주변 하단 통합 레이아웃**으로 단 2개의 작은 구조 개선만으로 체감 완성도가 크게 올라갔다.
+4. **스트리밍 버퍼링·시선 집중·마우스 기본값이 체감 완성도를 좌우한다:** 표 열 정렬을 위해 완료 전까지 행을 숨기면 깜빡임이 생기고 `.min(36)` 하드캡은 테두리를 깨뜨리며, `EnableMouseCapture` 기본 ON은 복사 자체를 막는다. **실시간 스팬 폭 칼정렬 미리보기(`live_preview`)**, **하단 입력창 통합 레이아웃**, **드래그 복사 기본 활성화(`mouse_enabled = false`)** 로 실사용 마찰을 완전히 제거했다.
+5. **실사용 테스트만이 잡아내는 경계 버그:** WSL2에서 `powershell.exe`가 열린 `stdin`으로 행 걸리는 문제(`Stdio::null()` + `-InputFormat None` 필수), `"안녕하세요"` 작성 중 커서를 앞으로 옮겨 `/model` 팝업을 골랐을 때 뒤쪽 텍스트가 모델명에 붙는 문제 모두 실제 사람이 손으로 써보며 발견해 단번에 뿌리 뽑았다. 이로써 `ah`는 기능·안전·UX 모든 축에서 오픈소스 `v1.0.0` 준비를 완료했다.
