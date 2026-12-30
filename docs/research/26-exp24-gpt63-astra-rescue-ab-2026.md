@@ -1,6 +1,6 @@
-# 실험 24 / 24b / 24c / 24d (`exp24`–`exp24d`): `GPT-6.3 Astra` (`#medium` vs `#high`) 및 중립 프롬프트 `GPT-6.2 #medium` 구제 A/B (누적 `1,258`트라이얼)
+# 실험 24–25 (`exp24`–`exp24d` · `exp25`): `GPT-6.3 Astra` (`#medium` vs `#high`), 중립 프롬프트 `GPT-6.2`, `prompt.rs` `verify_line` 카나리아 OFAT (누적 `1,260`트라이얼)
 
-> **최종 판정 (총 `20`런 — `#medium` `0/8` · `#high` `1/8` → 중립 프롬프트 `exp24c` `Astra #high` `2/2 PASS` · `exp24d` `GPT-6.2 #medium` `1/2 PASS` [`$0.32`, `5.3배` 저렴], 자동 승격 `DROP` 완전 확정):**
+> **최종 판정 (총 `22`런 — `exp24` `#medium` `0/8` · `exp24b` `#high` `1/8` → 중립 프롬프트 `exp24c` `Astra #high` `2/2` · `exp24d` `GPT-6.2` `1/2` → `exp25` `prompt.rs` 1줄 보정 `2/2 PASS` `KEEP` 확정):**
 > - **1차 `exp24` (`#medium`, 8런): 구제 `0/4` (`0/8`) · 과소 추론 발견:** `exp19`에서 `GPT-6.2 medium` 3군이 전원 실패한 4과제에 `GPT-6.3 Astra (#medium)`을 투입하자 양쪽 하네스 모두 `GPT-6.2`와 동일한 부분 점수(`6/7`·`2/4`·`0`·`9/18`)로 실패했다. 원장 분해 결과 4과제 중 3과제(`fb-xarray-chunks` `130`/`261` tok, `tb-git-web` `190`/`100` tok, `ssb-ba-baseurl` `241`/`367` tok)에서 **`GPT-6.3 Astra #medium`이 `GPT-6.2 medium` 대비 추론 토큰을 `3–22배` 적게 쓰고 조기 마감**하는 경향이 확인됐다.
 > - **2차 `exp24b` (`#high`, 8런): `fb-xarray-chunks` 최초 완파 (`18/18 PASS`) 확인 · 나머지 3과제는 여전히 `0/6`:** 추론 강도를 `#high`로 올리자 추론 토큰이 `ah-astra` **`2.2배`**(`6,519 → 14,471`), `codex-cli-astra` **`7.7배`**(`1,536 → 11,755`) 증가했고, **`codex-cli-astra #high`가 `fb-xarray-chunks`를 `F2P 18/18 · P2P 101/101`로 사상 최초 구제(PASS)** 했다(`ah-astra #high`는 `4,968` tok 추론·`0`에러로 `F2P 9/18` — 런타임 없는 블라인드 설계 과제의 경로 분산). 반면 비공개 채점 경계가 핵심인 3과제(`ssb-ba-baseurl` `6/7`, `ssb-prefect-rec` `2/4`, `tb-git-web` `0`)는 양쪽 모두 `#high`에서도 단 1건도 바뀌지 않았다.
 > - **실전 라우팅 확정:** `GPT-6.3 Astra #high`는 `GPT-6.2 medium` 대비 비용이 **`5.6–7.4배`** (`$0.6731 → $3.8015` / `$0.8411 → $6.2220`) · 시간이 **`1.6–1.9배`** 뛰면서 4난제 구제율은 `1/8 (12.5%)`에 그치므로 **자동 3단 승격은 `DROP`** 하고 **2단 기본 라우팅(`DeepSeek Flash → GPT-6.2 medium`)** 을 유지한다. 단, 고난도 알고리즘/다중 모듈 설계 과제에서 사람이 명시적으로 호출하는 **수동 비상 탈출 슬롯은 `#medium`이 아닌 `#high`로 지정**할 실익이 확인됐다.
@@ -86,10 +86,22 @@
   - `codex-cli-gpt62`가 **`250.3s` · `$0.3208` (`Astra #high` `$1.7124` 대비 `5.3배` 저렴, `115s` 빠름)** 로 `18/18 PASS`를 달성해, 프롬프트 오안내만 제거하면 `GPT-6.2 #medium` 체급으로도 `fb-xarray-chunks` 완파가 가능함을 확인했다.
   - `ah-gpt62` 역시 `_contains_cftime_datetimes` `NameError`를 정상 복구(`test_grid_rechunk` `5/9` 통과, 총 `14/18`)하고 비용(`-9.6%`)·피크(`-9.9%`)·스텝(`34` vs `35`) 우위를 유지했으나, `f2p_tail`로 직접 확인된 실패 4건(`enc_chunks0/3/4/8`)은 모두 동일 패턴(`backend_chunks=(1,3,3,3,2)` 우측 경계 `(4, 6, 2)` 타이브레이커 1건 차이)이었다.
 
+### 3.6. `exp25` `prompt.rs` `verify_line` 1줄 보정 카나리아 OFAT (`2/2 PASS` — `KEEP` 확정)
+
+- **배경:** `exp24c`·`exp24d` 트레이스 분석에서 [prompt.rs](../../crates/harness-core/src/prompt.rs)의 `"not just a single -k filter"` 문구 때문에 `ah`가 8,000줄짜리 `test_backends.py` 전체를 돌리려 무관한 `scipy`·`netCDF4`·`h5py`·`pyarrow`를 설치하고 `netCDF4` C 확장 충돌까지 겪으며 `+169–268초`를 낭비한 원인을 특정했다.
+- **단일 변인 수정:** 일반·중소형 파일의 전체 테스트 실행 가드는 유지하되 `"do not install unrelated optional backends/dependencies just to run unrelated suites in a giant monolithic test file (run the full test class/module covering your changes instead)"` 조건만 1줄 추가해 `HEAD` 기준 격리 빌드 후 경계 2과제(`gh-ralph` 회귀 가드 + `fb-xarray-chunks` 개선 타깃, `GPT-6.2 #medium`)를 카나리아 검증했다([`gh-ralph` 원장](../../bench/results/exp25-prompt-verify-canary/gh-ralph/summary.md) / [`fb-xarray-chunks` 원장](../../bench/results/exp25-prompt-verify-canary/fb-xarray-chunks/summary.md)).
+
+| 카나리아 과제 (`GPT-6.2 #medium`) | 당락 | 세부채점 | 총시간 | 도구 대기 | 스텝 | 피크 | `Async` | 비용 | 핵심 확인 |
+| :--- | :---: | :--- | ---: | ---: | ---: | ---: | ---: | ---: | :--- |
+| **`gh-ralph`** *(회귀 가드)* | **PASS** | `exit=0` | `224.4s` | `28.0s` | `18` | `27,405` | `1` | `$0.1450` | `test_ralph_helpers.py` 50건 전체 실행 유지(회귀 `0`) |
+| **`fb-xarray-chunks`** *(개선 타깃)* | **PASS** | **`F2P 18/18, P2P 101/101`** | **`278.8s`** (`-33.5%`) | **`29.4s`** (`-59.0%`) | **`32`** | **`38,530`** (`-20.9%`) | **`0`** | **`$0.2356`** (`-18.8%`) | 무관 패키지 `0`설치, `Codex CLI`(`$0.3208`) 대비 비용 **`-26.6%`**·피크 **`-28.8%`** 완승 |
+
+- **최종 판정 (`KEEP`):** `gh-ralph` 전체 테스트 가드 비열등성과 `fb-xarray-chunks`의 시간 `-140.5s (-33.5%)` · 도구 대기 `-59.0%` · 비용 `-18.8%` · **`14/18 → 18/18 PASS`** 돌파를 동시에 확인해 `prompt.rs` 1줄 보정을 정식 채택하고 릴리스 바이너리(`target/release/ah`)에 반영한다.
+
 ---
 
-## 4. 누적 캠페인 결산 (`1,258`트라이얼)
+## 4. 누적 캠페인 결산 (`1,260`트라이얼)
 
 - `exp1`–`exp23`: `1,238`트라이얼
-- `exp24` (`#medium`, 8런) + `exp24b` (`#high`, 8런) + `exp24c` (중립 `Astra #high`, 2런) + `exp24d` (중립 `GPT-6.2 #medium`, 2런): `+20`트라이얼 (`stderr` `0`건, 잔류 이미지 `0`건)
-- **총 누적:** **`1,258`트라이얼**. `GPT-6.3 Astra` 전 구간(`#medium`·`#high`)에서 `ah`의 경량 컨텍스트·비용 우위가 일관되게 유지되며, 프롬프트 오안내를 제거하면 기존 `GPT-6.2 #medium`(`$0.32`)으로도 `fb-xarray-chunks` 돌파가 가능하므로 **2단 기본 라우팅(`DeepSeek Flash → GPT-6.2 medium`)** 이 압도적 파레토 최적임을 최종 확정한다(`GPT-6.3 Astra`는 고난도 설계 과제 수동 `#high` 비상 슬롯으로만 유지).
+- `exp24` (`#medium`, 8런) + `exp24b` (`#high`, 8런) + `exp24c` (중립 `Astra #high`, 2런) + `exp24d` (중립 `GPT-6.2 #medium`, 2런) + `exp25` (`prompt.rs` 카나리아 OFAT, 2런): `+22`트라이얼 (`stderr` `0`건, 잔류 이미지 `0`건)
+- **총 누적:** **`1,260`트라이얼**. `prompt.rs` 1줄 보정(`exp25` `KEEP`)까지 반영된 `ah`는 `fb-xarray-chunks`에서도 `GPT-6.2 #medium`으로 **`18/18 PASS` (`$0.2356`, 순정 `Codex CLI` `$0.3208` 대비 `-26.6%` 비용 · `-28.8%` 피크)** 를 달성했으며, **2단 기본 라우팅(`DeepSeek Flash → GPT-6.2 medium`)** + 수동 `GPT-6.3 Astra #high` 비상 슬롯 전략을 최종 확정한다.

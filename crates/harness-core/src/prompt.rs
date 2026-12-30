@@ -25,7 +25,7 @@ pub fn build_system_prompt(
     };
 
     let verify_line = if is_codex {
-        "- During iteration run narrow targeted tests for speed, then BEFORE finishing run the full affected test file(s)/module suite (not just a single `-k` filter) via `bash` and confirm exit code 0 with zero sibling regressions."
+        "- During iteration run narrow targeted tests for speed, then BEFORE finishing run the full affected test file(s)/module suite (not just a single `-k` filter) via `bash` and confirm exit code 0 with zero sibling regressions; do not install unrelated optional backends/dependencies just to run unrelated suites in a giant monolithic test file (run the full test class/module covering your changes instead)."
     } else {
         "- Run targeted test files/cases first rather than full test suites repeatedly; before finishing any code change, run the relevant test/build command via `bash` and confirm exit code 0."
     };

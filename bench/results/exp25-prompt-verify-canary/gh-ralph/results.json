@@ -1,0 +1,108 @@
+[
+  {
+    "short": "gh-ralph",
+    "task_id": "large-ralph-ignored-exclude",
+    "arm": "rust-async-shadow",
+    "duration_sec": 224.366,
+    "returncode": 0,
+    "timed_out": false,
+    "stderr_tail": "",
+    "judge": {
+      "passed": true,
+      "baseline_passed": true,
+      "oracle_passed": true,
+      "output_tail": ".\n----------------------------------------------------------------------\nRan 1 test in 0.334s\n\nOK",
+      "details": {
+        "start_commit": "6bd7602236d8",
+        "solution_commit": "56034ba1d70e"
+      }
+    },
+    "ledger": {
+      "source": "pi_json_stream",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "pi-lean": 1
+      },
+      "parent_steps": 18,
+      "total_tree_steps": 18,
+      "first_turn_input_tokens": 3199,
+      "parent_max_context_tokens": 27405,
+      "tree_max_context_tokens": 27405,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 1,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 2,
+      "verify_calls_after_last_edit": 3,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 27456,
+        "output": 3723,
+        "reasoning": 2246,
+        "cache_read": 303809,
+        "cache_write": 0
+      },
+      "total_tokens": 337234,
+      "frontier_tokens": 337234,
+      "flash_tokens": 0,
+      "offloaded_token_share_pct": 0.0,
+      "cache_hit_pct": 91.71,
+      "run_cost_usd": 0.144983,
+      "frontier_cost_usd": 0.144983,
+      "flash_cost_usd": 0.0,
+      "pre_final_review_cost_usd": 0.144983,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.144983
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "apply_patch": 2,
+        "bash": 15
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c5fe-d460-72d0-9c2a-300639eb808c",
+          "is_root": true,
+          "agent": "pi-lean",
+          "model": "openai-codex/gpt-6.2-sol",
+          "tier": "frontier",
+          "steps": 18,
+          "max_context_tokens": 27405,
+          "tokens": {
+            "input": 27456,
+            "output": 3723,
+            "reasoning": 2246,
+            "cache_read": 303809,
+            "cache_write": 0
+          },
+          "total_tokens": 337234,
+          "cost_usd": 0.144983
+        }
+      ]
+    },
+    "trace_summary": {
+      "llm_ttft": 109.763,
+      "llm_decode": 86.539,
+      "llm_total": 196.302,
+      "tools_total": 28.034,
+      "tools_by_category": {
+        "other_shell": 13.019,
+        "apply_patch": 0.014,
+        "test_shell": 15.001
+      },
+      "startup_gaps_shutdown": 0.03,
+      "shadow_launches": 0,
+      "shadow_coalesced_count": 0,
+      "async_detached_count": 1
+    }
+  }
+]
