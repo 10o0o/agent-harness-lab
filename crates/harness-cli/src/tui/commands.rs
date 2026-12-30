@@ -417,11 +417,11 @@ pub async fn handle_slash_command<B: ratatui::backend::Backend>(
                     ),
                     (
                         ApprovalMode::AutoEdit,
-                        "Auto-apply file patches, ask before bash commands",
+                        "Auto-approve edits, read-only & local tests; ask for other bash",
                     ),
                     (
                         ApprovalMode::Suggest,
-                        "Ask before every file patch and bash command",
+                        "Auto-approve read-only bash; ask before edits & mutating bash",
                     ),
                 ] {
                     let mark = if m == cur { "●" } else { " " };

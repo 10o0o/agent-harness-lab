@@ -103,9 +103,18 @@ impl AgentKernel {
             });
         }
 
+        let raw_bash_cmd = if tc.name == "bash" {
+            tc.arguments
+                .get("command")
+                .or_else(|| tc.arguments.get("cmd"))
+                .and_then(|v| v.as_str())
+                .unwrap_or("")
+        } else {
+            ""
+        };
         let tr = if !self
             .approval_gate
-            .check(&tc.name, &arg_summary, cancel.clone())
+            .check(&tc.name, raw_bash_cmd, &arg_summary, cancel.clone())
             .await
         {
             err_tool_result(

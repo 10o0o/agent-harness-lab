@@ -426,11 +426,11 @@ pub fn compute_completion_with_state(
             ),
             (
                 ApprovalMode::AutoEdit,
-                "Auto-apply file patches, ask before running bash",
+                "Auto-approve edits, read-only & local tests; ask for other bash",
             ),
             (
                 ApprovalMode::Suggest,
-                "Ask before every file patch and bash command",
+                "Auto-approve read-only bash; ask before edits & mutating bash",
             ),
         ];
         let items: Vec<CompletionItem> = modes
