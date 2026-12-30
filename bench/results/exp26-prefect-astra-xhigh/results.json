@@ -1,0 +1,236 @@
+[
+  {
+    "short": "ssb-prefect-rec",
+    "dataset": "senior_swebench",
+    "task_id": "prefect-fix-task-run-recorder",
+    "arm": "ah-astra",
+    "model_spec": "openai-codex/gpt-6.3-astra#xhigh",
+    "duration_sec": 759.388,
+    "returncode": 0,
+    "timed_out": false,
+    "stderr_tail": "",
+    "judge": {
+      "passed": false,
+      "details": {
+        "docker_image": "senior-swe-bench/prefect-fix-task-run-recorder:bench",
+        "returncode": 0,
+        "tests_passed": 2,
+        "tests_total": 4,
+        "verifier_error": null
+      },
+      "output_tail": "Checking patch src/prefect/server/services/task_run_recorder.py...\nChecking patch tests/server/services/test_task_run_recorder.py...\nApplied patch src/prefect/server/services/task_run_recorder.py cleanly.\nApplied patch tests/server/services/test_task_run_recorder.py cleanly.\n\novider.py:475\n  /repo/prefect/.venv/lib/python3.10/site-packages/_pytest/cacheprovider.py:475: PytestCacheWarning: could not create cache path /tests/verify/.pytest_cache/v/cache/nodeids: [Errno 30] Read-only file system: '/tests/verify/pytest-cache-files-s3_4pafn'\n    config.cache.set(\"cache/nodeids\", sorted(self.cached_nodeids))\n\n.venv/lib/python3.10/site-packages/_pytest/cacheprovider.py:429\n  /repo/prefect/.venv/lib/python3.10/site-packages/_pytest/cacheprovider.py:429: PytestCacheWarning: could not create cache path /tests/verify/.pytest_cache/v/cache/lastfailed: [Errno 30] Read-only file system: '/tests/verify/pytest-cache-files-toz8tm60'\n    config.cache.set(\"cache/lastfailed\", self.lastfailed)\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n------------ generated xml file: /logs/verifier/pytest_results.xml -------------\n=========================== short test summary info ============================\nFAILED ../../tests/verify/verify.py::test_sequential_natural_key_conflict_updates_existing\nFAILED ../../tests/verify/verify.py::test_same_batch_natural_key_coalesced - ...\n=================== 2 failed, 2 passed, 2 warnings in 6.17s ===================="
+    },
+    "ledger": {
+      "source": "pi_json_stream",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "pi-lean": 1
+      },
+      "parent_steps": 40,
+      "total_tree_steps": 40,
+      "first_turn_input_tokens": 3238,
+      "parent_max_context_tokens": 70102,
+      "tree_max_context_tokens": 70102,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 20,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 5,
+      "verify_calls_after_last_edit": 11,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 70219,
+        "output": 7442,
+        "reasoning": 8208,
+        "cache_read": 1806263,
+        "cache_write": 0
+      },
+      "total_tokens": 1892132,
+      "frontier_tokens": 1892132,
+      "flash_tokens": 0,
+      "offloaded_token_share_pct": 0.0,
+      "cache_hit_pct": 96.26,
+      "run_cost_usd": 1.910257,
+      "frontier_cost_usd": 1.910257,
+      "flash_cost_usd": 0.0,
+      "pre_final_review_cost_usd": 1.910257,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 1.910257
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "apply_patch": 5,
+        "bash": 32,
+        "grep": 3,
+        "read": 14
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c616-c2e0-7674-b223-a4782f1dd194",
+          "is_root": true,
+          "agent": "pi-lean",
+          "model": "openai-codex/gpt-6.3-astra",
+          "tier": "frontier",
+          "steps": 40,
+          "max_context_tokens": 70102,
+          "tokens": {
+            "input": 70219,
+            "output": 7442,
+            "reasoning": 8208,
+            "cache_read": 1806263,
+            "cache_write": 0
+          },
+          "total_tokens": 1892132,
+          "cost_usd": 1.910257
+        }
+      ]
+    },
+    "trace_summary": {
+      "llm_ttft": 274.123,
+      "llm_decode": 368.75,
+      "llm_total": 642.873,
+      "tools_total": 116.457,
+      "tools_by_category": {
+        "other_shell": 4.429,
+        "read": 0.0,
+        "grep": 0.012,
+        "test_shell": 99.707,
+        "apply_patch": 0.047,
+        "build_shell": 12.262
+      },
+      "startup_gaps_shutdown": 0.058,
+      "shadow_launches": 0,
+      "shadow_coalesced_count": 0,
+      "async_detached_count": 3
+    },
+    "trace_file": "bench/results/exp26-prefect-astra-xhigh/traces/ssb-prefect-rec__ah-astra.trace.json"
+  },
+  {
+    "short": "ssb-prefect-rec",
+    "dataset": "senior_swebench",
+    "task_id": "prefect-fix-task-run-recorder",
+    "arm": "codex-cli-astra",
+    "model_spec": "openai-codex/gpt-6.3-astra#xhigh",
+    "duration_sec": 1059.609,
+    "returncode": 0,
+    "timed_out": false,
+    "stderr_tail": "",
+    "judge": {
+      "passed": false,
+      "details": {
+        "docker_image": "senior-swe-bench/prefect-fix-task-run-recorder:bench",
+        "returncode": 0,
+        "tests_passed": 2,
+        "tests_total": 4,
+        "verifier_error": null
+      },
+      "output_tail": " src/prefect/server/services/task_run_recorder.py...\nChecking patch src/prefect/server/utilities/messaging/memory.py...\nChecking patch tests/server/services/test_task_run_recorder.py...\nApplied patch src/prefect/server/services/task_run_recorder.py cleanly.\nApplied patch src/prefect/server/utilities/messaging/memory.py cleanly.\nApplied patch tests/server/services/test_task_run_recorder.py cleanly.\n\novider.py:475\n  /repo/prefect/.venv/lib/python3.10/site-packages/_pytest/cacheprovider.py:475: PytestCacheWarning: could not create cache path /tests/verify/.pytest_cache/v/cache/nodeids: [Errno 30] Read-only file system: '/tests/verify/pytest-cache-files-g34xj6bq'\n    config.cache.set(\"cache/nodeids\", sorted(self.cached_nodeids))\n\n.venv/lib/python3.10/site-packages/_pytest/cacheprovider.py:429\n  /repo/prefect/.venv/lib/python3.10/site-packages/_pytest/cacheprovider.py:429: PytestCacheWarning: could not create cache path /tests/verify/.pytest_cache/v/cache/lastfailed: [Errno 30] Read-only file system: '/tests/verify/pytest-cache-files-mk1kjzyw'\n    config.cache.set(\"cache/lastfailed\", self.lastfailed)\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n------------ generated xml file: /logs/verifier/pytest_results.xml -------------\n=========================== short test summary info ============================\nFAILED ../../tests/verify/verify.py::test_sequential_natural_key_conflict_updates_existing\nFAILED ../../tests/verify/verify.py::test_same_batch_natural_key_coalesced - ...\n=================== 2 failed, 2 passed, 2 warnings in 6.38s ===================="
+    },
+    "ledger": {
+      "source": "codex_cli_json",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "codex-vanilla": 1
+      },
+      "parent_steps": 102,
+      "total_tree_steps": 102,
+      "first_turn_input_tokens": 12552,
+      "parent_max_context_tokens": 147740,
+      "tree_max_context_tokens": 147740,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 0,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 17,
+      "verify_calls_after_last_edit": 0,
+      "last_verify_exit_code": null,
+      "tokens": {
+        "input": 140684,
+        "output": 18262,
+        "reasoning": 19582,
+        "cache_read": 10009959,
+        "cache_write": 0
+      },
+      "total_tokens": 10188487,
+      "frontier_tokens": 10188487,
+      "flash_tokens": 0,
+      "offloaded_token_share_pct": 0.0,
+      "cache_hit_pct": 98.61,
+      "run_cost_usd": 6.643216,
+      "frontier_cost_usd": 6.643216,
+      "flash_cost_usd": 0.0,
+      "pre_final_review_cost_usd": 6.643216,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 6.643216
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "exec": 101,
+        "file_change": 17
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c616-cd80-7253-94b1-36d41a188b7d",
+          "is_root": true,
+          "agent": "codex-vanilla",
+          "model": "openai-codex/gpt-6.3-astra",
+          "tier": "frontier",
+          "steps": 102,
+          "max_context_tokens": 147740,
+          "tokens": {
+            "input": 140684,
+            "output": 18262,
+            "reasoning": 19582,
+            "cache_read": 10009959,
+            "cache_write": 0
+          },
+          "total_tokens": 10188487,
+          "cost_usd": 6.643216
+        }
+      ]
+    },
+    "trace_summary": {
+      "startup": 1.117,
+      "shutdown": 0.972,
+      "llm_est_total": 1057.52,
+      "tools_total": 0.0,
+      "tools_pty_raw_total": 359.681,
+      "tools_pty_union": 336.297,
+      "tools_bg_overlap_est": 336.297,
+      "pure_non_overlap_tps": 24.37,
+      "pure_non_overlap_steps": 5,
+      "overlapped_steps": 97,
+      "tools_by_category": {
+        "other_shell": 37.162,
+        "test_shell": 240.514,
+        "build_shell": 81.969,
+        "apply_patch": 0.036
+      },
+      "tool_counts_by_category": {
+        "other_shell": 30,
+        "test_shell": 18,
+        "build_shell": 15,
+        "apply_patch": 17
+      }
+    },
+    "trace_file": "bench/results/exp26-prefect-astra-xhigh/traces/ssb-prefect-rec__codex-cli-astra.trace.json"
+  }
+]

@@ -41,7 +41,7 @@
   - [23b. exp21b Codex unified_exec 오버랩 계측 보정 및 인과 분리 플로어(1.5s)·WAIT_BG 0토큰 배리어 동시 A/B — 단일 에이전트 <15s 조기 분리 한계 증명 및 15.0s 플로어 유지 확정 (누적 1,217트라이얼)](docs/research/23b-exp21b-codex-overlap-correction-and-causal-detach-ab-2026.md)
   - [24. exp22 (P0-2) 풀스택 3계층 불변식 클린룸 v2 (Docker 0 GB) — 12/12 PASS·ah-gpt62 순정 Codex CLI 전 축 완승·ah-flash 16배 저렴 완파 (누적 1,229트라이얼)](docs/research/24-exp22-p02-fullstack-v2-2026.md)
   - [25. exp23 Rust 타깃 워크로드 미니 검증 (FFI·unsafe·클로저 라이프타임) — 9/9 PASS·비용 -23.0%·피크 -56.3% 및 1,238트라이얼 캠페인 최종 졸업](docs/research/25-exp23-rust-target-mini-validation-2026.md)
-  - [26. exp24–25 GPT-6.3 Astra (#medium/#high) · 중립 프롬프트 GPT-6.2 · prompt.rs 1줄 보정 카나리아 OFAT — gh-ralph 회귀 0·fb-xarray 18/18 PASS·시간 -33.5%·비용 $0.2356 KEEP 확정 (누적 1,260트라이얼)](docs/research/26-exp24-gpt63-astra-rescue-ab-2026.md)
+  - [26. exp24–26 GPT-6.3 Astra (#medium/#high/#xhigh) · 중립 프롬프트 GPT-6.2 · prompt.rs 카나리아 KEEP — #xhigh 모델 천장 확증 및 ah 극한 비용 -71.2% 억제 (누적 1,262트라이얼)](docs/research/26-exp24-gpt63-astra-rescue-ab-2026.md)
 - **극경량 `Pi` 프로토타입 (`prototypes/pi-lean/`)**
   - [`Oppi` I/O · 엄격 스키마 + 내장 `grep` · `$0` `repo_map` · `fatal-lint` · 실시간 `cache %` 배지 무의존성 확장](prototypes/pi-lean/README.md)
 - **재사용형 A/B 벤치마크 프레임워크**
