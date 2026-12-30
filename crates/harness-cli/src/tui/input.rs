@@ -61,10 +61,17 @@ impl InputBuffer {
     }
 
     pub fn backspace(&mut self) {
-        if self.cursor > 0 {
-            self.cursor -= 1;
-            self.chars.remove(self.cursor);
+        if self.cursor == 0 {
+            return;
         }
+        // Atomically delete `[Image #N]` (or `[Image #N] `) pill tokens in a single Backspace.
+        if let Some(start) = find_inline_image_pill_before(&self.chars, self.cursor) {
+            self.chars.drain(start..self.cursor);
+            self.cursor = start;
+            return;
+        }
+        self.cursor -= 1;
+        self.chars.remove(self.cursor);
     }
 
     pub fn delete(&mut self) {
@@ -398,6 +405,34 @@ fn decode_history_line(s: &str) -> String {
     out
 }
 
+fn find_inline_image_pill_before(chars: &[char], cursor: usize) -> Option<usize> {
+    if cursor == 0 {
+        return None;
+    }
+    let mut end = cursor;
+    if chars[end - 1] == ' ' {
+        end -= 1;
+    }
+    if end == 0 || chars[end - 1] != ']' {
+        return None;
+    }
+    let mut i = end - 1;
+    let mut digits = 0usize;
+    while i > 0 && chars[i - 1].is_ascii_digit() {
+        i -= 1;
+        digits += 1;
+    }
+    if digits == 0 {
+        return None;
+    }
+    const PREFIX: &[char] = &['[', 'I', 'm', 'a', 'g', 'e', ' ', '#'];
+    if i >= PREFIX.len() && &chars[i - PREFIX.len()..i] == PREFIX {
+        Some(i - PREFIX.len())
+    } else {
+        None
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -448,5 +483,17 @@ mod tests {
         assert_eq!(tok, "@src/ma");
         buf.replace_char_range(s, e, "@src/main.rs ");
         assert_eq!(buf.text(), "inspect @src/main.rs ");
+    }
+
+    #[test]
+    fn backspace_deletes_inline_image_pill_atomically() {
+        let mut buf = InputBuffer::default();
+        buf.insert_str("look at [Image #1] ");
+        buf.backspace();
+        assert_eq!(buf.text(), "look at ");
+
+        buf.insert_str("[Image #12]");
+        buf.backspace();
+        assert_eq!(buf.text(), "look at ");
     }
 }

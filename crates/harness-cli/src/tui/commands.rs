@@ -924,7 +924,6 @@ async fn run_streaming_diff_review<B: ratatui::backend::Backend>(
             completion: None,
             suggestions: None,
             pending_approval: None,
-            pending_images: &[],
         };
         draw_screen(terminal, transcript, &screen)?;
 
