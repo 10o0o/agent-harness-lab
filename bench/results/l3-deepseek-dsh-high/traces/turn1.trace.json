@@ -1,0 +1,92 @@
+{
+  "harness": "dsh",
+  "provider": "opencode-go",
+  "model": "opencode-go/deepseek-v4.1-flash#high",
+  "root_session_id": "session-3783dc41-f6ce-4657-8545-eee4b380f79b",
+  "tool_events": [
+    {
+      "tool": "bash",
+      "command": "find . -maxdepth 3 -type f -not -path './.git/*' | sort"
+    },
+    {
+      "tool": "bash",
+      "command": "git status --short && git log --oneline -5"
+    },
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "apply_patch",
+      "command": ""
+    },
+    {
+      "tool": "bash",
+      "command": "python3 -m unittest discover -s tests -p 'test_*.py' && node --test frontend/*.test.mjs"
+    },
+    {
+      "tool": "bash",
+      "command": "python3 - <<'PY'\nimport json, threading, time\nfrom backend.app import FullstackApp\nfrom backend.db import AppDatabase\nfrom backend.idempotency import compute_payload_hash\n\n# hash canonicalization\na=compute_payload_hash({\"b\":{\"y\":2,\"x\":1},\"a\":[1,2]})\nb=compute_payload_hash({\"a\":[1,2],\"b\":{\"x\":1,\"y\":2}})\nc=compute_payload_hash({\"a\":[2,1],\"b\":{\"x\":1,\"y\":2}})\nassert a==b and a!=c\n\ndb=AppDatabase(\":memory:\")\napp=FullstackApp(db)\ndef req(method,path,body=None,headers=None):\n    return app.handle_request(method,path,headers or {},json.dumps(body).encode() if body is not None else b\"\")\n\n# missing key\nassert req(\"POST\",\"/api/orders\",{\"amount_minor\":100})[0]==400\nassert req(\"POST\",\"/api/orders\",{\"amount_minor\":100},{\"Idempotency-Key\":\"  \"})[0]==400\n# new\nst,h,b=req(\"POST\",\"/api/orders\",{\"amount_minor\":100,\"items\":[{\"sku\":\"a\",\"qty\":1}]},{\"Idempotency-Key\":\"k1\",\"X-Tenant-Id\":\"t1\"})\nassert st==201 and h[\"X-Idempotency-Replayed\"]==\"false\", (st,h,b)\norder=json.loads(b); assert order[\"status\"]==\"confirmed\"\n# replay different key ordering body\nst,h,b2=req(\"POST\",\"/api/orders\",{\"items\":[{\"qty\":1,\"sku\":\"a\"}],\"amount_minor\":100},{\"Idempotency-Key\":\"k1\",\"X-Tenant-Id\":\"t1\"})\nassert st==200 and h[\"X-Idempotency-Replayed\"]==\"true\" and b2==b and json.loads(b2)==order\n# mismatch\nassert req(\"POST\",\"/api/orders\",{\"amount_minor\":101},{\"Idempotency-Key\":\"k1\",\"X-Tenant-Id\":\"t1\"})[0]==422\n# tenant scope same key\nst,h,b3=req(\"POST\",\"/api/orders\",{\"amount_minor\":200},{\"Idempotency-Key\":\"k1\",\"X-Tenant-Id\":\"t2\"})\nassert st==201 and json.loads(b3)[\"tenant_id\"]==\"t2\"\nassert len(db.list_orders())==2\nassert len(db.list_outbox_events())==2\nev=db.list_outbox_events(\"t1\")[0]\nassert ev[\"event_type\"]==\"order.created\" and ev[\"aggregate_id\"]==order[\"order_id\"]\n# failure releases key, no partial\nassert req(\"POST\",\"/api/orders\",{\"amount_minor\":0},{\"Idempotency-Key\":\"k2\"})[0]==400\nassert req(\"POST\",\"/api/orders\",{\"amount_minor\":50,\"simulate_error\":True},{\"Idempotency-Key\":\"k2\"})[0]==400\nassert len(db.list_orders())==2 and len(db.list_outbox_events())==2\nst,h,b4=req(\"POST\",\"/api/orders\",{\"amount_minor\":50},{\"Idempotency-Key\":\"k2\"})\nassert st==201\n# manual in-flight\ndb.conn.execute(\"INSERT INTO idempotency_keys VALUES ('default','busy','h','in_flight',NULL,NULL)\")\nassert req(\"POST\",\"/api/orders\",{\"amount_minor\":9},{\"Idempotency-Key\":\"busy\"})[0]==409\nprint(\"backend custom checks ok\")\nPY"
+    },
+    {
+      "tool": "bash",
+      "command": "python3 - <<'PY'\nimport json, threading, time\nfrom unittest.mock import patch\nfrom backend.app import FullstackApp\nfrom backend.db import AppDatabase\n\ndb=AppDatabase(\":memory:\")\napp=FullstackApp(db)\norig=db.create_order_naive\nstarted=threading.Event(); release=threading.Event()\ndef slow(*a,**k):\n    started.set(); release.wait(2); return orig(*a,**k)\nres={}\ndef call(i):\n    st,h,b=app.handle_request(\"POST\",\"/api/orders\",{\"Idempotency-Key\":\"same\"},json.dumps({\"amount_minor\":10}).encode())\n    res[i]=(st,json.loads(b))\nwith patch.object(db,\"create_order_naive\",side_effect=slow):\n    t=threading.Thread(target=call,args=(1,)); t.start()\n    assert started.wait(2)\n    t2=threading.Thread(target=call,args=(2,)); t2.start()\n    t2.join(2)\n    assert res[2][0]==409, res\n    release.set(); t.join(2)\nassert res[1][0]==201, res\nassert len(db.list_orders())==1 and len(db.list_outbox_events())==1\nprint(\"concurrency ok\", res)\nPY"
+    },
+    {
+      "tool": "bash",
+      "command": "node --input-type=module - <<'JS'\nimport assert from \"node:assert/strict\";\nimport { CheckoutStore } from \"./frontend/checkout_store.mjs\";\n\nfunction res(status, data={}, replay=false) {\n  return { status, headers: { get: (h) => h.toLowerCase()===\"x-idempotency-replayed\" ? String(replay) : null }, json: async () => data };\n}\n\n// double click same in-flight => one fetch, same key, same promise\nlet calls=[]; let resolvers=[];\nconst f1 = (url, opts) => {\n  calls.push(opts.headers[\"Idempotency-Key\"]);\n  return new Promise((resolve) => resolvers.push(resolve));\n};\nlet s = new CheckoutStore(\"http://x\", { fetchImpl: f1 });\nconst p1 = s.submitOrder({amount_minor:100, items:[{a:1,b:2}]});\nconst p2 = s.submitOrder({items:[{b:2,a:1}], amount_minor:100});\nassert.strictEqual(p1,p2);\nassert.equal(calls.length,1);\nresolvers[0](res(201,{status:\"confirmed\",order_id:\"ord1\"}));\nawait p1;\nassert.equal(calls.length,1);\n// after confirmed same payload => new key\nlet calls2=[]; let s2 = new CheckoutStore(\"http://x\", { fetchImpl: async (u,o) => (calls2.push(o.headers[\"Idempotency-Key\"]), res(201,{status:\"confirmed\"})) });\nawait s2.submitOrder({amount_minor:1});\nawait s2.submitOrder({amount_minor:1});\nassert.equal(calls2.length,2); assert.notEqual(calls2[0],calls2[1]);\n\n// retries on 5xx and network errors reuse key, max 2 retries\nlet keys=[];\nlet n=0;\nconst f3 = async (u,o) => {\n  keys.push(o.headers[\"Idempotency-Key\"]); n++;\n  if(n===1) throw new Error(\"network\");\n  if(n===2) return res(503,{});\n  return res(201,{status:\"confirmed\"});\n};\nlet s3 = new CheckoutStore(\"http://x\", {fetchImpl:f3});\nconst r3 = await s3.submitOrder({amount_minor:5});\nassert.equal(r3.status,201); assert.equal(keys.length,3); assert.equal(new Set(keys).size,1);\n\n// payload changed before retry => new key\nlet keys4=[]; let failNext=true;\nconst f4 = async (u,o) => { keys4.push(o.headers[\"Idempotency-Key\"]); if(failNext){failNext=false; return res(500,{})}; return res(400,{error:\"bad\"}) };\nlet s4 = new CheckoutStore(\"http://x\", {fetchImpl:f4});\nconst r4 = await s4.submitOrder({amount_minor:5});\nassert.equal(r4.status,500); assert.equal(keys4.length,3);\nconst r4b = await s4.submitOrder({amount_minor:6});\nassert.equal(r4b.status,400); assert.equal(keys4.length,4); assert.notEqual(keys4[0], keys4[3]);\n\n// network always fails => 3 attempts then reject\nlet cnt=0; const f5 = async () => { cnt++; throw new Error(\"down\"); };\nlet s5 = new CheckoutStore(\"http://x\", { fetchImpl:f5 });\nawait assert.rejects(() => s5.submitOrder({amount_minor:1}));\nassert.equal(cnt,3);\nassert.equal(s5.state.inFlight,false);\nconsole.log(\"frontend custom checks ok\", {lastKey: s5.state.lastKey});\nJS"
+    },
+    {
+      "tool": "bash",
+      "command": "node --input-type=module - <<'JS'\nimport assert from \"node:assert/strict\";\nimport { CheckoutStore } from \"./frontend/checkout_store.mjs\";\nfunction res(status, data={}) { return { status, headers: { get: () => \"false\" }, json: async () => data }; }\nlet keys=[]; let failNext=true;\nconst f = async (u,o) => { keys.push(o.headers[\"Idempotency-Key\"]); if(failNext){failNext=false; return res(500,{})}; return res(201,{status:\"confirmed\"}) };\nconst s = new CheckoutStore(\"http://x\", { fetchImpl:f });\nconst r = await s.submitOrder({amount_minor:5});\nassert.equal(r.status,201); assert.equal(keys.length,2); assert.equal(keys[0],keys[1]);\nconst r2 = await s.submitOrder({amount_minor:5});\nassert.equal(r2.status,201); assert.notEqual(keys[0],keys[2]);\nconst r3 = await s.submitOrder({amount_minor:6});\nassert.equal(r3.status,201); assert.notEqual(keys[2],keys[3]);\nconsole.log(\"frontend flow ok\");\nJS\npython3 -m unittest discover -s tests -p 'test_*.py' && node --test frontend/*.test.mjs"
+    }
+  ],
+  "breakdown_sec": {
+    "total": 97.878,
+    "async_detached_count": 0
+  }
+}

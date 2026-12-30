@@ -1,0 +1,28 @@
+{
+  "harness": "dsh",
+  "provider": "opencode-go",
+  "model": "opencode-go/deepseek-v4.1-flash#high",
+  "root_session_id": "session-3783dc41-f6ce-4657-8545-eee4b380f79b",
+  "tool_events": [
+    {
+      "tool": "apply_patch",
+      "command": ""
+    },
+    {
+      "tool": "bash",
+      "command": "python3 - <<'PY'\nimport json\nfrom backend.app import FullstackApp\nfrom backend.db import AppDatabase\ndb=AppDatabase(\":memory:\"); app=FullstackApp(db)\ndef req(method,path,body=None,headers=None):\n    return app.handle_request(method,path,headers or {},json.dumps(body).encode() if body is not None else b\"\")\n# explicit correlation\nst,h,b=req(\"POST\",\"/api/orders\",{\"amount_minor\":100},{\"Idempotency-Key\":\"k1\",\"X-Tenant-Id\":\"t1\",\"X-Correlation-Id\":\"corr-123\"})\nassert st==201 and h[\"X-Correlation-Id\"]==\"corr-123\", (st,h,b)\no=json.loads(b); oid=o[\"order_id\"]\nev=db.list_outbox_events(\"t1\")[0]\npayload=json.loads(ev[\"payload_json\"])\nassert payload[\"correlation_id\"]==\"corr-123\" and payload[\"order_id\"]==oid, payload\n# replay uses current correlation, no duplicate outbox\nst,h,b2=req(\"POST\",\"/api/orders\",{\"amount_minor\":100},{\"Idempotency-Key\":\"k1\",\"X-Tenant-Id\":\"t1\",\"X-Correlation-Id\":\"corr-replay\"})\nassert st==200 and h[\"X-Correlation-Id\"]==\"corr-replay\" and h[\"X-Idempotency-Replayed\"]==\"true\"\nassert len(db.list_outbox_events(\"t1\"))==1\n# auto generated uuid\nst,h,b=req(\"POST\",\"/api/orders\",{\"amount_minor\":50},{\"Idempotency-Key\":\"k2\",\"X-Tenant-Id\":\"t1\"})\nassert st==201 and len(h[\"X-Correlation-Id\"])==36 and h[\"X-Correlation-Id\"]\n# mismatch still includes fields/correlation/outbox\nst,h,b=req(\"POST\",\"/api/orders\",{\"amount_minor\":999},{\"Idempotency-Key\":\"k1\",\"X-Tenant-Id\":\"t1\",\"X-Correlation-Id\":\"corr-bad\"})\nbody=json.loads(b)\nassert st==422 and body[\"existing_order_id\"]==oid and body[\"error\"]==\"idempotency_payload_mismatch\" and h[\"X-Correlation-Id\"]==\"corr-bad\"\n# outbox endpoint\nst,h,b=req(\"GET\",f\"/api/orders/{oid}/outbox\",headers={\"X-Tenant-Id\":\"t1\"})\nassert st==200 and json.loads(b)[\"events\"][0][\"payload_json\"]\nassert req(\"GET\",f\"/api/orders/{oid}/outbox\",headers={\"X-Tenant-Id\":\"t2\"})[0]==404\n# 400 headers\nst,h,_=req(\"POST\",\"/api/orders\",{\"amount_minor\":5},{\"X-Correlation-Id\":\"corr-400\"})\nassert st==400 and h[\"X-Correlation-Id\"]==\"corr-400\"\nprint(\"backend correlation ok\")\nPY"
+    },
+    {
+      "tool": "bash",
+      "command": "node --input-type=module - <<'JS'\nimport assert from \"node:assert/strict\";\nimport { postOrder } from \"./frontend/checkout_client.mjs\";\nimport { CheckoutStore } from \"./frontend/checkout_store.mjs\";\nfunction res(status, data={}) { return { status, headers: { get: () => \"false\" }, json: async () => data }; }\n// postOrder explicit and auto correlation\nlet headers=[];\nconst fetchImpl = async (u,o) => { headers.push(o.headers); return res(201,{status:\"confirmed\"}); };\nawait postOrder(\"http://x\",{amount_minor:1},{idempotencyKey:\"i1\",correlationId:\"c-explicit\",fetchImpl});\nassert.equal(headers[0][\"X-Correlation-Id\"],\"c-explicit\");\nawait postOrder(\"http://x\",{amount_minor:1},{idempotencyKey:\"i2\",fetchImpl});\nassert.ok(headers[1][\"X-Correlation-Id\"] && headers[1][\"X-Correlation-Id\"].trim());\nassert.notEqual(headers[1][\"X-Correlation-Id\"], headers[0][\"X-Correlation-Id\"]);\n// store explicit opts and auto, retries reuse correlation\nlet reqs=[]; let n=0;\nconst f2 = async (u,o) => { reqs.push({...o.headers}); n++; if(n===1) throw new Error(\"net\"); if(n===2) return res(503,{}); return res(201,{status:\"confirmed\"}); };\nconst s = new CheckoutStore(\"http://x\",{fetchImpl:f2});\nawait s.submitOrder({amount_minor:5},{correlationId:\"c-store\"});\nassert.equal(reqs.length,3);\nassert.ok(reqs.every(r=>r[\"X-Correlation-Id\"]===\"c-store\"));\n// auto correlation in store non-empty and double click no extra fetch\nlet reqs2=[];\nlet release;\nconst f3 = async (u,o) => { reqs2.push({...o.headers}); return new Promise(r=>{release=()=>r(res(201,{status:\"confirmed\"}));}); };\nconst s2 = new CheckoutStore(\"http://x\",{fetchImpl:f3});\nconst p1=s2.submitOrder({amount_minor:7});\nconst p2=s2.submitOrder({amount_minor:7});\nassert.equal(p1,p2); assert.equal(reqs2.length,1);\nassert.ok(reqs2[0][\"X-Correlation-Id\"] && reqs2[0][\"X-Correlation-Id\"].trim());\nrelease(); await p1;\nconsole.log(\"frontend correlation ok\");\nJS"
+    },
+    {
+      "tool": "bash",
+      "command": "python3 -m unittest discover -s tests -p 'test_*.py' && node --test frontend/*.test.mjs"
+    }
+  ],
+  "breakdown_sec": {
+    "total": 27.654,
+    "async_detached_count": 0
+  }
+}

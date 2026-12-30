@@ -1,0 +1,164 @@
+{
+  "harness": "dsh",
+  "provider": "vercel",
+  "model": "vercel/deepseek/deepseek-v4.1-flash-1214#high",
+  "root_session_id": "session-d3c9cf71-29dd-48e7-a5f8-305bd171ad24",
+  "tool_events": [
+    {
+      "tool": "bash",
+      "command": "ls -la /app && ls -la /app/internal 2>/dev/null | head -50 && ls -la /app/internal/cue 2>/dev/null"
+    },
+    {
+      "tool": "bash",
+      "command": "cd /app && cat go.mod | head -80 && grep -rn \"cuelang\\|cue\" go.mod go.sum 2>/dev/null | head -20"
+    },
+    {
+      "tool": "bash",
+      "command": "pwd && ls -la && ls -la internal 2>/dev/null | head -50 && ls -la internal/cue 2>/dev/null"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -n \"cuelang\\|cue\" go.mod go.sum 2>/dev/null | head -30; head -40 go.mod"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -n \"cuelang\" go.mod go.sum go.work.sum | head -20; grep -rn \"cuelang\" --include=\"*.go\" . | head -20"
+    },
+    {
+      "tool": "bash",
+      "command": "find . -name \"*.yaml\" -o -name \"*.yml\" | grep -i \"feat\\|fixture\" | head -40; find . -path \"*validation*\" -o -path \"*validate*\" | head -30"
+    },
+    {
+      "tool": "bash",
+      "command": "go env GOPATH GOMODCACHE GOPROXY GOFLAGS; ls $(go env GOMODCACHE)/cuelang.org 2>/dev/null; find $(go env GOMODCACHE) -maxdepth 3 -iname \"*cue*\" 2>/dev/null | head -20; cat go.work"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \"features.yaml\\|namespace\\|segments\" internal/server --include=\"*.go\" | grep -i \"yaml\\|unmarshal\\|config\" | head -30; find . -type d -name fixtures"
+    },
+    {
+      "tool": "bash",
+      "command": "which -a go || true; ls /usr/local/go/bin /usr/lib/go*/bin /opt/go/bin 2>/dev/null; find / -type f -name go -perm -111 2>/dev/null | head -10; ls -la config; find . -name \"*.cue\" -o -name \"*.yaml\" | head -50"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \"internal/cue\\|cue.Context\\|Validate\" . --include=\"*.go\" | head -40"
+    },
+    {
+      "tool": "bash",
+      "command": "ls -la config; echo ---; env | sort | grep -i \"go\\|path\"; echo ---; ls -la /usr/local/bin /usr/bin/go* /usr/local/go 2>/dev/null | head -50"
+    },
+    {
+      "tool": "bash",
+      "command": "cat config/flipt.schema.cue | head -100; find . -maxdepth 3 -type d | sort | head -100"
+    },
+    {
+      "tool": "job_output",
+      "command": ""
+    },
+    {
+      "tool": "job_kill",
+      "command": ""
+    },
+    {
+      "tool": "bash",
+      "command": "git log --oneline -5; git status --short; ls -la /home/jake/.local/bin /home/jake/.cache/agent-harness-bench/t/exp29-sbp-flipt--dsh-573aptvc/home/.local/bin 2>/dev/null; ls -la /root/go /home/jake/go /go /tmp 2>/dev/null | head -60"
+    },
+    {
+      "tool": "bash",
+      "command": "cat config/flipt.schema.cue"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \"features\\.yaml\\|import.*yaml\\|Export\\|Import\" --include=\"*.go\" internal cmd | head -60"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \"features\" --include=\"*.md\" --include=\"*.yaml\" --include=\"*.yml\" . | head -60"
+    },
+    {
+      "tool": "bash",
+      "command": "find . -type f \\( -name \"*.yaml\" -o -name \"*.yml\" \\) | sort | head -100; grep -rn \"type.*Flag\\|type.*Segment\\|type.*Rule\\|type.*Distribution\\|type.*Variant\\|type.*Constraint\" rpc/flipt internal --include=\"*.go\" | head -60"
+    },
+    {
+      "tool": "bash",
+      "command": "ls -la internal/ext; sed -n '1,240p' internal/ext/ext.go 2>/dev/null; echo ====; cat internal/ext/testdata/import.yml; echo ====; cat internal/ext/testdata/export.yml"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '1,260p' rpc/flipt/flipt.proto 2>/dev/null || sed -n '1,260p' rpc/flipt/flipt.yaml 2>/dev/null"
+    },
+    {
+      "tool": "bash",
+      "command": "git branch -a; git tag --sort=-creatordate | head -10; find /home/jake -maxdepth 4 -type f -name go 2>/dev/null | head; ls /home/jake/.cache 2>/dev/null"
+    },
+    {
+      "tool": "bash",
+      "command": "ls internal/config; sed -n '1,260p' internal/config/config.go; grep -rn \"schema\\|cue\\|validate\" internal/config --include=\"*.go\" | head -80"
+    },
+    {
+      "tool": "bash",
+      "command": "for d in /usr /opt /home/jake /mnt /snap; do find \"$d\" -maxdepth 5 -type f -name go -perm -111 2>/dev/null | head -5; done; ls -la /home/jake/.cache/agent-harness-bench 2>/dev/null"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '1,260p' internal/ext/importer.go; echo ====; sed -n '1,260p' internal/ext/exporter.go; echo ====; sed -n '1,200p' internal/ext/common.go"
+    },
+    {
+      "tool": "job_output",
+      "command": ""
+    },
+    {
+      "tool": "job_kill",
+      "command": ""
+    },
+    {
+      "tool": "bash",
+      "command": "ls -la /usr/local /opt /home/jake/sdk /home/jake/go /root 2>/dev/null; ls -la /home/jake/.cache; ls -la /home/jake/.cache/go-build 2>/dev/null | head; find /home/jake/.cache -maxdepth 2 -iname \"*go*\" 2>/dev/null"
+    },
+    {
+      "tool": "bash",
+      "command": "git show --stat HEAD; git log --all --oneline -- internal/cue 2>/dev/null; ls -la .git/objects/pack; cat .gitignore"
+    },
+    {
+      "tool": "bash",
+      "command": "command -v curl; head -c 200 \"$(command -v curl)\" 2>/dev/null | cat -v; ls -la /; ls -la /mnt 2>/dev/null"
+    },
+    {
+      "tool": "bash",
+      "command": "curl -sS -m 10 -I https://proxy.golang.org/cuelang.org/go/@v/list || true"
+    },
+    {
+      "tool": "bash",
+      "command": "ls -la /home; find / -maxdepth 5 -type d \\( -name \"cuelang.org\" -o -name \"go-build\" -o -name \"pkg\" \\) 2>/dev/null | grep -v \"^/proc\\|^/sys\" | head -50; dpkg -l 2>/dev/null | grep -i \"golang\\|^ii  go \" | head"
+    },
+    {
+      "tool": "bash",
+      "command": "ls -la /mnt/c 2>/dev/null | head; ls -la /var/cache/apt/archives 2>/dev/null | head; grep -rn \"cuelang\" /etc /usr/lib/python3* /home/jake/.local/lib 2>/dev/null | head"
+    },
+    {
+      "tool": "bash",
+      "command": "ls -la /home/jake; ls -la /home/jake/workspace 2>/dev/null; ls -la /home/jake/.local/share 2>/dev/null | head -30; find /home/jake -maxdepth 3 -type d -name \"*go*\" 2>/dev/null | head"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rl \"cuelang.org/go\" /home/jake --include=\"go.sum\" --include=\"go.mod\" 2>/dev/null | head -20"
+    },
+    {
+      "tool": "bash",
+      "command": "mkdir -p internal/cue/fixtures && cat > internal/cue/flipt.cue <<'EOF'\npackage flipt\n\nversion?:   string\nnamespace?: string\nflags: [...#Flag]\nsegments: [...#Segment]\n\n#Flag: {\n\tkey:         string\n\tname:        string\n\tdescription?: string\n\tenabled:     bool\n\tvariants?: [...#Variant]\n\trules?: [...#Rule]\n}\n\n#Variant: {\n\tkey:         string\n\tname:        string\n\tdescription?: string\n\tattachment?: _\n}\n\n#Rule: {\n\tsegment:       string\n\trank:          int\n\tdistributions: [...#Distribution]\n}\n\n#Distribution: {\n\tvariant: string\n\trollout: number & >=0 & <=100\n}\n\n#Segment: {\n\tkey:         string\n\tname:        string\n\tdescription?: string\n\tmatch_type:  string\n\tconstraints: [...#Constraint]\n}\n\n#Constraint: {\n\ttype:     string\n\tproperty: string\n\toperator: string\n\tvalue:    string\n}\nEOF\ncat > internal/cue/cue.go <<'EOF'\npackage cue\n\nimport (\n\t_ \"embed\"\n\n\t\"cuelang.org/go/cue\"\n\t\"cuelang.org/go/encoding/yaml\"\n)\n\n//go:embed flipt.cue\nvar fliptCue []byte\n\n// validate validates a YAML feature configuration against the embedded\n// CUE schema using the provided CUE context.\nfunc validate(b []byte, cctx *cue.Context) error {\n\tschema := cctx.CompileBytes(fliptCue)\n\tif err := schema.Err(); err != nil {\n\t\treturn err\n\t}\n\n\tfile, err := yaml.Extract(\"\", b)\n\tif err != nil {\n\t\treturn err\n\t}\n\n\tval := cctx.BuildFile(file, cue.Scope(schema))\n\treturn val.Unify(schema).Validate()\n}\nEOF\ncat > internal/cue/fixtures/valid.yaml <<'EOF'\nversion: \"1.0\"\nnamespace: default\nflags:\n  - key: flag1\n    name: Flag 1\n    description: A sample flag\n    enabled: true\n    variants:\n      - key: variant1\n        name: Variant 1\n        description: A sample variant\n        attachment:\n          foo: bar\n    rules:\n      - segment: segment1\n        rank: 1\n        distributions:\n          - variant: variant1\n            rollout: 100\nsegments:\n  - key: segment1\n    name: Segment 1\n    description: A sample segment\n    match_type: ALL_MATCH_TYPE\n    constraints:\n      - type: STRING_COMPARISON_TYPE\n        property: foo\n        operator: eq\n        value: bar\nEOF\ncat > internal/cue/fixtures/invalid.yaml <<'EOF'\nversion: \"1.0\"\nnamespace: default\nflags:\n  - key: flag1\n    name: Flag 1\n    description: A sample flag\n    enabled: true\n    variants:\n      - key: variant1\n        name: Variant 1\n        description: A sample variant\n        attachment:\n          foo: bar\n    rules:\n      - segment: segment1\n        rank: 1\n        distributions:\n          - variant: variant1\n            rollout: 110\nsegments:\n  - key: segment1\n    name: Segment 1\n    description: A sample segment\n    match_type: ALL_MATCH_TYPE\n    constraints:\n      - type: STRING_COMPARISON_TYPE\n        property: foo\n        operator: eq\n        value: bar\nEOF\npython3 - <<'PY'\nfrom pathlib import Path\np = Path('go.mod')\ns = p.read_text()\nneedle = '\\tgithub.com/blang/semver/v4 v4.0.0\\n'\nassert needle in s\ns = s.replace(needle, needle + '\\tcuelang.org/go v0.5.0\\n', 1)\np.write_text(s)\nPY\ngit diff --stat && git status --short && grep -n \"cuelang\" go.mod"
+    },
+    {
+      "tool": "bash",
+      "command": "cat > internal/cue/flipt.cue <<'EOF'\npackage flipt\n\nversion?:   string\nnamespace?: string\nflags?: [...#Flag]\nsegments?: [...#Segment]\n\n#Flag: {\n\tkey:          string\n\tname?:        string\n\tdescription?: string\n\tenabled?:     bool\n\tvariants?: [...#Variant]\n\trules?: [...#Rule]\n}\n\n#Variant: {\n\tkey:          string\n\tname?:        string\n\tdescription?: string\n\tattachment?:  _\n}\n\n#Rule: {\n\tsegment:       string\n\trank?:         int\n\tdistributions?: [...#Distribution]\n}\n\n#Distribution: {\n\tvariant: string\n\trollout: number & >=0 & <=100\n}\n\n#Segment: {\n\tkey:          string\n\tname?:        string\n\tdescription?: string\n\tmatch_type?:  string\n\tconstraints?: [...#Constraint]\n}\n\n#Constraint: {\n\ttype:     string\n\tproperty: string\n\toperator: string\n\tvalue:    string\n}\nEOF\nsed -n '1,120p' internal/cue/cue.go; echo ====; sed -n '1,120p' internal/cue/flipt.cue; echo ====; git diff -- go.mod"
+    },
+    {
+      "tool": "bash",
+      "command": "python3 - <<'PY'\nfrom pathlib import Path\np=Path('go.mod')\ns=p.read_text()\nline='\\tcuelang.org/go v0.5.0\\n'\ns=s.replace(line,'',1)\nneedle='require (\\n'\nassert needle in s\ns=s.replace(needle, needle+line,1)\np.write_text(s)\nPY\nsed -n '1,20p' go.mod; git status --short; find internal/cue -type f -maxdepth 3 -print -exec sed -n '1,5p' {} \\;"
+    }
+  ],
+  "breakdown_sec": {
+    "total": 426.94,
+    "async_detached_count": 0
+  }
+}

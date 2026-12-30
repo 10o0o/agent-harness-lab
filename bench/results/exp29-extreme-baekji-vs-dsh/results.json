@@ -1,0 +1,1299 @@
+[
+  {
+    "short": "fb-xarray-tree",
+    "task_id": "pydata__xarray.97f3a746.test_treenode.aa8ba777.lv2",
+    "dataset": "featurebench",
+    "arm": "baekji",
+    "effort": "high",
+    "active_provider": "opencode-go",
+    "duration_sec": 404.264,
+    "returncode": 0,
+    "timed_out": false,
+    "stderr_tail": "",
+    "judge": {
+      "passed": true,
+      "details": {
+        "docker_image": "libercoders/featurebench-specs_xarray-instance_62de996a",
+        "returncode": 0,
+        "grade_mode": "featurebench_f2p_p2p",
+        "f2p_rc": 0,
+        "p2p_rc": 0,
+        "f2p_passed": 34,
+        "f2p_failed": 0,
+        "p2p_passed": 0,
+        "p2p_failed": 0
+      },
+      "output_tail": "treenode.py::TestAncestry::test_levels\nPASSED xarray/tests/test_treenode.py::TestRenderTree::test_render_nodetree\nPASSED xarray/tests/test_treenode.py::test_nodepath\n============================== 34 passed in 0.60s ==============================\n===FB_F2P_RC=0===\n===FB_P2P_START===\n===FB_P2P_RC=0===\n\nChecking patch agent_code/__init__.py...\nChecking patch agent_code/core/__init__.py...\nChecking patch agent_code/core/treenode.py...\nChecking patch agent_code/treenode.py...\nChecking patch pyproject.toml...\nChecking patch setup.py...\nApplied patch agent_code/__init__.py cleanly.\nApplied patch agent_code/core/__init__.py cleanly.\nApplied patch agent_code/core/treenode.py cleanly.\nApplied patch agent_code/treenode.py cleanly.\nApplied patch pyproject.toml cleanly.\nApplied patch setup.py cleanly."
+    },
+    "ledger": {
+      "source": "pi_json_stream",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "pi-lean": 1
+      },
+      "parent_steps": 44,
+      "total_tree_steps": 44,
+      "first_turn_input_tokens": 11400,
+      "parent_max_context_tokens": 108048,
+      "tree_max_context_tokens": 108048,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 1,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 5,
+      "verify_calls_after_last_edit": 0,
+      "last_verify_exit_code": null,
+      "tokens": {
+        "input": 56104,
+        "output": 22686,
+        "reasoning": 42452,
+        "cache_read": 2893824,
+        "cache_write": 0
+      },
+      "total_tokens": 3015066,
+      "frontier_tokens": 0,
+      "flash_tokens": 3015066,
+      "offloaded_token_share_pct": 100.0,
+      "cache_hit_pct": 98.1,
+      "run_cost_usd": 0.05618,
+      "frontier_cost_usd": 0.0,
+      "flash_cost_usd": 0.05618,
+      "pre_final_review_cost_usd": 0.05618,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.05618
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "apply_patch": 5,
+        "bash": 49
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c6f5-6451-740a-af57-42a69335249f",
+          "is_root": true,
+          "agent": "pi-lean",
+          "model": "opencode-go/deepseek-v4.1-flash",
+          "tier": "flash",
+          "steps": 44,
+          "max_context_tokens": 108048,
+          "tokens": {
+            "input": 56104,
+            "output": 22686,
+            "reasoning": 42452,
+            "cache_read": 2893824,
+            "cache_write": 0
+          },
+          "total_tokens": 3015066,
+          "cost_usd": 0.05618
+        }
+      ]
+    },
+    "trace_summary": {
+      "llm_ttft": 87.645,
+      "llm_decode": 301.321,
+      "llm_total": 388.966,
+      "tools_total": 15.169,
+      "tools_by_category": {
+        "build_shell": 13.537,
+        "other_shell": 1.474,
+        "test_shell": 0.012,
+        "apply_patch": 0.146
+      },
+      "startup_gaps_shutdown": 0.129,
+      "shadow_launches": 0,
+      "shadow_coalesced_count": 0,
+      "async_detached_count": 0
+    },
+    "trace_file": "bench/results/exp29-extreme-baekji-vs-dsh/traces/fb-xarray-tree__baekji.trace.json"
+  },
+  {
+    "short": "fb-xarray-tree",
+    "task_id": "pydata__xarray.97f3a746.test_treenode.aa8ba777.lv2",
+    "dataset": "featurebench",
+    "arm": "dsh",
+    "effort": "high",
+    "active_provider": "opencode-go",
+    "duration_sec": 87.543,
+    "returncode": 1,
+    "timed_out": false,
+    "stderr_tail": "",
+    "judge": {
+      "passed": true,
+      "details": {
+        "docker_image": "libercoders/featurebench-specs_xarray-instance_62de996a",
+        "returncode": 0,
+        "grade_mode": "featurebench_f2p_p2p",
+        "f2p_rc": 0,
+        "p2p_rc": 0,
+        "f2p_passed": 34,
+        "f2p_failed": 0,
+        "p2p_passed": 0,
+        "p2p_failed": 0
+      },
+      "output_tail": "ure\nPASSED xarray/tests/test_treenode.py::TestAncestry::test_parents\nPASSED xarray/tests/test_treenode.py::TestAncestry::test_lineage\nPASSED xarray/tests/test_treenode.py::TestAncestry::test_ancestors\nPASSED xarray/tests/test_treenode.py::TestAncestry::test_subtree\nPASSED xarray/tests/test_treenode.py::TestAncestry::test_subtree_with_keys\nPASSED xarray/tests/test_treenode.py::TestAncestry::test_descendants\nPASSED xarray/tests/test_treenode.py::TestAncestry::test_leaves\nPASSED xarray/tests/test_treenode.py::TestAncestry::test_levels\nPASSED xarray/tests/test_treenode.py::TestRenderTree::test_render_nodetree\nPASSED xarray/tests/test_treenode.py::test_nodepath\n============================== 34 passed in 0.40s ==============================\n===FB_F2P_RC=0===\n===FB_P2P_START===\n===FB_P2P_RC=0==="
+    },
+    "ledger": {
+      "source": "dsh_json_stream",
+      "root_session_id": "session-8a2b07a0-f5a4-4726-ba7e-7b9b9f9bff67",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "dsh": 1
+      },
+      "parent_steps": 3,
+      "total_tree_steps": 3,
+      "first_turn_input_tokens": 14431,
+      "parent_max_context_tokens": 15976,
+      "tree_max_context_tokens": 15976,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 0,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 0,
+      "verify_calls_after_last_edit": 0,
+      "last_verify_exit_code": null,
+      "tokens": {
+        "input": 11078,
+        "output": 17002,
+        "reasoning": 0,
+        "cache_read": 34816,
+        "cache_write": 0
+      },
+      "total_tokens": 62896,
+      "frontier_tokens": 0,
+      "flash_tokens": 62896,
+      "offloaded_token_share_pct": 100.0,
+      "cache_hit_pct": 75.86,
+      "run_cost_usd": 0.011967,
+      "frontier_cost_usd": 0.0,
+      "flash_cost_usd": 0.011967,
+      "pre_final_review_cost_usd": 0.011967,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.011967
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "bash": 2
+      },
+      "sessions": [
+        {
+          "session_id": "session-8a2b07a0-f5a4-4726-ba7e-7b9b9f9bff67",
+          "is_root": true,
+          "agent": "dsh",
+          "model": "opencode-go/deepseek-v4.1-flash",
+          "tier": "flash",
+          "steps": 3,
+          "max_context_tokens": 15976,
+          "tokens": {
+            "input": 11078,
+            "output": 17002,
+            "reasoning": 0,
+            "cache_read": 34816,
+            "cache_write": 0
+          },
+          "total_tokens": 62896,
+          "cost_usd": 0.011967
+        }
+      ]
+    },
+    "trace_summary": {
+      "total": 87.543,
+      "async_detached_count": 0
+    },
+    "trace_file": "bench/results/exp29-extreme-baekji-vs-dsh/traces/fb-xarray-tree__dsh.trace.json"
+  },
+  {
+    "short": "fb-pandas-iceberg",
+    "task_id": "pandas-dev__pandas.82fa2715.test_iceberg.85771c70.lv2",
+    "dataset": "featurebench",
+    "arm": "baekji",
+    "effort": "high",
+    "active_provider": "opencode-go",
+    "duration_sec": 141.155,
+    "returncode": 0,
+    "timed_out": false,
+    "stderr_tail": "",
+    "judge": {
+      "passed": true,
+      "details": {
+        "docker_image": "libercoders/featurebench-specs_pandas-instance_15f634a6",
+        "returncode": 0,
+        "grade_mode": "featurebench_f2p_p2p",
+        "f2p_rc": 0,
+        "p2p_rc": 0,
+        "f2p_passed": 11,
+        "f2p_failed": 0,
+        "p2p_passed": 0,
+        "p2p_failed": 0
+      },
+      "output_tail": "::TestIceberg::test_write_existing_table_with_append_false\n======================== 11 passed, 3 warnings in 1.23s ========================\n===FB_F2P_RC=0===\n===FB_P2P_START===\n===FB_P2P_RC=0===\n\nChecking patch agent_code/__init__.py...\nChecking patch agent_code/iceberg.py...\nChecking patch setup.py...\nApplied patch agent_code/__init__.py cleanly.\nApplied patch agent_code/iceberg.py cleanly.\nApplied patch setup.py cleanly.\n/opt/miniconda3/envs/testbed/lib/python3.11/site-packages/pytest_cython/__init__.py:2: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.\n  from pkg_resources import get_distribution"
+    },
+    "ledger": {
+      "source": "pi_json_stream",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "pi-lean": 1
+      },
+      "parent_steps": 13,
+      "total_tree_steps": 13,
+      "first_turn_input_tokens": 5448,
+      "parent_max_context_tokens": 39392,
+      "tree_max_context_tokens": 39392,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 1,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 2,
+      "verify_calls_after_last_edit": 1,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 23793,
+        "output": 5140,
+        "reasoning": 14444,
+        "cache_read": 299264,
+        "cache_write": 0
+      },
+      "total_tokens": 342641,
+      "frontier_tokens": 0,
+      "flash_tokens": 342641,
+      "offloaded_token_share_pct": 100.0,
+      "cache_hit_pct": 92.64,
+      "run_cost_usd": 0.016217,
+      "frontier_cost_usd": 0.0,
+      "flash_cost_usd": 0.016217,
+      "pre_final_review_cost_usd": 0.016217,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.016217
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "apply_patch": 2,
+        "bash": 16,
+        "grep": 1
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c706-1b0d-7491-b4d5-e24ae56a30cf",
+          "is_root": true,
+          "agent": "pi-lean",
+          "model": "opencode-go/deepseek-v4.1-flash",
+          "tier": "flash",
+          "steps": 13,
+          "max_context_tokens": 39392,
+          "tokens": {
+            "input": 23793,
+            "output": 5140,
+            "reasoning": 14444,
+            "cache_read": 299264,
+            "cache_write": 0
+          },
+          "total_tokens": 342641,
+          "cost_usd": 0.016217
+        }
+      ]
+    },
+    "trace_summary": {
+      "llm_ttft": 18.792,
+      "llm_decode": 95.814,
+      "llm_total": 114.606,
+      "tools_total": 18.311,
+      "tools_by_category": {
+        "other_shell": 17.271,
+        "grep": 0.013,
+        "test_shell": 0.129,
+        "apply_patch": 0.327,
+        "build_shell": 0.571
+      },
+      "startup_gaps_shutdown": 8.238,
+      "shadow_launches": 0,
+      "shadow_coalesced_count": 0,
+      "async_detached_count": 1
+    },
+    "trace_file": "bench/results/exp29-extreme-baekji-vs-dsh/traces/fb-pandas-iceberg__baekji.trace.json"
+  },
+  {
+    "short": "fb-pandas-iceberg",
+    "task_id": "pandas-dev__pandas.82fa2715.test_iceberg.85771c70.lv2",
+    "dataset": "featurebench",
+    "arm": "dsh",
+    "effort": "high",
+    "active_provider": "opencode-go",
+    "duration_sec": 366.077,
+    "returncode": 0,
+    "timed_out": false,
+    "stderr_tail": "",
+    "judge": {
+      "passed": true,
+      "details": {
+        "docker_image": "libercoders/featurebench-specs_pandas-instance_15f634a6",
+        "returncode": 0,
+        "grade_mode": "featurebench_f2p_p2p",
+        "f2p_rc": 0,
+        "p2p_rc": 0,
+        "f2p_passed": 11,
+        "f2p_failed": 0,
+        "p2p_passed": 0,
+        "p2p_failed": 0
+      },
+      "output_tail": "2P_RC=0===\n\nChecking patch agent_code/__init__.py...\nChecking patch agent_code/iceberg.py...\nChecking patch agent_code/io/__init__.py...\nChecking patch agent_code/io/iceberg.py...\nChecking patch setup.py...\nApplied patch agent_code/__init__.py cleanly.\nApplied patch agent_code/iceberg.py cleanly.\nApplied patch agent_code/io/__init__.py cleanly.\nApplied patch agent_code/io/iceberg.py cleanly.\nApplied patch setup.py cleanly.\n/opt/miniconda3/envs/testbed/lib/python3.11/site-packages/pytest_cython/__init__.py:2: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.\n  from pkg_resources import get_distribution"
+    },
+    "ledger": {
+      "source": "dsh_json_stream",
+      "root_session_id": "session-aa64f5ea-fcc9-412a-9804-83eba529bafd",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "dsh": 1
+      },
+      "parent_steps": 31,
+      "total_tree_steps": 31,
+      "first_turn_input_tokens": 8429,
+      "parent_max_context_tokens": 72251,
+      "tree_max_context_tokens": 72251,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 0,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 0,
+      "verify_calls_after_last_edit": 0,
+      "last_verify_exit_code": null,
+      "tokens": {
+        "input": 39795,
+        "output": 37058,
+        "reasoning": 0,
+        "cache_read": 1262336,
+        "cache_write": 0
+      },
+      "total_tokens": 1339189,
+      "frontier_tokens": 0,
+      "flash_tokens": 1339189,
+      "offloaded_token_share_pct": 100.0,
+      "cache_hit_pct": 96.94,
+      "run_cost_usd": 0.031991,
+      "frontier_cost_usd": 0.0,
+      "flash_cost_usd": 0.031991,
+      "pre_final_review_cost_usd": 0.031991,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.031991
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "bash": 42,
+        "job_kill": 1,
+        "write": 5
+      },
+      "sessions": [
+        {
+          "session_id": "session-aa64f5ea-fcc9-412a-9804-83eba529bafd",
+          "is_root": true,
+          "agent": "dsh",
+          "model": "opencode-go/deepseek-v4.1-flash",
+          "tier": "flash",
+          "steps": 31,
+          "max_context_tokens": 72251,
+          "tokens": {
+            "input": 39795,
+            "output": 37058,
+            "reasoning": 0,
+            "cache_read": 1262336,
+            "cache_write": 0
+          },
+          "total_tokens": 1339189,
+          "cost_usd": 0.031991
+        }
+      ]
+    },
+    "trace_summary": {
+      "total": 366.077,
+      "async_detached_count": 0
+    },
+    "trace_file": "bench/results/exp29-extreme-baekji-vs-dsh/traces/fb-pandas-iceberg__dsh.trace.json"
+  },
+  {
+    "short": "ssb-turborepo-prune",
+    "task_id": "turborepo-fix-prune-missing-sources",
+    "dataset": "senior_swebench",
+    "arm": "baekji",
+    "effort": "high",
+    "active_provider": "vercel",
+    "duration_sec": 720.004,
+    "returncode": -9,
+    "timed_out": true,
+    "stderr_tail": "",
+    "judge": {
+      "passed": false,
+      "details": {
+        "docker_image": "senior-swe-bench/turborepo-fix-prune-missing-sources:bench",
+        "returncode": 0,
+        "tests_passed": 1,
+        "tests_total": 3,
+        "verifier_error": null
+      },
+      "output_tail": "71e0.rlib --extern tempfile=/repo/turborepo/target/debug/deps/libtempfile-706b654cfa68721b.rlib --extern test_case=/repo/turborepo/target/debug/deps/libtest_case-debe9034294a1bd1.rlib --extern thiserror=/repo/turborepo/target/debug/deps/libthiserror-1384e6cdff7e3013.rlib --extern turbopath=/repo/turborepo/target/debug/deps/libturbopath-24e24ffb5307b85c.rlib --extern turborepo_fs=/repo/turborepo/target/debug/deps/libturborepo_fs-0274e4b6ec49bd74.rlib --cfg tokio_unstable -Zshare-generics=y -Zthreads=8 -Csymbol-mangling-version=v0 -Clink-arg=-fuse-ld=lld`\n    Finished `test` profile [unoptimized] target(s) in 0.30s\n     Running `/repo/turborepo/target/debug/deps/verify_recursive_copy_test-7bc6452884210d6e --test-threads=1`\nerror: test failed, to rerun pass `--test verify_recursive_copy_test`"
+    },
+    "ledger": {
+      "source": "pi_json_stream",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "pi-lean": 1
+      },
+      "parent_steps": 90,
+      "total_tree_steps": 90,
+      "first_turn_input_tokens": 3096,
+      "parent_max_context_tokens": 139930,
+      "tree_max_context_tokens": 139930,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 49,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 0,
+      "verify_calls_after_last_edit": 49,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 226349,
+        "output": 63509,
+        "reasoning": 0,
+        "cache_read": 6454784,
+        "cache_write": 0
+      },
+      "total_tokens": 6744642,
+      "frontier_tokens": 0,
+      "flash_tokens": 6744642,
+      "offloaded_token_share_pct": 100.0,
+      "cache_hit_pct": 96.61,
+      "run_cost_usd": 0.15237,
+      "frontier_cost_usd": 0.0,
+      "flash_cost_usd": 0.15237,
+      "pre_final_review_cost_usd": 0.15237,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.15237
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "bash": 89,
+        "grep": 1,
+        "read": 10
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c70a-e3f2-7540-8c85-5e1a23243b3e",
+          "is_root": true,
+          "agent": "pi-lean",
+          "model": "vercel/deepseek/deepseek-v4.1-flash-1214",
+          "tier": "flash",
+          "steps": 90,
+          "max_context_tokens": 139930,
+          "tokens": {
+            "input": 226349,
+            "output": 63509,
+            "reasoning": 0,
+            "cache_read": 6454784,
+            "cache_write": 0
+          },
+          "total_tokens": 6744642,
+          "cost_usd": 0.15237
+        }
+      ]
+    },
+    "trace_summary": {
+      "llm_ttft": 116.115,
+      "llm_decode": 511.999,
+      "llm_total": 628.114,
+      "tools_total": 62.866,
+      "tools_by_category": {
+        "other_shell": 38.996,
+        "grep": 0.015,
+        "read": 0.001,
+        "test_shell": 23.854
+      },
+      "startup_gaps_shutdown": 29.024,
+      "shadow_launches": 0,
+      "shadow_coalesced_count": 0,
+      "async_detached_count": 2
+    },
+    "trace_file": "bench/results/exp29-extreme-baekji-vs-dsh/traces/ssb-turborepo-prune__baekji.trace.json"
+  },
+  {
+    "short": "ssb-turborepo-prune",
+    "task_id": "turborepo-fix-prune-missing-sources",
+    "dataset": "senior_swebench",
+    "arm": "dsh",
+    "effort": "high",
+    "active_provider": "vercel",
+    "duration_sec": 327.992,
+    "returncode": 0,
+    "timed_out": false,
+    "stderr_tail": "",
+    "judge": {
+      "passed": true,
+      "details": {
+        "docker_image": "senior-swe-bench/turborepo-fix-prune-missing-sources:bench",
+        "returncode": 0,
+        "tests_passed": 3,
+        "tests_total": 3,
+        "verifier_error": null
+      },
+      "output_tail": "extern ignore=/repo/turborepo/target/debug/deps/libignore-6b1f4802870971e0.rlib --extern tempfile=/repo/turborepo/target/debug/deps/libtempfile-706b654cfa68721b.rlib --extern test_case=/repo/turborepo/target/debug/deps/libtest_case-debe9034294a1bd1.rlib --extern thiserror=/repo/turborepo/target/debug/deps/libthiserror-1384e6cdff7e3013.rlib --extern turbopath=/repo/turborepo/target/debug/deps/libturbopath-24e24ffb5307b85c.rlib --extern turborepo_fs=/repo/turborepo/target/debug/deps/libturborepo_fs-0274e4b6ec49bd74.rlib --cfg tokio_unstable -Zshare-generics=y -Zthreads=8 -Csymbol-mangling-version=v0 -Clink-arg=-fuse-ld=lld`\n    Finished `test` profile [unoptimized] target(s) in 0.30s\n     Running `/repo/turborepo/target/debug/deps/verify_recursive_copy_test-7bc6452884210d6e --test-threads=1`"
+    },
+    "ledger": {
+      "source": "dsh_json_stream",
+      "root_session_id": "session-d56606e7-22d8-4cdf-bbff-12a1dba4eb30",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "dsh": 1
+      },
+      "parent_steps": 40,
+      "total_tree_steps": 40,
+      "first_turn_input_tokens": 5913,
+      "parent_max_context_tokens": 95071,
+      "tree_max_context_tokens": 95071,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 0,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 0,
+      "verify_calls_after_last_edit": 0,
+      "last_verify_exit_code": null,
+      "tokens": {
+        "input": 145636,
+        "output": 28873,
+        "reasoning": 0,
+        "cache_read": 2091392,
+        "cache_write": 0
+      },
+      "total_tokens": 2265901,
+      "frontier_tokens": 0,
+      "flash_tokens": 2265901,
+      "offloaded_token_share_pct": 100.0,
+      "cache_hit_pct": 93.49,
+      "run_cost_usd": 0.075739,
+      "frontier_cost_usd": 0.0,
+      "flash_cost_usd": 0.075739,
+      "pre_final_review_cost_usd": 0.075739,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.075739
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "bash": 56,
+        "edit": 3,
+        "read": 2
+      },
+      "sessions": [
+        {
+          "session_id": "session-d56606e7-22d8-4cdf-bbff-12a1dba4eb30",
+          "is_root": true,
+          "agent": "dsh",
+          "model": "vercel/deepseek/deepseek-v4.1-flash-1214",
+          "tier": "flash",
+          "steps": 40,
+          "max_context_tokens": 95071,
+          "tokens": {
+            "input": 145636,
+            "output": 28873,
+            "reasoning": 0,
+            "cache_read": 2091392,
+            "cache_write": 0
+          },
+          "total_tokens": 2265901,
+          "cost_usd": 0.075739
+        }
+      ]
+    },
+    "trace_summary": {
+      "total": 327.992,
+      "async_detached_count": 0
+    },
+    "trace_file": "bench/results/exp29-extreme-baekji-vs-dsh/traces/ssb-turborepo-prune__dsh.trace.json"
+  },
+  {
+    "short": "ssb-gitea-diff",
+    "task_id": "gitea-fix-diff-highlight-overlap",
+    "dataset": "senior_swebench",
+    "arm": "baekji",
+    "effort": "high",
+    "active_provider": "vercel",
+    "duration_sec": 158.531,
+    "returncode": 0,
+    "timed_out": false,
+    "stderr_tail": "",
+    "judge": {
+      "passed": true,
+      "details": {
+        "docker_image": "senior-swe-bench/gitea-fix-diff-highlight-overlap:bench",
+        "returncode": 0,
+        "tests_passed": 7,
+        "tests_total": 7,
+        "verifier_error": null
+      },
+      "output_tail": "408309Z\",\"Action\":\"output\",\"Package\":\"code.gitea.io/gitea/services/gitdiff\",\"Test\":\"TestVerifyPartialChangeInsideTokenStillNests\",\"Output\":\"--- PASS: TestVerifyPartialChangeInsideTokenStillNests (0.00s)\\n\"}\n{\"Time\":\"2026-12-30T12:51:42.466411109Z\",\"Action\":\"pass\",\"Package\":\"code.gitea.io/gitea/services/gitdiff\",\"Test\":\"TestVerifyPartialChangeInsideTokenStillNests\",\"Elapsed\":0}\n{\"Time\":\"2026-12-30T12:51:42.466415529Z\",\"Action\":\"output\",\"Package\":\"code.gitea.io/gitea/services/gitdiff\",\"Output\":\"PASS\\n\"}\n{\"Time\":\"2026-12-30T12:51:42.468706898Z\",\"Action\":\"output\",\"Package\":\"code.gitea.io/gitea/services/gitdiff\",\"Output\":\"ok  \\tcode.gitea.io/gitea/services/gitdiff\\t0.135s\\n\"}\n{\"Time\":\"2026-12-30T12:51:42.4687215Z\",\"Action\":\"pass\",\"Package\":\"code.gitea.io/gitea/services/gitdiff\",\"Elapsed\":0.135}"
+    },
+    "ledger": {
+      "source": "pi_json_stream",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "pi-lean": 1
+      },
+      "parent_steps": 24,
+      "total_tree_steps": 24,
+      "first_turn_input_tokens": 2668,
+      "parent_max_context_tokens": 43398,
+      "tree_max_context_tokens": 43398,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 7,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 0,
+      "verify_calls_after_last_edit": 7,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 31032,
+        "output": 14625,
+        "reasoning": 0,
+        "cache_read": 642432,
+        "cache_write": 0
+      },
+      "total_tokens": 688089,
+      "frontier_tokens": 0,
+      "flash_tokens": 688089,
+      "offloaded_token_share_pct": 100.0,
+      "cache_hit_pct": 95.39,
+      "run_cost_usd": 0.025595,
+      "frontier_cost_usd": 0.0,
+      "flash_cost_usd": 0.025595,
+      "pre_final_review_cost_usd": 0.025595,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.025595
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "bash": 24,
+        "grep": 1,
+        "read": 2
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c6fe-b580-7100-975a-c84216c67662",
+          "is_root": true,
+          "agent": "pi-lean",
+          "model": "vercel/deepseek/deepseek-v4.1-flash-1214",
+          "tier": "flash",
+          "steps": 24,
+          "max_context_tokens": 43398,
+          "tokens": {
+            "input": 31032,
+            "output": 14625,
+            "reasoning": 0,
+            "cache_read": 642432,
+            "cache_write": 0
+          },
+          "total_tokens": 688089,
+          "cost_usd": 0.025595
+        }
+      ]
+    },
+    "trace_summary": {
+      "llm_ttft": 25.804,
+      "llm_decode": 101.272,
+      "llm_total": 127.076,
+      "tools_total": 31.299,
+      "tools_by_category": {
+        "other_shell": 18.433,
+        "grep": 0.048,
+        "read": 0.0,
+        "test_shell": 12.818
+      },
+      "startup_gaps_shutdown": 0.156,
+      "shadow_launches": 0,
+      "shadow_coalesced_count": 0,
+      "async_detached_count": 0
+    },
+    "trace_file": "bench/results/exp29-extreme-baekji-vs-dsh/traces/ssb-gitea-diff__baekji.trace.json"
+  },
+  {
+    "short": "ssb-gitea-diff",
+    "task_id": "gitea-fix-diff-highlight-overlap",
+    "dataset": "senior_swebench",
+    "arm": "dsh",
+    "effort": "high",
+    "active_provider": "vercel",
+    "duration_sec": 489.858,
+    "returncode": 0,
+    "timed_out": false,
+    "stderr_tail": "",
+    "judge": {
+      "passed": false,
+      "details": {
+        "docker_image": "senior-swe-bench/gitea-fix-diff-highlight-overlap:bench",
+        "returncode": 0,
+        "tests_passed": 2,
+        "tests_total": 7,
+        "verifier_error": null
+      },
+      "output_tail": "5977Z\",\"Action\":\"output\",\"Package\":\"code.gitea.io/gitea/services/gitdiff\",\"Test\":\"TestVerifyPartialChangeInsideTokenStillNests\",\"Output\":\"--- PASS: TestVerifyPartialChangeInsideTokenStillNests (0.00s)\\n\"}\n{\"Time\":\"2026-12-30T12:57:29.823877286Z\",\"Action\":\"pass\",\"Package\":\"code.gitea.io/gitea/services/gitdiff\",\"Test\":\"TestVerifyPartialChangeInsideTokenStillNests\",\"Elapsed\":0}\n{\"Time\":\"2026-12-30T12:57:29.823878292Z\",\"Action\":\"output\",\"Package\":\"code.gitea.io/gitea/services/gitdiff\",\"Output\":\"FAIL\\n\"}\n{\"Time\":\"2026-12-30T12:57:29.825357003Z\",\"Action\":\"output\",\"Package\":\"code.gitea.io/gitea/services/gitdiff\",\"Output\":\"FAIL\\tcode.gitea.io/gitea/services/gitdiff\\t0.233s\\n\"}\n{\"Time\":\"2026-12-30T12:57:29.825372634Z\",\"Action\":\"fail\",\"Package\":\"code.gitea.io/gitea/services/gitdiff\",\"Elapsed\":0.233}"
+    },
+    "ledger": {
+      "source": "dsh_json_stream",
+      "root_session_id": "session-cb1b9cd9-4d3e-4866-be2e-fad7594c3384",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "dsh": 1
+      },
+      "parent_steps": 36,
+      "total_tree_steps": 36,
+      "first_turn_input_tokens": 5556,
+      "parent_max_context_tokens": 108269,
+      "tree_max_context_tokens": 108269,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 0,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 0,
+      "verify_calls_after_last_edit": 0,
+      "last_verify_exit_code": null,
+      "tokens": {
+        "input": 177069,
+        "output": 55642,
+        "reasoning": 0,
+        "cache_read": 1721856,
+        "cache_write": 0
+      },
+      "total_tokens": 1954567,
+      "frontier_tokens": 0,
+      "flash_tokens": 1954567,
+      "offloaded_token_share_pct": 100.0,
+      "cache_hit_pct": 90.68,
+      "run_cost_usd": 0.108519,
+      "frontier_cost_usd": 0.0,
+      "flash_cost_usd": 0.108519,
+      "pre_final_review_cost_usd": 0.108519,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.108519
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "apply_patch": 1,
+        "bash": 43,
+        "read": 3,
+        "write": 1
+      },
+      "sessions": [
+        {
+          "session_id": "session-cb1b9cd9-4d3e-4866-be2e-fad7594c3384",
+          "is_root": true,
+          "agent": "dsh",
+          "model": "vercel/deepseek/deepseek-v4.1-flash-1214",
+          "tier": "flash",
+          "steps": 36,
+          "max_context_tokens": 108269,
+          "tokens": {
+            "input": 177069,
+            "output": 55642,
+            "reasoning": 0,
+            "cache_read": 1721856,
+            "cache_write": 0
+          },
+          "total_tokens": 1954567,
+          "cost_usd": 0.108519
+        }
+      ]
+    },
+    "trace_summary": {
+      "total": 489.858,
+      "async_detached_count": 0
+    },
+    "trace_file": "bench/results/exp29-extreme-baekji-vs-dsh/traces/ssb-gitea-diff__dsh.trace.json"
+  },
+  {
+    "short": "sbp-flipt-go",
+    "task_id": "instance_flipt-io__flipt-c1728053367c753688f114ec26e703c8fdeda125",
+    "dataset": "swebench_pro",
+    "arm": "baekji",
+    "effort": "high",
+    "active_provider": "vercel",
+    "duration_sec": 295.539,
+    "returncode": 0,
+    "timed_out": false,
+    "stderr_tail": "",
+    "judge": {
+      "passed": true,
+      "details": {
+        "docker_image": "ghcr.io/scaleapi/swe-bench_pro-v2:instance_flipt-io__flipt-c1728053367c753688f114ec26e703c8fdeda125",
+        "returncode": 0,
+        "reward": "1",
+        "grade_mode": "harbor_reward",
+        "parsed_tests": 2,
+        "passed_tests": 2
+      },
+      "output_tail": "Resetting test-space to base state (full test-code surface)...\nApplying test patch...\nRequired tests: 2\nPassed tests: 2\nRequired tests that passed: 2\n\nRESULT: PASSED\n\nChecking patch go.mod...\nChecking patch go.sum...\nChecking patch internal/cue/cue.go...\nChecking patch internal/cue/fixtures/invalid.yaml...\nChecking patch internal/cue/fixtures/valid.yaml...\nChecking patch internal/cue/flipt.cue...\nApplied patch go.mod cleanly.\nApplied patch go.sum cleanly.\nApplied patch internal/cue/cue.go cleanly.\nApplied patch internal/cue/fixtures/invalid.yaml cleanly.\nApplied patch internal/cue/fixtures/valid.yaml cleanly.\nApplied patch internal/cue/flipt.cue cleanly.\nChecking patch internal/cue/validate_test.go...\nApplied patch internal/cue/validate_test.go cleanly."
+    },
+    "ledger": {
+      "source": "pi_json_stream",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "pi-lean": 1
+      },
+      "parent_steps": 26,
+      "total_tree_steps": 26,
+      "first_turn_input_tokens": 3038,
+      "parent_max_context_tokens": 47355,
+      "tree_max_context_tokens": 47355,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 2,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 3,
+      "verify_calls_after_last_edit": 1,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 28227,
+        "output": 21645,
+        "reasoning": 0,
+        "cache_read": 671488,
+        "cache_write": 0
+      },
+      "total_tokens": 721360,
+      "frontier_tokens": 0,
+      "flash_tokens": 721360,
+      "offloaded_token_share_pct": 100.0,
+      "cache_hit_pct": 95.97,
+      "run_cost_usd": 0.032059,
+      "frontier_cost_usd": 0.0,
+      "flash_cost_usd": 0.032059,
+      "pre_final_review_cost_usd": 0.032059,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.032059
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "apply_patch": 3,
+        "bash": 35
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c6fa-c44f-71d1-8bdf-a44c51521373",
+          "is_root": true,
+          "agent": "pi-lean",
+          "model": "vercel/deepseek/deepseek-v4.1-flash-1214",
+          "tier": "flash",
+          "steps": 26,
+          "max_context_tokens": 47355,
+          "tokens": {
+            "input": 28227,
+            "output": 21645,
+            "reasoning": 0,
+            "cache_read": 671488,
+            "cache_write": 0
+          },
+          "total_tokens": 721360,
+          "cost_usd": 0.032059
+        }
+      ]
+    },
+    "trace_summary": {
+      "llm_ttft": 29.605,
+      "llm_decode": 159.725,
+      "llm_total": 189.33,
+      "tools_total": 106.071,
+      "tools_by_category": {
+        "other_shell": 81.528,
+        "build_shell": 15.002,
+        "apply_patch": 0.001,
+        "test_shell": 9.54
+      },
+      "startup_gaps_shutdown": 0.138,
+      "shadow_launches": 0,
+      "shadow_coalesced_count": 0,
+      "async_detached_count": 4
+    },
+    "trace_file": "bench/results/exp29-extreme-baekji-vs-dsh/traces/sbp-flipt-go__baekji.trace.json"
+  },
+  {
+    "short": "sbp-flipt-go",
+    "task_id": "instance_flipt-io__flipt-c1728053367c753688f114ec26e703c8fdeda125",
+    "dataset": "swebench_pro",
+    "arm": "dsh",
+    "effort": "high",
+    "active_provider": "vercel",
+    "duration_sec": 426.94,
+    "returncode": 0,
+    "timed_out": false,
+    "stderr_tail": "",
+    "judge": {
+      "passed": true,
+      "details": {
+        "docker_image": "ghcr.io/scaleapi/swe-bench_pro-v2:instance_flipt-io__flipt-c1728053367c753688f114ec26e703c8fdeda125",
+        "returncode": 0,
+        "reward": "1",
+        "grade_mode": "harbor_reward",
+        "parsed_tests": 2,
+        "passed_tests": 2
+      },
+      "output_tail": "Resetting test-space to base state (full test-code surface)...\nApplying test patch...\nRequired tests: 2\nPassed tests: 2\nRequired tests that passed: 2\n\nRESULT: PASSED\n\nChecking patch go.mod...\nChecking patch internal/cue/cue.go...\nChecking patch internal/cue/fixtures/invalid.yaml...\nChecking patch internal/cue/fixtures/valid.yaml...\nChecking patch internal/cue/flipt.cue...\nApplied patch go.mod cleanly.\nApplied patch internal/cue/cue.go cleanly.\nApplied patch internal/cue/fixtures/invalid.yaml cleanly.\nApplied patch internal/cue/fixtures/valid.yaml cleanly.\nApplied patch internal/cue/flipt.cue cleanly.\nChecking patch internal/cue/validate_test.go...\nApplied patch internal/cue/validate_test.go cleanly."
+    },
+    "ledger": {
+      "source": "dsh_json_stream",
+      "root_session_id": "session-d3c9cf71-29dd-48e7-a5f8-305bd171ad24",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "dsh": 1
+      },
+      "parent_steps": 20,
+      "total_tree_steps": 20,
+      "first_turn_input_tokens": 5966,
+      "parent_max_context_tokens": 66275,
+      "tree_max_context_tokens": 66275,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 0,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 0,
+      "verify_calls_after_last_edit": 0,
+      "last_verify_exit_code": null,
+      "tokens": {
+        "input": 94610,
+        "output": 32467,
+        "reasoning": 0,
+        "cache_read": 463616,
+        "cache_write": 0
+      },
+      "total_tokens": 590693,
+      "frontier_tokens": 0,
+      "flash_tokens": 590693,
+      "offloaded_token_share_pct": 100.0,
+      "cache_hit_pct": 83.05,
+      "run_cost_usd": 0.058438,
+      "frontier_cost_usd": 0.0,
+      "flash_cost_usd": 0.058438,
+      "pre_final_review_cost_usd": 0.058438,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.058438
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "bash": 34,
+        "job_kill": 2,
+        "job_output": 2
+      },
+      "sessions": [
+        {
+          "session_id": "session-d3c9cf71-29dd-48e7-a5f8-305bd171ad24",
+          "is_root": true,
+          "agent": "dsh",
+          "model": "vercel/deepseek/deepseek-v4.1-flash-1214",
+          "tier": "flash",
+          "steps": 20,
+          "max_context_tokens": 66275,
+          "tokens": {
+            "input": 94610,
+            "output": 32467,
+            "reasoning": 0,
+            "cache_read": 463616,
+            "cache_write": 0
+          },
+          "total_tokens": 590693,
+          "cost_usd": 0.058438
+        }
+      ]
+    },
+    "trace_summary": {
+      "total": 426.94,
+      "async_detached_count": 0
+    },
+    "trace_file": "bench/results/exp29-extreme-baekji-vs-dsh/traces/sbp-flipt-go__dsh.trace.json"
+  },
+  {
+    "short": "tb-llm-sched",
+    "task_id": "llm-inference-batching-scheduler",
+    "dataset": "tbench",
+    "arm": "baekji",
+    "effort": "high",
+    "active_provider": "vercel",
+    "duration_sec": 199.052,
+    "returncode": 0,
+    "timed_out": false,
+    "stderr_tail": "",
+    "judge": {
+      "passed": true,
+      "details": {
+        "format": "harbor",
+        "returncode": 0,
+        "reward": "1"
+      },
+      "output_tail": "= PASSES ====================================\n=========================== short test summary info ============================\nPASSED ../tests/test_outputs.py::test_output_files_exist\nPASSED ../tests/test_outputs.py::test_input_data_integrity\nPASSED ../tests/test_outputs.py::test_generate_and_schema\nPASSED ../tests/test_outputs.py::test_solution_shape_feasibility_and_batch_consistency\nPASSED ../tests/test_outputs.py::test_solution_coverage_no_duplicates\nPASSED ../tests/test_outputs.py::test_performance_thresholds\n============================== 6 passed in 0.07s ===============================\n\ndebconf: delaying package configuration, since apt-utils is not installed\ndownloading uv 0.9.5 x86_64-unknown-linux-gnu\nDownloading pygments (1.2MiB)\n Downloading pygments\nInstalled 6 packages in 7ms"
+    },
+    "ledger": {
+      "source": "pi_json_stream",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "pi-lean": 1
+      },
+      "parent_steps": 20,
+      "total_tree_steps": 20,
+      "first_turn_input_tokens": 2633,
+      "parent_max_context_tokens": 40970,
+      "tree_max_context_tokens": 40970,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 1,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 0,
+      "verify_calls_after_last_edit": 1,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 14223,
+        "output": 29450,
+        "reasoning": 0,
+        "cache_read": 448640,
+        "cache_write": 0
+      },
+      "total_tokens": 492313,
+      "frontier_tokens": 0,
+      "flash_tokens": 492313,
+      "offloaded_token_share_pct": 100.0,
+      "cache_hit_pct": 96.93,
+      "run_cost_usd": 0.035249,
+      "frontier_cost_usd": 0.0,
+      "flash_cost_usd": 0.035249,
+      "pre_final_review_cost_usd": 0.035249,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.035249
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "bash": 22,
+        "read": 2
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c701-9d09-7072-a415-d7d51b1d1aad",
+          "is_root": true,
+          "agent": "pi-lean",
+          "model": "vercel/deepseek/deepseek-v4.1-flash-1214",
+          "tier": "flash",
+          "steps": 20,
+          "max_context_tokens": 40970,
+          "tokens": {
+            "input": 14223,
+            "output": 29450,
+            "reasoning": 0,
+            "cache_read": 448640,
+            "cache_write": 0
+          },
+          "total_tokens": 492313,
+          "cost_usd": 0.035249
+        }
+      ]
+    },
+    "trace_summary": {
+      "llm_ttft": 21.016,
+      "llm_decode": 175.535,
+      "llm_total": 196.551,
+      "tools_total": 2.448,
+      "tools_by_category": {
+        "other_shell": 2.448,
+        "read": 0.0
+      },
+      "startup_gaps_shutdown": 0.053,
+      "shadow_launches": 0,
+      "shadow_coalesced_count": 0,
+      "async_detached_count": 0
+    },
+    "trace_file": "bench/results/exp29-extreme-baekji-vs-dsh/traces/tb-llm-sched__baekji.trace.json"
+  },
+  {
+    "short": "tb-llm-sched",
+    "task_id": "llm-inference-batching-scheduler",
+    "dataset": "tbench",
+    "arm": "dsh",
+    "effort": "high",
+    "active_provider": "vercel",
+    "duration_sec": 386.351,
+    "returncode": 0,
+    "timed_out": false,
+    "stderr_tail": "",
+    "judge": {
+      "passed": true,
+      "details": {
+        "format": "harbor",
+        "returncode": 0,
+        "reward": "1"
+      },
+      "output_tail": "= PASSES ====================================\n=========================== short test summary info ============================\nPASSED ../tests/test_outputs.py::test_output_files_exist\nPASSED ../tests/test_outputs.py::test_input_data_integrity\nPASSED ../tests/test_outputs.py::test_generate_and_schema\nPASSED ../tests/test_outputs.py::test_solution_shape_feasibility_and_batch_consistency\nPASSED ../tests/test_outputs.py::test_solution_coverage_no_duplicates\nPASSED ../tests/test_outputs.py::test_performance_thresholds\n============================== 6 passed in 0.10s ===============================\n\ndebconf: delaying package configuration, since apt-utils is not installed\ndownloading uv 0.9.5 x86_64-unknown-linux-gnu\nDownloading pygments (1.2MiB)\n Downloading pygments\nInstalled 6 packages in 8ms"
+    },
+    "ledger": {
+      "source": "dsh_json_stream",
+      "root_session_id": "session-3075f0bc-bd81-439d-8800-eeb8d8da3bfd",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "dsh": 1
+      },
+      "parent_steps": 21,
+      "total_tree_steps": 21,
+      "first_turn_input_tokens": 6359,
+      "parent_max_context_tokens": 83783,
+      "tree_max_context_tokens": 83783,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 0,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 0,
+      "verify_calls_after_last_edit": 0,
+      "last_verify_exit_code": null,
+      "tokens": {
+        "input": 80006,
+        "output": 55172,
+        "reasoning": 0,
+        "cache_read": 954496,
+        "cache_write": 0
+      },
+      "total_tokens": 1089674,
+      "frontier_tokens": 0,
+      "flash_tokens": 1089674,
+      "offloaded_token_share_pct": 100.0,
+      "cache_hit_pct": 92.27,
+      "run_cost_usd": 0.079946,
+      "frontier_cost_usd": 0.0,
+      "flash_cost_usd": 0.079946,
+      "pre_final_review_cost_usd": 0.079946,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.079946
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "bash": 23
+      },
+      "sessions": [
+        {
+          "session_id": "session-3075f0bc-bd81-439d-8800-eeb8d8da3bfd",
+          "is_root": true,
+          "agent": "dsh",
+          "model": "vercel/deepseek/deepseek-v4.1-flash-1214",
+          "tier": "flash",
+          "steps": 21,
+          "max_context_tokens": 83783,
+          "tokens": {
+            "input": 80006,
+            "output": 55172,
+            "reasoning": 0,
+            "cache_read": 954496,
+            "cache_write": 0
+          },
+          "total_tokens": 1089674,
+          "cost_usd": 0.079946
+        }
+      ]
+    },
+    "trace_summary": {
+      "total": 386.351,
+      "async_detached_count": 0
+    },
+    "trace_file": "bench/results/exp29-extreme-baekji-vs-dsh/traces/tb-llm-sched__dsh.trace.json"
+  }
+]

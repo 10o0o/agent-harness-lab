@@ -162,6 +162,69 @@ def format_featurebench_output_tail(
     return combined[-1400:]
 
 
+def build_featurebench_eval_script(
+    *,
+    level: str,
+    mask_patch: str,
+    test_patch: str,
+    f2p: list[str],
+    p2p: list[str],
+    test_cmd: str,
+) -> str:
+    """Generate container grading script supporting both Lv1 (`mask_patch`) and Lv2 (`test_patch` -> `agent_code`)."""
+    f2p_args = " ".join(shlex.quote(f) for f in f2p)
+    p2p_args = " ".join(shlex.quote(f) for f in p2p)
+    rm_f2p_line = f"rm -f {f2p_args}\n" if f2p_args else ""
+    restore_tests = " ".join(shlex.quote(f) for f in sorted(set(f2p + p2p)))
+    restore_line = f"git checkout -- {restore_tests} >/dev/null 2>&1 || true\n" if restore_tests else ""
+
+    is_lv2_test_patch = (
+        level.lower() == "lv2"
+        and bool((test_patch or "").strip())
+        and "deleted file mode" not in (test_patch or "")
+    )
+    lv2_guard = (
+        "if [ ! -s /eval/model.patch ]; then echo 'EMPTY_LV2_MODEL_PATCH' >&2; exit 102; fi\n"
+        if is_lv2_test_patch
+        else ""
+    )
+    lv2_apply_test_patch = (
+        "if [ -s /eval/test.patch ]; then\n"
+        "  git apply /eval/test.patch || { echo 'TEST_PATCH_APPLY_FAILED' >&2; exit 103; }\n"
+        "fi\n"
+        "export PYTHONPATH=\"/testbed:${PYTHONPATH:-}\"\n"
+        if is_lv2_test_patch
+        else ""
+    )
+    return (
+        "#!/usr/bin/env bash\n"
+        "set -uo pipefail\n"
+        "cd /testbed\n"
+        "git checkout -- . >/dev/null 2>&1 || true\n"
+        "git clean -fd >/dev/null 2>&1 || true\n"
+        "if [ -s /eval/mask.patch ]; then\n"
+        "  git apply /eval/mask.patch || { echo 'MASK_PATCH_APPLY_FAILED' >&2; exit 101; }\n"
+        "fi\n"
+        + rm_f2p_line
+        + lv2_guard
+        + "if [ -s /eval/model.patch ]; then\n"
+        "  git apply -v /eval/model.patch || { echo 'MODEL_PATCH_APPLY_FAILED' >&2; exit 102; }\n"
+        "fi\n"
+        + restore_line
+        + lv2_apply_test_patch
+        + "source /opt/miniconda3/etc/profile.d/conda.sh 2>/dev/null || true\n"
+        "conda activate testbed 2>/dev/null || true\n"
+        "echo '===FB_F2P_START==='\n"
+        f"{test_cmd} {f2p_args}\n"
+        "F2P_RC=$?\n"
+        "echo \"===FB_F2P_RC=${F2P_RC}===\"\n"
+        "echo '===FB_P2P_START==='\n"
+        + (f"{test_cmd} {p2p_args}\nP2P_RC=$?\n" if p2p else "P2P_RC=0\n")
+        + "echo \"===FB_P2P_RC=${P2P_RC}===\"\n"
+        "if [ \"$F2P_RC\" -eq 0 ] && [ \"$P2P_RC\" -eq 0 ]; then exit 0; else exit 1; fi\n"
+    )
+
+
 def _row_to_task(row: dict[str, Any]) -> TaskInstance:
     iid = str(row["instance_id"])
     repo = str(row.get("repo") or "unknown/repo")
@@ -334,7 +397,9 @@ class FeatureBenchAdapter:
             )
 
         image = str(task.metadata["docker_image"])
+        level = str(task.metadata.get("level") or "lv1")
         mask_patch = str(task.metadata.get("mask_patch") or "")
+        test_patch = str(task.metadata.get("test_patch") or "")
         f2p = list(task.metadata.get("fail_to_pass") or [])
         p2p = list(task.metadata.get("pass_to_pass") or [])
         test_cmd = str(task.metadata.get("test_cmd") or "pytest -rA --tb=short --color=no")
@@ -343,39 +408,19 @@ class FeatureBenchAdapter:
         with tempfile.TemporaryDirectory(prefix="judge-fb-", dir=str(scratch_parent)) as tmp:
             jdir = Path(tmp)
             (jdir / "mask.patch").write_text(mask_patch, encoding="utf-8")
+            (jdir / "test.patch").write_text(test_patch, encoding="utf-8")
             (jdir / "model.patch").write_text(snapshot.patch_diff or "", encoding="utf-8")
-
-            f2p_args = " ".join(shlex.quote(f) for f in f2p)
-            p2p_args = " ".join(shlex.quote(f) for f in p2p)
-            rm_f2p_line = f"rm -f {f2p_args}\n" if f2p_args else ""
-            restore_tests = " ".join(shlex.quote(f) for f in sorted(set(f2p + p2p)))
-            restore_line = f"git checkout -- {restore_tests} >/dev/null 2>&1 || true\n" if restore_tests else ""
 
             eval_sh = jdir / "eval.sh"
             eval_sh.write_text(
-                "#!/usr/bin/env bash\n"
-                "set -uo pipefail\n"
-                "cd /testbed\n"
-                "git checkout -- . >/dev/null 2>&1 || true\n"
-                "git clean -fd >/dev/null 2>&1 || true\n"
-                "if [ -s /eval/mask.patch ]; then\n"
-                "  git apply /eval/mask.patch || { echo 'MASK_PATCH_APPLY_FAILED' >&2; exit 101; }\n"
-                "fi\n"
-                + rm_f2p_line
-                + "if [ -s /eval/model.patch ]; then\n"
-                "  git apply -v /eval/model.patch || { echo 'MODEL_PATCH_APPLY_FAILED' >&2; exit 102; }\n"
-                "fi\n"
-                + restore_line
-                + "source /opt/miniconda3/etc/profile.d/conda.sh 2>/dev/null || true\n"
-                "conda activate testbed 2>/dev/null || true\n"
-                "echo '===FB_F2P_START==='\n"
-                f"{test_cmd} {f2p_args}\n"
-                "F2P_RC=$?\n"
-                "echo \"===FB_F2P_RC=${F2P_RC}===\"\n"
-                "echo '===FB_P2P_START==='\n"
-                + (f"{test_cmd} {p2p_args}\nP2P_RC=$?\n" if p2p else "P2P_RC=0\n")
-                + "echo \"===FB_P2P_RC=${P2P_RC}===\"\n"
-                "if [ \"$F2P_RC\" -eq 0 ] && [ \"$P2P_RC\" -eq 0 ]; then exit 0; else exit 1; fi\n",
+                build_featurebench_eval_script(
+                    level=level,
+                    mask_patch=mask_patch,
+                    test_patch=test_patch,
+                    f2p=f2p,
+                    p2p=p2p,
+                    test_cmd=test_cmd,
+                ),
                 encoding="utf-8",
             )
             eval_sh.chmod(0o755)

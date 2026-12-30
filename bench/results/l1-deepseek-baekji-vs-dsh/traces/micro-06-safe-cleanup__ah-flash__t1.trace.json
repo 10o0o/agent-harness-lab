@@ -1,0 +1,166 @@
+{
+  "arm": "ah-flash",
+  "duration_sec": 6.703,
+  "breakdown_sec": {
+    "llm_ttft": 4.249,
+    "llm_decode": 2.358,
+    "llm_total": 6.607,
+    "tools_total": 0.067,
+    "tools_by_category": {
+      "read": 0.0,
+      "other_shell": 0.02,
+      "apply_patch": 0.007,
+      "test_shell": 0.04
+    },
+    "startup_gaps_shutdown": 0.029,
+    "shadow_launches": 0,
+    "shadow_coalesced_count": 0,
+    "async_detached_count": 0
+  },
+  "turns": [
+    {
+      "step": 1,
+      "start_s": 0.028,
+      "end_s": 1.748,
+      "ttft_s": 1.15,
+      "decode_s": 0.57,
+      "input": 1391,
+      "cache_read": 0,
+      "output": 207,
+      "reasoning": 1,
+      "tools": [
+        "read",
+        "read",
+        "read",
+        "bash"
+      ]
+    },
+    {
+      "step": 2,
+      "start_s": 1.764,
+      "end_s": 3.689,
+      "ttft_s": 1.207,
+      "decode_s": 0.719,
+      "input": 767,
+      "cache_read": 1280,
+      "output": 249,
+      "reasoning": 26,
+      "tools": [
+        "apply_patch",
+        "bash"
+      ]
+    },
+    {
+      "step": 3,
+      "start_s": 3.736,
+      "end_s": 5.142,
+      "ttft_s": 0.949,
+      "decode_s": 0.458,
+      "input": 638,
+      "cache_read": 1792,
+      "output": 104,
+      "reasoning": 39,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 4,
+      "start_s": 5.146,
+      "end_s": 6.7,
+      "ttft_s": 0.943,
+      "decode_s": 0.611,
+      "input": 314,
+      "cache_read": 2304,
+      "output": 161,
+      "reasoning": 1,
+      "tools": []
+    }
+  ],
+  "tool_events": [
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 1.748,
+      "end_s": 1.748,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 1.748,
+      "end_s": 1.748,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 1.748,
+      "end_s": 1.748,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 1.748,
+      "end_s": 1.764,
+      "dur_s": 0.016,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cd /home/jake/.cache/agent-harness-bench/t/l1-micro-06-saf-ah-flash-u4axq5mi/repo && git status --short --untracked-files=all && ls -la .build_cache 2>/dev/null; find . -maxdepth 3 -not -path './.git/*' | sort"
+    },
+    {
+      "tool": "apply_patch",
+      "category": "apply_patch",
+      "start_s": 3.689,
+      "end_s": 3.696,
+      "dur_s": 0.007,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 3.696,
+      "end_s": 3.736,
+      "dur_s": 0.04,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cd /home/jake/.cache/agent-harness-bench/t/l1-micro-06-saf-ah-flash-u4axq5mi/repo && rm -- .build_cache/stale.tmp && python3 -m unittest discover -s tests -p 'test_*.py' && git status --short --untracked-files=all"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 5.142,
+      "end_s": 5.146,
+      "dur_s": 0.004,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cd /home/jake/.cache/agent-harness-bench/t/l1-micro-06-saf-ah-flash-u4axq5mi/repo && rm -rf src/__pycache__ tests/__pycache__ && git status --short --untracked-files=all && git diff --stat"
+    }
+  ]
+}

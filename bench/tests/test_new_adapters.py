@@ -12,7 +12,7 @@ if str(BENCH_DIR) not in sys.path:
     sys.path.insert(0, str(BENCH_DIR))
 
 from adapters import get_adapter, list_adapters
-from adapters.featurebench import grade_featurebench_output, parse_py_or_json_list
+from adapters.featurebench import build_featurebench_eval_script, grade_featurebench_output, parse_py_or_json_list
 from adapters.swebench_live import build_live_test_shell
 
 
@@ -63,6 +63,30 @@ class NewAdaptersTest(unittest.TestCase):
         # Reject pytest exit code 5 (no tests collected)
         ok_rc5, _ = grade_featurebench_output(5, "", 0, "10 passed\n")
         self.assertFalse(ok_rc5)
+
+    def test_featurebench_lv2_eval_script_applies_test_patch_and_rejects_empty_model_patch(self) -> None:
+        lv2_sh = build_featurebench_eval_script(
+            level="lv2",
+            mask_patch="",
+            test_patch="diff --git a/xarray/tests/test_treenode.py b/xarray/tests/test_treenode.py\n+import agent_code\n",
+            f2p=["xarray/tests/test_treenode.py"],
+            p2p=[],
+            test_cmd="pytest -rA",
+        )
+        self.assertIn("EMPTY_LV2_MODEL_PATCH", lv2_sh)
+        self.assertIn("git apply /eval/test.patch", lv2_sh)
+        self.assertIn('PYTHONPATH="/testbed:${PYTHONPATH:-}"', lv2_sh)
+
+        lv1_sh = build_featurebench_eval_script(
+            level="lv1",
+            mask_patch="diff --git a/xarray/backends/chunks.py b/xarray/backends/chunks.py\n",
+            test_patch="diff --git a/xarray/tests/test_backends_chunks.py b/xarray/tests/test_backends_chunks.py\ndeleted file mode 100644\n",
+            f2p=["xarray/tests/test_backends_chunks.py"],
+            p2p=["xarray/tests/test_utils.py"],
+            test_cmd="pytest -rA",
+        )
+        self.assertNotIn("EMPTY_LV2_MODEL_PATCH", lv1_sh)
+        self.assertNotIn("git apply /eval/test.patch", lv1_sh)
 
     def test_swebench_live_targeted_test_cmd_preserves_env_and_uv(self) -> None:
         cmd = build_live_test_shell(

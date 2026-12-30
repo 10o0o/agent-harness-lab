@@ -49,7 +49,7 @@ from run_l1_micro_eval import DOTFILES_REPO, run_opencode_vanilla_with_trace
 EXTREME6_SPECS: tuple[tuple[str, str, str], ...] = (
     ("fb-xarray-tree", "featurebench", "pydata__xarray.97f3a746.test_treenode.aa8ba777.lv2"),
     ("fb-pandas-iceberg", "featurebench", "pandas-dev__pandas.82fa2715.test_iceberg.85771c70.lv2"),
-    ("ssb-turborepo-circ", "senior_swebench", "turborepo-feat-add-circular-package"),
+    ("ssb-turborepo-prune", "senior_swebench", "turborepo-fix-prune-missing-sources"),
     ("ssb-gitea-diff", "senior_swebench", "gitea-fix-diff-highlight-overlap"),
     ("sbp-flipt-go", "swebench_pro", "instance_flipt-io__flipt-c1728053367c753688f114ec26e703c8fdeda125"),
     ("tb-llm-sched", "tbench", "llm-inference-batching-scheduler"),

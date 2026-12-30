@@ -1,0 +1,20 @@
+{
+  "harness": "dsh",
+  "provider": "opencode-go",
+  "model": "opencode-go/deepseek-v4.1-flash#high",
+  "root_session_id": "session-8a2b07a0-f5a4-4726-ba7e-7b9b9f9bff67",
+  "tool_events": [
+    {
+      "tool": "bash",
+      "command": "pwd; ls -la; echo ---; ls -la /testbed 2>/dev/null || echo no-testbed"
+    },
+    {
+      "tool": "bash",
+      "command": "ls -la agent_code 2>/dev/null || echo no-agent-code; ls -la tests 2>/dev/null || true; find . -maxdepth 2 -iname '*treenode*' -o -iname '*test_tree*' | head -50"
+    }
+  ],
+  "breakdown_sec": {
+    "total": 87.543,
+    "async_detached_count": 0
+  }
+}

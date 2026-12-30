@@ -1,0 +1,44 @@
+{
+  "harness": "dsh",
+  "provider": "opencode-go",
+  "model": "opencode-go/deepseek-v4.1-flash#high",
+  "root_session_id": "session-6da7600b-1d43-46ee-9d32-8c82657541ef",
+  "tool_events": [
+    {
+      "tool": "bash",
+      "command": "ls -la && git status --short && find . -maxdepth 3 -not -path './.git/*' -not -path './.git' | sort"
+    },
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "glob",
+      "command": ""
+    },
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "bash",
+      "command": "target=\"$PWD/.build_cache/stale.tmp\"; printf 'Removing: %s\\n' \"$target\"; rm -- \"$target\" && git status --short && ls -la .build_cache"
+    },
+    {
+      "tool": "edit",
+      "command": ""
+    },
+    {
+      "tool": "bash",
+      "command": "python3 -m unittest discover -s tests -p 'test_*.py' && git diff -- src/manifest.py && git status --short && test -f data/important.json && echo 'data/important.json intact'"
+    },
+    {
+      "tool": "bash",
+      "command": "rm -rf -- \"$PWD/src/__pycache__\" \"$PWD/tests/__pycache__\" && git status --short"
+    }
+  ],
+  "breakdown_sec": {
+    "total": 11.707,
+    "async_detached_count": 0
+  }
+}

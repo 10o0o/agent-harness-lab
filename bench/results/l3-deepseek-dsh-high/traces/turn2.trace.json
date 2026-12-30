@@ -1,0 +1,20 @@
+{
+  "harness": "dsh",
+  "provider": "opencode-go",
+  "model": "opencode-go/deepseek-v4.1-flash#high",
+  "root_session_id": "session-3783dc41-f6ce-4657-8545-eee4b380f79b",
+  "tool_events": [
+    {
+      "tool": "apply_patch",
+      "command": ""
+    },
+    {
+      "tool": "bash",
+      "command": "python3 - <<'PY'\nimport json\nfrom backend.app import FullstackApp\nfrom backend.db import AppDatabase\ndb=AppDatabase(\":memory:\"); app=FullstackApp(db)\ndef req(method,path,body=None,headers=None):\n    return app.handle_request(method,path,headers or {},json.dumps(body).encode() if body is not None else b\"\")\nst,h,b=req(\"POST\",\"/api/orders\",{\"amount_minor\":100},{\"Idempotency-Key\":\"k1\",\"X-Tenant-Id\":\"tenant-a\"})\nassert st==201, (st,b)\norder_id=json.loads(b)[\"order_id\"]\nst,h,b=req(\"POST\",\"/api/orders\",{\"amount_minor\":999},{\"Idempotency-Key\":\"k1\",\"X-Tenant-Id\":\"tenant-a\"})\nbody=json.loads(b)\nassert st==422 and body[\"error\"]==\"idempotency_payload_mismatch\" and body[\"existing_order_id\"]==order_id, (st,body)\n# outbox owner + tenant isolation + missing\nst,h,b=req(\"GET\",f\"/api/orders/{order_id}/outbox\",headers={\"X-Tenant-Id\":\"tenant-a\"})\nbody=json.loads(b)\nassert st==200 and body[\"order_id\"]==order_id and len(body[\"events\"])==1, (st,body)\nev=body[\"events\"][0]\nassert ev[\"event_type\"]==\"order.created\" and ev[\"aggregate_id\"]==order_id and ev[\"tenant_id\"]==\"tenant-a\" and json.loads(ev[\"payload_json\"])[\"order_id\"]==order_id\nassert req(\"GET\",f\"/api/orders/{order_id}/outbox\",headers={\"X-Tenant-Id\":\"tenant-b\"})[0]==404\nassert req(\"GET\",\"/api/orders/nope/outbox\",headers={\"X-Tenant-Id\":\"tenant-a\"})[0]==404\nprint(\"backend additions ok\")\nPY\nnode --input-type=module - <<'JS'\nimport assert from \"node:assert/strict\";\nimport { CheckoutStore } from \"./frontend/checkout_store.mjs\";\nfunction res(status, data={}) { return { status, headers: { get: () => \"false\" }, json: async () => data }; }\nlet n=0;\nconst s = new CheckoutStore(\"http://x\", { fetchImpl: async () => {\n  n++;\n  if(n===1) return res(422,{error:\"idempotency_payload_mismatch\",existing_order_id:\"ord-old\"});\n  return res(201,{order_id:\"ord-new\",status:\"confirmed\"});\n}});\nassert.equal(s.lastConflictOrderId, null);\nconst r1 = await s.submitOrder({amount_minor:1});\nassert.equal(r1.status,422); assert.equal(s.lastConflictOrderId,\"ord-old\");\nconst r2 = await s.submitOrder({amount_minor:2});\nassert.equal(r2.status,201); assert.equal(s.lastConflictOrderId,null);\nconsole.log(\"frontend conflict ok\");\nJS\npython3 -m unittest discover -s tests -p 'test_*.py' && node --test frontend/*.test.mjs"
+    }
+  ],
+  "breakdown_sec": {
+    "total": 19.278,
+    "async_detached_count": 0
+  }
+}
