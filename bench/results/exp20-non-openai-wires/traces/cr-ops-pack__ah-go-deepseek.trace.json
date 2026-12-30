@@ -1,0 +1,112 @@
+{
+  "arm": "ah-go-deepseek",
+  "duration_sec": 21.519,
+  "breakdown_sec": {
+    "llm_ttft": 4.772,
+    "llm_decode": 16.614,
+    "llm_total": 21.386,
+    "tools_total": 0.091,
+    "tools_by_category": {
+      "other_shell": 0.015,
+      "apply_patch": 0.035,
+      "test_shell": 0.041
+    },
+    "startup_gaps_shutdown": 0.042,
+    "shadow_coalesced_count": 0,
+    "async_detached_count": 0
+  },
+  "turns": [
+    {
+      "step": 1,
+      "start_s": 0.037,
+      "end_s": 1.899,
+      "ttft_s": 1.263,
+      "decode_s": 0.6,
+      "input": 2093,
+      "cache_read": 0,
+      "output": 189,
+      "reasoning": 7,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 2,
+      "start_s": 1.915,
+      "end_s": 17.273,
+      "ttft_s": 1.064,
+      "decode_s": 14.295,
+      "input": 1399,
+      "cache_read": 2048,
+      "output": 2656,
+      "reasoning": 1006,
+      "tools": [
+        "apply_patch"
+      ]
+    },
+    {
+      "step": 3,
+      "start_s": 17.311,
+      "end_s": 19.245,
+      "ttft_s": 1.209,
+      "decode_s": 0.725,
+      "input": 267,
+      "cache_read": 6912,
+      "output": 91,
+      "reasoning": 78,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 4,
+      "start_s": 19.286,
+      "end_s": 21.516,
+      "ttft_s": 1.236,
+      "decode_s": 0.994,
+      "input": 211,
+      "cache_read": 7168,
+      "output": 236,
+      "reasoning": 1,
+      "tools": []
+    }
+  ],
+  "tool_events": [
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 1.899,
+      "end_s": 1.915,
+      "dur_s": 0.015,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cd /home/jake/.cache/agent-harness-bench/t/exp20-cr-ops-pac-ah-go-deep-zm91g7bj/repo && find . -type f -not -path './.git/*' | sort && echo '---' && cat commerce_hub/ingest/rate_limit.py commerce_hub/audit/redactor.py commerce_hub/cli/healthcheck.py && echo '--- tests' && cat tests/test_baseline_smoke.py && echo '--- readme' && cat README.md && cat commerce_hub/ingest/__init__.py commerce_hub/audi"
+    },
+    {
+      "tool": "apply_patch",
+      "category": "apply_patch",
+      "start_s": 17.275,
+      "end_s": 17.311,
+      "dur_s": 0.035,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 19.245,
+      "end_s": 19.286,
+      "dur_s": 0.041,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cd /home/jake/.cache/agent-harness-bench/t/exp20-cr-ops-pac-ah-go-deep-zm91g7bj/repo && python3 -m unittest discover -s tests -p 'test_*.py'"
+    }
+  ]
+}

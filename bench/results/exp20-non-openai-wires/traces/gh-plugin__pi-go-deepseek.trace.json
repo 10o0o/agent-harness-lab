@@ -1,0 +1,345 @@
+{
+  "arm": "pi-go-deepseek",
+  "duration_sec": 96.292,
+  "breakdown_sec": {
+    "llm_ttft": 0.001,
+    "llm_decode": 28.082,
+    "llm_total": 28.083,
+    "tools_total": 50.884,
+    "tools_by_category": {
+      "other_shell": 50.786,
+      "apply_patch": 0.027,
+      "test_shell": 0.071
+    },
+    "tool_counts_by_category": {
+      "other_shell": 14,
+      "apply_patch": 1,
+      "test_shell": 1
+    },
+    "startup_gaps_shutdown": 17.325,
+    "shadow_coalesced_count": 0,
+    "async_detached_count": 0
+  },
+  "turns": [
+    {
+      "step": 1,
+      "start_s": 1.945,
+      "end_s": 2.773,
+      "ttft_s": 0.001,
+      "decode_s": 0.827,
+      "input": 4774,
+      "cache_read": 0,
+      "output": 243,
+      "reasoning": 8,
+      "tools": [
+        "bash",
+        "bash"
+      ]
+    },
+    {
+      "step": 2,
+      "start_s": 4.166,
+      "end_s": 5.869,
+      "ttft_s": 0.0,
+      "decode_s": 1.703,
+      "input": 3065,
+      "cache_read": 4864,
+      "output": 479,
+      "reasoning": 51,
+      "tools": [
+        "bash",
+        "bash"
+      ]
+    },
+    {
+      "step": 3,
+      "start_s": 7.017,
+      "end_s": 8.545,
+      "ttft_s": 0.0,
+      "decode_s": 1.528,
+      "input": 4559,
+      "cache_read": 8192,
+      "output": 388,
+      "reasoning": 115,
+      "tools": [
+        "bash",
+        "bash"
+      ]
+    },
+    {
+      "step": 4,
+      "start_s": 9.989,
+      "end_s": 11.005,
+      "ttft_s": 0.0,
+      "decode_s": 1.016,
+      "input": 5269,
+      "cache_read": 13056,
+      "output": 285,
+      "reasoning": 31,
+      "tools": [
+        "bash",
+        "bash"
+      ]
+    },
+    {
+      "step": 5,
+      "start_s": 12.414,
+      "end_s": 17.142,
+      "ttft_s": 0.0,
+      "decode_s": 4.728,
+      "input": 6310,
+      "cache_read": 18176,
+      "output": 1020,
+      "reasoning": 750,
+      "tools": [
+        "bash",
+        "bash"
+      ]
+    },
+    {
+      "step": 6,
+      "start_s": 18.759,
+      "end_s": 22.397,
+      "ttft_s": 0.0,
+      "decode_s": 3.637,
+      "input": 2617,
+      "cache_read": 25344,
+      "output": 779,
+      "reasoning": 517,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 7,
+      "start_s": 24.634,
+      "end_s": 35.423,
+      "ttft_s": 0.0,
+      "decode_s": 10.789,
+      "input": 161,
+      "cache_read": 28672,
+      "output": 3346,
+      "reasoning": 555,
+      "tools": [
+        "apply_patch"
+      ]
+    },
+    {
+      "step": 8,
+      "start_s": 36.892,
+      "end_s": 37.59,
+      "ttft_s": 0.0,
+      "decode_s": 0.698,
+      "input": 380,
+      "cache_read": 32000,
+      "output": 212,
+      "reasoning": 16,
+      "tools": [
+        "bash",
+        "bash"
+      ]
+    },
+    {
+      "step": 9,
+      "start_s": 39.246,
+      "end_s": 39.808,
+      "ttft_s": 0.0,
+      "decode_s": 0.562,
+      "input": 619,
+      "cache_read": 32512,
+      "output": 169,
+      "reasoning": 24,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 10,
+      "start_s": 45.793,
+      "end_s": 46.665,
+      "ttft_s": 0.0,
+      "decode_s": 0.872,
+      "input": 135,
+      "cache_read": 33280,
+      "output": 208,
+      "reasoning": 98,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 11,
+      "start_s": 94.554,
+      "end_s": 96.277,
+      "ttft_s": 0.0,
+      "decode_s": 1.722,
+      "input": 646,
+      "cache_read": 33536,
+      "output": 461,
+      "reasoning": 63,
+      "tools": []
+    }
+  ],
+  "tool_events": [
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 2.775,
+      "end_s": 2.785,
+      "dur_s": 0.01,
+      "is_error": false,
+      "exit_code": 0,
+      "command": "cd /home/jake/.cache/agent-harness-bench/t/exp20-gh-plugin-pi-go-deep-pyehvyuc/repo && grep -rn \"antigravity-bridge\\|antigravity-status\" --exclude-dir=.git . | head -100"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 2.773,
+      "end_s": 2.789,
+      "dur_s": 0.016,
+      "is_error": false,
+      "exit_code": 0,
+      "command": "cd /home/jake/.cache/agent-harness-bench/t/exp20-gh-plugin-pi-go-deep-pyehvyuc/repo && git status --short --branch && find .assets -path '*opencode*' -o -name 'antigravity-bridge*' -o -name 'antigravity-status*' | sort && find . -name 'test_opencode*' -o -name 'opencode.json.tmpl' -o -name 'cli.json.tmpl' | sort"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 5.869,
+      "end_s": 5.883,
+      "dur_s": 0.014,
+      "is_error": false,
+      "exit_code": 0,
+      "command": "cd /home/jake/.cache/agent-harness-bench/t/exp20-gh-plugin-pi-go-deep-pyehvyuc/repo && find .assets/wsl2 -maxdepth 3 -type f | sort && echo === && grep -rn \"opencode\" .profiles && echo === && cat .assets/wsl2/opencode/plugins/antigravity-bridge.mjs | head -30 && sed -n '1,30p' .assets/wsl2/opencode/plugins/antigravity-status-tui.tsx"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 5.869,
+      "end_s": 5.888,
+      "dur_s": 0.019,
+      "is_error": false,
+      "exit_code": 0,
+      "command": "cd /home/jake/.cache/agent-harness-bench/t/exp20-gh-plugin-pi-go-deep-pyehvyuc/repo && sed -n '1,120p' .tests/test_opencode_bridge.py && echo ==== && sed -n '1,80p' .tests/test_opencode_tui_widget.py && echo ==== && sed -n '240,390p' .tests/test_opencode_wsl2.py && echo ==== && sed -n '25,105p' .templates/wsl2/opencode/opencode.json.tmpl && sed -n '30,55p' .templates/wsl2/opencode/cli.json.tmpl &&"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 8.545,
+      "end_s": 8.549,
+      "dur_s": 0.004,
+      "is_error": false,
+      "exit_code": 0,
+      "command": "cd /home/jake/.cache/agent-harness-bench/t/exp20-gh-plugin-pi-go-deep-pyehvyuc/repo && sed -n '90,460p' .tests/test_opencode_wsl2.py"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 8.545,
+      "end_s": 8.554,
+      "dur_s": 0.009,
+      "is_error": false,
+      "exit_code": 0,
+      "command": "cd /home/jake/.cache/agent-harness-bench/t/exp20-gh-plugin-pi-go-deep-pyehvyuc/repo && grep -n \"BRIDGE_PLUGIN\\|plugins\\|\\.mjs\\|HOOKS_DIR\" .tests/test_opencode_bridge.py && echo ==== && grep -n \"PROBE_MODULE\\|TUI_PLUGIN\\|plugins\\|\\.mjs\\|\\.tsx\" .tests/test_opencode_tui_widget.py && echo ==== && grep -rn \"antigravity-bridge\\|antigravity-status\\|opencode.*plugins\" README.md docs .bootstrap .operations"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 11.005,
+      "end_s": 11.01,
+      "dur_s": 0.005,
+      "is_error": false,
+      "exit_code": 0,
+      "command": "cd /home/jake/.cache/agent-harness-bench/t/exp20-gh-plugin-pi-go-deep-pyehvyuc/repo && sed -n '200,330p' .tests/test_opencode_wsl2.py && echo ==== && sed -n '330,440p' .tests/test_opencode_wsl2.py"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 11.005,
+      "end_s": 11.014,
+      "dur_s": 0.008,
+      "is_error": false,
+      "exit_code": 0,
+      "command": "cd /home/jake/.cache/agent-harness-bench/t/exp20-gh-plugin-pi-go-deep-pyehvyuc/repo && sed -n '320,390p' .tests/test_opencode_tui_widget.py && echo ==== && sed -n '1,100p' docs/solutions/2026-12-09-opencode-harness-ux.md && echo ==== && grep -rn \"opencode-assets\\|plugins/\\*\\|exact\" .bootstrap/lib/*.py | head -40"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 17.142,
+      "end_s": 17.151,
+      "dur_s": 0.01,
+      "is_error": false,
+      "exit_code": 0,
+      "command": "cd /home/jake/.cache/agent-harness-bench/t/exp20-gh-plugin-pi-go-deep-pyehvyuc/repo && find . -name package.json -not -path './.git/*' -not -path './tasks/*' -maxdepth 5 -print -exec cat {} \\; && echo ==== && grep -n \"opencode\\|antigravity\" README.md .bootstrap/PROFILES.ko.md .bootstrap/MAINTENANCE.ko.md .bootstrap/WSL2_SETUP.ko.md"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 17.142,
+      "end_s": 17.157,
+      "dur_s": 0.016,
+      "is_error": false,
+      "exit_code": 0,
+      "command": "cd /home/jake/.cache/agent-harness-bench/t/exp20-gh-plugin-pi-go-deep-pyehvyuc/repo && sed -n '1,85p' .tests/test_opencode_wsl2.py && grep -n \"opencode\\|plugins\" .tests/test_opencode_agents.py | head -20 && ls -la .assets/wsl2/opencode/plugins"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 22.397,
+      "end_s": 22.417,
+      "dur_s": 0.02,
+      "is_error": false,
+      "exit_code": 0,
+      "command": "cd /home/jake/.cache/agent-harness-bench/t/exp20-gh-plugin-pi-go-deep-pyehvyuc/repo && mkdir -p .assets/wsl2/opencode/plugins/antigravity-bridge .assets/wsl2/opencode/plugins/antigravity-status-tui && mv .assets/wsl2/opencode/plugins/antigravity-bridge.mjs .assets/wsl2/opencode/plugins/antigravity-bridge/antigravity-bridge.mjs && mv .assets/wsl2/opencode/plugins/antigravity-status-probe.mjs .asset"
+    },
+    {
+      "tool": "apply_patch",
+      "category": "apply_patch",
+      "start_s": 35.423,
+      "end_s": 35.45,
+      "dur_s": 0.027,
+      "is_error": false,
+      "exit_code": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 37.59,
+      "end_s": 37.599,
+      "dur_s": 0.009,
+      "is_error": false,
+      "exit_code": 0,
+      "command": "cd /home/jake/.cache/agent-harness-bench/t/exp20-gh-plugin-pi-go-deep-pyehvyuc/repo && git diff --check && git status --short"
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 37.59,
+      "end_s": 37.661,
+      "dur_s": 0.071,
+      "is_error": false,
+      "exit_code": 0,
+      "command": "cd /home/jake/.cache/agent-harness-bench/t/exp20-gh-plugin-pi-go-deep-pyehvyuc/repo && python3 -m unittest .tests/test_opencode_bridge.py .tests/test_opencode_tui_widget.py .tests/test_opencode_wsl2.py 2>&1 | tail -50"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 39.808,
+      "end_s": 44.141,
+      "dur_s": 4.333,
+      "is_error": false,
+      "exit_code": 0,
+      "command": "cd /home/jake/.cache/agent-harness-bench/t/exp20-gh-plugin-pi-go-deep-pyehvyuc/repo && for t in test_opencode_bridge.py test_opencode_tui_widget.py test_opencode_wsl2.py test_opencode_agents.py; do echo \"== $t\"; python3 .tests/$t 2>&1 | tail -15 || exit 1; done"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 46.665,
+      "end_s": 92.978,
+      "dur_s": 46.313,
+      "is_error": false,
+      "exit_code": 0,
+      "command": "cd /home/jake/.cache/agent-harness-bench/t/exp20-gh-plugin-pi-go-deep-pyehvyuc/repo && ./dotfiles verify && python3 .bootstrap/lib/check_shell.py --repo . --require-shellcheck"
+    }
+  ]
+}

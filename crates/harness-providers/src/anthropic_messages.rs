@@ -162,9 +162,7 @@ impl NativeProvider for AnthropicMessagesProvider {
                 }
                 "message_start" => {
                     if let Some(u) = parsed["message"].get("usage") {
-                        usage.input = u["input_tokens"].as_u64().unwrap_or(0);
-                        usage.cache_read = u["cache_read_input_tokens"].as_u64().unwrap_or(0);
-                        usage.cache_write = u["cache_creation_input_tokens"].as_u64().unwrap_or(0);
+                        apply_anthropic_usage(&mut usage, u);
                     }
                 }
                 "content_block_start" => {
@@ -242,8 +240,8 @@ impl NativeProvider for AnthropicMessagesProvider {
                     if let Some(sr) = parsed["delta"]["stop_reason"].as_str() {
                         stop_reason_raw = sr.to_string();
                     }
-                    if let Some(out) = parsed["usage"]["output_tokens"].as_u64() {
-                        usage.output = out;
+                    if let Some(u) = parsed.get("usage") {
+                        apply_anthropic_usage(&mut usage, u);
                     }
                 }
                 "message_stop" => break,
@@ -411,6 +409,21 @@ pub fn serialize_anthropic_messages(messages: &[Message]) -> Vec<Value> {
     out
 }
 
+fn apply_anthropic_usage(usage: &mut TokenUsage, u: &Value) {
+    if let Some(inp) = u.get("input_tokens").and_then(Value::as_u64) {
+        usage.input = inp;
+    }
+    if let Some(out) = u.get("output_tokens").and_then(Value::as_u64) {
+        usage.output = out;
+    }
+    if let Some(cr) = u.get("cache_read_input_tokens").and_then(Value::as_u64) {
+        usage.cache_read = cr;
+    }
+    if let Some(cw) = u.get("cache_creation_input_tokens").and_then(Value::as_u64) {
+        usage.cache_write = cw;
+    }
+}
+
 fn push_merged_role(out: &mut Vec<Value>, role: &str, block: Value) {
     if let Some(prev) = out.last_mut()
         && prev["role"] == role
@@ -454,5 +467,48 @@ mod tests {
         let blocks = serialized[0]["content"].as_array().unwrap();
         assert_eq!(blocks.len(), 2);
         assert_eq!(blocks[1]["cache_control"]["type"], "ephemeral");
+    }
+
+    #[test]
+    fn merges_vercel_gateway_usage_from_message_delta() {
+        let mut usage = TokenUsage::default();
+        // Vercel AI Gateway sends zeros in message_start and real totals in message_delta.
+        apply_anthropic_usage(
+            &mut usage,
+            &json!({
+                "input_tokens": 0,
+                "cache_read_input_tokens": 0,
+                "cache_creation_input_tokens": 0,
+            }),
+        );
+        apply_anthropic_usage(
+            &mut usage,
+            &json!({
+                "input_tokens": 412,
+                "output_tokens": 88,
+                "cache_read_input_tokens": 1280,
+                "cache_creation_input_tokens": 0,
+            }),
+        );
+        assert_eq!(usage.input, 412);
+        assert_eq!(usage.output, 88);
+        assert_eq!(usage.cache_read, 1280);
+        assert_eq!(usage.cache_write, 0);
+
+        // Native Anthropic sends input in message_start and only output in message_delta.
+        let mut native = TokenUsage::default();
+        apply_anthropic_usage(
+            &mut native,
+            &json!({
+                "input_tokens": 900,
+                "cache_read_input_tokens": 2048,
+                "cache_creation_input_tokens": 128,
+            }),
+        );
+        apply_anthropic_usage(&mut native, &json!({ "output_tokens": 55 }));
+        assert_eq!(native.input, 900);
+        assert_eq!(native.output, 55);
+        assert_eq!(native.cache_read, 2048);
+        assert_eq!(native.cache_write, 128);
     }
 }

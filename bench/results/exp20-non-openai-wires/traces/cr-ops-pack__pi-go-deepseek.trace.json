@@ -1,0 +1,85 @@
+{
+  "arm": "pi-go-deepseek",
+  "duration_sec": 15.546,
+  "breakdown_sec": {
+    "llm_ttft": 0.001,
+    "llm_decode": 11.3,
+    "llm_total": 11.301,
+    "tools_total": 0.098,
+    "tools_by_category": {
+      "other_shell": 0.009,
+      "test_shell": 0.089
+    },
+    "tool_counts_by_category": {
+      "other_shell": 1,
+      "test_shell": 1
+    },
+    "startup_gaps_shutdown": 4.147,
+    "shadow_coalesced_count": 0,
+    "async_detached_count": 0
+  },
+  "turns": [
+    {
+      "step": 1,
+      "start_s": 1.737,
+      "end_s": 2.131,
+      "ttft_s": 0.0,
+      "decode_s": 0.394,
+      "input": 2686,
+      "cache_read": 0,
+      "output": 118,
+      "reasoning": 8,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 2,
+      "start_s": 3.283,
+      "end_s": 14.026,
+      "ttft_s": 0.001,
+      "decode_s": 10.742,
+      "input": 1029,
+      "cache_read": 2560,
+      "output": 2807,
+      "reasoning": 678,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 3,
+      "start_s": 15.364,
+      "end_s": 15.528,
+      "ttft_s": 0.0,
+      "decode_s": 0.164,
+      "input": 283,
+      "cache_read": 6144,
+      "output": 48,
+      "reasoning": 1,
+      "tools": []
+    }
+  ],
+  "tool_events": [
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 2.131,
+      "end_s": 2.14,
+      "dur_s": 0.009,
+      "is_error": false,
+      "exit_code": 0,
+      "command": "cat commerce_hub/ingest/rate_limit.py commerce_hub/audit/redactor.py commerce_hub/cli/healthcheck.py commerce_hub/ingest/__init__.py commerce_hub/audit/__init__.py commerce_hub/cli/__init__.py tests/test_baseline_smoke.py README.md"
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 14.026,
+      "end_s": 14.115,
+      "dur_s": 0.089,
+      "is_error": false,
+      "exit_code": 0,
+      "command": "cat > commerce_hub/ingest/rate_limit.py <<'EOF'\nfrom __future__ import annotations\nimport math\nimport time\n\nclass TenantRateLimiter:\n    \"\"\"Tenant-scoped token bucket rate limiter.\"\"\"\n    def __init__(self, capacity: int, refill_per_sec: float, clock=time.monotonic) -> None:\n        self.capacity = capacity\n        self.refill_per_sec = refill_per_sec\n        self.clock = clock\n        self._token"
+    }
+  ]
+}

@@ -1,0 +1,204 @@
+{
+  "arm": "ah-go-glm",
+  "duration_sec": 61.662,
+  "breakdown_sec": {
+    "llm_ttft": 12.639,
+    "llm_decode": 48.814,
+    "llm_total": 61.453,
+    "tools_total": 0.172,
+    "tools_by_category": {
+      "other_shell": 0.012,
+      "read": 0.0,
+      "apply_patch": 0.049,
+      "test_shell": 0.111
+    },
+    "startup_gaps_shutdown": 0.037,
+    "shadow_coalesced_count": 0,
+    "async_detached_count": 0
+  },
+  "turns": [
+    {
+      "step": 1,
+      "start_s": 0.024,
+      "end_s": 1.574,
+      "ttft_s": 0.882,
+      "decode_s": 0.668,
+      "input": 1912,
+      "cache_read": 0,
+      "output": 60,
+      "reasoning": 9,
+      "tools": [
+        "bash",
+        "read"
+      ]
+    },
+    {
+      "step": 2,
+      "start_s": 1.587,
+      "end_s": 25.097,
+      "ttft_s": 1.361,
+      "decode_s": 22.149,
+      "input": 1629,
+      "cache_read": 1120,
+      "output": 2718,
+      "reasoning": 0,
+      "tools": [
+        "apply_patch"
+      ]
+    },
+    {
+      "step": 3,
+      "start_s": 25.123,
+      "end_s": 27.192,
+      "ttft_s": 2.034,
+      "decode_s": 0.035,
+      "input": 5523,
+      "cache_read": 0,
+      "output": 35,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 4,
+      "start_s": 27.232,
+      "end_s": 29.438,
+      "ttft_s": 1.739,
+      "decode_s": 0.467,
+      "input": 1111,
+      "cache_read": 4480,
+      "output": 46,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 5,
+      "start_s": 29.475,
+      "end_s": 45.289,
+      "ttft_s": 2.539,
+      "decode_s": 13.275,
+      "input": 1491,
+      "cache_read": 4480,
+      "output": 223,
+      "reasoning": 460,
+      "tools": [
+        "apply_patch"
+      ]
+    },
+    {
+      "step": 6,
+      "start_s": 45.317,
+      "end_s": 48.182,
+      "ttft_s": 2.619,
+      "decode_s": 0.245,
+      "input": 628,
+      "cache_read": 5600,
+      "output": 35,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 7,
+      "start_s": 48.215,
+      "end_s": 61.654,
+      "ttft_s": 1.465,
+      "decode_s": 11.975,
+      "input": 685,
+      "cache_read": 5600,
+      "output": 737,
+      "reasoning": 24,
+      "tools": []
+    }
+  ],
+  "tool_events": [
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 1.574,
+      "end_s": 1.587,
+      "dur_s": 0.012,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cat commerce_hub/ingest/rate_limit.py commerce_hub/audit/redactor.py commerce_hub/cli/healthcheck.py tests/test_baseline_smoke.py 2>&1; ls tests commerce_hub/cli"
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 1.587,
+      "end_s": 1.587,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "apply_patch",
+      "category": "apply_patch",
+      "start_s": 25.099,
+      "end_s": 25.123,
+      "dur_s": 0.024,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 27.192,
+      "end_s": 27.232,
+      "dur_s": 0.041,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "python3 -m unittest discover -s tests -p 'test_*.py' 2>&1 | tail -5"
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 29.438,
+      "end_s": 29.475,
+      "dur_s": 0.037,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "python3 -m unittest discover -s tests -p 'test_*.py' 2>&1 | grep -A 12 -E '^(FAIL|ERROR):'"
+    },
+    {
+      "tool": "apply_patch",
+      "category": "apply_patch",
+      "start_s": 45.292,
+      "end_s": 45.317,
+      "dur_s": 0.025,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 48.182,
+      "end_s": 48.215,
+      "dur_s": 0.033,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "python3 -m unittest discover -s tests -p 'test_*.py' 2>&1 | tail -3"
+    }
+  ]
+}

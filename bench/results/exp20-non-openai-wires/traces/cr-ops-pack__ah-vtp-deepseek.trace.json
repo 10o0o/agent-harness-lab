@@ -1,0 +1,125 @@
+{
+  "arm": "ah-vtp-deepseek",
+  "duration_sec": 31.351,
+  "breakdown_sec": {
+    "llm_ttft": 3.316,
+    "llm_decode": 27.929,
+    "llm_total": 31.245,
+    "tools_total": 0.076,
+    "tools_by_category": {
+      "other_shell": 0.014,
+      "apply_patch": 0.023,
+      "test_shell": 0.039
+    },
+    "startup_gaps_shutdown": 0.03,
+    "shadow_coalesced_count": 0,
+    "async_detached_count": 0
+  },
+  "turns": [
+    {
+      "step": 1,
+      "start_s": 0.025,
+      "end_s": 2.231,
+      "ttft_s": 0.941,
+      "decode_s": 1.264,
+      "input": 2094,
+      "cache_read": 0,
+      "output": 290,
+      "reasoning": 0,
+      "tools": [
+        "bash",
+        "bash"
+      ]
+    },
+    {
+      "step": 2,
+      "start_s": 2.244,
+      "end_s": 27.414,
+      "ttft_s": 0.882,
+      "decode_s": 24.287,
+      "input": 1287,
+      "cache_read": 2304,
+      "output": 4043,
+      "reasoning": 0,
+      "tools": [
+        "apply_patch"
+      ]
+    },
+    {
+      "step": 3,
+      "start_s": 27.437,
+      "end_s": 29.012,
+      "ttft_s": 0.712,
+      "decode_s": 0.863,
+      "input": 151,
+      "cache_read": 7552,
+      "output": 197,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 4,
+      "start_s": 29.052,
+      "end_s": 31.348,
+      "ttft_s": 0.781,
+      "decode_s": 1.515,
+      "input": 474,
+      "cache_read": 7808,
+      "output": 337,
+      "reasoning": 0,
+      "tools": []
+    }
+  ],
+  "tool_events": [
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 2.231,
+      "end_s": 2.237,
+      "dur_s": 0.006,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cd /home/jake/.cache/agent-harness-bench/t/exp20-cr-ops-pac-ah-vtp-dee-dlroh1go/repo && cat commerce_hub/ingest/rate_limit.py commerce_hub/audit/redactor.py commerce_hub/cli/healthcheck.py commerce_hub/ingest/__init__.py commerce_hub/audit/__init__.py commerce_hub/cli/__init__.py tests/test_baseline_smoke.py README.md 2>&1 | head -250"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 2.237,
+      "end_s": 2.244,
+      "dur_s": 0.008,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cd /home/jake/.cache/agent-harness-bench/t/exp20-cr-ops-pac-ah-vtp-dee-dlroh1go/repo && find . -name '*.py' -not -path './.git/*' | sort && grep -rn \"redact_sensitive\\|TenantRateLimiter\\|evaluate_health\" . --include='*.py' --include='*.md' | head -50"
+    },
+    {
+      "tool": "apply_patch",
+      "category": "apply_patch",
+      "start_s": 27.414,
+      "end_s": 27.437,
+      "dur_s": 0.023,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 29.012,
+      "end_s": 29.052,
+      "dur_s": 0.039,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cd /home/jake/.cache/agent-harness-bench/t/exp20-cr-ops-pac-ah-vtp-dee-dlroh1go/repo && python3 -m unittest discover -s tests -p 'test_*.py' -v 2>&1 | tail -30"
+    }
+  ]
+}

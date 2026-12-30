@@ -1,0 +1,135 @@
+{
+  "arm": "pi-go-deepseek",
+  "duration_sec": 19.449,
+  "breakdown_sec": {
+    "llm_ttft": 0.001,
+    "llm_decode": 12.328,
+    "llm_total": 12.329,
+    "tools_total": 0.089,
+    "tools_by_category": {
+      "other_shell": 0.034,
+      "apply_patch": 0.018,
+      "test_shell": 0.037
+    },
+    "tool_counts_by_category": {
+      "other_shell": 2,
+      "apply_patch": 1,
+      "test_shell": 1
+    },
+    "startup_gaps_shutdown": 7.031,
+    "shadow_coalesced_count": 0,
+    "async_detached_count": 0
+  },
+  "turns": [
+    {
+      "step": 1,
+      "start_s": 2.088,
+      "end_s": 2.11,
+      "ttft_s": 0.001,
+      "decode_s": 0.021,
+      "input": 2263,
+      "cache_read": 512,
+      "output": 106,
+      "reasoning": 7,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 2,
+      "start_s": 3.278,
+      "end_s": 4.799,
+      "ttft_s": 0.0,
+      "decode_s": 1.521,
+      "input": 3239,
+      "cache_read": 2816,
+      "output": 331,
+      "reasoning": 278,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 3,
+      "start_s": 6.124,
+      "end_s": 15.442,
+      "ttft_s": 0.0,
+      "decode_s": 9.318,
+      "input": 257,
+      "cache_read": 6144,
+      "output": 2809,
+      "reasoning": 1,
+      "tools": [
+        "apply_patch"
+      ]
+    },
+    {
+      "step": 4,
+      "start_s": 16.465,
+      "end_s": 16.6,
+      "ttft_s": 0.0,
+      "decode_s": 0.135,
+      "input": 287,
+      "cache_read": 8960,
+      "output": 54,
+      "reasoning": 1,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 5,
+      "start_s": 18.102,
+      "end_s": 19.436,
+      "ttft_s": 0.0,
+      "decode_s": 1.333,
+      "input": 372,
+      "cache_read": 8960,
+      "output": 332,
+      "reasoning": 1,
+      "tools": []
+    }
+  ],
+  "tool_events": [
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 2.11,
+      "end_s": 2.131,
+      "dur_s": 0.021,
+      "is_error": false,
+      "exit_code": 0,
+      "command": "find . -type f | sort && echo '---' && cat commerce_hub/outbox/*.py && echo '---TESTS---' && cat tests/*.py && echo '---README---' && cat README.md && echo '---DOCS---' && cat docs/*.md"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 4.799,
+      "end_s": 4.812,
+      "dur_s": 0.013,
+      "is_error": false,
+      "exit_code": 0,
+      "command": "cat commerce_hub/outbox/__init__.py; git status --short"
+    },
+    {
+      "tool": "apply_patch",
+      "category": "apply_patch",
+      "start_s": 15.442,
+      "end_s": 15.459,
+      "dur_s": 0.018,
+      "is_error": false,
+      "exit_code": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 16.6,
+      "end_s": 16.637,
+      "dur_s": 0.037,
+      "is_error": false,
+      "exit_code": 0,
+      "command": "python3 -m unittest discover -s tests -p 'test_*.py'"
+    }
+  ]
+}

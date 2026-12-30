@@ -1,0 +1,386 @@
+{
+  "arm": "ah-vtp-glm",
+  "duration_sec": 83.383,
+  "breakdown_sec": {
+    "llm_ttft": 14.73,
+    "llm_decode": 68.436,
+    "llm_total": 83.166,
+    "tools_total": 0.184,
+    "tools_by_category": {
+      "other_shell": 0.014,
+      "read": 0.0,
+      "apply_patch": 0.056,
+      "test_shell": 0.114
+    },
+    "startup_gaps_shutdown": 0.033,
+    "shadow_coalesced_count": 0,
+    "async_detached_count": 0
+  },
+  "turns": [
+    {
+      "step": 1,
+      "start_s": 0.025,
+      "end_s": 2.092,
+      "ttft_s": 1.123,
+      "decode_s": 0.944,
+      "input": 1913,
+      "cache_read": 0,
+      "output": 163,
+      "reasoning": 0,
+      "tools": [
+        "bash",
+        "read",
+        "read",
+        "read"
+      ]
+    },
+    {
+      "step": 2,
+      "start_s": 2.101,
+      "end_s": 3.698,
+      "ttft_s": 1.012,
+      "decode_s": 0.585,
+      "input": 1967,
+      "cache_read": 1856,
+      "output": 113,
+      "reasoning": 0,
+      "tools": [
+        "read",
+        "bash"
+      ]
+    },
+    {
+      "step": 3,
+      "start_s": 3.702,
+      "end_s": 39.401,
+      "ttft_s": 1.041,
+      "decode_s": 34.658,
+      "input": 565,
+      "cache_read": 3776,
+      "output": 4262,
+      "reasoning": 0,
+      "tools": [
+        "read",
+        "read"
+      ]
+    },
+    {
+      "step": 4,
+      "start_s": 39.401,
+      "end_s": 59.478,
+      "ttft_s": 1.279,
+      "decode_s": 18.798,
+      "input": 4748,
+      "cache_read": 4288,
+      "output": 3428,
+      "reasoning": 0,
+      "tools": [
+        "apply_patch"
+      ]
+    },
+    {
+      "step": 5,
+      "start_s": 59.511,
+      "end_s": 61.621,
+      "ttft_s": 1.207,
+      "decode_s": 0.902,
+      "input": 3546,
+      "cache_read": 9024,
+      "output": 153,
+      "reasoning": 0,
+      "tools": [
+        "apply_patch"
+      ]
+    },
+    {
+      "step": 6,
+      "start_s": 61.628,
+      "end_s": 63.249,
+      "ttft_s": 1.234,
+      "decode_s": 0.387,
+      "input": 201,
+      "cache_read": 12544,
+      "output": 79,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 7,
+      "start_s": 63.29,
+      "end_s": 69.734,
+      "ttft_s": 1.175,
+      "decode_s": 5.269,
+      "input": 250,
+      "cache_read": 12736,
+      "output": 823,
+      "reasoning": 0,
+      "tools": [
+        "apply_patch"
+      ]
+    },
+    {
+      "step": 8,
+      "start_s": 69.741,
+      "end_s": 71.357,
+      "ttft_s": 1.217,
+      "decode_s": 0.399,
+      "input": 899,
+      "cache_read": 12928,
+      "output": 81,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 9,
+      "start_s": 71.395,
+      "end_s": 73.615,
+      "ttft_s": 1.16,
+      "decode_s": 1.06,
+      "input": 113,
+      "cache_read": 13824,
+      "output": 140,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 10,
+      "start_s": 73.619,
+      "end_s": 75.57,
+      "ttft_s": 1.351,
+      "decode_s": 0.6,
+      "input": 1185,
+      "cache_read": 13888,
+      "output": 110,
+      "reasoning": 0,
+      "tools": [
+        "apply_patch"
+      ]
+    },
+    {
+      "step": 11,
+      "start_s": 75.579,
+      "end_s": 77.705,
+      "ttft_s": 1.638,
+      "decode_s": 0.488,
+      "input": 165,
+      "cache_read": 15040,
+      "output": 81,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 12,
+      "start_s": 77.74,
+      "end_s": 83.379,
+      "ttft_s": 1.293,
+      "decode_s": 4.346,
+      "input": 145,
+      "cache_read": 15168,
+      "output": 614,
+      "reasoning": 0,
+      "tools": []
+    }
+  ],
+  "tool_events": [
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 2.092,
+      "end_s": 2.101,
+      "dur_s": 0.008,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "find /home/jake/.cache/agent-harness-bench/t/exp20-cr-ops-pac-ah-vtp-glm-cj7gn5lk/repo -type f -name '*.py' | head -50 && echo '---' && cat /home/jake/.cache/agent-harness-bench/t/exp20-cr-ops-pac-ah-vtp-glm-cj7gn5lk/repo/README.md"
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 2.101,
+      "end_s": 2.101,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 2.101,
+      "end_s": 2.101,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 2.101,
+      "end_s": 2.101,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 3.698,
+      "end_s": 3.698,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 3.698,
+      "end_s": 3.702,
+      "dur_s": 0.003,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cd /home/jake/.cache/agent-harness-bench/t/exp20-cr-ops-pac-ah-vtp-glm-cj7gn5lk/repo && cat commerce_hub/ingest/__init__.py commerce_hub/audit/__init__.py commerce_hub/cli/__init__.py commerce_hub/__init__.py tests/__init__.py 2>/dev/null"
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 39.401,
+      "end_s": 39.401,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 39.401,
+      "end_s": 39.401,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "apply_patch",
+      "category": "apply_patch",
+      "start_s": 59.478,
+      "end_s": 59.511,
+      "dur_s": 0.033,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "apply_patch",
+      "category": "apply_patch",
+      "start_s": 61.621,
+      "end_s": 61.628,
+      "dur_s": 0.008,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 63.249,
+      "end_s": 63.29,
+      "dur_s": 0.041,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cd /home/jake/.cache/agent-harness-bench/t/exp20-cr-ops-pac-ah-vtp-glm-cj7gn5lk/repo && python3 -m unittest discover -s tests -p 'test_*.py' -v 2>&1 | tail -30; echo \"exit=$?\""
+    },
+    {
+      "tool": "apply_patch",
+      "category": "apply_patch",
+      "start_s": 69.734,
+      "end_s": 69.741,
+      "dur_s": 0.006,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 71.357,
+      "end_s": 71.395,
+      "dur_s": 0.038,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cd /home/jake/.cache/agent-harness-bench/t/exp20-cr-ops-pac-ah-vtp-glm-cj7gn5lk/repo && python3 -m unittest discover -s tests -p 'test_*.py' 2>&1 | tail -5; echo \"exit=${PIPESTATUS[0]}\""
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 73.615,
+      "end_s": 73.619,
+      "dur_s": 0.003,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cd /home/jake/.cache/agent-harness-bench/t/exp20-cr-ops-pac-ah-vtp-glm-cj7gn5lk/repo && cat commerce_hub/ingest/rate_limit.py commerce_hub/audit/redactor.py commerce_hub/cli/healthcheck.py"
+    },
+    {
+      "tool": "apply_patch",
+      "category": "apply_patch",
+      "start_s": 75.57,
+      "end_s": 75.578,
+      "dur_s": 0.009,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 77.705,
+      "end_s": 77.74,
+      "dur_s": 0.035,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cd /home/jake/.cache/agent-harness-bench/t/exp20-cr-ops-pac-ah-vtp-glm-cj7gn5lk/repo && python3 -m unittest discover -s tests -p 'test_*.py' 2>&1 | tail -4; echo \"exit=${PIPESTATUS[0]}\""
+    }
+  ]
+}

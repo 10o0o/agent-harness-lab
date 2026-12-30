@@ -1,0 +1,438 @@
+{
+  "arm": "ah-go-deepseek",
+  "duration_sec": 80.881,
+  "breakdown_sec": {
+    "llm_ttft": 17.768,
+    "llm_decode": 25.213,
+    "llm_total": 42.981,
+    "tools_total": 36.743,
+    "tools_by_category": {
+      "other_shell": 36.605,
+      "read": 0.0,
+      "apply_patch": 0.022,
+      "test_shell": 0.116
+    },
+    "startup_gaps_shutdown": 1.157,
+    "shadow_coalesced_count": 0,
+    "async_detached_count": 2
+  },
+  "turns": [
+    {
+      "step": 1,
+      "start_s": 0.029,
+      "end_s": 1.843,
+      "ttft_s": 1.059,
+      "decode_s": 0.755,
+      "input": 2732,
+      "cache_read": 0,
+      "output": 221,
+      "reasoning": 12,
+      "tools": [
+        "bash",
+        "bash"
+      ]
+    },
+    {
+      "step": 2,
+      "start_s": 1.863,
+      "end_s": 4.177,
+      "ttft_s": 1.125,
+      "decode_s": 1.189,
+      "input": 3997,
+      "cache_read": 2816,
+      "output": 272,
+      "reasoning": 35,
+      "tools": [
+        "bash",
+        "read",
+        "read",
+        "read"
+      ]
+    },
+    {
+      "step": 3,
+      "start_s": 4.187,
+      "end_s": 6.862,
+      "ttft_s": 1.167,
+      "decode_s": 1.508,
+      "input": 10479,
+      "cache_read": 6912,
+      "output": 372,
+      "reasoning": 58,
+      "tools": [
+        "read",
+        "read",
+        "read",
+        "read",
+        "bash"
+      ]
+    },
+    {
+      "step": 4,
+      "start_s": 6.872,
+      "end_s": 12.589,
+      "ttft_s": 1.32,
+      "decode_s": 4.397,
+      "input": 6751,
+      "cache_read": 17664,
+      "output": 266,
+      "reasoning": 703,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 5,
+      "start_s": 12.602,
+      "end_s": 22.047,
+      "ttft_s": 1.774,
+      "decode_s": 7.671,
+      "input": 133,
+      "cache_read": 25344,
+      "output": 2437,
+      "reasoning": 62,
+      "tools": [
+        "apply_patch"
+      ]
+    },
+    {
+      "step": 6,
+      "start_s": 22.069,
+      "end_s": 24.197,
+      "ttft_s": 1.392,
+      "decode_s": 0.735,
+      "input": 547,
+      "cache_read": 27904,
+      "output": 122,
+      "reasoning": 68,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 7,
+      "start_s": 24.313,
+      "end_s": 26.399,
+      "ttft_s": 1.558,
+      "decode_s": 0.528,
+      "input": 539,
+      "cache_read": 28416,
+      "output": 123,
+      "reasoning": 21,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 8,
+      "start_s": 30.273,
+      "end_s": 33.502,
+      "ttft_s": 1.85,
+      "decode_s": 1.379,
+      "input": 235,
+      "cache_read": 28928,
+      "output": 245,
+      "reasoning": 140,
+      "tools": [
+        "bash",
+        "bash"
+      ]
+    },
+    {
+      "step": 9,
+      "start_s": 48.524,
+      "end_s": 51.19,
+      "ttft_s": 1.63,
+      "decode_s": 1.036,
+      "input": 831,
+      "cache_read": 29440,
+      "output": 156,
+      "reasoning": 85,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 10,
+      "start_s": 51.195,
+      "end_s": 55.652,
+      "ttft_s": 1.557,
+      "decode_s": 2.9,
+      "input": 667,
+      "cache_read": 30208,
+      "output": 106,
+      "reasoning": 472,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 11,
+      "start_s": 58.303,
+      "end_s": 60.867,
+      "ttft_s": 1.579,
+      "decode_s": 0.986,
+      "input": 236,
+      "cache_read": 31232,
+      "output": 59,
+      "reasoning": 122,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 12,
+      "start_s": 75.871,
+      "end_s": 79.757,
+      "ttft_s": 1.757,
+      "decode_s": 2.129,
+      "input": 222,
+      "cache_read": 31488,
+      "output": 325,
+      "reasoning": 164,
+      "tools": []
+    }
+  ],
+  "tool_events": [
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 1.843,
+      "end_s": 1.855,
+      "dur_s": 0.012,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cd /home/jake/.cache/agent-harness-bench/t/exp20-gh-plugin-ah-go-deep-rvwj8c12/repo && git status && find . -name '*antigravity-bridge*' -o -name '*antigravity-status*' -o -name 'opencode.json.tmpl' -o -name 'cli.json.tmpl' | sort"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 1.855,
+      "end_s": 1.863,
+      "dur_s": 0.007,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cd /home/jake/.cache/agent-harness-bench/t/exp20-gh-plugin-ah-go-deep-rvwj8c12/repo && grep -rn \"antigravity-bridge\\|antigravity-status-probe\\|antigravity-status-tui\\|plugins/\" --exclude-dir=.git . | head -200"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 4.177,
+      "end_s": 4.187,
+      "dur_s": 0.01,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cd /home/jake/.cache/agent-harness-bench/t/exp20-gh-plugin-ah-go-deep-rvwj8c12/repo && grep -rn \"opencode-assets\\|opencode/plugins\" --exclude-dir=.git --exclude-dir=tasks . | head -100 && find . -path '*opencode*' -type f | sort"
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 4.187,
+      "end_s": 4.187,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 4.187,
+      "end_s": 4.187,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 4.187,
+      "end_s": 4.187,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 6.862,
+      "end_s": 6.862,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 6.862,
+      "end_s": 6.862,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 6.863,
+      "end_s": 6.863,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 6.863,
+      "end_s": 6.863,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 6.863,
+      "end_s": 6.872,
+      "dur_s": 0.009,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cd /home/jake/.cache/agent-harness-bench/t/exp20-gh-plugin-ah-go-deep-rvwj8c12/repo && ls tasks && grep -rn \"antigravity-bridge\\|antigravity-status\\|opencode/plugins\\|plugins/\" README.md .bootstrap/*.md .bootstrap/**/*.md .test* 2>/dev/null | head -100"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 12.589,
+      "end_s": 12.602,
+      "dur_s": 0.013,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cd /home/jake/.cache/agent-harness-bench/t/exp20-gh-plugin-ah-go-deep-rvwj8c12/repo && mkdir -p .assets/wsl2/opencode/plugins/antigravity-bridge .assets/wsl2/opencode/plugins/antigravity-status-tui && git mv .assets/wsl2/opencode/plugins/antigravity-bridge.mjs .assets/wsl2/opencode/plugins/antigravity-bridge/antigravity-bridge.mjs && git mv .assets/wsl2/opencode/plugins/antigravity-status-probe.mj"
+    },
+    {
+      "tool": "apply_patch",
+      "category": "apply_patch",
+      "start_s": 22.047,
+      "end_s": 22.069,
+      "dur_s": 0.022,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 24.197,
+      "end_s": 24.313,
+      "dur_s": 0.116,
+      "is_error": false,
+      "exit_code": 1,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cd /home/jake/.cache/agent-harness-bench/t/exp20-gh-plugin-ah-go-deep-rvwj8c12/repo && python3 -m unittest .tests/test_opencode_bridge.py .tests/test_opencode_tui_widget.py .tests/test_opencode_wsl2.py -v"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 26.399,
+      "end_s": 30.273,
+      "dur_s": 3.873,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cd /home/jake/.cache/agent-harness-bench/t/exp20-gh-plugin-ah-go-deep-rvwj8c12/repo && python3 .tests/test_opencode_bridge.py && python3 .tests/test_opencode_tui_widget.py && python3 .tests/test_opencode_wsl2.py"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 33.502,
+      "end_s": 33.522,
+      "dur_s": 0.02,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cd /home/jake/.cache/agent-harness-bench/t/exp20-gh-plugin-ah-go-deep-rvwj8c12/repo && git status --short && git diff --stat && python3 - <<'PY'\nimport json\nfrom pathlib import Path\nfor p in ['.assets/wsl2/opencode/plugins/antigravity-bridge/package.json','.assets/wsl2/opencode/plugins/antigravity-status-tui/package.json']:\n    d=json.loads(Path(p).read_text())\n    print(p, d)\nPY"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 33.522,
+      "end_s": 48.524,
+      "dur_s": 15.002,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": "backgrounded",
+      "command": "cd /home/jake/.cache/agent-harness-bench/t/exp20-gh-plugin-ah-go-deep-rvwj8c12/repo && ./dotfiles verify"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 51.19,
+      "end_s": 51.195,
+      "dur_s": 0.005,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cd /home/jake/.cache/agent-harness-bench/t/exp20-gh-plugin-ah-go-deep-rvwj8c12/repo && grep -rn \"plugins/antigravity-bridge\\.mjs\\|plugins/antigravity-status-tui\\.tsx\\|plugins/antigravity-status-probe\\.mjs\\|\\.assets/wsl2/opencode/plugins/antigravity-\\(bridge\\|status\\)\\(\\.mjs\\|\\.tsx\\)\" --exclude-dir=.git --exclude-dir=tasks . || true"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 55.652,
+      "end_s": 58.302,
+      "dur_s": 2.651,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cd /home/jake/.cache/agent-harness-bench/t/exp20-gh-plugin-ah-go-deep-rvwj8c12/repo && python3 .bootstrap/lib/check_shell.py --repo . --require-shellcheck"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 60.867,
+      "end_s": 75.871,
+      "dur_s": 15.003,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": "backgrounded",
+      "command": "sleep 20; echo waited"
+    }
+  ]
+}
