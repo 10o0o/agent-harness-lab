@@ -1,7 +1,7 @@
 use crate::tui::viewport::theme;
 use ratatui::style::{Modifier, Style};
 use ratatui::text::{Line, Span};
-use unicode_width::UnicodeWidthStr;
+use unicode_width::{UnicodeWidthChar, UnicodeWidthStr};
 
 /// Renders a user prompt block with a subtle slate background and left accent bar
 /// so user turns stand out cleanly in long transcripts.
@@ -73,6 +73,7 @@ pub struct MarkdownStreamRenderer {
     code_lang: String,
     pending: String,
     table_rows: Vec<TableRow>,
+    max_width: Option<usize>,
 }
 
 #[derive(Debug)]
@@ -103,6 +104,10 @@ impl MarkdownStreamRenderer {
         out
     }
 
+    pub fn set_max_width(&mut self, width: usize) {
+        self.max_width = Some(width.max(24));
+    }
+
     pub fn pending_tail(&self) -> &str {
         &self.pending
     }
@@ -113,7 +118,7 @@ impl MarkdownStreamRenderer {
         if self.table_rows.is_empty() {
             Vec::new()
         } else {
-            render_table_rows(&self.table_rows)
+            render_table_rows(&self.table_rows, self.max_width)
         }
     }
 
@@ -157,7 +162,7 @@ impl MarkdownStreamRenderer {
             return Vec::new();
         }
         let rows = std::mem::take(&mut self.table_rows);
-        render_table_rows(&rows)
+        render_table_rows(&rows, self.max_width)
     }
 
     fn render_line(&mut self, line: &str) -> Line<'static> {
@@ -265,7 +270,7 @@ impl MarkdownStreamRenderer {
     }
 }
 
-fn render_table_rows(rows: &[TableRow]) -> Vec<Line<'static>> {
+fn render_table_rows(rows: &[TableRow], max_width: Option<usize>) -> Vec<Line<'static>> {
     let col_count = rows
         .iter()
         .filter_map(|r| match r {
@@ -278,23 +283,72 @@ fn render_table_rows(rows: &[TableRow]) -> Vec<Line<'static>> {
         return Vec::new();
     }
 
+    enum StyledRow {
+        Separator,
+        Cells(Vec<Vec<Span<'static>>>),
+    }
+
+    let mut styled_rows = Vec::with_capacity(rows.len());
     let mut col_widths = vec![1usize; col_count];
+    let mut seen_header = false;
+
     for r in rows {
-        if let TableRow::Cells(cells) = r {
-            for (i, cell) in cells.iter().enumerate() {
-                let plain = strip_inline_md(cell);
-                col_widths[i] = col_widths[i].max(plain.width().min(36));
+        match r {
+            TableRow::Separator => styled_rows.push(StyledRow::Separator),
+            TableRow::Cells(cells) => {
+                let is_header = !seen_header;
+                seen_header = true;
+                let mut row_spans = Vec::with_capacity(col_count);
+                for (i, col_w) in col_widths.iter_mut().enumerate() {
+                    let raw = cells.get(i).map(String::as_str).unwrap_or("");
+                    let cell_spans = if is_header {
+                        let plain = spans_plain_text(&parse_inline_spans(raw));
+                        vec![Span::styled(
+                            plain,
+                            Style::default()
+                                .fg(theme::ACCENT)
+                                .add_modifier(Modifier::BOLD),
+                        )]
+                    } else {
+                        parse_inline_spans(raw)
+                    };
+                    let w = spans_display_width(&cell_spans);
+                    *col_w = (*col_w).max(w);
+                    row_spans.push(cell_spans);
+                }
+                styled_rows.push(StyledRow::Cells(row_spans));
+            }
+        }
+    }
+
+    // Fit within available terminal width by shrinking the widest columns cleanly;
+    // cells exceeding their column budget will wrap cleanly inside borders.
+    // Total rendered width = 2 ("  ") + 1 ("│") + sum(col_w + 3 (" " + col + " │"))
+    if let Some(limit) = max_width {
+        let overhead = 3 + 3 * col_count;
+        if limit > overhead {
+            let budget = limit - overhead;
+            let min_col = (budget / col_count).clamp(4, 10);
+            while col_widths.iter().sum::<usize>() > budget {
+                let Some((widest_idx, &widest_val)) =
+                    col_widths.iter().enumerate().max_by_key(|&(_, w)| w)
+                else {
+                    break;
+                };
+                if widest_val <= min_col {
+                    break;
+                }
+                col_widths[widest_idx] -= 1;
             }
         }
     }
 
     let border = Style::default().fg(theme::BORDER);
     let mut out = Vec::new();
-    let mut seen_header = false;
 
-    for r in rows {
+    for r in styled_rows {
         match r {
-            TableRow::Separator => {
+            StyledRow::Separator => {
                 let bar: String = col_widths
                     .iter()
                     .map(|&w| "─".repeat(w + 2))
@@ -302,37 +356,90 @@ fn render_table_rows(rows: &[TableRow]) -> Vec<Line<'static>> {
                     .join("┼");
                 out.push(Line::from(Span::styled(format!("  ├{bar}┤"), border)));
             }
-            TableRow::Cells(cells) => {
-                let is_header = !seen_header;
-                seen_header = true;
-                let mut spans = vec![Span::styled("  │ ", border)];
-                for (i, &col_w) in col_widths.iter().enumerate() {
-                    let raw_cell = cells.get(i).map(String::as_str).unwrap_or("");
-                    let plain_w = strip_inline_md(raw_cell).width();
-                    if is_header {
-                        spans.push(Span::styled(
-                            strip_inline_md(raw_cell),
-                            Style::default()
-                                .fg(theme::ACCENT)
-                                .add_modifier(Modifier::BOLD),
-                        ));
-                    } else {
-                        spans.extend(parse_inline_spans(raw_cell));
+            StyledRow::Cells(cells) => {
+                let wrapped_cells: Vec<Vec<Vec<Span<'static>>>> = cells
+                    .iter()
+                    .enumerate()
+                    .map(|(i, sp)| wrap_spans_to_width(sp, col_widths[i]))
+                    .collect();
+                let row_height = wrapped_cells.iter().map(|c| c.len()).max().unwrap_or(1);
+
+                for line_idx in 0..row_height {
+                    let mut spans = vec![Span::styled("  │ ", border)];
+                    for (i, &col_w) in col_widths.iter().enumerate() {
+                        if let Some(cell_line) = wrapped_cells[i].get(line_idx) {
+                            let used_w = spans_display_width(cell_line);
+                            spans.extend(cell_line.iter().cloned());
+                            if used_w < col_w {
+                                spans.push(Span::raw(" ".repeat(col_w - used_w)));
+                            }
+                        } else {
+                            spans.push(Span::raw(" ".repeat(col_w)));
+                        }
+                        if i + 1 < col_count {
+                            spans.push(Span::styled(" │ ", border));
+                        } else {
+                            spans.push(Span::styled(" │", border));
+                        }
                     }
-                    if plain_w < col_w {
-                        spans.push(Span::raw(" ".repeat(col_w - plain_w)));
-                    }
-                    spans.push(Span::styled(" │ ", border));
+                    out.push(Line::from(spans));
                 }
-                out.push(Line::from(spans));
             }
         }
     }
     out
 }
 
-fn strip_inline_md(s: &str) -> String {
-    s.replace("**", "").replace('`', "")
+fn spans_display_width(spans: &[Span<'_>]) -> usize {
+    spans.iter().map(|s| s.content.width()).sum()
+}
+
+fn spans_plain_text(spans: &[Span<'_>]) -> String {
+    let mut out = String::new();
+    for s in spans {
+        out.push_str(s.content.as_ref());
+    }
+    out
+}
+
+fn wrap_spans_to_width(spans: &[Span<'static>], max_w: usize) -> Vec<Vec<Span<'static>>> {
+    if max_w == 0 || spans.is_empty() {
+        return vec![Vec::new()];
+    }
+    if spans_display_width(spans) <= max_w {
+        return vec![spans.to_vec()];
+    }
+
+    let mut lines: Vec<Vec<Span<'static>>> = Vec::new();
+    let mut cur_line: Vec<Span<'static>> = Vec::new();
+    let mut cur_w = 0usize;
+
+    for span in spans {
+        let style = span.style;
+        let mut chunk = String::new();
+        for ch in span.content.chars() {
+            let cw = ch.width().unwrap_or(1);
+            if cur_w + cw > max_w && cur_w > 0 {
+                if !chunk.is_empty() {
+                    cur_line.push(Span::styled(std::mem::take(&mut chunk), style));
+                }
+                lines.push(std::mem::take(&mut cur_line));
+                cur_w = 0;
+                if ch == ' ' {
+                    continue;
+                }
+            }
+            chunk.push(ch);
+            cur_w += cw;
+        }
+        if !chunk.is_empty() {
+            cur_line.push(Span::styled(chunk, style));
+        }
+    }
+    if !cur_line.is_empty() || lines.is_empty() {
+        lines.push(cur_line);
+    }
+    lines
 }
 
 /// Parses inline `` `code` ``, `**bold**`, `*italic*`, and `[label](url)` links into styled spans.
@@ -834,6 +941,41 @@ mod tests {
         let committed = r.push_delta("Done\n");
         assert_eq!(committed.len(), 4);
         assert!(r.live_table_preview().is_empty());
+    }
+
+    #[test]
+    fn table_aligns_wide_inline_code_and_wraps_cleanly_in_narrow_width() {
+        let md_table = "| 어댑터 | 대상 벤치마크 |\n\
+                        |---|---|\n\
+                        | `swebench`, `swebench_live`, `swebench_pro` | SWE-bench 계열 |\n\
+                        | `senior_swebench`, `git_history`, `cleanroom`, `fullstack_v2` | 자체·통제 실험용 |\n";
+
+        // 1. Wide terminal: all rows (header, separator, data) have identical exact display width.
+        let mut wide = MarkdownStreamRenderer::default();
+        wide.set_max_width(140);
+        let wide_lines = wide.push_delta(&format!("{md_table}\n"));
+        let widths: Vec<usize> = wide_lines[..4]
+            .iter()
+            .map(|l| l.spans.iter().map(|s| s.content.width()).sum())
+            .collect();
+        assert!(
+            widths.iter().all(|&w| w == widths[0] && w <= 140),
+            "got {widths:?}"
+        );
+
+        // 2. Narrow terminal: long cell wraps inside column borders with zero overflow.
+        let mut narrow = MarkdownStreamRenderer::default();
+        narrow.set_max_width(58);
+        let narrow_lines = narrow.push_delta(&format!("{md_table}\n"));
+        assert!(narrow_lines.len() > 5, "expected wrapped multi-line rows");
+        let n_widths: Vec<usize> = narrow_lines[..narrow_lines.len() - 1]
+            .iter()
+            .map(|l| l.spans.iter().map(|s| s.content.width()).sum())
+            .collect();
+        assert!(
+            n_widths.iter().all(|&w| w == n_widths[0] && w <= 58),
+            "got {n_widths:?}"
+        );
     }
 
     #[test]

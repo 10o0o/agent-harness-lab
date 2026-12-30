@@ -861,6 +861,9 @@ async fn run_agent_turn<B: ratatui::backend::Backend>(
     kernel.set_approval_sender(Some(atx));
 
     let mut md = MarkdownStreamRenderer::default();
+    if let Ok(sz) = terminal.size() {
+        md.set_max_width(sz.width.saturating_sub(6) as usize);
+    }
     let mut active_tools: HashMap<String, (String, String)> = HashMap::new();
     let mut pending_approval: Option<ApprovalRequest> = None;
     let mut thinking_buf = String::new();
@@ -1100,7 +1103,8 @@ async fn run_agent_turn<B: ratatui::backend::Backend>(
                             MouseEventKind::ScrollDown => transcript.scroll_down(3),
                             _ => {}
                         },
-                        Event::Resize(_, _) => {
+                        Event::Resize(w, _) => {
+                            md.set_max_width(w.saturating_sub(6) as usize);
                             terminal.clear()?;
                         }
                         _ => {}
