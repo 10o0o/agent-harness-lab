@@ -1,0 +1,228 @@
+{
+  "arm": "codex-cli-vanilla",
+  "duration_sec": 47.154,
+  "breakdown_sec": {
+    "startup": 1.138,
+    "shutdown": 1.037,
+    "llm_est_total": 44.979,
+    "tools_total": 0.0,
+    "tools_pty_raw_total": 0.274,
+    "tools_pty_union": 0.275,
+    "tools_bg_overlap_est": 0.275,
+    "pure_non_overlap_tps": 44.14,
+    "pure_non_overlap_steps": 15,
+    "overlapped_steps": 1,
+    "tools_by_category": {
+      "other_shell": 0.003,
+      "apply_patch": 0.0,
+      "test_shell": 0.271
+    },
+    "tool_counts_by_category": {
+      "other_shell": 2,
+      "apply_patch": 2,
+      "test_shell": 1
+    }
+  },
+  "session_steps": [
+    {
+      "timestamp": "2026-12-30T14:24:41.653Z",
+      "input": 13071,
+      "cache_read": 9984,
+      "output": 79,
+      "reasoning": 0
+    },
+    {
+      "timestamp": "2026-12-30T14:24:43.806Z",
+      "input": 13502,
+      "cache_read": 13068,
+      "output": 74,
+      "reasoning": 0
+    },
+    {
+      "timestamp": "2026-12-30T14:24:54.688Z",
+      "input": 18984,
+      "cache_read": 13499,
+      "output": 504,
+      "reasoning": 443
+    },
+    {
+      "timestamp": "2026-12-30T14:25:26.892Z",
+      "input": 20730,
+      "cache_read": 18981,
+      "output": 1555,
+      "reasoning": 315
+    },
+    {
+      "timestamp": "2026-12-30T14:25:51.940Z",
+      "input": 22309,
+      "cache_read": 20690,
+      "output": 1209,
+      "reasoning": 383
+    },
+    {
+      "timestamp": "2026-12-30T14:26:01.835Z",
+      "input": 23542,
+      "cache_read": 22306,
+      "output": 458,
+      "reasoning": 150
+    },
+    {
+      "timestamp": "2026-12-30T14:26:39.083Z",
+      "input": 24024,
+      "cache_read": 23539,
+      "output": 1790,
+      "reasoning": 36
+    },
+    {
+      "timestamp": "2026-12-30T14:26:43.199Z",
+      "input": 26101,
+      "cache_read": 24021,
+      "output": 170,
+      "reasoning": 114
+    },
+    {
+      "timestamp": "2026-12-30T14:26:51.190Z",
+      "input": 28968,
+      "cache_read": 26098,
+      "output": 361,
+      "reasoning": 165
+    },
+    {
+      "timestamp": "2026-12-30T14:26:54.757Z",
+      "input": 29446,
+      "cache_read": 28965,
+      "output": 51,
+      "reasoning": 0
+    },
+    {
+      "timestamp": "2026-12-30T14:26:57.991Z",
+      "input": 29782,
+      "cache_read": 29443,
+      "output": 119,
+      "reasoning": 32
+    },
+    {
+      "timestamp": "2026-12-30T14:27:04.134Z",
+      "input": 30005,
+      "cache_read": 29779,
+      "output": 264,
+      "reasoning": 0
+    },
+    {
+      "timestamp": "2026-12-30T14:27:12.872Z",
+      "input": 35173,
+      "cache_read": 30002,
+      "output": 134,
+      "reasoning": 0
+    },
+    {
+      "timestamp": "2026-12-30T14:27:26.368Z",
+      "input": 39757,
+      "cache_read": 35170,
+      "output": 625,
+      "reasoning": 68
+    },
+    {
+      "timestamp": "2026-12-30T14:27:44.052Z",
+      "input": 40406,
+      "cache_read": 39754,
+      "output": 825,
+      "reasoning": 0
+    },
+    {
+      "timestamp": "2026-12-30T14:27:47.530Z",
+      "input": 41578,
+      "cache_read": 40403,
+      "output": 139,
+      "reasoning": 45
+    },
+    {
+      "timestamp": "2026-12-30T14:27:53.066Z",
+      "input": 41822,
+      "cache_read": 41575,
+      "output": 215,
+      "reasoning": 0
+    }
+  ],
+  "timeline": [
+    {
+      "ts": 1.138,
+      "type": "turn.started"
+    },
+    {
+      "ts": 4.44,
+      "type": "agent_message",
+      "dt_from_prev": 3.302,
+      "text_head": "기존 멱등성 흐름을 유지하면서 422 응답 필드와 아웃박스 조회 API, 프론트엔드 충돌 상태를 추가하고 회귀 테스트를 실행하겠습니다.\n"
+    },
+    {
+      "ts": 46.101,
+      "type": "agent_message",
+      "dt_from_prev": 5.538,
+      "text_head": "변경된 요구사항 3가지를 모두 구현했습니다.\n\n- **422 충돌 응답**에 `error: \"idempotency_payload_mismatch\"`와 `existing_order_id`를 포함합니다.\n- **아웃박스"
+    },
+    {
+      "ts": 46.117,
+      "type": "turn.completed",
+      "usage": {
+        "input_tokens": 479200,
+        "cached_input_tokens": 447277,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 8572,
+        "reasoning_output_tokens": 1751
+      }
+    }
+  ],
+  "tool_events": [
+    {
+      "tool": "command_execution",
+      "category": "other_shell",
+      "start_s": 5.899,
+      "end_s": 5.902,
+      "dur_s": 0.002,
+      "exit_code": 0,
+      "command": "/bin/bash -lc \"git status --short; cat backend/idempotency.py; sed -n '20,145p' backend/app.py; sed -n '110,230p' backend/db.py; cat frontend/checkout_store.mjs; cat tests/test_order_idempotency.py frontend/checkout.test.mjs\""
+    },
+    {
+      "tool": "file_change",
+      "category": "apply_patch",
+      "start_s": 19.403,
+      "end_s": 19.403,
+      "dur_s": 0.0,
+      "paths": [
+        "/home/jake/.cache/agent-harness-bench/t/l3-codex-r1y9hpm3/repo/backend/app.py",
+        "/home/jake/.cache/agent-harness-bench/t/l3-codex-r1y9hpm3/repo/backend/db.py",
+        "/home/jake/.cache/agent-harness-bench/t/l3-codex-r1y9hpm3/repo/frontend/checkout_store.mjs"
+      ]
+    },
+    {
+      "tool": "file_change",
+      "category": "apply_patch",
+      "start_s": 36.642,
+      "end_s": 36.642,
+      "dur_s": 0.0,
+      "paths": [
+        "/home/jake/.cache/agent-harness-bench/t/l3-codex-r1y9hpm3/repo/frontend/checkout.test.mjs",
+        "/home/jake/.cache/agent-harness-bench/t/l3-codex-r1y9hpm3/repo/tests/test_order_idempotency.py"
+      ]
+    },
+    {
+      "tool": "command_execution",
+      "category": "test_shell",
+      "start_s": 36.814,
+      "end_s": 37.085,
+      "dur_s": 0.271,
+      "exit_code": 0,
+      "command": "/bin/bash -lc \"python3 -m unittest discover -s tests -p 'test_*.py' && node --test frontend/*.test.mjs && git diff --check\""
+    },
+    {
+      "tool": "command_execution",
+      "category": "other_shell",
+      "start_s": 40.562,
+      "end_s": 40.563,
+      "dur_s": 0.001,
+      "exit_code": 0,
+      "command": "/bin/bash -lc \"python3 - <<'PY'\nfrom pathlib import Path\nfor folder in (Path('backend/__pycache__'), Path('tests/__pycache__')):\n    if folder.exists():\n        for file in folder.glob('*.pyc'):\n            file.unlink()\n        folder.rmdir()\nPY\n git status --short\""
+    }
+  ]
+}

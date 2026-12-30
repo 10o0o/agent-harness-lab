@@ -1,0 +1,113 @@
+{
+  "arm": "ah-gpt62",
+  "duration_sec": 13.314,
+  "breakdown_sec": {
+    "llm_ttft": 5.814,
+    "llm_decode": 7.397,
+    "llm_total": 13.211,
+    "tools_total": 0.065,
+    "tools_by_category": {
+      "other_shell": 0.013,
+      "apply_patch": 0.019,
+      "test_shell": 0.033
+    },
+    "startup_gaps_shutdown": 0.038,
+    "shadow_launches": 0,
+    "shadow_coalesced_count": 0,
+    "async_detached_count": 0
+  },
+  "turns": [
+    {
+      "step": 1,
+      "start_s": 0.033,
+      "end_s": 3.192,
+      "ttft_s": 2.187,
+      "decode_s": 0.971,
+      "input": 1249,
+      "cache_read": 0,
+      "output": 53,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 2,
+      "start_s": 3.205,
+      "end_s": 8.085,
+      "ttft_s": 1.323,
+      "decode_s": 3.558,
+      "input": 386,
+      "cache_read": 1246,
+      "output": 188,
+      "reasoning": 0,
+      "tools": [
+        "apply_patch"
+      ]
+    },
+    {
+      "step": 3,
+      "start_s": 8.104,
+      "end_s": 9.859,
+      "ttft_s": 1.255,
+      "decode_s": 0.499,
+      "input": 232,
+      "cache_read": 1629,
+      "output": 39,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 4,
+      "start_s": 9.891,
+      "end_s": 13.309,
+      "ttft_s": 1.049,
+      "decode_s": 2.369,
+      "input": 73,
+      "cache_read": 1858,
+      "output": 123,
+      "reasoning": 0,
+      "tools": []
+    }
+  ],
+  "tool_events": [
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 3.192,
+      "end_s": 3.205,
+      "dur_s": 0.013,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "git status --short; for f in src/{calc,formatter,service}.py tests/test_quote.py; do echo \"--- $f\"; cat \"$f\"; done"
+    },
+    {
+      "tool": "apply_patch",
+      "category": "apply_patch",
+      "start_s": 8.086,
+      "end_s": 8.104,
+      "dur_s": 0.019,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 9.859,
+      "end_s": 9.891,
+      "dur_s": 0.033,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "python3 -m unittest discover -s tests -p 'test_*.py' && git diff --check"
+    }
+  ]
+}

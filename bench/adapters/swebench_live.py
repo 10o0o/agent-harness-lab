@@ -212,7 +212,7 @@ class SWEBenchLiveAdapter:
 
         # Optional live container test bridge (zero hidden test_patch leakage; syncs host working tree into container /testbed)
         live_run = subprocess.run(
-            ["docker", "run", "-d", "--rm", image, "sleep", "3600"],
+            ["docker", "run", "-d", "--rm", "--network=none", image, "sleep", "3600"],
             text=True,
             capture_output=True,
             timeout=60,

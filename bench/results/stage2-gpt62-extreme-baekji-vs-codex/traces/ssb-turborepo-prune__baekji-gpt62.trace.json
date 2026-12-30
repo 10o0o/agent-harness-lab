@@ -1,0 +1,556 @@
+{
+  "arm": "baekji-gpt62",
+  "duration_sec": 178.711,
+  "breakdown_sec": {
+    "llm_ttft": 131.38,
+    "llm_decode": 21.229,
+    "llm_total": 152.609,
+    "tools_total": 25.746,
+    "tools_by_category": {
+      "other_shell": 2.993,
+      "read": 0.0,
+      "test_shell": 22.751,
+      "apply_patch": 0.002
+    },
+    "startup_gaps_shutdown": 0.356,
+    "shadow_launches": 0,
+    "shadow_coalesced_count": 0,
+    "async_detached_count": 1
+  },
+  "turns": [
+    {
+      "step": 1,
+      "start_s": 0.045,
+      "end_s": 2.994,
+      "ttft_s": 1.932,
+      "decode_s": 1.018,
+      "input": 2800,
+      "cache_read": 0,
+      "output": 65,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 2,
+      "start_s": 3.034,
+      "end_s": 5.262,
+      "ttft_s": 1.169,
+      "decode_s": 1.06,
+      "input": 590,
+      "cache_read": 2797,
+      "output": 67,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 3,
+      "start_s": 5.277,
+      "end_s": 8.652,
+      "ttft_s": 1.05,
+      "decode_s": 2.325,
+      "input": 1938,
+      "cache_read": 3384,
+      "output": 127,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 4,
+      "start_s": 8.675,
+      "end_s": 11.836,
+      "ttft_s": 1.274,
+      "decode_s": 1.887,
+      "input": 994,
+      "cache_read": 5319,
+      "output": 107,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 5,
+      "start_s": 11.846,
+      "end_s": 15.878,
+      "ttft_s": 3.889,
+      "decode_s": 0.144,
+      "input": 1630,
+      "cache_read": 6310,
+      "output": 105,
+      "reasoning": 24,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 6,
+      "start_s": 16.928,
+      "end_s": 35.164,
+      "ttft_s": 18.168,
+      "decode_s": 0.069,
+      "input": 595,
+      "cache_read": 7937,
+      "output": 100,
+      "reasoning": 32,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 7,
+      "start_s": 35.185,
+      "end_s": 36.723,
+      "ttft_s": 1.138,
+      "decode_s": 0.4,
+      "input": 344,
+      "cache_read": 8529,
+      "output": 35,
+      "reasoning": 0,
+      "tools": [
+        "read"
+      ]
+    },
+    {
+      "step": 8,
+      "start_s": 36.723,
+      "end_s": 43.864,
+      "ttft_s": 7.071,
+      "decode_s": 0.07,
+      "input": 671,
+      "cache_read": 8870,
+      "output": 39,
+      "reasoning": 116,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 9,
+      "start_s": 50.372,
+      "end_s": 61.54,
+      "ttft_s": 9.018,
+      "decode_s": 2.15,
+      "input": 416,
+      "cache_read": 9538,
+      "output": 145,
+      "reasoning": 178,
+      "tools": [
+        "apply_patch"
+      ]
+    },
+    {
+      "step": 10,
+      "start_s": 61.541,
+      "end_s": 63.573,
+      "ttft_s": 1.48,
+      "decode_s": 0.552,
+      "input": 356,
+      "cache_read": 9951,
+      "output": 42,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 11,
+      "start_s": 64.133,
+      "end_s": 66.708,
+      "ttft_s": 1.286,
+      "decode_s": 1.289,
+      "input": 406,
+      "cache_read": 10304,
+      "output": 79,
+      "reasoning": 0,
+      "tools": [
+        "apply_patch"
+      ]
+    },
+    {
+      "step": 12,
+      "start_s": 66.71,
+      "end_s": 69.207,
+      "ttft_s": 2.257,
+      "decode_s": 0.24,
+      "input": 112,
+      "cache_read": 10707,
+      "output": 76,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 13,
+      "start_s": 69.888,
+      "end_s": 71.521,
+      "ttft_s": 1.182,
+      "decode_s": 0.451,
+      "input": 335,
+      "cache_read": 10816,
+      "output": 37,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 14,
+      "start_s": 86.732,
+      "end_s": 95.611,
+      "ttft_s": 8.878,
+      "decode_s": 0.0,
+      "input": 108,
+      "cache_read": 11148,
+      "output": 52,
+      "reasoning": 68,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 15,
+      "start_s": 96.345,
+      "end_s": 104.718,
+      "ttft_s": 8.292,
+      "decode_s": 0.08,
+      "input": 329,
+      "cache_read": 11253,
+      "output": 51,
+      "reasoning": 69,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 16,
+      "start_s": 104.728,
+      "end_s": 123.616,
+      "ttft_s": 18.811,
+      "decode_s": 0.077,
+      "input": 617,
+      "cache_read": 11579,
+      "output": 36,
+      "reasoning": 94,
+      "tools": [
+        "read"
+      ]
+    },
+    {
+      "step": 17,
+      "start_s": 123.616,
+      "end_s": 126.632,
+      "ttft_s": 1.357,
+      "decode_s": 1.658,
+      "input": 4159,
+      "cache_read": 12193,
+      "output": 100,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 18,
+      "start_s": 127.148,
+      "end_s": 130.357,
+      "ttft_s": 2.166,
+      "decode_s": 1.043,
+      "input": 508,
+      "cache_read": 16349,
+      "output": 112,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 19,
+      "start_s": 130.632,
+      "end_s": 138.034,
+      "ttft_s": 7.319,
+      "decode_s": 0.084,
+      "input": 1261,
+      "cache_read": 16854,
+      "output": 78,
+      "reasoning": 48,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 20,
+      "start_s": 138.058,
+      "end_s": 145.898,
+      "ttft_s": 1.277,
+      "decode_s": 6.563,
+      "input": 604,
+      "cache_read": 18112,
+      "output": 342,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 21,
+      "start_s": 146.271,
+      "end_s": 178.707,
+      "ttft_s": 32.366,
+      "decode_s": 0.069,
+      "input": 564,
+      "cache_read": 18713,
+      "output": 184,
+      "reasoning": 40,
+      "tools": []
+    }
+  ],
+  "tool_events": [
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 2.995,
+      "end_s": 3.033,
+      "dur_s": 0.039,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "git status --short; rg -n 'recursive_copy|use_gitignore' crates | head -100; ls turborepo-tests/integration/tests |grep prune; command -v live-test-exec; ls -a |grep rust"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 5.262,
+      "end_s": 5.277,
+      "dur_s": 0.015,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "rg -n 'fn recursive_copy|WalkBuilder|fn test_' crates/turborepo-fs/src; find turborepo-tests -iname '*prune*'; cat crates/turborepo-fs/src/lib.rs"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 8.652,
+      "end_s": 8.674,
+      "dur_s": 0.022,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "git ls-files '*prune*'; rg -n 'ignore =|turborepo-fs' Cargo.toml crates/turborepo-fs/Cargo.toml; git log -12 --oneline; rg -n '\\.ignore\\(false\\)|\\.standard_filters\\(' crates; sed -n '25,100p' crates/turborepo-fs/src/lib.rs; rg -n 'prune|use-gitignore' apps/docs/content | grep -i gitignore | head"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 11.836,
+      "end_s": 11.846,
+      "dur_s": 0.01,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cat crates/turborepo/tests/prune_test.rs; sed -n '195,222p' apps/docs/content/docs/reference/prune.mdx; sed -n '505,552p;742,798p' crates/turborepo-scm/src/repo_index.rs; sed -n '450,530p' crates/turborepo-lib/src/commands/prune.rs; cat rust-toolchain.toml"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 15.878,
+      "end_s": 16.928,
+      "dur_s": 1.049,
+      "is_error": false,
+      "exit_code": 2,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "rg -n 'fn test_|gitignore|\\.ignore|git ' crates/turborepo/tests/prune_test.rs; sed -n '205,220p' apps/docs/content/docs/reference/prune.mdx; ls -la /repo 2>/dev/null; live-test-exec 'pwd; cargo --version; command -v pnpm; ls -d target*; ls ~/.cargo/registry/src'"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 35.164,
+      "end_s": 35.185,
+      "dur_s": 0.021,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "sed -n '1,130p;525,565p' crates/turborepo/tests/prune_test.rs; rg -n 'pub fn setup_integration_test|pub fn run_turbo' crates/turborepo/tests/common; ls -a; git ls-files '*\\.ignore' '*\\.rgignore' | head; ls -la $(command -v live-test-exec)"
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 36.723,
+      "end_s": 36.723,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 43.864,
+      "end_s": 50.372,
+      "dur_s": 6.508,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "live-test-exec 'cargo test -p turborepo-fs'"
+    },
+    {
+      "tool": "apply_patch",
+      "category": "apply_patch",
+      "start_s": 61.54,
+      "end_s": 61.541,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 63.573,
+      "end_s": 64.133,
+      "dur_s": 0.56,
+      "is_error": false,
+      "exit_code": 101,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "live-test-exec 'cargo test -p turborepo-fs test_recursive_copy_gitignore'"
+    },
+    {
+      "tool": "apply_patch",
+      "category": "apply_patch",
+      "start_s": 66.708,
+      "end_s": 66.71,
+      "dur_s": 0.002,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 69.207,
+      "end_s": 69.887,
+      "dur_s": 0.681,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "live-test-exec 'cargo fmt -p turborepo-fs -- --check && cargo test -p turborepo-fs' && git diff --check; rg -n '^name =|^\\[\\[test\\]\\]' crates/turborepo/Cargo.toml"
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 71.521,
+      "end_s": 86.523,
+      "dur_s": 15.002,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": "backgrounded",
+      "command": "live-test-exec 'cargo test -p turbo --test prune_test'"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 95.611,
+      "end_s": 96.252,
+      "dur_s": 0.642,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "git diff --check && git diff --stat && git status --short; sed -n '1,100p' $(command -v live-test-exec)"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 104.718,
+      "end_s": 104.728,
+      "dur_s": 0.01,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "git diff; rg -n 'pub fn setup_integration_test|pub fn run_turbo|pub fn setup_git' crates/turborepo/tests/common"
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 123.616,
+      "end_s": 123.616,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 126.632,
+      "end_s": 127.148,
+      "dur_s": 0.515,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "sed -n '135,250p' crates/turborepo/tests/common/setup.rs; live-test-exec 'corepack --version; COREPACK_HOME=$(mktemp -d) corepack prepare pnpm@7.25.1; npm config get registry; ls -a /root/.cache/node/corepack 2>/dev/null; ls /tmp | grep -i corepack | head'"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 130.357,
+      "end_s": 130.631,
+      "dur_s": 0.274,
+      "is_error": false,
+      "exit_code": 1,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "sed -n '132,231p' crates/turborepo/tests/common/setup.rs; live-test-exec 'ls -R /root/.cache/node/corepack | head -25; curl -IsS --max-time 8 https://registry.npmjs.org/pnpm/-/pnpm-7.25.1.tgz | head -4; env | cut -d= -f1 | grep -Ei \"proxy|registry|npm\"'"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 138.035,
+      "end_s": 138.058,
+      "dur_s": 0.023,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "find turborepo-tests -type d -name monorepo_with_root_dep; cat turborepo-tests/integration/fixtures/monorepo_with_root_dep/package.json; sed -n '83,122p' crates/turborepo/tests/common/setup.rs; git status --short"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 145.898,
+      "end_s": 146.271,
+      "dur_s": 0.373,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "live-test-exec 'set -eu\nrepo=$PWD\nwork=$(mktemp -d)\ntrap '\\''rm -rf \"$work\"'\\'' EXIT\ncp -a turborepo-tests/integration/fixtures/monorepo_with_root_dep/. \"$work/\"\ncd \"$work\"\nmkdir -p apps/web/required-src apps/web/generated\nprintf \"source\\n\" > apps/web/required-src/main.js\nprintf \"generated/\\n\" > apps/web/.gitignore\nprintf \"required-src/\\n\" > .ignore\nprintf \"artifact\\n\" > apps/web/generated/artifac"
+    }
+  ]
+}

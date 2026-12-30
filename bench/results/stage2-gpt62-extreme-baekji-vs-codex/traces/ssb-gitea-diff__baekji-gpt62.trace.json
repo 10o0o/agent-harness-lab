@@ -1,0 +1,973 @@
+{
+  "arm": "baekji-gpt62",
+  "duration_sec": 356.81,
+  "breakdown_sec": {
+    "llm_ttft": 152.52,
+    "llm_decode": 150.277,
+    "llm_total": 302.797,
+    "tools_total": 53.958,
+    "tools_by_category": {
+      "build_shell": 10.09,
+      "other_shell": 1.118,
+      "read": 0.0,
+      "apply_patch": 0.001,
+      "test_shell": 42.749
+    },
+    "startup_gaps_shutdown": 0.055,
+    "shadow_launches": 0,
+    "shadow_coalesced_count": 0,
+    "async_detached_count": 2
+  },
+  "turns": [
+    {
+      "step": 1,
+      "start_s": 0.035,
+      "end_s": 3.439,
+      "ttft_s": 2.013,
+      "decode_s": 1.39,
+      "input": 2354,
+      "cache_read": 0,
+      "output": 77,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 2,
+      "start_s": 3.514,
+      "end_s": 6.178,
+      "ttft_s": 2.133,
+      "decode_s": 0.531,
+      "input": 549,
+      "cache_read": 2351,
+      "output": 58,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 3,
+      "start_s": 6.186,
+      "end_s": 9.093,
+      "ttft_s": 1.577,
+      "decode_s": 1.33,
+      "input": 412,
+      "cache_read": 2897,
+      "output": 70,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 4,
+      "start_s": 9.102,
+      "end_s": 11.008,
+      "ttft_s": 1.573,
+      "decode_s": 0.333,
+      "input": 2083,
+      "cache_read": 3306,
+      "output": 23,
+      "reasoning": 0,
+      "tools": [
+        "read"
+      ]
+    },
+    {
+      "step": 5,
+      "start_s": 11.008,
+      "end_s": 13.796,
+      "ttft_s": 2.511,
+      "decode_s": 0.277,
+      "input": 2991,
+      "cache_read": 5386,
+      "output": 24,
+      "reasoning": 0,
+      "tools": [
+        "read"
+      ]
+    },
+    {
+      "step": 6,
+      "start_s": 13.796,
+      "end_s": 16.513,
+      "ttft_s": 1.631,
+      "decode_s": 1.086,
+      "input": 1240,
+      "cache_read": 8374,
+      "output": 83,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 7,
+      "start_s": 16.523,
+      "end_s": 18.226,
+      "ttft_s": 1.368,
+      "decode_s": 0.335,
+      "input": 1579,
+      "cache_read": 9611,
+      "output": 30,
+      "reasoning": 0,
+      "tools": [
+        "read"
+      ]
+    },
+    {
+      "step": 8,
+      "start_s": 18.226,
+      "end_s": 44.009,
+      "ttft_s": 9.315,
+      "decode_s": 16.468,
+      "input": 1698,
+      "cache_read": 11187,
+      "output": 101,
+      "reasoning": 334,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 9,
+      "start_s": 44.07,
+      "end_s": 54.869,
+      "ttft_s": 7.396,
+      "decode_s": 3.403,
+      "input": 1453,
+      "cache_read": 12882,
+      "output": 84,
+      "reasoning": 381,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 10,
+      "start_s": 54.88,
+      "end_s": 69.434,
+      "ttft_s": 8.304,
+      "decode_s": 6.25,
+      "input": 1304,
+      "cache_read": 14332,
+      "output": 471,
+      "reasoning": 176,
+      "tools": [
+        "apply_patch"
+      ]
+    },
+    {
+      "step": 11,
+      "start_s": 69.435,
+      "end_s": 72.069,
+      "ttft_s": 2.102,
+      "decode_s": 0.532,
+      "input": 678,
+      "cache_read": 15633,
+      "output": 52,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 12,
+      "start_s": 73.762,
+      "end_s": 80.733,
+      "ttft_s": 6.88,
+      "decode_s": 0.09,
+      "input": 1712,
+      "cache_read": 16308,
+      "output": 94,
+      "reasoning": 29,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 13,
+      "start_s": 81.252,
+      "end_s": 98.892,
+      "ttft_s": 6.727,
+      "decode_s": 10.913,
+      "input": 590,
+      "cache_read": 18017,
+      "output": 33,
+      "reasoning": 625,
+      "tools": [
+        "apply_patch"
+      ]
+    },
+    {
+      "step": 14,
+      "start_s": 98.893,
+      "end_s": 118.042,
+      "ttft_s": 1.401,
+      "decode_s": 17.748,
+      "input": 684,
+      "cache_read": 18604,
+      "output": 901,
+      "reasoning": 0,
+      "tools": [
+        "apply_patch"
+      ]
+    },
+    {
+      "step": 15,
+      "start_s": 118.042,
+      "end_s": 124.276,
+      "ttft_s": 6.173,
+      "decode_s": 0.061,
+      "input": 943,
+      "cache_read": 19285,
+      "output": 74,
+      "reasoning": 69,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 16,
+      "start_s": 124.528,
+      "end_s": 126.647,
+      "ttft_s": 1.401,
+      "decode_s": 0.718,
+      "input": 385,
+      "cache_read": 20225,
+      "output": 51,
+      "reasoning": 0,
+      "tools": [
+        "read"
+      ]
+    },
+    {
+      "step": 17,
+      "start_s": 126.647,
+      "end_s": 167.979,
+      "ttft_s": 6.568,
+      "decode_s": 34.764,
+      "input": 1238,
+      "cache_read": 20607,
+      "output": 1911,
+      "reasoning": 96,
+      "tools": [
+        "apply_patch"
+      ]
+    },
+    {
+      "step": 18,
+      "start_s": 167.98,
+      "end_s": 170.363,
+      "ttft_s": 1.315,
+      "decode_s": 1.069,
+      "input": 2038,
+      "cache_read": 21842,
+      "output": 68,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 19,
+      "start_s": 172.085,
+      "end_s": 189.104,
+      "ttft_s": 13.357,
+      "decode_s": 3.662,
+      "input": 358,
+      "cache_read": 23877,
+      "output": 105,
+      "reasoning": 231,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 20,
+      "start_s": 189.116,
+      "end_s": 201.917,
+      "ttft_s": 7.171,
+      "decode_s": 5.63,
+      "input": 1677,
+      "cache_read": 24232,
+      "output": 373,
+      "reasoning": 206,
+      "tools": [
+        "apply_patch"
+      ]
+    },
+    {
+      "step": 21,
+      "start_s": 201.918,
+      "end_s": 207.023,
+      "ttft_s": 5.027,
+      "decode_s": 0.079,
+      "input": 609,
+      "cache_read": 25906,
+      "output": 59,
+      "reasoning": 16,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 22,
+      "start_s": 209.924,
+      "end_s": 213.198,
+      "ttft_s": 1.614,
+      "decode_s": 1.66,
+      "input": 2957,
+      "cache_read": 26512,
+      "output": 97,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 23,
+      "start_s": 214.688,
+      "end_s": 216.916,
+      "ttft_s": 1.562,
+      "decode_s": 0.667,
+      "input": 153,
+      "cache_read": 29466,
+      "output": 30,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 24,
+      "start_s": 217.161,
+      "end_s": 219.268,
+      "ttft_s": 1.339,
+      "decode_s": 0.767,
+      "input": 226,
+      "cache_read": 29616,
+      "output": 53,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 25,
+      "start_s": 234.269,
+      "end_s": 268.074,
+      "ttft_s": 8.023,
+      "decode_s": 25.781,
+      "input": 140,
+      "cache_read": 29839,
+      "output": 1161,
+      "reasoning": 473,
+      "tools": [
+        "apply_patch"
+      ]
+    },
+    {
+      "step": 26,
+      "start_s": 268.076,
+      "end_s": 271.412,
+      "ttft_s": 1.485,
+      "decode_s": 1.851,
+      "input": 6456,
+      "cache_read": 29976,
+      "output": 104,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 27,
+      "start_s": 271.43,
+      "end_s": 275.211,
+      "ttft_s": 1.339,
+      "decode_s": 2.442,
+      "input": 948,
+      "cache_read": 36429,
+      "output": 137,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 28,
+      "start_s": 290.212,
+      "end_s": 299.785,
+      "ttft_s": 7.04,
+      "decode_s": 2.533,
+      "input": 228,
+      "cache_read": 37374,
+      "output": 68,
+      "reasoning": 192,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 29,
+      "start_s": 299.803,
+      "end_s": 303.527,
+      "ttft_s": 1.798,
+      "decode_s": 1.926,
+      "input": 5540,
+      "cache_read": 37599,
+      "output": 109,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 30,
+      "start_s": 303.536,
+      "end_s": 306.832,
+      "ttft_s": 1.461,
+      "decode_s": 1.835,
+      "input": 648,
+      "cache_read": 43136,
+      "output": 106,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 31,
+      "start_s": 306.842,
+      "end_s": 309.621,
+      "ttft_s": 2.71,
+      "decode_s": 0.069,
+      "input": 1705,
+      "cache_read": 43781,
+      "output": 63,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 32,
+      "start_s": 309.629,
+      "end_s": 313.074,
+      "ttft_s": 1.536,
+      "decode_s": 1.908,
+      "input": 1928,
+      "cache_read": 45483,
+      "output": 110,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 33,
+      "start_s": 318.007,
+      "end_s": 320.283,
+      "ttft_s": 1.874,
+      "decode_s": 0.402,
+      "input": 641,
+      "cache_read": 47408,
+      "output": 53,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 34,
+      "start_s": 320.291,
+      "end_s": 322.64,
+      "ttft_s": 1.705,
+      "decode_s": 0.643,
+      "input": 196,
+      "cache_read": 48046,
+      "output": 47,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 35,
+      "start_s": 322.649,
+      "end_s": 325.005,
+      "ttft_s": 1.352,
+      "decode_s": 1.003,
+      "input": 161,
+      "cache_read": 48239,
+      "output": 64,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 36,
+      "start_s": 325.233,
+      "end_s": 337.632,
+      "ttft_s": 12.374,
+      "decode_s": 0.024,
+      "input": 528,
+      "cache_read": 48397,
+      "output": 88,
+      "reasoning": 20,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 37,
+      "start_s": 347.342,
+      "end_s": 356.804,
+      "ttft_s": 9.365,
+      "decode_s": 0.097,
+      "input": 759,
+      "cache_read": 48922,
+      "output": 114,
+      "reasoning": 30,
+      "tools": []
+    }
+  ],
+  "tool_events": [
+    {
+      "tool": "bash",
+      "category": "build_shell",
+      "start_s": 3.439,
+      "end_s": 3.514,
+      "dur_s": 0.075,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "git status --short; pwd; rg -n 'diff-code|code-diff|DiffInline|diff-inline|Chroma' services/gitdiff modules/highlight templates/repo/diff web_src/css | head -100; command -v live-test-exec; make help | head -45"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 6.178,
+      "end_s": 6.186,
+      "dur_s": 0.008,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "pwd; command -v live-test-exec; rg -n 'DiffInline|diff-inline|Chroma|Highlight' services/gitdiff modules/highlight templates/repo/diff; ls services/gitdiff"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 9.093,
+      "end_s": 9.102,
+      "dur_s": 0.009,
+      "is_error": false,
+      "exit_code": 2,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cat services/gitdiff/highlightdiff.go; cat services/gitdiff/highlightdiff_test.go; sed -n '190,420p;1345,1405p' services/gitdiff/gitdiff.go; type live-test-exec; ls -a /repo"
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 11.008,
+      "end_s": 11.008,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 13.796,
+      "end_s": 13.796,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 16.513,
+      "end_s": 16.523,
+      "dur_s": 0.01,
+      "is_error": false,
+      "exit_code": 127,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "rg -n 'newHighlightCodeDiff|diffLineWithHighlightWrapper|added-code|removed-code|func defaultDiffMatchPatch|ego\\. ' services/gitdiff modules/highlight web_src/css tests/integration; ls modules/highlight; sed -n '286,375p' services/gitdiff/gitdiff.go; go version"
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 18.226,
+      "end_s": 18.226,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "build_shell",
+      "start_s": 44.01,
+      "end_s": 44.07,
+      "dur_s": 0.061,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "sed -n '1755,1790p' web_src/css/repo.css; sed -n '115,165p' tests/integration/editor_test.go; rg -n 'GetComputedInlineDiffFor|DiffWithHighlight|highlightedRightLines|EscapeControl' services/gitdiff/*test* tests/integration/*diff*; git log -5 --oneline; make help >/dev/null"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 54.869,
+      "end_s": 54.88,
+      "dur_s": 0.011,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "rg -n 'func EscapeControlHTML|go-diff|chroma' modules/charset go.mod; rg 'extractHTMLToken|diffLineWithHighlightWrapper' --glob '*.go'; head -100 services/gitdiff/gitdiff_test.go; rg -n 'func Test.*Editor' tests/integration/editor_test.go"
+    },
+    {
+      "tool": "apply_patch",
+      "category": "apply_patch",
+      "start_s": 69.434,
+      "end_s": 69.435,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 72.069,
+      "end_s": 73.762,
+      "dur_s": 1.693,
+      "is_error": false,
+      "exit_code": 1,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "live-test-exec 'go test -tags \"sqlite sqlite_unlock_notify\" ./services/gitdiff -run TestDiffWithHighlight$ -count=1'"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 80.733,
+      "end_s": 81.251,
+      "dur_s": 0.519,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "live-test-exec 'p=$(go env GOPATH)/pkg/mod/github.com/sergi/go-diff@v1.4.0/diffmatchpatch/diff.go; grep -nE \"func .*DiffMain|func .*DiffCleanupSemantic|RuneCount\" \"$p\"; grep -n \"^fmt:\\|^lint-go:\" Makefile'"
+    },
+    {
+      "tool": "apply_patch",
+      "category": "apply_patch",
+      "start_s": 98.892,
+      "end_s": 98.893,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "apply_patch",
+      "category": "apply_patch",
+      "start_s": 118.042,
+      "end_s": 118.042,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 124.276,
+      "end_s": 124.527,
+      "dur_s": 0.252,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "live-test-exec 'p=$(go env GOPATH)/pkg/mod/github.com/sergi/go-diff@v1.4.0/diffmatchpatch/diff.go; sed -n \"673,722p;774,840p\" \"$p\"'"
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 126.647,
+      "end_s": 126.647,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "apply_patch",
+      "category": "apply_patch",
+      "start_s": 167.979,
+      "end_s": 167.979,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 170.363,
+      "end_s": 172.085,
+      "dur_s": 1.721,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "live-test-exec 'go test -tags \"sqlite sqlite_unlock_notify\" ./services/gitdiff -run TestDiffWithHighlight$ -count=1'; sed -n '232,250p;345,366p' Makefile"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 189.104,
+      "end_s": 189.116,
+      "dur_s": 0.012,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "sed -n '229,247p' Makefile; head -4 /tmp/baekji-logs/bash-9b870b9bd7ae441480b42caf705a81ef.log; git diff --stat; sed -n '1,75p' tests/integration/editor_test.go; rg -n '^test-sqlite|^test-integration|^test-backend' Makefile"
+    },
+    {
+      "tool": "apply_patch",
+      "category": "apply_patch",
+      "start_s": 201.917,
+      "end_s": 201.917,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 207.023,
+      "end_s": 209.924,
+      "dur_s": 2.901,
+      "is_error": false,
+      "exit_code": 2,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "live-test-exec 'make fmt && git diff --check && go test -tags \"sqlite sqlite_unlock_notify\" ./services/gitdiff ./modules/highlight -count=1'"
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 213.198,
+      "end_s": 214.687,
+      "dur_s": 1.489,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "live-test-exec 'set -e; files=\"services/gitdiff/gitdiff.go services/gitdiff/highlightdiff.go services/gitdiff/highlightdiff_test.go\"; test -z \"$(gofmt -l $files)\"; go test -tags \"sqlite sqlite_unlock_notify\" ./services/gitdiff ./modules/highlight -count=1'; git diff --check"
+    },
+    {
+      "tool": "bash",
+      "category": "build_shell",
+      "start_s": 216.916,
+      "end_s": 217.161,
+      "dur_s": 0.244,
+      "is_error": false,
+      "exit_code": 2,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "live-test-exec 'make lint-go'"
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 219.268,
+      "end_s": 234.269,
+      "dur_s": 15.002,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": "backgrounded",
+      "command": "live-test-exec 'go test -tags \"sqlite sqlite_unlock_notify\" ./tests/integration -run \"^TestEditor$\" -count=1'"
+    },
+    {
+      "tool": "apply_patch",
+      "category": "apply_patch",
+      "start_s": 268.074,
+      "end_s": 268.075,
+      "dur_s": 0.001,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 271.412,
+      "end_s": 271.429,
+      "dur_s": 0.018,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "rg -n 'DiffPreview|hook declined|not found|Failed to push|cannot run|gitea:|error: failed' /tmp/baekji-logs/bash-a882c6b5a66c430e9477a35b24730d55.log | cut -c1-350 | head -45; sed -n '460,501p' Makefile; git status --short"
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 275.211,
+      "end_s": 290.212,
+      "dur_s": 15.001,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": "backgrounded",
+      "command": "live-test-exec 'set -e; files=\"services/gitdiff/gitdiff.go services/gitdiff/highlightdiff.go services/gitdiff/highlightdiff_test.go\"; test -z \"$(gofmt -l $files)\"; go test -tags \"sqlite sqlite_unlock_notify\" ./services/gitdiff ./modules/highlight -count=1; go build -tags \"sqlite sqlite_unlock_notify\" -o gitea .; go test -tags \"sqlite sqlite_unlock_notify\" ./tests/integration -run \"^TestEditor$\" -c"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 299.785,
+      "end_s": 299.803,
+      "dur_s": 0.018,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "git diff --check && git diff --stat && git diff -- services/gitdiff/gitdiff.go; rg -n 'AppPath|GITEA_UNIT_TESTS' tests/integration/integration_test.go tests/test_utils.go | head -25"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 303.527,
+      "end_s": 303.536,
+      "dur_s": 0.008,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "rg -an 'hook declined|remote:|Failed to push|internal API|pre-receive' /tmp/baekji-logs/bash-9198f328044d4696abf89c067c5254f6.log | cut -c1-600 | head -40; rg -n 'integrations\\.sqlite\\.test|test-integration-%|GITEA_INTERNAL' Makefile tests/sqlite.ini.tmpl"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 306.832,
+      "end_s": 306.841,
+      "dur_s": 0.009,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "sed -n '55,125p' tests/integration/integration_test.go; sed -n '1,65p' tests/sqlite.ini.tmpl; rg -n 'GITEA_EXEC|AppPath =|GITEA_TEST' tests/integration/integration_test.go tests/test_utils.go modules/setting/path.go services/repository/*hook* | head -45; sed -n '633,647p' Makefile"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 309.621,
+      "end_s": 309.629,
+      "dur_s": 0.008,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "sed -n '45,140p' tests/test_utils.go; rg -n 'INSTALL_LOCK|INTERNAL_TOKEN' tests/sqlite.ini.tmpl; rg -n 'TEST_TAGS|^git-check' Makefile"
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 313.074,
+      "end_s": 318.007,
+      "dur_s": 4.933,
+      "is_error": false,
+      "exit_code": 2,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "live-test-exec 'set -e; make generate-ini-sqlite; test -x ./gitea || go build -tags \"sqlite sqlite_unlock_notify\" -o gitea .; go test -c -tags \"sqlite sqlite_unlock_notify\" -o integrations.sqlite.test ./tests/integration; GITEA_TEST_CONF=tests/sqlite.ini ./integrations.sqlite.test -test.run \"^TestEditor$\"'"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 320.283,
+      "end_s": 320.291,
+      "dur_s": 0.008,
+      "is_error": false,
+      "exit_code": 1,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "sed -n '174,183p' modules/setting/setting.go; rg -n 'ALLOW.*ROOT' tests/sqlite.ini.tmpl modules/setting/setting.go"
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 322.64,
+      "end_s": 322.649,
+      "dur_s": 0.009,
+      "is_error": false,
+      "exit_code": 1,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "rg -n 'unsafeAllowRunAsRoot' modules/setting; rg -n 'GITEA_TEST_CONF' models/unittest/testdb.go"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 325.005,
+      "end_s": 325.233,
+      "dur_s": 0.228,
+      "is_error": false,
+      "exit_code": 2,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "live-test-exec 'GITEA_I_AM_BEING_UNSAFE_RUNNING_AS_ROOT=true GITEA_TEST_CONF=tests/sqlite.ini ./integrations.sqlite.test -test.run \"^TestEditor$\"'"
+    },
+    {
+      "tool": "bash",
+      "category": "build_shell",
+      "start_s": 337.632,
+      "end_s": 347.342,
+      "dur_s": 9.71,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "live-test-exec 'set -e; make generate-ini-sqlite; sed -i \"1i I_AM_BEING_UNSAFE_RUNNING_AS_ROOT = true\" tests/sqlite.ini; GITEA_TEST_CONF=tests/sqlite.ini ./integrations.sqlite.test -test.run \"^TestEditor$\"'"
+    }
+  ]
+}

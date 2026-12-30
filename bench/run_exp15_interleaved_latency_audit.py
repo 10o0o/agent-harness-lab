@@ -260,6 +260,7 @@ def run_codex_with_trace(
     model_id: str = MODEL_ID,
     model_key: str = MODEL_KEY,
     effort: str = "medium",
+    resume_session_id: str | None = None,
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     prompt = HEADLESS_PREFIX + task.prompt
     cmd, env = build_codex_cleanroom_command_and_env(
@@ -269,6 +270,7 @@ def run_codex_with_trace(
         prompt=prompt,
         model_id=model_id,
         effort=effort,
+        resume_session_id=resume_session_id,
     )
     t0 = time.monotonic()
     timed_out = False

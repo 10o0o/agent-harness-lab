@@ -1,0 +1,158 @@
+{
+  "arm": "codex-cli-vanilla",
+  "duration_sec": 20.218,
+  "breakdown_sec": {
+    "startup": 1.035,
+    "shutdown": 1.091,
+    "llm_est_total": 18.085,
+    "tools_total": 0.007,
+    "tools_pty_raw_total": 0.009,
+    "tools_pty_union": 0.007,
+    "tools_bg_overlap_est": 0.0,
+    "pure_non_overlap_tps": 32.85,
+    "pure_non_overlap_steps": 5,
+    "overlapped_steps": 1,
+    "tools_by_category": {
+      "other_shell": 0.005,
+      "apply_patch": 0.002,
+      "test_shell": 0.002
+    },
+    "tool_counts_by_category": {
+      "other_shell": 4,
+      "apply_patch": 1,
+      "test_shell": 1
+    }
+  },
+  "session_steps": [
+    {
+      "timestamp": "2026-12-30T14:20:26.101Z",
+      "input": 12332,
+      "cache_read": 9984,
+      "output": 72,
+      "reasoning": 0
+    },
+    {
+      "timestamp": "2026-12-30T14:20:27.924Z",
+      "input": 12643,
+      "cache_read": 12329,
+      "output": 51,
+      "reasoning": 0
+    },
+    {
+      "timestamp": "2026-12-30T14:20:32.887Z",
+      "input": 13068,
+      "cache_read": 12640,
+      "output": 212,
+      "reasoning": 0
+    },
+    {
+      "timestamp": "2026-12-30T14:20:35.028Z",
+      "input": 13341,
+      "cache_read": 13065,
+      "output": 59,
+      "reasoning": 0
+    },
+    {
+      "timestamp": "2026-12-30T14:20:37.228Z",
+      "input": 13954,
+      "cache_read": 13301,
+      "output": 52,
+      "reasoning": 13
+    },
+    {
+      "timestamp": "2026-12-30T14:20:40.541Z",
+      "input": 14080,
+      "cache_read": 13951,
+      "output": 128,
+      "reasoning": 0
+    }
+  ],
+  "timeline": [
+    {
+      "ts": 1.035,
+      "type": "turn.started"
+    },
+    {
+      "ts": 4.016,
+      "type": "agent_message",
+      "dt_from_prev": 2.981,
+      "text_head": "저장소의 구현과 테스트를 확인한 뒤 세 함수를 수정하고 전체 테스트를 실행하겠습니다."
+    },
+    {
+      "ts": 19.115,
+      "type": "agent_message",
+      "dt_from_prev": 3.31,
+      "text_head": "버그 3건을 모두 수정했습니다.\n\n- `src/calc.py` — 할인율 차감 수식 적용.\n- `src/formatter.py` — `lo`, `hi` 순서 수정 및 기존 주석과 유니코드 기호(`–`, `→`) 보존"
+    },
+    {
+      "ts": 19.127,
+      "type": "turn.completed",
+      "usage": {
+        "input_tokens": 79418,
+        "cached_input_tokens": 75270,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 574,
+        "reasoning_output_tokens": 13
+      }
+    }
+  ],
+  "tool_events": [
+    {
+      "tool": "command_execution",
+      "category": "other_shell",
+      "start_s": 4.674,
+      "end_s": 4.675,
+      "dur_s": 0.001,
+      "exit_code": 0,
+      "command": "/bin/bash -lc \"pwd; git status --short; rg --files --hidden -g '\"'!.git'\"' ; ls -la\""
+    },
+    {
+      "tool": "command_execution",
+      "category": "other_shell",
+      "start_s": 6.497,
+      "end_s": 6.498,
+      "dur_s": 0.001,
+      "exit_code": 0,
+      "command": "/bin/bash -lc 'cat src/calc.py src/formatter.py src/service.py tests/test_quote.py; git status --short; find .. -name AGENTS.md -print'"
+    },
+    {
+      "tool": "file_change",
+      "category": "apply_patch",
+      "start_s": 11.452,
+      "end_s": 11.454,
+      "dur_s": 0.002,
+      "paths": [
+        "/home/jake/.cache/agent-harness-bench/t/l1-micro-01-mul-codex-cl-l7pc172o/repo/src/calc.py",
+        "/home/jake/.cache/agent-harness-bench/t/l1-micro-01-mul-codex-cl-l7pc172o/repo/src/formatter.py",
+        "/home/jake/.cache/agent-harness-bench/t/l1-micro-01-mul-codex-cl-l7pc172o/repo/src/service.py"
+      ]
+    },
+    {
+      "tool": "command_execution",
+      "category": "test_shell",
+      "start_s": 13.586,
+      "end_s": 13.587,
+      "dur_s": 0.002,
+      "exit_code": 0,
+      "command": "/bin/bash -lc \"python3 -m unittest discover -s tests -p 'test_*.py'\""
+    },
+    {
+      "tool": "command_execution",
+      "category": "other_shell",
+      "start_s": 13.601,
+      "end_s": 13.602,
+      "dur_s": 0.002,
+      "exit_code": 0,
+      "command": "/bin/bash -lc 'git diff --check; git diff; git status --short'"
+    },
+    {
+      "tool": "command_execution",
+      "category": "other_shell",
+      "start_s": 15.623,
+      "end_s": 15.624,
+      "dur_s": 0.001,
+      "exit_code": 0,
+      "command": "/bin/bash -lc 'rm -r src/__pycache__ tests/__pycache__; git status --short'"
+    }
+  ]
+}

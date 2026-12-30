@@ -1,0 +1,191 @@
+{
+  "arm": "ah-gpt62",
+  "duration_sec": 32.338,
+  "breakdown_sec": {
+    "llm_ttft": 12.024,
+    "llm_decode": 5.238,
+    "llm_total": 17.262,
+    "tools_total": 15.041,
+    "tools_by_category": {
+      "other_shell": 0.024,
+      "apply_patch": 0.016,
+      "test_shell": 15.001
+    },
+    "startup_gaps_shutdown": 0.035,
+    "shadow_launches": 0,
+    "shadow_coalesced_count": 0,
+    "async_detached_count": 1
+  },
+  "turns": [
+    {
+      "step": 1,
+      "start_s": 0.032,
+      "end_s": 2.807,
+      "ttft_s": 1.92,
+      "decode_s": 0.856,
+      "input": 1186,
+      "cache_read": 0,
+      "output": 57,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 2,
+      "start_s": 2.824,
+      "end_s": 5.357,
+      "ttft_s": 1.172,
+      "decode_s": 1.361,
+      "input": 295,
+      "cache_read": 1183,
+      "output": 83,
+      "reasoning": 0,
+      "tools": [
+        "apply_patch"
+      ]
+    },
+    {
+      "step": 3,
+      "start_s": 5.373,
+      "end_s": 7.015,
+      "ttft_s": 1.167,
+      "decode_s": 0.475,
+      "input": 118,
+      "cache_read": 1475,
+      "output": 38,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 4,
+      "start_s": 22.016,
+      "end_s": 23.523,
+      "ttft_s": 1.281,
+      "decode_s": 0.225,
+      "input": 112,
+      "cache_read": 1590,
+      "output": 26,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 5,
+      "start_s": 23.525,
+      "end_s": 27.82,
+      "ttft_s": 4.225,
+      "decode_s": 0.07,
+      "input": 79,
+      "cache_read": 1699,
+      "output": 23,
+      "reasoning": 8,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 6,
+      "start_s": 27.822,
+      "end_s": 29.488,
+      "ttft_s": 1.254,
+      "decode_s": 0.412,
+      "input": 124,
+      "cache_read": 1775,
+      "output": 35,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 7,
+      "start_s": 29.491,
+      "end_s": 32.335,
+      "ttft_s": 1.005,
+      "decode_s": 1.839,
+      "input": 64,
+      "cache_read": 1896,
+      "output": 98,
+      "reasoning": 0,
+      "tools": []
+    }
+  ],
+  "tool_events": [
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 2.807,
+      "end_s": 2.824,
+      "dur_s": 0.016,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "git status --short; for f in src/ledger.py src/report.py tests/test_fast.py tests/test_slow_sync.py; do echo \"--- $f\"; cat \"$f\"; done"
+    },
+    {
+      "tool": "apply_patch",
+      "category": "apply_patch",
+      "start_s": 5.357,
+      "end_s": 5.373,
+      "dur_s": 0.016,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 7.015,
+      "end_s": 22.016,
+      "dur_s": 15.001,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": "backgrounded",
+      "command": "python3 -m unittest discover -s tests -p 'test_*.py'"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 23.523,
+      "end_s": 23.525,
+      "dur_s": 0.003,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "git diff --check && git diff --stat"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 27.82,
+      "end_s": 27.822,
+      "dur_s": 0.002,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "git status --short"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 29.488,
+      "end_s": 29.491,
+      "dur_s": 0.003,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "rm -r src/__pycache__ tests/__pycache__ && git status --short"
+    }
+  ]
+}

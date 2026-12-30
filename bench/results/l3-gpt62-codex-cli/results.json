@@ -1,0 +1,330 @@
+[
+  {
+    "harness": "codex",
+    "model_spec": "openai-codex/gpt-6.2-sol#medium",
+    "turn": 1,
+    "title": "Turn 1: Idempotency + Outbox + CheckoutStore",
+    "duration_sec": 148.432,
+    "returncode": 0,
+    "stderr_tail": "2026-12-30T14:26:51.187362Z ERROR codex_core::tools::router: error=exec_command failed: CreateProcess { message: \"Rejected(\\\"`/bin/bash -lc \\\\\\\"python3 -m unittest discover -s tests -p 'test_*.py' && node --test frontend/*.test.mjs && git diff --check; rm -rf backend/__pycache__ tests/__pycache__; git status --short\\\\\\\"` rejected: rm -f style commands are not permitted. Use a safer approach\\\")\" }\n",
+    "root_session_id": null,
+    "score": {
+      "oracle_t1": true,
+      "all_passed": true,
+      "tail": "T1=PASS:\n...\n----------------------------------------------------------------------\nRan 3 tests in 1.688s\n\nOK"
+    },
+    "ledger": {
+      "source": "codex_cli_json",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "codex-vanilla": 1
+      },
+      "parent_steps": 12,
+      "total_tree_steps": 12,
+      "first_turn_input_tokens": 13071,
+      "parent_max_context_tokens": 30005,
+      "tree_max_context_tokens": 30005,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 0,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 4,
+      "verify_calls_after_last_edit": 0,
+      "last_verify_exit_code": null,
+      "tokens": {
+        "input": 20091,
+        "output": 4996,
+        "reasoning": 1638,
+        "cache_read": 260373,
+        "cache_write": 0
+      },
+      "total_tokens": 287098,
+      "frontier_tokens": 287098,
+      "flash_tokens": 0,
+      "offloaded_token_share_pct": 0.0,
+      "cache_hit_pct": 92.84,
+      "run_cost_usd": 0.132559,
+      "frontier_cost_usd": 0.132559,
+      "flash_cost_usd": 0.0,
+      "pre_final_review_cost_usd": 0.132559,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.132559
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "exec": 11,
+        "file_change": 4
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c756-b08e-7e62-8784-64eddf74443c",
+          "is_root": true,
+          "agent": "codex-vanilla",
+          "model": "openai-codex/gpt-6.2-sol",
+          "tier": "frontier",
+          "steps": 12,
+          "max_context_tokens": 30005,
+          "tokens": {
+            "input": 20091,
+            "output": 4996,
+            "reasoning": 1638,
+            "cache_read": 260373,
+            "cache_write": 0
+          },
+          "total_tokens": 287098,
+          "cost_usd": 0.132559
+        }
+      ]
+    },
+    "trace_summary": {
+      "startup": 1.02,
+      "shutdown": 0.971,
+      "llm_est_total": 146.441,
+      "tools_total": 0.0,
+      "tools_pty_raw_total": 0.464,
+      "tools_pty_union": 0.464,
+      "tools_bg_overlap_est": 0.464,
+      "pure_non_overlap_tps": 33.95,
+      "pure_non_overlap_steps": 2,
+      "overlapped_steps": 10,
+      "tools_by_category": {
+        "other_shell": 0.005,
+        "apply_patch": 0.012,
+        "test_shell": 0.447
+      },
+      "tool_counts_by_category": {
+        "other_shell": 5,
+        "apply_patch": 4,
+        "test_shell": 2
+      }
+    }
+  },
+  {
+    "harness": "codex",
+    "model_spec": "openai-codex/gpt-6.2-sol#medium",
+    "turn": 2,
+    "title": "Turn 2: Pivot (422 schema + /outbox API + lastConflictOrderId)",
+    "duration_sec": 47.154,
+    "returncode": 0,
+    "stderr_tail": "",
+    "root_session_id": null,
+    "score": {
+      "oracle_t1": true,
+      "oracle_t2": true,
+      "all_passed": true,
+      "tail": "T1=PASS:\n...\n----------------------------------------------------------------------\nRan 3 tests in 1.651s\n\nOK\nT2=PASS:\n[py rc=0]\n/usr/lib/python3.14/tempfile.py:484: ResourceWarning: Implicitly cleaning up <HTTPError 422: 'Unprocessable Content'>\n  _warnings.warn(self.warn_message, ResourceWarning)\n/usr/lib/python3.14/tempfile.py:484: ResourceWarning: Implicitly cleaning up <HTTPError 404: 'Not Found'>\n  _warnings.warn(self.warn_message, ResourceWarning)\n.\n----------------------------------------------------------------------\nRan 1 test in 0.524s\n\nOK\n[js rc=0]\nTAP version 13\n# Subtest: CheckoutStore captures lastConflictOrderId on 422 mismatch and resets on success\nok 1 - CheckoutStore captures lastConflictOrderId on 422 mismatch and resets on success\n  ---\n  duration_ms: 23.535969\n  type: 'test'\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 1\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 109.509822"
+    },
+    "ledger": {
+      "source": "codex_cli_json",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "codex-vanilla": 1
+      },
+      "parent_steps": 17,
+      "total_tree_steps": 17,
+      "first_turn_input_tokens": 13071,
+      "parent_max_context_tokens": 41822,
+      "tree_max_context_tokens": 41822,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 0,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 2,
+      "verify_calls_after_last_edit": 0,
+      "last_verify_exit_code": null,
+      "tokens": {
+        "input": 31923,
+        "output": 6821,
+        "reasoning": 1751,
+        "cache_read": 447277,
+        "cache_write": 0
+      },
+      "total_tokens": 487772,
+      "frontier_tokens": 487772,
+      "flash_tokens": 0,
+      "offloaded_token_share_pct": 0.0,
+      "cache_hit_pct": 93.34,
+      "run_cost_usd": 0.194294,
+      "frontier_cost_usd": 0.194294,
+      "flash_cost_usd": 0.0,
+      "pre_final_review_cost_usd": 0.194294,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.194294
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "file_change": 2
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c756-b08e-7e62-8784-64eddf74443c",
+          "is_root": true,
+          "agent": "codex-vanilla",
+          "model": "openai-codex/gpt-6.2-sol",
+          "tier": "frontier",
+          "steps": 17,
+          "max_context_tokens": 41822,
+          "tokens": {
+            "input": 31923,
+            "output": 6821,
+            "reasoning": 1751,
+            "cache_read": 447277,
+            "cache_write": 0
+          },
+          "total_tokens": 487772,
+          "cost_usd": 0.194294
+        }
+      ]
+    },
+    "trace_summary": {
+      "startup": 1.138,
+      "shutdown": 1.037,
+      "llm_est_total": 44.979,
+      "tools_total": 0.0,
+      "tools_pty_raw_total": 0.274,
+      "tools_pty_union": 0.275,
+      "tools_bg_overlap_est": 0.275,
+      "pure_non_overlap_tps": 44.14,
+      "pure_non_overlap_steps": 15,
+      "overlapped_steps": 1,
+      "tools_by_category": {
+        "other_shell": 0.003,
+        "apply_patch": 0.0,
+        "test_shell": 0.271
+      },
+      "tool_counts_by_category": {
+        "other_shell": 2,
+        "apply_patch": 2,
+        "test_shell": 1
+      }
+    }
+  },
+  {
+    "harness": "codex",
+    "model_spec": "openai-codex/gpt-6.2-sol#medium",
+    "turn": 3,
+    "title": "Turn 3: Cross-layer X-Correlation-Id propagation",
+    "duration_sec": 59.223,
+    "returncode": 0,
+    "stderr_tail": "",
+    "root_session_id": null,
+    "score": {
+      "oracle_t1": true,
+      "oracle_t2": true,
+      "oracle_t3": true,
+      "all_passed": true,
+      "tail": "T1=PASS:\n...\n----------------------------------------------------------------------\nRan 3 tests in 1.660s\n\nOK\nT2=PASS:\n[py rc=0]\n/usr/lib/python3.14/tempfile.py:484: ResourceWarning: Implicitly cleaning up <HTTPError 422: 'Unprocessable Content'>\n  _warnings.warn(self.warn_message, ResourceWarning)\n/usr/lib/python3.14/tempfile.py:484: ResourceWarning: Implicitly cleaning up <HTTPError 404: 'Not Found'>\n  _warnings.warn(self.warn_message, ResourceWarning)\n.\n----------------------------------------------------------------------\nRan 1 test in 0.525s\n\nOK\n[js rc=0]\nTAP version 13\n# Subtest: CheckoutStore captures lastConflictOrderId on 422 mismatch and resets on success\nok 1 - CheckoutStore captures lastConflictOrderId on 422 mismatch and resets on success\n  ---\n  duration_ms: 26.874509\n  type: 'test'\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 1\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 121.905283\nT3=PASS:\n[py rc=0]\n.\n----------------------------------------------------------------------\nRan 1 test in 0.523s\n\nOK\n[js rc=0]\nTAP version 13\n# Subtest: CheckoutStore propagates explicit and auto-generated X-Correlation-Id header\nok 1 - CheckoutStore propagates explicit and auto-generated X-Correlation-Id header\n  ---\n  duration_ms: 27.153587\n  type: 'test'\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 1\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 127.200545"
+    },
+    "ledger": {
+      "source": "codex_cli_json",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "codex-vanilla": 1
+      },
+      "parent_steps": 22,
+      "total_tree_steps": 22,
+      "first_turn_input_tokens": 13071,
+      "parent_max_context_tokens": 50020,
+      "tree_max_context_tokens": 50020,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 0,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 2,
+      "verify_calls_after_last_edit": 0,
+      "last_verify_exit_code": null,
+      "tokens": {
+        "input": 40136,
+        "output": 9069,
+        "reasoning": 2079,
+        "cache_read": 676580,
+        "cache_write": 0
+      },
+      "total_tokens": 727864,
+      "frontier_tokens": 727864,
+      "flash_tokens": 0,
+      "offloaded_token_share_pct": 0.0,
+      "cache_hit_pct": 94.4,
+      "run_cost_usd": 0.25941,
+      "frontier_cost_usd": 0.25941,
+      "flash_cost_usd": 0.0,
+      "pre_final_review_cost_usd": 0.25941,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.25941
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "file_change": 2
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c756-b08e-7e62-8784-64eddf74443c",
+          "is_root": true,
+          "agent": "codex-vanilla",
+          "model": "openai-codex/gpt-6.2-sol",
+          "tier": "frontier",
+          "steps": 22,
+          "max_context_tokens": 50020,
+          "tokens": {
+            "input": 40136,
+            "output": 9069,
+            "reasoning": 2079,
+            "cache_read": 676580,
+            "cache_write": 0
+          },
+          "total_tokens": 727864,
+          "cost_usd": 0.25941
+        }
+      ]
+    },
+    "trace_summary": {
+      "startup": 0.991,
+      "shutdown": 1.04,
+      "llm_est_total": 57.192,
+      "tools_total": 0.0,
+      "tools_pty_raw_total": 0.194,
+      "tools_pty_union": 0.194,
+      "tools_bg_overlap_est": 0.194,
+      "pure_non_overlap_tps": 44.26,
+      "pure_non_overlap_steps": 18,
+      "overlapped_steps": 3,
+      "tools_by_category": {
+        "other_shell": 0.003,
+        "apply_patch": 0.007,
+        "test_shell": 0.184
+      },
+      "tool_counts_by_category": {
+        "other_shell": 2,
+        "apply_patch": 2,
+        "test_shell": 1
+      }
+    }
+  }
+]

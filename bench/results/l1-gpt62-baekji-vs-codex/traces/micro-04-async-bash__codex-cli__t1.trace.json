@@ -1,0 +1,177 @@
+{
+  "arm": "codex-cli-vanilla",
+  "duration_sec": 33.116,
+  "breakdown_sec": {
+    "startup": 1.039,
+    "shutdown": 1.051,
+    "llm_est_total": 20.041,
+    "tools_total": 10.985,
+    "tools_pty_raw_total": 16.394,
+    "tools_pty_union": 16.392,
+    "tools_bg_overlap_est": 5.407,
+    "pure_non_overlap_tps": 24.35,
+    "pure_non_overlap_steps": 4,
+    "overlapped_steps": 4,
+    "tools_by_category": {
+      "other_shell": 0.005,
+      "apply_patch": 0.001,
+      "test_shell": 16.388
+    },
+    "tool_counts_by_category": {
+      "other_shell": 4,
+      "apply_patch": 1,
+      "test_shell": 1
+    }
+  },
+  "session_steps": [
+    {
+      "timestamp": "2026-12-30T14:22:32.971Z",
+      "input": 12265,
+      "cache_read": 9984,
+      "output": 58,
+      "reasoning": 0
+    },
+    {
+      "timestamp": "2026-12-30T14:22:34.844Z",
+      "input": 12530,
+      "cache_read": 12262,
+      "output": 53,
+      "reasoning": 0
+    },
+    {
+      "timestamp": "2026-12-30T14:22:37.477Z",
+      "input": 12854,
+      "cache_read": 12527,
+      "output": 93,
+      "reasoning": 0
+    },
+    {
+      "timestamp": "2026-12-30T14:22:40.301Z",
+      "input": 12971,
+      "cache_read": 12851,
+      "output": 42,
+      "reasoning": 0
+    },
+    {
+      "timestamp": "2026-12-30T14:22:41.715Z",
+      "input": 13087,
+      "cache_read": 12968,
+      "output": 32,
+      "reasoning": 0
+    },
+    {
+      "timestamp": "2026-12-30T14:22:55.685Z",
+      "input": 13388,
+      "cache_read": 13068,
+      "output": 73,
+      "reasoning": 0
+    },
+    {
+      "timestamp": "2026-12-30T14:22:57.607Z",
+      "input": 13582,
+      "cache_read": 13385,
+      "output": 42,
+      "reasoning": 0
+    },
+    {
+      "timestamp": "2026-12-30T14:23:00.482Z",
+      "input": 13691,
+      "cache_read": 13534,
+      "output": 95,
+      "reasoning": 0
+    }
+  ],
+  "timeline": [
+    {
+      "ts": 1.039,
+      "type": "turn.started"
+    },
+    {
+      "ts": 4.126,
+      "type": "agent_message",
+      "dt_from_prev": 3.087,
+      "text_head": "두 함수의 구현과 테스트를 확인한 뒤 수정하고 전체 테스트를 실행하겠습니다."
+    },
+    {
+      "ts": 15.15,
+      "type": "agent_message",
+      "dt_from_prev": 1.872,
+      "text_head": "두 함수의 수정을 마쳤고 빠른 단위 테스트 2개가 통과했습니다. 통합 테스트가 끝날 때까지 기다리겠습니다."
+    },
+    {
+      "ts": 32.045,
+      "type": "agent_message",
+      "dt_from_prev": 2.873,
+      "text_head": "요구사항을 모두 완료했습니다.\n\n- `src/ledger.py` — 음수 환불 항목을 부호 그대로 합산하도록 수정했습니다.\n- `src/report.py` — `BALANCE={net_balance(entries)}"
+    },
+    {
+      "ts": 32.065,
+      "type": "turn.completed",
+      "usage": {
+        "input_tokens": 104368,
+        "cached_input_tokens": 100579,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 488,
+        "reasoning_output_tokens": 0
+      }
+    }
+  ],
+  "tool_events": [
+    {
+      "tool": "command_execution",
+      "category": "other_shell",
+      "start_s": 4.531,
+      "end_s": 4.532,
+      "dur_s": 0.001,
+      "exit_code": 0,
+      "command": "/bin/bash -lc 'git status --short; rg --files; ls -la'"
+    },
+    {
+      "tool": "command_execution",
+      "category": "other_shell",
+      "start_s": 6.401,
+      "end_s": 6.402,
+      "dur_s": 0.001,
+      "exit_code": 0,
+      "command": "/bin/bash -lc 'cat src/ledger.py src/report.py tests/test_fast.py tests/test_slow_sync.py; git status --short; find .. -name AGENTS.md -print'"
+    },
+    {
+      "tool": "file_change",
+      "category": "apply_patch",
+      "start_s": 9.008,
+      "end_s": 9.009,
+      "dur_s": 0.001,
+      "paths": [
+        "/home/jake/.cache/agent-harness-bench/t/l1-micro-04-asy-codex-cl-fr2lalk8/repo/src/ledger.py",
+        "/home/jake/.cache/agent-harness-bench/t/l1-micro-04-asy-codex-cl-fr2lalk8/repo/src/report.py"
+      ]
+    },
+    {
+      "tool": "command_execution",
+      "category": "other_shell",
+      "start_s": 13.273,
+      "end_s": 13.274,
+      "dur_s": 0.001,
+      "exit_code": 0,
+      "command": "/bin/bash -lc 'git diff --check; git diff; git status --short'"
+    },
+    {
+      "tool": "command_execution",
+      "category": "test_shell",
+      "start_s": 10.86,
+      "end_s": 27.248,
+      "dur_s": 16.388,
+      "exit_code": 0,
+      "command": "/bin/bash -lc \"python3 -m unittest discover -s tests -p 'test_*.py'\""
+    },
+    {
+      "tool": "command_execution",
+      "category": "other_shell",
+      "start_s": 29.167,
+      "end_s": 29.168,
+      "dur_s": 0.002,
+      "exit_code": 0,
+      "command": "/bin/bash -lc 'rm -r src/__pycache__ tests/__pycache__; git status --short; git diff --check'"
+    }
+  ]
+}

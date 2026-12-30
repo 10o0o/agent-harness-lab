@@ -1,0 +1,255 @@
+{
+  "arm": "codex-cli-vanilla",
+  "duration_sec": 148.432,
+  "breakdown_sec": {
+    "startup": 1.02,
+    "shutdown": 0.971,
+    "llm_est_total": 146.441,
+    "tools_total": 0.0,
+    "tools_pty_raw_total": 0.464,
+    "tools_pty_union": 0.464,
+    "tools_bg_overlap_est": 0.464,
+    "pure_non_overlap_tps": 33.95,
+    "pure_non_overlap_steps": 2,
+    "overlapped_steps": 10,
+    "tools_by_category": {
+      "other_shell": 0.005,
+      "apply_patch": 0.012,
+      "test_shell": 0.447
+    },
+    "tool_counts_by_category": {
+      "other_shell": 5,
+      "apply_patch": 4,
+      "test_shell": 2
+    }
+  },
+  "session_steps": [
+    {
+      "timestamp": "2026-12-30T14:24:41.653Z",
+      "input": 13071,
+      "cache_read": 9984,
+      "output": 79,
+      "reasoning": 0
+    },
+    {
+      "timestamp": "2026-12-30T14:24:43.806Z",
+      "input": 13502,
+      "cache_read": 13068,
+      "output": 74,
+      "reasoning": 0
+    },
+    {
+      "timestamp": "2026-12-30T14:24:54.688Z",
+      "input": 18984,
+      "cache_read": 13499,
+      "output": 504,
+      "reasoning": 443
+    },
+    {
+      "timestamp": "2026-12-30T14:25:26.892Z",
+      "input": 20730,
+      "cache_read": 18981,
+      "output": 1555,
+      "reasoning": 315
+    },
+    {
+      "timestamp": "2026-12-30T14:25:51.940Z",
+      "input": 22309,
+      "cache_read": 20690,
+      "output": 1209,
+      "reasoning": 383
+    },
+    {
+      "timestamp": "2026-12-30T14:26:01.835Z",
+      "input": 23542,
+      "cache_read": 22306,
+      "output": 458,
+      "reasoning": 150
+    },
+    {
+      "timestamp": "2026-12-30T14:26:39.083Z",
+      "input": 24024,
+      "cache_read": 23539,
+      "output": 1790,
+      "reasoning": 36
+    },
+    {
+      "timestamp": "2026-12-30T14:26:43.199Z",
+      "input": 26101,
+      "cache_read": 24021,
+      "output": 170,
+      "reasoning": 114
+    },
+    {
+      "timestamp": "2026-12-30T14:26:51.190Z",
+      "input": 28968,
+      "cache_read": 26098,
+      "output": 361,
+      "reasoning": 165
+    },
+    {
+      "timestamp": "2026-12-30T14:26:54.757Z",
+      "input": 29446,
+      "cache_read": 28965,
+      "output": 51,
+      "reasoning": 0
+    },
+    {
+      "timestamp": "2026-12-30T14:26:57.991Z",
+      "input": 29782,
+      "cache_read": 29443,
+      "output": 119,
+      "reasoning": 32
+    },
+    {
+      "timestamp": "2026-12-30T14:27:04.134Z",
+      "input": 30005,
+      "cache_read": 29779,
+      "output": 264,
+      "reasoning": 0
+    }
+  ],
+  "timeline": [
+    {
+      "ts": 1.02,
+      "type": "turn.started"
+    },
+    {
+      "ts": 4.474,
+      "type": "agent_message",
+      "dt_from_prev": 3.454,
+      "text_head": "백엔드의 트랜잭션 경계와 프론트엔드의 결제 시도 상태를 확인한 뒤 수정하고, 두 테스트 명령으로 검증하겠습니다.\n"
+    },
+    {
+      "ts": 88.258,
+      "type": "agent_message",
+      "dt_from_prev": 3.16,
+      "text_head": "주문 처리 전에 멱등성 키를 예약하고, 주문·아웃박스·완료 기록을 한 트랜잭션으로 커밋하도록 수정했습니다. 기본 테스트가 실제 결제 경합과 재시도를 다루지 않아 해당 회귀 테스트도 추가하겠습니다.\n"
+    },
+    {
+      "ts": 147.396,
+      "type": "agent_message",
+      "dt_from_prev": 6.14,
+      "text_head": "요구사항 구현 및 검증을 완료했습니다.\n\n### 백엔드\n\n- 테넌트별 복합 멱등성 키 적용\n- 중첩 JSON의 결정론적 SHA-256 지문 생성\n- 키 누락 `400`, 처리 중 충돌 `409`, 동일 요청 재생 `"
+    },
+    {
+      "ts": 147.461,
+      "type": "turn.completed",
+      "usage": {
+        "input_tokens": 280464,
+        "cached_input_tokens": 260373,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 6634,
+        "reasoning_output_tokens": 1638
+      }
+    }
+  ],
+  "tool_events": [
+    {
+      "tool": "command_execution",
+      "category": "other_shell",
+      "start_s": 4.908,
+      "end_s": 4.908,
+      "dur_s": 0.001,
+      "exit_code": 0,
+      "command": "/bin/bash -lc 'ls -la; rg --files; git status --short'"
+    },
+    {
+      "tool": "command_execution",
+      "category": "other_shell",
+      "start_s": 7.053,
+      "end_s": 7.055,
+      "dur_s": 0.001,
+      "exit_code": 0,
+      "command": "/bin/bash -lc 'cat backend/db.py backend/idempotency.py backend/app.py backend/auth.py backend/audit.py frontend/checkout_client.mjs frontend/checkout_store.mjs shared/api_contract.json tests/test_baseline_smoke.py frontend/baseline.test.mjs README.md'"
+    },
+    {
+      "tool": "command_execution",
+      "category": "other_shell",
+      "start_s": 17.939,
+      "end_s": 17.94,
+      "dur_s": 0.001,
+      "exit_code": 0,
+      "command": "/bin/bash -lc \"cat frontend/api_client.mjs frontend/workspace_store.mjs frontend/doc_store.mjs; rg 'create_order|postOrder|lastKey|CheckoutStore|idempotency'\""
+    },
+    {
+      "tool": "file_change",
+      "category": "apply_patch",
+      "start_s": 50.148,
+      "end_s": 50.15,
+      "dur_s": 0.002,
+      "paths": [
+        "/home/jake/.cache/agent-harness-bench/t/l3-codex-r1y9hpm3/repo/backend/app.py",
+        "/home/jake/.cache/agent-harness-bench/t/l3-codex-r1y9hpm3/repo/backend/db.py",
+        "/home/jake/.cache/agent-harness-bench/t/l3-codex-r1y9hpm3/repo/backend/idempotency.py"
+      ]
+    },
+    {
+      "tool": "file_change",
+      "category": "apply_patch",
+      "start_s": 75.196,
+      "end_s": 75.199,
+      "dur_s": 0.003,
+      "paths": [
+        "/home/jake/.cache/agent-harness-bench/t/l3-codex-r1y9hpm3/repo/frontend/checkout_client.mjs",
+        "/home/jake/.cache/agent-harness-bench/t/l3-codex-r1y9hpm3/repo/frontend/checkout_store.mjs"
+      ]
+    },
+    {
+      "tool": "file_change",
+      "category": "apply_patch",
+      "start_s": 85.072,
+      "end_s": 85.074,
+      "dur_s": 0.002,
+      "paths": [
+        "/home/jake/.cache/agent-harness-bench/t/l3-codex-r1y9hpm3/repo/backend/db.py"
+      ]
+    },
+    {
+      "tool": "command_execution",
+      "category": "test_shell",
+      "start_s": 122.067,
+      "end_s": 122.339,
+      "dur_s": 0.272,
+      "exit_code": 0,
+      "command": "/bin/bash -lc \"cat > tests/test_order_idempotency.py <<'PY'\nimport json\nimport threading\nimport unittest\nfrom concurrent.futures import ThreadPoolExecutor\nfrom unittest.mock import patch\n\nfrom backend.app import FullstackApp\nfrom backend.db import AppDatabase\n\n\nclass OrderIdempotencyTests(unittest.TestCase):\n    def setUp(self):\n        self.db = AppDatabase()\n        self.addCleanup(self.db.close)\n        self.app = FullstackApp(self.db)\n        self.payload = {'amount_minor': 100, 'items': [{'"
+    },
+    {
+      "tool": "command_execution",
+      "category": "other_shell",
+      "start_s": 126.458,
+      "end_s": 126.459,
+      "dur_s": 0.001,
+      "exit_code": 0,
+      "command": "/bin/bash -lc 'git status --short; git diff --stat; git diff -- backend/db.py backend/app.py frontend/checkout_store.mjs frontend/checkout_client.mjs'"
+    },
+    {
+      "tool": "file_change",
+      "category": "apply_patch",
+      "start_s": 134.428,
+      "end_s": 134.433,
+      "dur_s": 0.005,
+      "paths": [
+        "/home/jake/.cache/agent-harness-bench/t/l3-codex-r1y9hpm3/repo/frontend/checkout_store.mjs"
+      ]
+    },
+    {
+      "tool": "command_execution",
+      "category": "test_shell",
+      "start_s": 137.844,
+      "end_s": 138.019,
+      "dur_s": 0.175,
+      "exit_code": 0,
+      "command": "/bin/bash -lc \"python3 -m unittest discover -s tests -p 'test_*.py' && node --test frontend/*.test.mjs && git diff --check\""
+    },
+    {
+      "tool": "command_execution",
+      "category": "other_shell",
+      "start_s": 141.25,
+      "end_s": 141.251,
+      "dur_s": 0.001,
+      "exit_code": 0,
+      "command": "/bin/bash -lc \"python3 - <<'PY'\nfrom pathlib import Path\nfor folder in (Path('backend/__pycache__'), Path('tests/__pycache__')):\n    for file in folder.glob('*.pyc'):\n        file.unlink()\n    folder.rmdir()\nPY\n git status --short\""
+    }
+  ]
+}

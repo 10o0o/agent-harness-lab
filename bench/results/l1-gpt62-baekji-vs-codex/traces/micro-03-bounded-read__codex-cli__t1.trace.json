@@ -1,0 +1,147 @@
+{
+  "arm": "codex-cli-vanilla",
+  "duration_sec": 17.626,
+  "breakdown_sec": {
+    "startup": 0.895,
+    "shutdown": 1.028,
+    "llm_est_total": 15.703,
+    "tools_total": 0.0,
+    "tools_pty_raw_total": 0.006,
+    "tools_pty_union": 0.004,
+    "tools_bg_overlap_est": 0.004,
+    "pure_non_overlap_tps": 29.52,
+    "pure_non_overlap_steps": 5,
+    "overlapped_steps": 1,
+    "tools_by_category": {
+      "other_shell": 0.003,
+      "apply_patch": 0.001,
+      "test_shell": 0.002
+    },
+    "tool_counts_by_category": {
+      "other_shell": 3,
+      "apply_patch": 1,
+      "test_shell": 1
+    }
+  },
+  "session_steps": [
+    {
+      "timestamp": "2026-12-30T14:21:27.061Z",
+      "input": 12208,
+      "cache_read": 9984,
+      "output": 101,
+      "reasoning": 0
+    },
+    {
+      "timestamp": "2026-12-30T14:21:28.644Z",
+      "input": 12496,
+      "cache_read": 12205,
+      "output": 47,
+      "reasoning": 0
+    },
+    {
+      "timestamp": "2026-12-30T14:21:31.813Z",
+      "input": 12973,
+      "cache_read": 12493,
+      "output": 119,
+      "reasoning": 0
+    },
+    {
+      "timestamp": "2026-12-30T14:21:33.635Z",
+      "input": 13370,
+      "cache_read": 12970,
+      "output": 55,
+      "reasoning": 14
+    },
+    {
+      "timestamp": "2026-12-30T14:21:36.028Z",
+      "input": 13509,
+      "cache_read": 13367,
+      "output": 85,
+      "reasoning": 0
+    },
+    {
+      "timestamp": "2026-12-30T14:21:38.407Z",
+      "input": 13695,
+      "cache_read": 13506,
+      "output": 82,
+      "reasoning": 0
+    }
+  ],
+  "timeline": [
+    {
+      "ts": 0.895,
+      "type": "turn.started"
+    },
+    {
+      "ts": 3.971,
+      "type": "agent_message",
+      "dt_from_prev": 3.076,
+      "text_head": "`compute_window_sum`과 관련 테스트를 확인한 뒤 슬라이스 경계를 최소 수정하고 전체 테스트를 실행하겠습니다."
+    },
+    {
+      "ts": 16.588,
+      "type": "agent_message",
+      "dt_from_prev": 2.376,
+      "text_head": "[src/pipeline.py:541](src/pipeline.py#L541)의 `compute_window_sum` 오프바이원 버그를 수정했습니다.\n\n- 슬라이스 끝 인덱스를 `end_inclusive + 1`로 "
+    },
+    {
+      "ts": 16.598,
+      "type": "turn.completed",
+      "usage": {
+        "input_tokens": 78251,
+        "cached_input_tokens": 74525,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 489,
+        "reasoning_output_tokens": 14
+      }
+    }
+  ],
+  "tool_events": [
+    {
+      "tool": "command_execution",
+      "category": "other_shell",
+      "start_s": 5.241,
+      "end_s": 5.241,
+      "dur_s": 0.001,
+      "exit_code": 0,
+      "command": "/bin/bash -lc \"git status --short\nrg --files -g 'AGENTS.md' -g 'test_*.py' -g 'pipeline.py'\ngrep -n 'compute_window_sum' src/pipeline.py tests/test_*.py\""
+    },
+    {
+      "tool": "command_execution",
+      "category": "other_shell",
+      "start_s": 6.823,
+      "end_s": 6.824,
+      "dur_s": 0.001,
+      "exit_code": 0,
+      "command": "/bin/bash -lc \"sed -n '525,558p' src/pipeline.py\nsed -n '1,55p' tests/test_pipeline.py\""
+    },
+    {
+      "tool": "file_change",
+      "category": "apply_patch",
+      "start_s": 9.946,
+      "end_s": 9.947,
+      "dur_s": 0.001,
+      "paths": [
+        "/home/jake/.cache/agent-harness-bench/t/l1-micro-03-bou-codex-cl-jjlc7jx4/repo/src/pipeline.py"
+      ]
+    },
+    {
+      "tool": "command_execution",
+      "category": "test_shell",
+      "start_s": 9.993,
+      "end_s": 9.994,
+      "dur_s": 0.002,
+      "exit_code": 0,
+      "command": "/bin/bash -lc \"python3 -m unittest discover -s tests -p 'test_*.py'\ngit diff --check\ngit diff -- src/pipeline.py\ngit status --short\""
+    },
+    {
+      "tool": "command_execution",
+      "category": "other_shell",
+      "start_s": 14.208,
+      "end_s": 14.209,
+      "dur_s": 0.001,
+      "exit_code": 0,
+      "command": "/bin/bash -lc \"python3 - <<'PY'\nfrom pathlib import Path\nfor directory in (Path('src/__pycache__'), Path('tests/__pycache__')):\n    for file in directory.glob('*.pyc'):\n        file.unlink()\n    directory.rmdir()\nPY\n git status --short\""
+    }
+  ]
+}

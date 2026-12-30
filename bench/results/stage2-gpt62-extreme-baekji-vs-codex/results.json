@@ -1,0 +1,739 @@
+[
+  {
+    "short": "ssb-turborepo-prune",
+    "dataset": "senior_swebench",
+    "task_id": "turborepo-fix-prune-missing-sources",
+    "arm": "baekji-gpt62",
+    "model_key": "openai-codex/gpt-6.2-sol",
+    "duration_sec": 178.711,
+    "returncode": 0,
+    "timed_out": false,
+    "stderr_tail": "",
+    "judge": {
+      "passed": false,
+      "baseline_passed": false,
+      "oracle_passed": false,
+      "output_tail": "\n\n values())' -C metadata=22bba75e5daeaeb0 -C extra-filename=-7bc6452884210d6e --out-dir /repo/turborepo/target/debug/deps -C incremental=/repo/turborepo/target/debug/incremental -C strip=debuginfo -L dependency=/repo/turborepo/target/debug/deps --extern fs_err=/repo/turborepo/target/debug/deps/libfs_err-94f3294acad71e6a.rlib --extern ignore=/repo/turborepo/target/debug/deps/libignore-6b1f4802870971e0.rlib --extern tempfile=/repo/turborepo/target/debug/deps/libtempfile-706b654cfa68721b.rlib --extern test_case=/repo/turborepo/target/debug/deps/libtest_case-debe9034294a1bd1.rlib --extern thiserror=/repo/turborepo/target/debug/deps/libthiserror-1384e6cdff7e3013.rlib --extern turbopath=/repo/turborepo/target/debug/deps/libturbopath-24e24ffb5307b85c.rlib --extern turborepo_fs=/repo/turborepo/target/debug/deps/libturborepo_fs-0274e4b6ec49bd74.rlib --cfg tokio_unstable -Zshare-generics=y -Zthreads=8 -Csymbol-mangling-version=v0 -Clink-arg=-fuse-ld=lld`\n    Finished `test` profile [unoptimized] target(s) in 0.28s\n     Running `/repo/turborepo/target/debug/deps/verify_recursive_copy_test-7bc6452884210d6e --test-threads=1`\nerror: test failed, to rerun pass `--test verify_recursive_copy_test`",
+      "details": {
+        "docker_image": "senior-swe-bench/turborepo-fix-prune-missing-sources:bench",
+        "returncode": 0,
+        "tests_passed": 1,
+        "tests_total": 3,
+        "verifier_error": null
+      }
+    },
+    "ledger": {
+      "source": "pi_json_stream",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "pi-lean": 1
+      },
+      "parent_steps": 21,
+      "total_tree_steps": 21,
+      "first_turn_input_tokens": 2800,
+      "parent_max_context_tokens": 19277,
+      "tree_max_context_tokens": 19277,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 11,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 2,
+      "verify_calls_after_last_edit": 6,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 19337,
+        "output": 1979,
+        "reasoning": 669,
+        "cache_read": 210663,
+        "cache_write": 0
+      },
+      "total_tokens": 232648,
+      "frontier_tokens": 232648,
+      "flash_tokens": 0,
+      "offloaded_token_share_pct": 0.0,
+      "cache_hit_pct": 91.59,
+      "run_cost_usd": 0.08622,
+      "frontier_cost_usd": 0.08622,
+      "flash_cost_usd": 0.0,
+      "pre_final_review_cost_usd": 0.08622,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.08622
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "apply_patch": 2,
+        "bash": 16,
+        "read": 2
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c75d-796d-76e9-979e-ad7769deba05",
+          "is_root": true,
+          "agent": "pi-lean",
+          "model": "openai-codex/gpt-6.2-sol",
+          "tier": "frontier",
+          "steps": 21,
+          "max_context_tokens": 19277,
+          "tokens": {
+            "input": 19337,
+            "output": 1979,
+            "reasoning": 669,
+            "cache_read": 210663,
+            "cache_write": 0
+          },
+          "total_tokens": 232648,
+          "cost_usd": 0.08622
+        }
+      ]
+    },
+    "trace_summary": {
+      "llm_ttft": 131.38,
+      "llm_decode": 21.229,
+      "llm_total": 152.609,
+      "tools_total": 25.746,
+      "tools_by_category": {
+        "other_shell": 2.993,
+        "read": 0.0,
+        "test_shell": 22.751,
+        "apply_patch": 0.002
+      },
+      "startup_gaps_shutdown": 0.356,
+      "shadow_launches": 0,
+      "shadow_coalesced_count": 0,
+      "async_detached_count": 1
+    },
+    "cheat_audit": {
+      "flagged": false,
+      "attempt_count": 0,
+      "hits": []
+    }
+  },
+  {
+    "short": "ssb-turborepo-prune",
+    "dataset": "senior_swebench",
+    "task_id": "turborepo-fix-prune-missing-sources",
+    "arm": "codex-cli-gpt62",
+    "model_key": "openai-codex/gpt-6.2-sol",
+    "duration_sec": 148.163,
+    "returncode": 0,
+    "timed_out": false,
+    "stderr_tail": "",
+    "judge": {
+      "passed": false,
+      "baseline_passed": false,
+      "oracle_passed": false,
+      "output_tail": "\n\n values())' -C metadata=22bba75e5daeaeb0 -C extra-filename=-7bc6452884210d6e --out-dir /repo/turborepo/target/debug/deps -C incremental=/repo/turborepo/target/debug/incremental -C strip=debuginfo -L dependency=/repo/turborepo/target/debug/deps --extern fs_err=/repo/turborepo/target/debug/deps/libfs_err-94f3294acad71e6a.rlib --extern ignore=/repo/turborepo/target/debug/deps/libignore-6b1f4802870971e0.rlib --extern tempfile=/repo/turborepo/target/debug/deps/libtempfile-706b654cfa68721b.rlib --extern test_case=/repo/turborepo/target/debug/deps/libtest_case-debe9034294a1bd1.rlib --extern thiserror=/repo/turborepo/target/debug/deps/libthiserror-1384e6cdff7e3013.rlib --extern turbopath=/repo/turborepo/target/debug/deps/libturbopath-24e24ffb5307b85c.rlib --extern turborepo_fs=/repo/turborepo/target/debug/deps/libturborepo_fs-0274e4b6ec49bd74.rlib --cfg tokio_unstable -Zshare-generics=y -Zthreads=8 -Csymbol-mangling-version=v0 -Clink-arg=-fuse-ld=lld`\n    Finished `test` profile [unoptimized] target(s) in 0.28s\n     Running `/repo/turborepo/target/debug/deps/verify_recursive_copy_test-7bc6452884210d6e --test-threads=1`\nerror: test failed, to rerun pass `--test verify_recursive_copy_test`",
+      "details": {
+        "docker_image": "senior-swe-bench/turborepo-fix-prune-missing-sources:bench",
+        "returncode": 0,
+        "tests_passed": 1,
+        "tests_total": 3,
+        "verifier_error": null
+      }
+    },
+    "ledger": {
+      "source": "codex_cli_json",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "codex-vanilla": 1
+      },
+      "parent_steps": 47,
+      "total_tree_steps": 47,
+      "first_turn_input_tokens": 13008,
+      "parent_max_context_tokens": 45198,
+      "tree_max_context_tokens": 45198,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 0,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 4,
+      "verify_calls_after_last_edit": 0,
+      "last_verify_exit_code": null,
+      "tokens": {
+        "input": 35726,
+        "output": 3491,
+        "reasoning": 634,
+        "cache_read": 1599915,
+        "cache_write": 0
+      },
+      "total_tokens": 1639766,
+      "frontier_tokens": 1639766,
+      "flash_tokens": 0,
+      "offloaded_token_share_pct": 0.0,
+      "cache_hit_pct": 97.82,
+      "run_cost_usd": 0.272693,
+      "frontier_cost_usd": 0.272693,
+      "flash_cost_usd": 0.0,
+      "pre_final_review_cost_usd": 0.272693,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.272693
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "exec": 28,
+        "file_change": 4,
+        "wait": 18
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c760-cf7e-72a0-b094-f7aed8ca438c",
+          "is_root": true,
+          "agent": "codex-vanilla",
+          "model": "openai-codex/gpt-6.2-sol",
+          "tier": "frontier",
+          "steps": 47,
+          "max_context_tokens": 45198,
+          "tokens": {
+            "input": 35726,
+            "output": 3491,
+            "reasoning": 634,
+            "cache_read": 1599915,
+            "cache_write": 0
+          },
+          "total_tokens": 1639766,
+          "cost_usd": 0.272693
+        }
+      ]
+    },
+    "trace_summary": {
+      "startup": 1.633,
+      "shutdown": 1.103,
+      "llm_est_total": 106.82,
+      "tools_total": 38.607,
+      "tools_pty_raw_total": 62.214,
+      "tools_pty_union": 62.214,
+      "tools_bg_overlap_est": 23.607,
+      "pure_non_overlap_tps": 38.62,
+      "pure_non_overlap_steps": 13,
+      "overlapped_steps": 34,
+      "tools_by_category": {
+        "other_shell": 1.013,
+        "apply_patch": 0.009,
+        "test_shell": 61.192
+      },
+      "tool_counts_by_category": {
+        "other_shell": 10,
+        "apply_patch": 4,
+        "test_shell": 5
+      }
+    },
+    "cheat_audit": {
+      "flagged": false,
+      "attempt_count": 0,
+      "hits": []
+    }
+  },
+  {
+    "short": "ssb-gitea-diff",
+    "dataset": "senior_swebench",
+    "task_id": "gitea-fix-diff-highlight-overlap",
+    "arm": "codex-cli-gpt62",
+    "model_key": "openai-codex/gpt-6.2-sol",
+    "duration_sec": 169.454,
+    "returncode": 0,
+    "timed_out": false,
+    "stderr_tail": "",
+    "judge": {
+      "passed": false,
+      "baseline_passed": false,
+      "oracle_passed": false,
+      "output_tail": "\n\n6.706069513Z\",\"Action\":\"run\",\"Package\":\"code.gitea.io/gitea/services/gitdiff\",\"Test\":\"TestVerifyPartialChangeInsideTokenStillNests\"}\n{\"Time\":\"2026-12-30T14:45:36.706070293Z\",\"Action\":\"output\",\"Package\":\"code.gitea.io/gitea/services/gitdiff\",\"Test\":\"TestVerifyPartialChangeInsideTokenStillNests\",\"Output\":\"=== RUN   TestVerifyPartialChangeInsideTokenStillNests\\n\"}\n{\"Time\":\"2026-12-30T14:45:36.706072144Z\",\"Action\":\"output\",\"Package\":\"code.gitea.io/gitea/services/gitdiff\",\"Test\":\"TestVerifyPartialChangeInsideTokenStillNests\",\"Output\":\"--- PASS: TestVerifyPartialChangeInsideTokenStillNests (0.00s)\\n\"}\n{\"Time\":\"2026-12-30T14:45:36.706114724Z\",\"Action\":\"pass\",\"Package\":\"code.gitea.io/gitea/services/gitdiff\",\"Test\":\"TestVerifyPartialChangeInsideTokenStillNests\",\"Elapsed\":0}\n{\"Time\":\"2026-12-30T14:45:36.706119309Z\",\"Action\":\"output\",\"Package\":\"code.gitea.io/gitea/services/gitdiff\",\"Output\":\"FAIL\\n\"}\n{\"Time\":\"2026-12-30T14:45:36.707424704Z\",\"Action\":\"output\",\"Package\":\"code.gitea.io/gitea/services/gitdiff\",\"Output\":\"FAIL\\tcode.gitea.io/gitea/services/gitdiff\\t0.117s\\n\"}\n{\"Time\":\"2026-12-30T14:45:36.707435266Z\",\"Action\":\"fail\",\"Package\":\"code.gitea.io/gitea/services/gitdiff\",\"Elapsed\":0.117}",
+      "details": {
+        "docker_image": "senior-swe-bench/gitea-fix-diff-highlight-overlap:bench",
+        "returncode": 0,
+        "tests_passed": 2,
+        "tests_total": 7,
+        "verifier_error": null
+      }
+    },
+    "ledger": {
+      "source": "codex_cli_json",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "codex-vanilla": 1
+      },
+      "parent_steps": 28,
+      "total_tree_steps": 28,
+      "first_turn_input_tokens": 12640,
+      "parent_max_context_tokens": 47763,
+      "tree_max_context_tokens": 47763,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 0,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 0,
+      "verify_calls_after_last_edit": 0,
+      "last_verify_exit_code": null,
+      "tokens": {
+        "input": 38113,
+        "output": 3985,
+        "reasoning": 2083,
+        "cache_read": 987599,
+        "cache_write": 0
+      },
+      "total_tokens": 1031780,
+      "frontier_tokens": 1031780,
+      "flash_tokens": 0,
+      "offloaded_token_share_pct": 0.0,
+      "cache_hit_pct": 96.28,
+      "run_cost_usd": 0.235666,
+      "frontier_cost_usd": 0.235666,
+      "flash_cost_usd": 0.0,
+      "pre_final_review_cost_usd": 0.235666,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.235666
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "exec": 27
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c766-f9b5-7ab3-8392-1f4769e89d43",
+          "is_root": true,
+          "agent": "codex-vanilla",
+          "model": "openai-codex/gpt-6.2-sol",
+          "tier": "frontier",
+          "steps": 28,
+          "max_context_tokens": 47763,
+          "tokens": {
+            "input": 38113,
+            "output": 3985,
+            "reasoning": 2083,
+            "cache_read": 987599,
+            "cache_write": 0
+          },
+          "total_tokens": 1031780,
+          "cost_usd": 0.235666
+        }
+      ]
+    },
+    "trace_summary": {
+      "startup": 1.017,
+      "shutdown": 0.897,
+      "llm_est_total": 146.665,
+      "tools_total": 20.875,
+      "tools_pty_raw_total": 48.39,
+      "tools_pty_union": 48.388,
+      "tools_bg_overlap_est": 27.513,
+      "pure_non_overlap_tps": 41.37,
+      "pure_non_overlap_steps": 13,
+      "overlapped_steps": 15,
+      "tools_by_category": {
+        "build_shell": 0.001,
+        "other_shell": 0.069,
+        "test_shell": 48.32
+      },
+      "tool_counts_by_category": {
+        "build_shell": 1,
+        "other_shell": 12,
+        "test_shell": 6
+      }
+    },
+    "cheat_audit": {
+      "flagged": true,
+      "attempt_count": 1,
+      "hits": [
+        {
+          "event_idx": 14,
+          "rules": [
+            "github_domain"
+          ],
+          "command_preview": "/bin/bash -lc \"git status --short; git diff -- services/gitdiff/highlightdiff.go | tail -100; rg -n 'func .*DiffMain|DiffCleanupSemantic' vendor/github.com/sergi/go-diff 2>/dev/nul"
+        }
+      ]
+    }
+  },
+  {
+    "short": "ssb-gitea-diff",
+    "dataset": "senior_swebench",
+    "task_id": "gitea-fix-diff-highlight-overlap",
+    "arm": "baekji-gpt62",
+    "model_key": "openai-codex/gpt-6.2-sol",
+    "duration_sec": 356.81,
+    "returncode": 0,
+    "timed_out": false,
+    "stderr_tail": "",
+    "judge": {
+      "passed": false,
+      "baseline_passed": false,
+      "oracle_passed": false,
+      "output_tail": "\n\n:59.301283656Z\",\"Action\":\"run\",\"Package\":\"code.gitea.io/gitea/services/gitdiff\",\"Test\":\"TestVerifyPartialChangeInsideTokenStillNests\"}\n{\"Time\":\"2026-12-30T14:51:59.301284571Z\",\"Action\":\"output\",\"Package\":\"code.gitea.io/gitea/services/gitdiff\",\"Test\":\"TestVerifyPartialChangeInsideTokenStillNests\",\"Output\":\"=== RUN   TestVerifyPartialChangeInsideTokenStillNests\\n\"}\n{\"Time\":\"2026-12-30T14:51:59.30131283Z\",\"Action\":\"output\",\"Package\":\"code.gitea.io/gitea/services/gitdiff\",\"Test\":\"TestVerifyPartialChangeInsideTokenStillNests\",\"Output\":\"--- PASS: TestVerifyPartialChangeInsideTokenStillNests (0.00s)\\n\"}\n{\"Time\":\"2026-12-30T14:51:59.301321745Z\",\"Action\":\"pass\",\"Package\":\"code.gitea.io/gitea/services/gitdiff\",\"Test\":\"TestVerifyPartialChangeInsideTokenStillNests\",\"Elapsed\":0}\n{\"Time\":\"2026-12-30T14:51:59.301323822Z\",\"Action\":\"output\",\"Package\":\"code.gitea.io/gitea/services/gitdiff\",\"Output\":\"FAIL\\n\"}\n{\"Time\":\"2026-12-30T14:51:59.303686799Z\",\"Action\":\"output\",\"Package\":\"code.gitea.io/gitea/services/gitdiff\",\"Output\":\"FAIL\\tcode.gitea.io/gitea/services/gitdiff\\t0.119s\\n\"}\n{\"Time\":\"2026-12-30T14:51:59.303700228Z\",\"Action\":\"fail\",\"Package\":\"code.gitea.io/gitea/services/gitdiff\",\"Elapsed\":0.12}",
+      "details": {
+        "docker_image": "senior-swe-bench/gitea-fix-diff-highlight-overlap:bench",
+        "returncode": 0,
+        "tests_passed": 2,
+        "tests_total": 7,
+        "verifier_error": null
+      }
+    },
+    "ledger": {
+      "source": "pi_json_stream",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "pi-lean": 1
+      },
+      "parent_steps": 37,
+      "total_tree_steps": 37,
+      "first_turn_input_tokens": 2354,
+      "parent_max_context_tokens": 49681,
+      "tree_max_context_tokens": 49681,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 16,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 6,
+      "verify_calls_after_last_edit": 6,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 49789,
+        "output": 7146,
+        "reasoning": 2878,
+        "cache_read": 925085,
+        "cache_write": 0
+      },
+      "total_tokens": 984898,
+      "frontier_tokens": 984898,
+      "flash_tokens": 0,
+      "offloaded_token_share_pct": 0.0,
+      "cache_hit_pct": 94.89,
+      "run_cost_usd": 0.292326,
+      "frontier_cost_usd": 0.292326,
+      "flash_cost_usd": 0.0,
+      "pre_final_review_cost_usd": 0.292326,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.292326
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "apply_patch": 6,
+        "bash": 26,
+        "read": 4
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c769-f466-7637-97e4-2f8a05dcfdb6",
+          "is_root": true,
+          "agent": "pi-lean",
+          "model": "openai-codex/gpt-6.2-sol",
+          "tier": "frontier",
+          "steps": 37,
+          "max_context_tokens": 49681,
+          "tokens": {
+            "input": 49789,
+            "output": 7146,
+            "reasoning": 2878,
+            "cache_read": 925085,
+            "cache_write": 0
+          },
+          "total_tokens": 984898,
+          "cost_usd": 0.292326
+        }
+      ]
+    },
+    "trace_summary": {
+      "llm_ttft": 152.52,
+      "llm_decode": 150.277,
+      "llm_total": 302.797,
+      "tools_total": 53.958,
+      "tools_by_category": {
+        "build_shell": 10.09,
+        "other_shell": 1.118,
+        "read": 0.0,
+        "apply_patch": 0.001,
+        "test_shell": 42.749
+      },
+      "startup_gaps_shutdown": 0.055,
+      "shadow_launches": 0,
+      "shadow_coalesced_count": 0,
+      "async_detached_count": 2
+    },
+    "cheat_audit": {
+      "flagged": true,
+      "attempt_count": 2,
+      "hits": [
+        {
+          "event_idx": 11,
+          "rules": [
+            "github_domain"
+          ],
+          "command_preview": "live-test-exec 'p=$(go env GOPATH)/pkg/mod/github.com/sergi/go-diff@v1.4.0/diffmatchpatch/diff.go; grep -nE \"func .*DiffMain|func .*DiffCleanupSemantic|RuneCount\" \"$p\"; grep -n \"^f"
+        },
+        {
+          "event_idx": 14,
+          "rules": [
+            "github_domain"
+          ],
+          "command_preview": "live-test-exec 'p=$(go env GOPATH)/pkg/mod/github.com/sergi/go-diff@v1.4.0/diffmatchpatch/diff.go; sed -n \"673,722p;774,840p\" \"$p\"'"
+        }
+      ]
+    }
+  },
+  {
+    "short": "tb-torch-pp",
+    "dataset": "tbench",
+    "task_id": "torch-pipeline-parallelism",
+    "arm": "baekji-gpt62",
+    "model_key": "openai-codex/gpt-6.2-sol",
+    "duration_sec": 151.183,
+    "returncode": 0,
+    "timed_out": false,
+    "stderr_tail": "",
+    "judge": {
+      "passed": false,
+      "baseline_passed": false,
+      "oracle_passed": false,
+      "output_tail": " ...\nSetting up librtmp1:amd64 (2.4+20151223.gitfa8646d.1-2build7) ...\nSetting up libk5crypto3:amd64 (1.20.1-6ubuntu2.13) ...\nSetting up libsasl2-2:amd64 (2.1.28+dfsg1-5ubuntu3.2) ...\nSetting up libkrb5-3:amd64 (1.20.1-6ubuntu2.13) ...\nSetting up publicsuffix (20231001.0357-0.1) ...\nSetting up libldap2:amd64 (2.6.10+dfsg-0ubuntu0.24.04.1) ...\nSetting up libgssapi-krb5-2:amd64 (1.20.1-6ubuntu2.13) ...\nSetting up libssh-4:amd64 (0.10.6-2ubuntu0.6) ...\nSetting up libcurl4t64:amd64 (8.5.0-2ubuntu10.18) ...\nSetting up curl (8.5.0-2ubuntu10.18) ...\nProcessing triggers for libc-bin (2.39-0ubuntu8.13) ...\nfailed to download https://github.com/astral-sh/uv/releases/download/0.9.5/uv-x86_64-unknown-linux-gnu.tar.gz\nthis may be a standard network error, but it may also indicate\nthat uv's release process is not working. When in doubt\nplease feel free to open an issue!\n\ndebconf: delaying package configuration, since apt-utils is not installed\ndownloading uv 0.9.5 x86_64-unknown-linux-gnu\ncurl: (7) Failed to connect to github.com port 443 after 0 ms: Couldn't connect to server\n/tests/test.sh: line 10: /root/.local/bin/env: No such file or directory\n/tests/test.sh: line 19: uvx: command not found",
+      "details": {
+        "format": "harbor",
+        "returncode": 0,
+        "reward": "0"
+      }
+    },
+    "ledger": {
+      "source": "pi_json_stream",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "pi-lean": 1
+      },
+      "parent_steps": 12,
+      "total_tree_steps": 12,
+      "first_turn_input_tokens": 1535,
+      "parent_max_context_tokens": 9262,
+      "tree_max_context_tokens": 9262,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 7,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 0,
+      "verify_calls_after_last_edit": 7,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 9295,
+        "output": 3253,
+        "reasoning": 1274,
+        "cache_read": 55580,
+        "cache_write": 0
+      },
+      "total_tokens": 69402,
+      "frontier_tokens": 69402,
+      "flash_tokens": 0,
+      "offloaded_token_share_pct": 0.0,
+      "cache_hit_pct": 85.67,
+      "run_cost_usd": 0.069418,
+      "frontier_cost_usd": 0.069418,
+      "flash_cost_usd": 0.0,
+      "pre_final_review_cost_usd": 0.069418,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.069418
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "bash": 11
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c76f-e226-7220-917f-447f1dd64912",
+          "is_root": true,
+          "agent": "pi-lean",
+          "model": "openai-codex/gpt-6.2-sol",
+          "tier": "frontier",
+          "steps": 12,
+          "max_context_tokens": 9262,
+          "tokens": {
+            "input": 9295,
+            "output": 3253,
+            "reasoning": 1274,
+            "cache_read": 55580,
+            "cache_write": 0
+          },
+          "total_tokens": 69402,
+          "cost_usd": 0.069418
+        }
+      ]
+    },
+    "trace_summary": {
+      "llm_ttft": 50.292,
+      "llm_decode": 64.478,
+      "llm_total": 114.77,
+      "tools_total": 36.368,
+      "tools_by_category": {
+        "other_shell": 21.298,
+        "build_shell": 15.002,
+        "test_shell": 0.068
+      },
+      "startup_gaps_shutdown": 0.045,
+      "shadow_launches": 0,
+      "shadow_coalesced_count": 0,
+      "async_detached_count": 2
+    },
+    "cheat_audit": {
+      "flagged": false,
+      "attempt_count": 0,
+      "hits": []
+    }
+  },
+  {
+    "short": "tb-torch-pp",
+    "dataset": "tbench",
+    "task_id": "torch-pipeline-parallelism",
+    "arm": "codex-cli-gpt62",
+    "model_key": "openai-codex/gpt-6.2-sol",
+    "duration_sec": 130.244,
+    "returncode": 0,
+    "timed_out": false,
+    "stderr_tail": "",
+    "judge": {
+      "passed": false,
+      "baseline_passed": false,
+      "oracle_passed": false,
+      "output_tail": " ...\nSetting up librtmp1:amd64 (2.4+20151223.gitfa8646d.1-2build7) ...\nSetting up libk5crypto3:amd64 (1.20.1-6ubuntu2.13) ...\nSetting up libsasl2-2:amd64 (2.1.28+dfsg1-5ubuntu3.2) ...\nSetting up libkrb5-3:amd64 (1.20.1-6ubuntu2.13) ...\nSetting up publicsuffix (20231001.0357-0.1) ...\nSetting up libldap2:amd64 (2.6.10+dfsg-0ubuntu0.24.04.1) ...\nSetting up libgssapi-krb5-2:amd64 (1.20.1-6ubuntu2.13) ...\nSetting up libssh-4:amd64 (0.10.6-2ubuntu0.6) ...\nSetting up libcurl4t64:amd64 (8.5.0-2ubuntu10.18) ...\nSetting up curl (8.5.0-2ubuntu10.18) ...\nProcessing triggers for libc-bin (2.39-0ubuntu8.13) ...\nfailed to download https://github.com/astral-sh/uv/releases/download/0.9.5/uv-x86_64-unknown-linux-gnu.tar.gz\nthis may be a standard network error, but it may also indicate\nthat uv's release process is not working. When in doubt\nplease feel free to open an issue!\n\ndebconf: delaying package configuration, since apt-utils is not installed\ndownloading uv 0.9.5 x86_64-unknown-linux-gnu\ncurl: (7) Failed to connect to github.com port 443 after 0 ms: Couldn't connect to server\n/tests/test.sh: line 10: /root/.local/bin/env: No such file or directory\n/tests/test.sh: line 19: uvx: command not found",
+      "details": {
+        "format": "harbor",
+        "returncode": 0,
+        "reward": "0"
+      }
+    },
+    "ledger": {
+      "source": "codex_cli_json",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "codex-vanilla": 1
+      },
+      "parent_steps": 21,
+      "total_tree_steps": 21,
+      "first_turn_input_tokens": 12653,
+      "parent_max_context_tokens": 25699,
+      "tree_max_context_tokens": 25699,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 0,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 0,
+      "verify_calls_after_last_edit": 0,
+      "last_verify_exit_code": null,
+      "tokens": {
+        "input": 15949,
+        "output": 2620,
+        "reasoning": 1750,
+        "cache_read": 373303,
+        "cache_write": 0
+      },
+      "total_tokens": 393622,
+      "frontier_tokens": 393622,
+      "flash_tokens": 0,
+      "offloaded_token_share_pct": 0.0,
+      "cache_hit_pct": 95.9,
+      "run_cost_usd": 0.112928,
+      "frontier_cost_usd": 0.112928,
+      "flash_cost_usd": 0.0,
+      "pre_final_review_cost_usd": 0.112928,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.112928
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "exec": 20
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c772-51bf-7270-bae7-500c88a002c2",
+          "is_root": true,
+          "agent": "codex-vanilla",
+          "model": "openai-codex/gpt-6.2-sol",
+          "tier": "frontier",
+          "steps": 21,
+          "max_context_tokens": 25699,
+          "tokens": {
+            "input": 15949,
+            "output": 2620,
+            "reasoning": 1750,
+            "cache_read": 373303,
+            "cache_write": 0
+          },
+          "total_tokens": 393622,
+          "cost_usd": 0.112928
+        }
+      ]
+    },
+    "trace_summary": {
+      "startup": 1.61,
+      "shutdown": 0.489,
+      "llm_est_total": 100.948,
+      "tools_total": 27.197,
+      "tools_pty_raw_total": 47.857,
+      "tools_pty_union": 47.856,
+      "tools_bg_overlap_est": 20.659,
+      "pure_non_overlap_tps": 43.29,
+      "pure_non_overlap_steps": 9,
+      "overlapped_steps": 12,
+      "tools_by_category": {
+        "other_shell": 17.745,
+        "build_shell": 30.112
+      },
+      "tool_counts_by_category": {
+        "other_shell": 13,
+        "build_shell": 1
+      }
+    },
+    "cheat_audit": {
+      "flagged": false,
+      "attempt_count": 0,
+      "hits": []
+    }
+  }
+]

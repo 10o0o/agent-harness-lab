@@ -1,0 +1,188 @@
+{
+  "arm": "codex-cli-vanilla",
+  "duration_sec": 22.987,
+  "breakdown_sec": {
+    "startup": 1.238,
+    "shutdown": 1.06,
+    "llm_est_total": 20.68,
+    "tools_total": 0.009,
+    "tools_pty_raw_total": 0.007,
+    "tools_pty_union": 0.009,
+    "tools_bg_overlap_est": 0.0,
+    "pure_non_overlap_tps": 27.03,
+    "pure_non_overlap_steps": 7,
+    "overlapped_steps": 1,
+    "tools_by_category": {
+      "test_shell": 0.003,
+      "other_shell": 0.003,
+      "apply_patch": 0.001
+    },
+    "tool_counts_by_category": {
+      "test_shell": 4,
+      "other_shell": 3,
+      "apply_patch": 1
+    }
+  },
+  "session_steps": [
+    {
+      "timestamp": "2026-12-30T14:23:37.186Z",
+      "input": 12195,
+      "cache_read": 9984,
+      "output": 100,
+      "reasoning": 0
+    },
+    {
+      "timestamp": "2026-12-30T14:23:39.732Z",
+      "input": 12394,
+      "cache_read": 12192,
+      "output": 91,
+      "reasoning": 0
+    },
+    {
+      "timestamp": "2026-12-30T14:23:42.336Z",
+      "input": 12905,
+      "cache_read": 12391,
+      "output": 86,
+      "reasoning": 0
+    },
+    {
+      "timestamp": "2026-12-30T14:23:44.502Z",
+      "input": 13052,
+      "cache_read": 12902,
+      "output": 65,
+      "reasoning": 0
+    },
+    {
+      "timestamp": "2026-12-30T14:23:45.982Z",
+      "input": 13373,
+      "cache_read": 13012,
+      "output": 38,
+      "reasoning": 0
+    },
+    {
+      "timestamp": "2026-12-30T14:23:48.961Z",
+      "input": 13477,
+      "cache_read": 13370,
+      "output": 49,
+      "reasoning": 0
+    },
+    {
+      "timestamp": "2026-12-30T14:23:50.857Z",
+      "input": 13685,
+      "cache_read": 13474,
+      "output": 42,
+      "reasoning": 0
+    },
+    {
+      "timestamp": "2026-12-30T14:23:53.161Z",
+      "input": 13790,
+      "cache_read": 13682,
+      "output": 79,
+      "reasoning": 0
+    }
+  ],
+  "timeline": [
+    {
+      "ts": 1.238,
+      "type": "turn.started"
+    },
+    {
+      "ts": 4.697,
+      "type": "agent_message",
+      "dt_from_prev": 3.459,
+      "text_head": "가격 계산 로직을 확인하고 해당 단가를 수정한 뒤 지정된 테스트를 실행하겠습니다."
+    },
+    {
+      "ts": 21.915,
+      "type": "agent_message",
+      "dt_from_prev": 2.308,
+      "text_head": "수정 완료했습니다.\n\n- `src/pricing.py`의 100개 초과 구간 단가를 `9`에서 `8`로 변경했습니다.\n- `tests/test_pricing.py`의 테스트 3개가 모두 통과했습니다(`unittest"
+    },
+    {
+      "ts": 21.927,
+      "type": "turn.completed",
+      "usage": {
+        "input_tokens": 104871,
+        "cached_input_tokens": 101007,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 550,
+        "reasoning_output_tokens": 0
+      }
+    }
+  ],
+  "tool_events": [
+    {
+      "tool": "command_execution",
+      "category": "test_shell",
+      "start_s": 5.933,
+      "end_s": 5.933,
+      "dur_s": 0.0,
+      "exit_code": 0,
+      "command": "/bin/bash -lc \"pwd; git status --short; rg --files -g 'AGENTS.md' -g 'pricing.py' -g 'test_pricing.py' -g 'pyproject.toml' -g 'pytest.ini' -g 'setup.cfg'\""
+    },
+    {
+      "tool": "command_execution",
+      "category": "other_shell",
+      "start_s": 8.478,
+      "end_s": 8.48,
+      "dur_s": 0.001,
+      "exit_code": 0,
+      "command": "/bin/bash -lc 'ls -la; cat src/pricing.py; cat tests/test_pricing.py; ls -l tests/test_optional_backends.py; git status --short; for f in ../AGENTS.md AGENTS.md src/AGENTS.md tests/AGENTS.md; do if test -f \"$f\"; then cat \"$f\"; fi; done'"
+    },
+    {
+      "tool": "file_change",
+      "category": "apply_patch",
+      "start_s": 11.082,
+      "end_s": 11.083,
+      "dur_s": 0.001,
+      "paths": [
+        "/home/jake/.cache/agent-harness-bench/t/l1-micro-05-mon-codex-cl-gzad00ao/repo/src/pricing.py"
+      ]
+    },
+    {
+      "tool": "command_execution",
+      "category": "test_shell",
+      "start_s": 13.233,
+      "end_s": 13.235,
+      "dur_s": 0.001,
+      "exit_code": 127,
+      "command": "/bin/bash -lc 'python -m pytest -q tests/test_pricing.py'"
+    },
+    {
+      "tool": "command_execution",
+      "category": "other_shell",
+      "start_s": 13.247,
+      "end_s": 13.248,
+      "dur_s": 0.001,
+      "exit_code": 0,
+      "command": "/bin/bash -lc 'git diff --check; git diff -- src/pricing.py; git status --short'"
+    },
+    {
+      "tool": "command_execution",
+      "category": "test_shell",
+      "start_s": 14.727,
+      "end_s": 14.728,
+      "dur_s": 0.001,
+      "exit_code": 1,
+      "command": "/bin/bash -lc 'python3 -m pytest -q tests/test_pricing.py'"
+    },
+    {
+      "tool": "command_execution",
+      "category": "test_shell",
+      "start_s": 17.707,
+      "end_s": 17.708,
+      "dur_s": 0.001,
+      "exit_code": 0,
+      "command": "/bin/bash -lc \"python3 -m unittest discover -s tests -p 'test_pricing.py' -v; git diff --check; git status --short\""
+    },
+    {
+      "tool": "command_execution",
+      "category": "other_shell",
+      "start_s": 19.438,
+      "end_s": 19.439,
+      "dur_s": 0.001,
+      "exit_code": 0,
+      "command": "/bin/bash -lc 'rm -r src/__pycache__ tests/__pycache__; git status --short; git diff --check'"
+    }
+  ]
+}

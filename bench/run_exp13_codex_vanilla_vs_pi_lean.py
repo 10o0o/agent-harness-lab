@@ -244,6 +244,7 @@ def build_codex_cleanroom_command_and_env(
     prompt: str,
     model_id: str = MODEL_ID,
     effort: str = "medium",
+    resume_session_id: str | None = None,
 ) -> tuple[list[str], dict[str, str]]:
     codex_dir = trial_home / ".codex"
     codex_dir.mkdir(parents=True, exist_ok=True)
@@ -328,23 +329,42 @@ def build_codex_cleanroom_command_and_env(
     if workspace.extra_env:
         env.update(workspace.extra_env)
 
-    codex_cmd = [
-        str(CODEX_BIN),
-        "exec",
-        "--json",
-        "--ignore-user-config",
-        "--ignore-rules",
-        "--web-search",
-        "disabled",
-        "--dangerously-bypass-approvals-and-sandbox",
-        "-C",
-        str(workspace.repo_dir),
-        "--model",
-        model_id,
-        "--effort",
-        effort,
-        prompt,
-    ]
+    if resume_session_id:
+        codex_cmd = [
+            str(CODEX_BIN),
+            "exec",
+            "resume",
+            "--json",
+            "--ignore-user-config",
+            "--ignore-rules",
+            "--web-search",
+            "disabled",
+            "--dangerously-bypass-approvals-and-sandbox",
+            "--model",
+            model_id,
+            "--effort",
+            effort,
+            resume_session_id,
+            prompt,
+        ]
+    else:
+        codex_cmd = [
+            str(CODEX_BIN),
+            "exec",
+            "--json",
+            "--ignore-user-config",
+            "--ignore-rules",
+            "--web-search",
+            "disabled",
+            "--dangerously-bypass-approvals-and-sandbox",
+            "-C",
+            str(workspace.repo_dir),
+            "--model",
+            model_id,
+            "--effort",
+            effort,
+            prompt,
+        ]
     return args + codex_cmd, env
 
 
