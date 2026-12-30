@@ -1,0 +1,167 @@
+{
+  "arm": "codex-cli-vanilla",
+  "duration_sec": 111.862,
+  "breakdown_sec": {
+    "startup": 1.417,
+    "shutdown": 0.501,
+    "llm_est_total": 109.944,
+    "tools_total": 0.0,
+    "tools_pty_raw_total": 0.098,
+    "tools_pty_union": 0.099,
+    "tools_bg_overlap_est": 0.099,
+    "pure_non_overlap_tps": 34.53,
+    "pure_non_overlap_steps": 3,
+    "overlapped_steps": 5,
+    "tools_by_category": {
+      "other_shell": 0.007,
+      "test_shell": 0.091
+    },
+    "tool_counts_by_category": {
+      "other_shell": 5,
+      "test_shell": 1
+    }
+  },
+  "session_steps": [
+    {
+      "timestamp": "2026-12-30T05:04:03.545Z",
+      "input": 12802,
+      "cache_read": 9984,
+      "output": 92,
+      "reasoning": 0
+    },
+    {
+      "timestamp": "2026-12-30T05:04:05.796Z",
+      "input": 13079,
+      "cache_read": 12799,
+      "output": 70,
+      "reasoning": 0
+    },
+    {
+      "timestamp": "2026-12-30T05:04:08.004Z",
+      "input": 19213,
+      "cache_read": 13076,
+      "output": 59,
+      "reasoning": 0
+    },
+    {
+      "timestamp": "2026-12-30T05:04:54.392Z",
+      "input": 20370,
+      "cache_read": 19210,
+      "output": 2250,
+      "reasoning": 302
+    },
+    {
+      "timestamp": "2026-12-30T05:05:34.880Z",
+      "input": 22714,
+      "cache_read": 20367,
+      "output": 1971,
+      "reasoning": 89
+    },
+    {
+      "timestamp": "2026-12-30T05:05:38.902Z",
+      "input": 25087,
+      "cache_read": 22674,
+      "output": 170,
+      "reasoning": 105
+    },
+    {
+      "timestamp": "2026-12-30T05:05:42.079Z",
+      "input": 25367,
+      "cache_read": 25084,
+      "output": 95,
+      "reasoning": 0
+    },
+    {
+      "timestamp": "2026-12-30T05:05:49.565Z",
+      "input": 25636,
+      "cache_read": 25364,
+      "output": 242,
+      "reasoning": 0
+    }
+  ],
+  "timeline": [
+    {
+      "ts": 1.417,
+      "type": "turn.started"
+    },
+    {
+      "ts": 4.371,
+      "type": "agent_message",
+      "dt_from_prev": 2.955,
+      "text_head": "저장소와 기존 테스트를 확인하고, 백엔드와 프론트엔드를 수정한 뒤 두 테스트 명령을 실행하겠습니다."
+    },
+    {
+      "ts": 111.315,
+      "type": "agent_message",
+      "dt_from_prev": 7.484,
+      "text_head": "요청하신 감사 로그 기능의 수정 및 검증을 완료했습니다.\n\n- **페이지네이션** — HMAC-SHA256 서명 키셋 커서 적용, 손상되거나 변조된 커서는 HTTP 400 반환.\n- **CSV 내보내기** — 선행 "
+    },
+    {
+      "ts": 111.361,
+      "type": "turn.completed",
+      "usage": {
+        "input_tokens": 164268,
+        "cached_input_tokens": 148558,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 4949,
+        "reasoning_output_tokens": 496
+      }
+    }
+  ],
+  "tool_events": [
+    {
+      "tool": "command_execution",
+      "category": "other_shell",
+      "start_s": 5.286,
+      "end_s": 5.287,
+      "dur_s": 0.0,
+      "exit_code": 0,
+      "command": "/bin/bash -lc \"pwd; git status --short; rg --files -g 'AGENTS.md' -g '*.py' -g '*.mjs' -g 'README*'\""
+    },
+    {
+      "tool": "command_execution",
+      "category": "other_shell",
+      "start_s": 7.523,
+      "end_s": 7.525,
+      "dur_s": 0.002,
+      "exit_code": 0,
+      "command": "/bin/bash -lc 'cat backend/audit.py backend/app.py backend/db.py frontend/audit_store.mjs frontend/render_audit.mjs frontend/api_client.mjs; cat tests/test_baseline_smoke.py frontend/baseline.test.mjs README.md; ls -la'"
+    },
+    {
+      "tool": "command_execution",
+      "category": "other_shell",
+      "start_s": 9.745,
+      "end_s": 9.746,
+      "dur_s": 0.001,
+      "exit_code": 0,
+      "command": "/bin/bash -lc \"cat shared/api_contract.json frontend/workspace_store.mjs frontend/doc_store.mjs; rg 'list_audit_page|export_audit_csv|AuditStore|renderAuditRowHtml'; ls ../\""
+    },
+    {
+      "tool": "command_execution",
+      "category": "other_shell",
+      "start_s": 56.132,
+      "end_s": 56.134,
+      "dur_s": 0.002,
+      "exit_code": 0,
+      "command": "/bin/bash -lc \"cat > backend/audit.py <<'EOF'\n\\\"\\\"\\\"Audit log keyset pagination and safe CSV export.\\\"\\\"\\\"\n\nfrom __future__ import annotations\n\nimport base64\nimport csv\nimport hashlib\nimport hmac\nimport io\nimport json\nimport secrets\nimport unicodedata\nfrom typing import Any\n\nfrom backend.db import AppDatabase\n\n\n_CURSOR_KEY = secrets.token_bytes(32)\n\n\nclass InvalidCursor(ValueError):\n    pass\n\n\ndef _base64url(data: bytes) -> str:\n    return base64.urlsafe_b64encode(data).decode(\\\"ascii\\\").rstrip("
+    },
+    {
+      "tool": "command_execution",
+      "category": "test_shell",
+      "start_s": 96.536,
+      "end_s": 96.626,
+      "dur_s": 0.091,
+      "exit_code": 0,
+      "command": "/bin/bash -lc \"python3 - <<'PY'\nfrom pathlib import Path\np = Path('backend/audit.py')\ns=p.read_text().replace('    if isinstance(value, str):\\\\n        for char in value:\\\\n            if char in \\\"=+-@\\\\\\\\t\\\\\\\\r\\\":\\\\n                return \\\"\\\\'\\\" + value\\\\n            if not (char.isspace() or unicodedata.category(char) in {\\\"Cc\\\", \\\"Cf\\\"}):\\\\n                break\\\\n', '    text = str(value)\\\\n    for char in text:\\\\n        if char in \\\"=+-@\\\\\\\\t\\\\\\\\r\\\":\\\\n            return \\\"\\\\'\\\" + text\\\\"
+    },
+    {
+      "tool": "command_execution",
+      "category": "other_shell",
+      "start_s": 103.825,
+      "end_s": 103.828,
+      "dur_s": 0.002,
+      "exit_code": 0,
+      "command": "/bin/bash -lc \"python3 - <<'PY'\nfrom pathlib import Path\nfor root in (Path('backend/__pycache__'), Path('tests/__pycache__')):\n    for path in root.glob('*.pyc'):\n        path.unlink()\n    root.rmdir()\nPY\n git diff --stat; git diff --check; git status --short\""
+    }
+  ]
+}

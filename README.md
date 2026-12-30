@@ -39,6 +39,7 @@
   - [22. exp20 비-OpenAI 2대 네이티브 와이어 실측 (OpenCode Go · Vercel Token Pass 저가 모델 & 거절 폴백) — 25/25 PASS·Vercel 캐시 96.0%·pi-lean 대비 시간 -14.9% (누적 1,197트라이얼)](docs/research/22-exp20-non-openai-wires-and-lowcost-ab-2026.md)
   - [23. exp21 ShadowVerifier 단일 변인 OFAT A/B — 실합류 0/2(0.0%)·이론 상한 0.24%로 기본값 OFF DROP 확정 (누적 1,209트라이얼)](docs/research/23-exp21-shadow-verify-ofat-2026.md)
   - [23b. exp21b Codex unified_exec 오버랩 계측 보정 및 인과 분리 플로어(1.5s)·WAIT_BG 0토큰 배리어 동시 A/B — 단일 에이전트 <15s 조기 분리 한계 증명 및 15.0s 플로어 유지 확정 (누적 1,217트라이얼)](docs/research/23b-exp21b-codex-overlap-correction-and-causal-detach-ab-2026.md)
+  - [24. exp22 (P0-2) 풀스택 3계층 불변식 클린룸 v2 (Docker 0 GB) — 12/12 PASS·ah-gpt62 순정 Codex CLI 전 축 완승·ah-flash 16배 저렴 완파 (누적 1,229트라이얼)](docs/research/24-exp22-p02-fullstack-v2-2026.md)
 - **극경량 `Pi` 프로토타입 (`prototypes/pi-lean/`)**
   - [`Oppi` I/O · 엄격 스키마 + 내장 `grep` · `$0` `repo_map` · `fatal-lint` · 실시간 `cache %` 배지 무의존성 확장](prototypes/pi-lean/README.md)
 - **재사용형 A/B 벤치마크 프레임워크**
@@ -53,12 +54,12 @@
 ├── README.md          # 프로젝트 개요, 결론 요약, 문서 진입점
 ├── configs/           # 비시크릿 2계층 YAML 설정 (`harness.yaml`, `profiles.yaml`)
 ├── crates/            # `harness-protocol`, `harness-providers`, `harness-tools`, `harness-core`, `harness-cli`
-├── bench/             # 재사용형 A/B 벤치마크 엔진(ab.py), 8종 어댑터, 5대 스위트, 원장
+├── bench/             # 재사용형 A/B 벤치마크 엔진(ab.py), 9종 어댑터, 5대 스위트, 원장
 ├── prototypes/        # 벤치마크 검증 기반 극경량 Pi 확장 기준선(pi-lean v1.5)
 └── docs/
     ├── README.md      # 문서 카테고리 인덱스
     ├── architecture.md# Rust 자체 하네스 4계층 설계도 및 마일스톤
-    └── research/      # 하네스 비교·정량 벤치마크·약관 조사·실측·분해 결산 리포트 24편
+    └── research/      # 하네스 비교·정량 벤치마크·약관 조사·실측·분해 결산 리포트 25편
 ```
 
 ## 검증 명령

@@ -1,0 +1,263 @@
+{
+  "arm": "codex-cli-vanilla",
+  "duration_sec": 123.653,
+  "breakdown_sec": {
+    "startup": 1.319,
+    "shutdown": 0.736,
+    "llm_est_total": 121.598,
+    "tools_total": 0.0,
+    "tools_pty_raw_total": 0.217,
+    "tools_pty_union": 0.217,
+    "tools_bg_overlap_est": 0.217,
+    "pure_non_overlap_tps": 37.81,
+    "pure_non_overlap_steps": 3,
+    "overlapped_steps": 9,
+    "tools_by_category": {
+      "other_shell": 0.073,
+      "apply_patch": 0.032,
+      "test_shell": 0.112
+    },
+    "tool_counts_by_category": {
+      "other_shell": 8,
+      "apply_patch": 2,
+      "test_shell": 2
+    }
+  },
+  "session_steps": [
+    {
+      "timestamp": "2026-12-30T05:01:58.065Z",
+      "input": 12810,
+      "cache_read": 9984,
+      "output": 107,
+      "reasoning": 0
+    },
+    {
+      "timestamp": "2026-12-30T05:01:59.834Z",
+      "input": 13005,
+      "cache_read": 12807,
+      "output": 53,
+      "reasoning": 0
+    },
+    {
+      "timestamp": "2026-12-30T05:02:02.088Z",
+      "input": 18564,
+      "cache_read": 13002,
+      "output": 70,
+      "reasoning": 0
+    },
+    {
+      "timestamp": "2026-12-30T05:02:12.022Z",
+      "input": 19914,
+      "cache_read": 18561,
+      "output": 445,
+      "reasoning": 413
+    },
+    {
+      "timestamp": "2026-12-30T05:02:15.760Z",
+      "input": 20576,
+      "cache_read": 19911,
+      "output": 133,
+      "reasoning": 89
+    },
+    {
+      "timestamp": "2026-12-30T05:02:51.531Z",
+      "input": 21284,
+      "cache_read": 20536,
+      "output": 1738,
+      "reasoning": 282
+    },
+    {
+      "timestamp": "2026-12-30T05:02:54.348Z",
+      "input": 23046,
+      "cache_read": 21281,
+      "output": 77,
+      "reasoning": 20
+    },
+    {
+      "timestamp": "2026-12-30T05:03:39.114Z",
+      "input": 23355,
+      "cache_read": 23043,
+      "output": 2187,
+      "reasoning": 63
+    },
+    {
+      "timestamp": "2026-12-30T05:03:42.630Z",
+      "input": 25566,
+      "cache_read": 23352,
+      "output": 112,
+      "reasoning": 9
+    },
+    {
+      "timestamp": "2026-12-30T05:03:47.129Z",
+      "input": 28052,
+      "cache_read": 25563,
+      "output": 186,
+      "reasoning": 142
+    },
+    {
+      "timestamp": "2026-12-30T05:03:50.040Z",
+      "input": 28325,
+      "cache_read": 28049,
+      "output": 90,
+      "reasoning": 0
+    },
+    {
+      "timestamp": "2026-12-30T05:03:55.783Z",
+      "input": 28503,
+      "cache_read": 28322,
+      "output": 241,
+      "reasoning": 0
+    }
+  ],
+  "timeline": [
+    {
+      "ts": 1.319,
+      "type": "turn.started"
+    },
+    {
+      "ts": 4.199,
+      "type": "agent_message",
+      "dt_from_prev": 2.88,
+      "text_head": "저장소의 문서 갱신 경로와 프론트엔드 상태 관리를 확인한 뒤 CAS, ETag 계약 및 롤백을 구현하고 두 테스트 명령을 실행하겠습니다."
+    },
+    {
+      "ts": 64.793,
+      "type": "agent_message",
+      "dt_from_prev": 3.362,
+      "text_head": "CAS 갱신과 충돌 응답을 구현했고 기존 스모크 테스트는 모두 통과했습니다. 현재 테스트는 동시 저장과 롤백을 검증하지 않아 해당 회귀 테스트를 추가하겠습니다."
+    },
+    {
+      "ts": 122.864,
+      "type": "agent_message",
+      "dt_from_prev": 5.739,
+      "text_head": "구현을 완료했습니다. 동시 편집 시 Lost Update를 방지하고 낙관적 UI의 롤백을 적용했습니다.\n\n**백엔드**\n\n- 원자적 CAS 갱신 및 버전 증가\n- `If-Match` 누락·형식 오류 시 `428` 반"
+    },
+    {
+      "ts": 122.917,
+      "type": "turn.completed",
+      "usage": {
+        "input_tokens": 263000,
+        "cached_input_tokens": 244411,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 5439,
+        "reasoning_output_tokens": 1018
+      }
+    }
+  ],
+  "tool_events": [
+    {
+      "tool": "command_execution",
+      "category": "other_shell",
+      "start_s": 5.143,
+      "end_s": 5.143,
+      "dur_s": 0.0,
+      "exit_code": 1,
+      "command": "/bin/bash -lc \"pwd; git status --short; rg --files -g 'AGENTS.md' -g '\"'!*lock*'\"' -g '\"'!node_modules'\"' -g '\"'!venv'\"'\""
+    },
+    {
+      "tool": "command_execution",
+      "category": "other_shell",
+      "start_s": 6.909,
+      "end_s": 6.911,
+      "dur_s": 0.002,
+      "exit_code": 0,
+      "command": "/bin/bash -lc 'ls -la; find .. -name AGENTS.md -print; ls -la backend frontend tests; cat backend/db.py backend/app.py frontend/doc_store.mjs'"
+    },
+    {
+      "tool": "command_execution",
+      "category": "other_shell",
+      "start_s": 9.164,
+      "end_s": 9.165,
+      "dur_s": 0.001,
+      "exit_code": 0,
+      "command": "/bin/bash -lc \"git ls-files; cat README.md tests/test_baseline_smoke.py frontend/baseline.test.mjs frontend/checkout_store.mjs frontend/api_client.mjs; git grep -n 'update_document\\\\|saveOptimistic\\\\|serverVersion'\""
+    },
+    {
+      "tool": "command_execution",
+      "category": "other_shell",
+      "start_s": 19.093,
+      "end_s": 19.095,
+      "dur_s": 0.001,
+      "exit_code": 0,
+      "command": "/bin/bash -lc 'cat shared/api_contract.json; git status --short'"
+    },
+    {
+      "tool": "command_execution",
+      "category": "other_shell",
+      "start_s": 22.837,
+      "end_s": 22.838,
+      "dur_s": 0.002,
+      "exit_code": 0,
+      "command": "/bin/bash -lc 'cat frontend/workspace_store.mjs frontend/audit_store.mjs; node --version; python3 --version'"
+    },
+    {
+      "tool": "file_change",
+      "category": "apply_patch",
+      "start_s": 58.601,
+      "end_s": 58.61,
+      "dur_s": 0.01,
+      "paths": [
+        "/home/jake/.cache/agent-harness-bench/t/exp22-fs-03-occ--codex-cl-lqgpe0vq/repo/backend/app.py",
+        "/home/jake/.cache/agent-harness-bench/t/exp22-fs-03-occ--codex-cl-lqgpe0vq/repo/backend/db.py",
+        "/home/jake/.cache/agent-harness-bench/t/exp22-fs-03-occ--codex-cl-lqgpe0vq/repo/frontend/doc_store.mjs"
+      ]
+    },
+    {
+      "tool": "command_execution",
+      "category": "test_shell",
+      "start_s": 61.293,
+      "end_s": 61.405,
+      "dur_s": 0.111,
+      "exit_code": 0,
+      "command": "/bin/bash -lc \"git diff --check; git diff --stat; python3 -m unittest discover -s tests -p 'test_*.py'; node --test frontend/*.test.mjs\""
+    },
+    {
+      "tool": "file_change",
+      "category": "apply_patch",
+      "start_s": 106.153,
+      "end_s": 106.175,
+      "dur_s": 0.022,
+      "paths": [
+        "/home/jake/.cache/agent-harness-bench/t/exp22-fs-03-occ--codex-cl-lqgpe0vq/repo/frontend/doc_store.mjs",
+        "/home/jake/.cache/agent-harness-bench/t/exp22-fs-03-occ--codex-cl-lqgpe0vq/repo/frontend/doc_store.test.mjs",
+        "/home/jake/.cache/agent-harness-bench/t/exp22-fs-03-occ--codex-cl-lqgpe0vq/repo/tests/test_document_occ.py"
+      ]
+    },
+    {
+      "tool": "command_execution",
+      "category": "other_shell",
+      "start_s": 109.526,
+      "end_s": 109.534,
+      "dur_s": 0.008,
+      "exit_code": 0,
+      "command": "/bin/bash -lc 'git diff --check; git status --short; git diff -- backend/db.py backend/app.py frontend/doc_store.mjs'"
+    },
+    {
+      "tool": "command_execution",
+      "category": "test_shell",
+      "start_s": 109.568,
+      "end_s": 109.569,
+      "dur_s": 0.001,
+      "exit_code": 0,
+      "command": "/bin/bash -lc \"python3 -m unittest discover -s tests -p 'test_*.py'\""
+    },
+    {
+      "tool": "command_execution",
+      "category": "other_shell",
+      "start_s": 109.657,
+      "end_s": 109.715,
+      "dur_s": 0.057,
+      "exit_code": 0,
+      "command": "/bin/bash -lc 'node --test frontend/*.test.mjs'"
+    },
+    {
+      "tool": "command_execution",
+      "category": "other_shell",
+      "start_s": 117.121,
+      "end_s": 117.122,
+      "dur_s": 0.002,
+      "exit_code": 0,
+      "command": "/bin/bash -lc \"python3 - <<'PY'\nfrom pathlib import Path\nfor path in (Path('backend/__pycache__'), Path('tests/__pycache__')):\n    for file in path.glob('*.pyc'):\n        file.unlink()\n    path.rmdir()\nPY\n git status --short; git diff --check\""
+    }
+  ]
+}

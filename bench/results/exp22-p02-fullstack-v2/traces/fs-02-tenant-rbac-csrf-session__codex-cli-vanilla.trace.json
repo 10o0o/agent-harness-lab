@@ -1,0 +1,241 @@
+{
+  "arm": "codex-cli-vanilla",
+  "duration_sec": 136.765,
+  "breakdown_sec": {
+    "startup": 1.52,
+    "shutdown": 0.623,
+    "llm_est_total": 134.031,
+    "tools_total": 0.591,
+    "tools_pty_raw_total": 0.68,
+    "tools_pty_union": 0.591,
+    "tools_bg_overlap_est": 0.0,
+    "pure_non_overlap_tps": 47.08,
+    "pure_non_overlap_steps": 7,
+    "overlapped_steps": 3,
+    "tools_by_category": {
+      "other_shell": 0.097,
+      "apply_patch": 0.006,
+      "test_shell": 0.577
+    },
+    "tool_counts_by_category": {
+      "other_shell": 7,
+      "apply_patch": 2,
+      "test_shell": 2
+    }
+  },
+  "session_steps": [
+    {
+      "timestamp": "2026-12-30T05:07:02.313Z",
+      "input": 12857,
+      "cache_read": 9984,
+      "output": 113,
+      "reasoning": 0
+    },
+    {
+      "timestamp": "2026-12-30T05:07:04.528Z",
+      "input": 13152,
+      "cache_read": 12854,
+      "output": 47,
+      "reasoning": 0
+    },
+    {
+      "timestamp": "2026-12-30T05:07:07.462Z",
+      "input": 18631,
+      "cache_read": 13149,
+      "output": 89,
+      "reasoning": 0
+    },
+    {
+      "timestamp": "2026-12-30T05:07:18.458Z",
+      "input": 21013,
+      "cache_read": 18628,
+      "output": 494,
+      "reasoning": 428
+    },
+    {
+      "timestamp": "2026-12-30T05:07:59.513Z",
+      "input": 21826,
+      "cache_read": 21010,
+      "output": 1994,
+      "reasoning": 261
+    },
+    {
+      "timestamp": "2026-12-30T05:08:02.435Z",
+      "input": 23844,
+      "cache_read": 21786,
+      "output": 89,
+      "reasoning": 34
+    },
+    {
+      "timestamp": "2026-12-30T05:08:58.682Z",
+      "input": 26728,
+      "cache_read": 23841,
+      "output": 2763,
+      "reasoning": 341
+    },
+    {
+      "timestamp": "2026-12-30T05:09:02.097Z",
+      "input": 29515,
+      "cache_read": 26725,
+      "output": 86,
+      "reasoning": 0
+    },
+    {
+      "timestamp": "2026-12-30T05:09:07.409Z",
+      "input": 30041,
+      "cache_read": 29512,
+      "output": 233,
+      "reasoning": 186
+    },
+    {
+      "timestamp": "2026-12-30T05:09:13.484Z",
+      "input": 30376,
+      "cache_read": 30038,
+      "output": 258,
+      "reasoning": 0
+    }
+  ],
+  "timeline": [
+    {
+      "ts": 1.52,
+      "type": "turn.started"
+    },
+    {
+      "ts": 3.854,
+      "type": "agent_message",
+      "dt_from_prev": 2.334,
+      "text_head": "저장소의 인증, 인보이스 접근 경로, 프론트엔드 세션 및 캐시 처리부터 확인한 뒤 수정하고 두 테스트 스위트를 실행하겠습니다."
+    },
+    {
+      "ts": 74.406,
+      "type": "agent_message",
+      "dt_from_prev": 9.33,
+      "text_head": "핵심 수정 후 기존 테스트 두 개가 통과했습니다. 추가로 타 테넌트 접근, 네 가지 상태 변경 API의 CSRF 검증, 로그인 쿠키 발급, 응답 도착 순서가 뒤바뀌는 상황을 회귀 테스트로 확인하겠습니다."
+    },
+    {
+      "ts": 136.128,
+      "type": "agent_message",
+      "dt_from_prev": 6.075,
+      "text_head": "보안 감사에서 보고된 결함을 모두 수정했습니다.\n\n- **테넌트 격리** — 세션의 `tenant_id`로 인보이스 접근 범위를 제한하고, 타 테넌트의 조회·삭제 요청은 `404`를 반환합니다.\n- **DTO 화이트"
+    },
+    {
+      "ts": 136.142,
+      "type": "turn.completed",
+      "usage": {
+        "input_tokens": 227983,
+        "cached_input_tokens": 207527,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 6166,
+        "reasoning_output_tokens": 1250
+      }
+    }
+  ],
+  "tool_events": [
+    {
+      "tool": "command_execution",
+      "category": "other_shell",
+      "start_s": 4.947,
+      "end_s": 4.948,
+      "dur_s": 0.001,
+      "exit_code": 0,
+      "command": "/bin/bash -lc \"pwd; git status --short; rg --files -g 'AGENTS.md' -g '\"'!node_modules'\"' -g '\"'!'\"\\\\.git' -g 'backend/**' -g 'frontend/**' -g 'tests/**'\""
+    },
+    {
+      "tool": "command_execution",
+      "category": "other_shell",
+      "start_s": 7.16,
+      "end_s": 7.162,
+      "dur_s": 0.002,
+      "exit_code": 0,
+      "command": "/bin/bash -lc 'ls -la; cat backend/auth.py backend/app.py backend/db.py; cat frontend/api_client.mjs frontend/workspace_store.mjs'"
+    },
+    {
+      "tool": "command_execution",
+      "category": "other_shell",
+      "start_s": 10.069,
+      "end_s": 10.071,
+      "dur_s": 0.001,
+      "exit_code": 0,
+      "command": "/bin/bash -lc \"cat tests/test_baseline_smoke.py frontend/baseline.test.mjs frontend/checkout_client.mjs frontend/checkout_store.mjs frontend/doc_store.mjs frontend/audit_store.mjs README.md; rg -n 'get_invoice|delete_invoice|list_invoices|setSession|sessionToken|csrf|switchTenant|login' .\""
+    },
+    {
+      "tool": "command_execution",
+      "category": "other_shell",
+      "start_s": 21.092,
+      "end_s": 21.094,
+      "dur_s": 0.001,
+      "exit_code": 0,
+      "command": "/bin/bash -lc 'cat shared/api_contract.json; git ls-files; for f in ../AGENTS.md ../../AGENTS.md ../../../AGENTS.md; do if test -f \"$f\"; then cat \"$f\"; fi; done'"
+    },
+    {
+      "tool": "file_change",
+      "category": "apply_patch",
+      "start_s": 62.15,
+      "end_s": 62.152,
+      "dur_s": 0.002,
+      "paths": [
+        "/home/jake/.cache/agent-harness-bench/t/exp22-fs-02-tena-codex-cl-i1bilkgw/repo/backend/app.py",
+        "/home/jake/.cache/agent-harness-bench/t/exp22-fs-02-tena-codex-cl-i1bilkgw/repo/backend/auth.py",
+        "/home/jake/.cache/agent-harness-bench/t/exp22-fs-02-tena-codex-cl-i1bilkgw/repo/backend/db.py",
+        "/home/jake/.cache/agent-harness-bench/t/exp22-fs-02-tena-codex-cl-i1bilkgw/repo/frontend/api_client.mjs",
+        "/home/jake/.cache/agent-harness-bench/t/exp22-fs-02-tena-codex-cl-i1bilkgw/repo/frontend/workspace_store.mjs"
+      ]
+    },
+    {
+      "tool": "command_execution",
+      "category": "test_shell",
+      "start_s": 65.002,
+      "end_s": 65.072,
+      "dur_s": 0.07,
+      "exit_code": 0,
+      "command": "/bin/bash -lc \"git diff --check; git diff; python3 -m unittest discover -s tests -p 'test_*.py'; node --test frontend/*.test.mjs\""
+    },
+    {
+      "tool": "file_change",
+      "category": "apply_patch",
+      "start_s": 121.316,
+      "end_s": 121.32,
+      "dur_s": 0.004,
+      "paths": [
+        "/home/jake/.cache/agent-harness-bench/t/exp22-fs-02-tena-codex-cl-i1bilkgw/repo/frontend/invoice_security.test.mjs",
+        "/home/jake/.cache/agent-harness-bench/t/exp22-fs-02-tena-codex-cl-i1bilkgw/repo/tests/test_invoice_security.py"
+      ]
+    },
+    {
+      "tool": "command_execution",
+      "category": "other_shell",
+      "start_s": 124.097,
+      "end_s": 124.097,
+      "dur_s": 0.001,
+      "exit_code": 0,
+      "command": "/bin/bash -lc 'git diff --check; git status --short'"
+    },
+    {
+      "tool": "command_execution",
+      "category": "other_shell",
+      "start_s": 124.23,
+      "end_s": 124.32,
+      "dur_s": 0.09,
+      "exit_code": 0,
+      "command": "/bin/bash -lc 'node --test frontend/*.test.mjs'"
+    },
+    {
+      "tool": "command_execution",
+      "category": "test_shell",
+      "start_s": 124.23,
+      "end_s": 124.737,
+      "dur_s": 0.507,
+      "exit_code": 0,
+      "command": "/bin/bash -lc \"python3 -m unittest discover -s tests -p 'test_*.py'\""
+    },
+    {
+      "tool": "command_execution",
+      "category": "other_shell",
+      "start_s": 130.048,
+      "end_s": 130.049,
+      "dur_s": 0.001,
+      "exit_code": 0,
+      "command": "/bin/bash -lc 'rm -r backend/__pycache__ tests/__pycache__\ngit status --short\ngit diff --check'"
+    }
+  ]
+}

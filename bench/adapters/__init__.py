@@ -6,6 +6,7 @@ from __future__ import annotations
 from adapters.base import DatasetAdapter
 from adapters.cleanroom import CleanroomAdapter
 from adapters.featurebench import FeatureBenchAdapter
+from adapters.fullstack_v2 import FullstackV2Adapter
 from adapters.git_history import GitHistoryAdapter
 from adapters.polyglot import PolyglotAdapter
 from adapters.swebench import SWEBenchAdapter
@@ -16,6 +17,7 @@ from adapters.tbench import TerminalBenchAdapter
 ADAPTER_CLASSES: dict[str, type] = {
     "cleanroom": CleanroomAdapter,
     "featurebench": FeatureBenchAdapter,
+    "fullstack_v2": FullstackV2Adapter,
     "git_history": GitHistoryAdapter,
     "polyglot": PolyglotAdapter,
     "swebench": SWEBenchAdapter,

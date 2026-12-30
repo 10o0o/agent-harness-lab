@@ -1,0 +1,257 @@
+{
+  "arm": "ah-gpt62",
+  "duration_sec": 159.672,
+  "breakdown_sec": {
+    "llm_ttft": 36.911,
+    "llm_decode": 122.113,
+    "llm_total": 159.024,
+    "tools_total": 0.613,
+    "tools_by_category": {
+      "other_shell": 0.251,
+      "read": 0.0,
+      "apply_patch": 0.288,
+      "test_shell": 0.074
+    },
+    "startup_gaps_shutdown": 0.035,
+    "shadow_launches": 0,
+    "shadow_coalesced_count": 0,
+    "async_detached_count": 0
+  },
+  "turns": [
+    {
+      "step": 1,
+      "start_s": 0.027,
+      "end_s": 3.142,
+      "ttft_s": 2.031,
+      "decode_s": 1.084,
+      "input": 2011,
+      "cache_read": 0,
+      "output": 69,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 2,
+      "start_s": 3.157,
+      "end_s": 6.37,
+      "ttft_s": 3.199,
+      "decode_s": 0.014,
+      "input": 1574,
+      "cache_read": 2008,
+      "output": 113,
+      "reasoning": 0,
+      "tools": [
+        "read",
+        "read",
+        "read",
+        "bash"
+      ]
+    },
+    {
+      "step": 3,
+      "start_s": 6.379,
+      "end_s": 75.166,
+      "ttft_s": 9.541,
+      "decode_s": 59.246,
+      "input": 5271,
+      "cache_read": 3579,
+      "output": 2093,
+      "reasoning": 1297,
+      "tools": [
+        "apply_patch"
+      ]
+    },
+    {
+      "step": 4,
+      "start_s": 75.293,
+      "end_s": 134.467,
+      "ttft_s": 7.372,
+      "decode_s": 51.802,
+      "input": 3456,
+      "cache_read": 8847,
+      "output": 2474,
+      "reasoning": 396,
+      "tools": [
+        "apply_patch"
+      ]
+    },
+    {
+      "step": 5,
+      "start_s": 134.629,
+      "end_s": 137.804,
+      "ttft_s": 3.157,
+      "decode_s": 0.017,
+      "input": 2930,
+      "cache_read": 12300,
+      "output": 93,
+      "reasoning": 0,
+      "tools": [
+        "bash",
+        "bash",
+        "bash"
+      ]
+    },
+    {
+      "step": 6,
+      "start_s": 138.102,
+      "end_s": 153.933,
+      "ttft_s": 9.982,
+      "decode_s": 5.849,
+      "input": 403,
+      "cache_read": 15227,
+      "output": 41,
+      "reasoning": 390,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 7,
+      "start_s": 153.939,
+      "end_s": 159.669,
+      "ttft_s": 1.629,
+      "decode_s": 4.101,
+      "input": 496,
+      "cache_read": 15627,
+      "output": 203,
+      "reasoning": 0,
+      "tools": []
+    }
+  ],
+  "tool_events": [
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 3.142,
+      "end_s": 3.157,
+      "dur_s": 0.015,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "git status --short; ls -R; cat backend/{db,idempotency,app}.py frontend/{checkout_client,checkout_store}.mjs; cat shared/api_contract.json; cat tests/test_baseline_smoke.py; cat frontend/*.test.mjs"
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 6.37,
+      "end_s": 6.371,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 6.371,
+      "end_s": 6.371,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 6.371,
+      "end_s": 6.371,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 6.371,
+      "end_s": 6.379,
+      "dur_s": 0.008,
+      "is_error": false,
+      "exit_code": 1,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cat README.md backend/auth.py frontend/doc_store.mjs; rg 'create_order|complete_idempotency|postOrder|CheckoutStore'"
+    },
+    {
+      "tool": "apply_patch",
+      "category": "apply_patch",
+      "start_s": 75.166,
+      "end_s": 75.292,
+      "dur_s": 0.126,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "apply_patch",
+      "category": "apply_patch",
+      "start_s": 134.467,
+      "end_s": 134.629,
+      "dur_s": 0.162,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 137.804,
+      "end_s": 137.878,
+      "dur_s": 0.074,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "python3 -m unittest discover -s tests -p 'test_*.py'"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 137.878,
+      "end_s": 138.098,
+      "dur_s": 0.22,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "node --test frontend/*.test.mjs"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 138.098,
+      "end_s": 138.101,
+      "dur_s": 0.003,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "git diff --check; git status --short"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 153.933,
+      "end_s": 153.938,
+      "dur_s": 0.005,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "rm -rf backend/__pycache__ tests/__pycache__; git diff --check; git status --short"
+    }
+  ]
+}

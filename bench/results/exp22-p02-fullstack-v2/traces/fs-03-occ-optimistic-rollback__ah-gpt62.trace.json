@@ -1,0 +1,270 @@
+{
+  "arm": "ah-gpt62",
+  "duration_sec": 111.395,
+  "breakdown_sec": {
+    "llm_ttft": 39.719,
+    "llm_decode": 70.967,
+    "llm_total": 110.686,
+    "tools_total": 0.675,
+    "tools_by_category": {
+      "other_shell": 0.056,
+      "read": 0.0,
+      "apply_patch": 0.289,
+      "test_shell": 0.33
+    },
+    "startup_gaps_shutdown": 0.034,
+    "shadow_launches": 0,
+    "shadow_coalesced_count": 0,
+    "async_detached_count": 0
+  },
+  "turns": [
+    {
+      "step": 1,
+      "start_s": 0.026,
+      "end_s": 2.728,
+      "ttft_s": 1.503,
+      "decode_s": 1.199,
+      "input": 1732,
+      "cache_read": 0,
+      "output": 79,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 2,
+      "start_s": 2.743,
+      "end_s": 5.264,
+      "ttft_s": 1.335,
+      "decode_s": 1.186,
+      "input": 1621,
+      "cache_read": 1729,
+      "output": 70,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 3,
+      "start_s": 5.271,
+      "end_s": 6.596,
+      "ttft_s": 1.203,
+      "decode_s": 0.122,
+      "input": 1178,
+      "cache_read": 3347,
+      "output": 23,
+      "reasoning": 0,
+      "tools": [
+        "read"
+      ]
+    },
+    {
+      "step": 4,
+      "start_s": 6.596,
+      "end_s": 21.601,
+      "ttft_s": 9.263,
+      "decode_s": 5.742,
+      "input": 1970,
+      "cache_read": 4522,
+      "output": 46,
+      "reasoning": 413,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 5,
+      "start_s": 21.607,
+      "end_s": 52.629,
+      "ttft_s": 6.977,
+      "decode_s": 24.046,
+      "input": 1162,
+      "cache_read": 6489,
+      "output": 1266,
+      "reasoning": 217,
+      "tools": [
+        "apply_patch"
+      ]
+    },
+    {
+      "step": 6,
+      "start_s": 52.759,
+      "end_s": 91.504,
+      "ttft_s": 6.611,
+      "decode_s": 32.134,
+      "input": 1527,
+      "cache_read": 7648,
+      "output": 1715,
+      "reasoning": 164,
+      "tools": [
+        "apply_patch"
+      ]
+    },
+    {
+      "step": 7,
+      "start_s": 91.666,
+      "end_s": 93.939,
+      "ttft_s": 1.659,
+      "decode_s": 0.614,
+      "input": 1917,
+      "cache_read": 9172,
+      "output": 48,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 8,
+      "start_s": 94.27,
+      "end_s": 105.184,
+      "ttft_s": 8.491,
+      "decode_s": 2.423,
+      "input": 243,
+      "cache_read": 11086,
+      "output": 52,
+      "reasoning": 156,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 9,
+      "start_s": 105.207,
+      "end_s": 107.029,
+      "ttft_s": 1.432,
+      "decode_s": 0.39,
+      "input": 287,
+      "cache_read": 11326,
+      "output": 34,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 10,
+      "start_s": 107.035,
+      "end_s": 111.39,
+      "ttft_s": 1.245,
+      "decode_s": 3.111,
+      "input": 83,
+      "cache_read": 11610,
+      "output": 159,
+      "reasoning": 0,
+      "tools": []
+    }
+  ],
+  "tool_events": [
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 2.728,
+      "end_s": 2.743,
+      "dur_s": 0.015,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "git status --short; ls frontend backend tests; cat backend/db.py backend/app.py frontend/doc_store.mjs frontend/api_client.mjs; cat shared/api_contract.json; cat tests/test_baseline_smoke.py; for f in frontend/*.test.mjs; do echo ====; cat \"$f\"; done"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 5.264,
+      "end_s": 5.271,
+      "dur_s": 0.007,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cat README.md; grep -n -E 'doc|If-Match|import |def handle' backend/app.py; grep -n -A65 'def get_doc' backend/db.py; cat frontend/checkout_store.mjs frontend/workspace_store.mjs"
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 6.596,
+      "end_s": 6.596,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 21.601,
+      "end_s": 21.607,
+      "dur_s": 0.006,
+      "is_error": false,
+      "exit_code": 1,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "sed -n '60,135p' backend/db.py; rg 'update_document_naive|saveOptimistic|serverVersion'"
+    },
+    {
+      "tool": "apply_patch",
+      "category": "apply_patch",
+      "start_s": 52.631,
+      "end_s": 52.759,
+      "dur_s": 0.128,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "apply_patch",
+      "category": "apply_patch",
+      "start_s": 91.505,
+      "end_s": 91.666,
+      "dur_s": 0.161,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 93.939,
+      "end_s": 94.269,
+      "dur_s": 0.33,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "python3 -m unittest discover -s tests -p 'test_*.py' && node --test frontend/*.test.mjs && git diff --check"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 105.184,
+      "end_s": 105.207,
+      "dur_s": 0.023,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "head -5 /tmp/agent-harness-logs/bash-a570a1824afd4327825477757d702bb0.log; git status --short"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 107.03,
+      "end_s": 107.035,
+      "dur_s": 0.005,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "rm -r backend/__pycache__ tests/__pycache__; git status --short"
+    }
+  ]
+}

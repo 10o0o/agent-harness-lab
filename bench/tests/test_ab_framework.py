@@ -434,7 +434,17 @@ class AdaptersAndCliTests(unittest.TestCase):
         names = [n for n, _, _ in list_adapters()]
         self.assertEqual(
             names,
-            ["cleanroom", "featurebench", "git_history", "polyglot", "swebench", "swebench_live", "swebench_pro", "tbench"],
+            [
+                "cleanroom",
+                "featurebench",
+                "fullstack_v2",
+                "git_history",
+                "polyglot",
+                "swebench",
+                "swebench_live",
+                "swebench_pro",
+                "tbench",
+            ],
         )
         for suite_name in (
             "suite1_explore_collab",

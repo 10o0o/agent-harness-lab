@@ -1,0 +1,322 @@
+{
+  "arm": "ah-flash",
+  "duration_sec": 59.651,
+  "breakdown_sec": {
+    "llm_ttft": 9.028,
+    "llm_decode": 49.826,
+    "llm_total": 58.854,
+    "tools_total": 0.741,
+    "tools_by_category": {
+      "other_shell": 0.147,
+      "read": 0.0,
+      "apply_patch": 0.258,
+      "test_shell": 0.336
+    },
+    "startup_gaps_shutdown": 0.056,
+    "shadow_launches": 0,
+    "shadow_coalesced_count": 0,
+    "async_detached_count": 0
+  },
+  "turns": [
+    {
+      "step": 1,
+      "start_s": 0.044,
+      "end_s": 1.859,
+      "ttft_s": 1.068,
+      "decode_s": 0.747,
+      "input": 2048,
+      "cache_read": 0,
+      "output": 238,
+      "reasoning": 10,
+      "tools": [
+        "bash",
+        "read",
+        "read",
+        "read",
+        "read",
+        "read"
+      ]
+    },
+    {
+      "step": 2,
+      "start_s": 1.871,
+      "end_s": 3.706,
+      "ttft_s": 1.157,
+      "decode_s": 0.677,
+      "input": 3947,
+      "cache_read": 2048,
+      "output": 192,
+      "reasoning": 20,
+      "tools": [
+        "read",
+        "read",
+        "read",
+        "read",
+        "bash"
+      ]
+    },
+    {
+      "step": 3,
+      "start_s": 3.709,
+      "end_s": 5.878,
+      "ttft_s": 1.355,
+      "decode_s": 0.814,
+      "input": 4557,
+      "cache_read": 6144,
+      "output": 67,
+      "reasoning": 135,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 4,
+      "start_s": 5.898,
+      "end_s": 42.258,
+      "ttft_s": 1.089,
+      "decode_s": 35.271,
+      "input": 192,
+      "cache_read": 10752,
+      "output": 3112,
+      "reasoning": 4534,
+      "tools": [
+        "apply_patch"
+      ]
+    },
+    {
+      "step": 5,
+      "start_s": 42.468,
+      "end_s": 46.142,
+      "ttft_s": 1.463,
+      "decode_s": 2.211,
+      "input": 217,
+      "cache_read": 18432,
+      "output": 156,
+      "reasoning": 330,
+      "tools": [
+        "apply_patch"
+      ]
+    },
+    {
+      "step": 6,
+      "start_s": 46.192,
+      "end_s": 51.921,
+      "ttft_s": 1.424,
+      "decode_s": 4.304,
+      "input": 730,
+      "cache_read": 18432,
+      "output": 1146,
+      "reasoning": 9,
+      "tools": [
+        "bash",
+        "bash"
+      ]
+    },
+    {
+      "step": 7,
+      "start_s": 52.373,
+      "end_s": 59.646,
+      "ttft_s": 1.472,
+      "decode_s": 5.802,
+      "input": 959,
+      "cache_read": 20224,
+      "output": 394,
+      "reasoning": 752,
+      "tools": []
+    }
+  ],
+  "tool_events": [
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 1.859,
+      "end_s": 1.871,
+      "dur_s": 0.011,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "find . -type f -not -path './.git/*' | sort && echo \"---\" && cat README.md && echo \"---\" && cat shared/api_contract.json"
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 1.871,
+      "end_s": 1.871,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 1.871,
+      "end_s": 1.871,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 1.871,
+      "end_s": 1.871,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 1.871,
+      "end_s": 1.871,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 1.871,
+      "end_s": 1.871,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 3.706,
+      "end_s": 3.706,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 3.706,
+      "end_s": 3.706,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 3.706,
+      "end_s": 3.706,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 3.706,
+      "end_s": 3.706,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 3.706,
+      "end_s": 3.709,
+      "dur_s": 0.003,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cat frontend/workspace_store.mjs frontend/doc_store.mjs frontend/checkout_store.mjs frontend/checkout_client.mjs"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 5.878,
+      "end_s": 5.898,
+      "dur_s": 0.019,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "git log --oneline -5 2>/dev/null; git status --short 2>/dev/null; python3 --version; node --version"
+    },
+    {
+      "tool": "apply_patch",
+      "category": "apply_patch",
+      "start_s": 42.26,
+      "end_s": 42.468,
+      "dur_s": 0.208,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "apply_patch",
+      "category": "apply_patch",
+      "start_s": 46.142,
+      "end_s": 46.192,
+      "dur_s": 0.05,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 51.922,
+      "end_s": 52.258,
+      "dur_s": 0.336,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "python3 -m unittest discover -s tests -p 'test_*.py' && node --test frontend/*.test.mjs"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 52.258,
+      "end_s": 52.372,
+      "dur_s": 0.114,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "python3 - <<'PY'\nimport csv, io, json\nfrom urllib.parse import urlsplit, parse_qs\nfrom backend.app import FullstackApp\nfrom backend.db import AppDatabase\n\ndb=AppDatabase(':memory:'); db.seed_sample_data(); app=FullstackApp(db)\n# page 1\nst,h,b=app.handle_request('GET','/api/audit-logs?limit=3',{},b'')\nassert st==200, st\np1=json.loads(b); print(p1)\nassert len(p1['items'])==3 and p1['next_cursor']\n# "
+    }
+  ]
+}

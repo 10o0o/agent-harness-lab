@@ -1,0 +1,359 @@
+{
+  "arm": "codex-cli-vanilla",
+  "duration_sec": 187.427,
+  "breakdown_sec": {
+    "startup": 1.281,
+    "shutdown": 0.767,
+    "llm_est_total": 185.192,
+    "tools_total": 0.187,
+    "tools_pty_raw_total": 0.186,
+    "tools_pty_union": 0.187,
+    "tools_bg_overlap_est": 0.0,
+    "pure_non_overlap_tps": 46.73,
+    "pure_non_overlap_steps": 12,
+    "overlapped_steps": 3,
+    "tools_by_category": {
+      "other_shell": 0.108,
+      "apply_patch": 0.008,
+      "test_shell": 0.07
+    },
+    "tool_counts_by_category": {
+      "other_shell": 12,
+      "apply_patch": 4,
+      "test_shell": 4
+    }
+  },
+  "session_steps": [
+    {
+      "timestamp": "2026-12-30T04:56:17.631Z",
+      "input": 13089,
+      "cache_read": 9984,
+      "output": 104,
+      "reasoning": 0
+    },
+    {
+      "timestamp": "2026-12-30T04:56:20.848Z",
+      "input": 13381,
+      "cache_read": 13086,
+      "output": 132,
+      "reasoning": 0
+    },
+    {
+      "timestamp": "2026-12-30T04:56:32.697Z",
+      "input": 20321,
+      "cache_read": 13378,
+      "output": 545,
+      "reasoning": 516
+    },
+    {
+      "timestamp": "2026-12-30T04:57:10.583Z",
+      "input": 21167,
+      "cache_read": 20318,
+      "output": 1842,
+      "reasoning": 516
+    },
+    {
+      "timestamp": "2026-12-30T04:57:35.219Z",
+      "input": 23033,
+      "cache_read": 21127,
+      "output": 1170,
+      "reasoning": 401
+    },
+    {
+      "timestamp": "2026-12-30T04:57:48.497Z",
+      "input": 24227,
+      "cache_read": 23030,
+      "output": 612,
+      "reasoning": 267
+    },
+    {
+      "timestamp": "2026-12-30T04:57:52.362Z",
+      "input": 24863,
+      "cache_read": 24224,
+      "output": 137,
+      "reasoning": 7
+    },
+    {
+      "timestamp": "2026-12-30T04:58:31.359Z",
+      "input": 25264,
+      "cache_read": 24860,
+      "output": 1905,
+      "reasoning": 24
+    },
+    {
+      "timestamp": "2026-12-30T04:58:34.127Z",
+      "input": 27225,
+      "cache_read": 25261,
+      "output": 87,
+      "reasoning": 0
+    },
+    {
+      "timestamp": "2026-12-30T04:58:41.543Z",
+      "input": 27857,
+      "cache_read": 27222,
+      "output": 330,
+      "reasoning": 267
+    },
+    {
+      "timestamp": "2026-12-30T04:58:57.614Z",
+      "input": 31401,
+      "cache_read": 27854,
+      "output": 741,
+      "reasoning": 381
+    },
+    {
+      "timestamp": "2026-12-30T04:59:03.617Z",
+      "input": 32166,
+      "cache_read": 31398,
+      "output": 246,
+      "reasoning": 28
+    },
+    {
+      "timestamp": "2026-12-30T04:59:07.438Z",
+      "input": 32469,
+      "cache_read": 32163,
+      "output": 134,
+      "reasoning": 50
+    },
+    {
+      "timestamp": "2026-12-30T04:59:12.884Z",
+      "input": 33136,
+      "cache_read": 32466,
+      "output": 238,
+      "reasoning": 177
+    },
+    {
+      "timestamp": "2026-12-30T04:59:19.879Z",
+      "input": 33480,
+      "cache_read": 33133,
+      "output": 309,
+      "reasoning": 0
+    }
+  ],
+  "timeline": [
+    {
+      "ts": 1.281,
+      "type": "turn.started"
+    },
+    {
+      "ts": 3.409,
+      "type": "agent_message",
+      "dt_from_prev": 2.128,
+      "text_head": "저장소의 결제 흐름과 공유 계약, 기존 테스트를 먼저 확인한 뒤 백엔드와 프론트엔드를 수정하고 두 테스트 스위트를 실행하겠습니다."
+    },
+    {
+      "ts": 98.026,
+      "type": "agent_message",
+      "dt_from_prev": 2.765,
+      "text_head": "백엔드에 키 예약과 원자적 완료 트랜잭션을 구현했고, 프론트엔드는 진행 중인 Promise와 최초 키를 재사용하도록 수정했습니다. 이제 동시 요청, 트랜잭션 실패, 재시도 횟수를 회귀 테스트로 검증하겠습니다."
+    },
+    {
+      "ts": 186.646,
+      "type": "agent_message",
+      "dt_from_prev": 6.993,
+      "text_head": "요구사항 구현과 검증을 완료했습니다.\n\n### 백엔드\n\n- 테넌트별 멱등성 키 분리 및 필수 헤더 검증\n- 중첩 JSON 키 순서와 무관한 SHA-256 지문 계산\n- 신규 주문 `201`, 재생 `200`, 처리 "
+    },
+    {
+      "ts": 186.66,
+      "type": "turn.completed",
+      "usage": {
+        "input_tokens": 383079,
+        "cached_input_tokens": 359504,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 8532,
+        "reasoning_output_tokens": 2634
+      }
+    }
+  ],
+  "tool_events": [
+    {
+      "tool": "command_execution",
+      "category": "other_shell",
+      "start_s": 4.387,
+      "end_s": 4.388,
+      "dur_s": 0.001,
+      "exit_code": 0,
+      "command": "/bin/bash -lc \"pwd; git status --short; rg --files -g 'AGENTS.md' -g '\"'!node_modules'\"' -g '\"'!__pycache__'\"'; rg --files backend frontend shared tests\""
+    },
+    {
+      "tool": "command_execution",
+      "category": "other_shell",
+      "start_s": 7.592,
+      "end_s": 7.594,
+      "dur_s": 0.002,
+      "exit_code": 0,
+      "command": "/bin/bash -lc 'cat backend/db.py backend/idempotency.py backend/app.py backend/auth.py'"
+    },
+    {
+      "tool": "command_execution",
+      "category": "other_shell",
+      "start_s": 7.594,
+      "end_s": 7.595,
+      "dur_s": 0.001,
+      "exit_code": 0,
+      "command": "/bin/bash -lc 'cat frontend/checkout_client.mjs frontend/checkout_store.mjs frontend/api_client.mjs frontend/baseline.test.mjs shared/api_contract.json tests/test_baseline_smoke.py'"
+    },
+    {
+      "tool": "command_execution",
+      "category": "other_shell",
+      "start_s": 7.603,
+      "end_s": 7.604,
+      "dur_s": 0.001,
+      "exit_code": 0,
+      "command": "/bin/bash -lc \"ls -la; rg -n 'idempot|outbox|checkout|create_order' . --glob '\"'!*.pyc'\"'\""
+    },
+    {
+      "tool": "command_execution",
+      "category": "other_shell",
+      "start_s": 19.452,
+      "end_s": 19.453,
+      "dur_s": 0.001,
+      "exit_code": 0,
+      "command": "/bin/bash -lc 'cat README.md; git ls-files'"
+    },
+    {
+      "tool": "file_change",
+      "category": "apply_patch",
+      "start_s": 57.34,
+      "end_s": 57.343,
+      "dur_s": 0.002,
+      "paths": [
+        "/home/jake/.cache/agent-harness-bench/t/exp22-fs-01-idem-codex-cl-tst_mmwq/repo/backend/app.py",
+        "/home/jake/.cache/agent-harness-bench/t/exp22-fs-01-idem-codex-cl-tst_mmwq/repo/backend/db.py",
+        "/home/jake/.cache/agent-harness-bench/t/exp22-fs-01-idem-codex-cl-tst_mmwq/repo/backend/idempotency.py"
+      ]
+    },
+    {
+      "tool": "file_change",
+      "category": "apply_patch",
+      "start_s": 81.976,
+      "end_s": 81.978,
+      "dur_s": 0.002,
+      "paths": [
+        "/home/jake/.cache/agent-harness-bench/t/exp22-fs-01-idem-codex-cl-tst_mmwq/repo/frontend/checkout_client.mjs",
+        "/home/jake/.cache/agent-harness-bench/t/exp22-fs-01-idem-codex-cl-tst_mmwq/repo/frontend/checkout_store.mjs"
+      ]
+    },
+    {
+      "tool": "file_change",
+      "category": "apply_patch",
+      "start_s": 95.244,
+      "end_s": 95.246,
+      "dur_s": 0.002,
+      "paths": [
+        "/home/jake/.cache/agent-harness-bench/t/exp22-fs-01-idem-codex-cl-tst_mmwq/repo/backend/db.py",
+        "/home/jake/.cache/agent-harness-bench/t/exp22-fs-01-idem-codex-cl-tst_mmwq/repo/frontend/checkout_store.mjs"
+      ]
+    },
+    {
+      "tool": "command_execution",
+      "category": "test_shell",
+      "start_s": 99.058,
+      "end_s": 99.122,
+      "dur_s": 0.063,
+      "exit_code": 0,
+      "command": "/bin/bash -lc \"git diff --stat; git diff --check; python3 -m unittest discover -s tests -p 'test_*.py'; node --test frontend/*.test.mjs\""
+    },
+    {
+      "tool": "command_execution",
+      "category": "test_shell",
+      "start_s": 138.117,
+      "end_s": 138.12,
+      "dur_s": 0.003,
+      "exit_code": 0,
+      "command": "/bin/bash -lc \"cat > tests/test_order_idempotency.py <<'PY'\nimport json\nimport threading\nimport unittest\nfrom concurrent.futures import ThreadPoolExecutor\nfrom unittest.mock import patch\n\nfrom backend.app import FullstackApp\nfrom backend.db import AppDatabase\n\n\nclass OrderIdempotencyTests(unittest.TestCase):\n    def setUp(self):\n        self.db = AppDatabase()\n        self.addCleanup(self.db.close)\n        self.app = FullstackApp(self.db)\n\n    def post(self, payload, key=\\\"checkout\\\", tenant=\\\"d"
+    },
+    {
+      "tool": "command_execution",
+      "category": "other_shell",
+      "start_s": 140.69,
+      "end_s": 140.691,
+      "dur_s": 0.001,
+      "exit_code": 0,
+      "command": "/bin/bash -lc 'git diff --check; git status --short'"
+    },
+    {
+      "tool": "command_execution",
+      "category": "test_shell",
+      "start_s": 140.752,
+      "end_s": 140.754,
+      "dur_s": 0.002,
+      "exit_code": 0,
+      "command": "/bin/bash -lc \"python3 -m unittest discover -s tests -p 'test_*.py'\""
+    },
+    {
+      "tool": "command_execution",
+      "category": "other_shell",
+      "start_s": 140.837,
+      "end_s": 140.889,
+      "dur_s": 0.052,
+      "exit_code": 0,
+      "command": "/bin/bash -lc 'node --test frontend/*.test.mjs'"
+    },
+    {
+      "tool": "command_execution",
+      "category": "other_shell",
+      "start_s": 148.304,
+      "end_s": 148.305,
+      "dur_s": 0.002,
+      "exit_code": 0,
+      "command": "/bin/bash -lc 'git diff -- backend/db.py backend/app.py backend/idempotency.py frontend/checkout_client.mjs frontend/checkout_store.mjs; find backend/__pycache__ tests/__pycache__ -type f'"
+    },
+    {
+      "tool": "file_change",
+      "category": "apply_patch",
+      "start_s": 164.366,
+      "end_s": 164.367,
+      "dur_s": 0.002,
+      "paths": [
+        "/home/jake/.cache/agent-harness-bench/t/exp22-fs-01-idem-codex-cl-tst_mmwq/repo/backend/app.py",
+        "/home/jake/.cache/agent-harness-bench/t/exp22-fs-01-idem-codex-cl-tst_mmwq/repo/frontend/checkout_client.mjs"
+      ]
+    },
+    {
+      "tool": "command_execution",
+      "category": "other_shell",
+      "start_s": 170.373,
+      "end_s": 170.374,
+      "dur_s": 0.001,
+      "exit_code": 0,
+      "command": "/bin/bash -lc \"cat >> frontend/checkout.test.mjs <<'JS'\n\ntest(\\\"a lost response body retries the original checkout key\\\", async () => {\n  const keys = [];\n  const store = new CheckoutStore(\\\"\\\", {\n    fetchImpl: async (_, request) => {\n      keys.push(request.headers[\\\"Idempotency-Key\\\"]);\n      if (keys.length === 1) {\n        return {\n          status: 201,\n          json: async () => { throw new TypeError(\\\"connection lost\\\"); },\n        };\n      }\n      return new Response(JSON.stringify({ s"
+    },
+    {
+      "tool": "command_execution",
+      "category": "other_shell",
+      "start_s": 174.009,
+      "end_s": 174.011,
+      "dur_s": 0.001,
+      "exit_code": 0,
+      "command": "/bin/bash -lc 'git diff --check'"
+    },
+    {
+      "tool": "command_execution",
+      "category": "test_shell",
+      "start_s": 174.076,
+      "end_s": 174.078,
+      "dur_s": 0.002,
+      "exit_code": 0,
+      "command": "/bin/bash -lc \"python3 -m unittest discover -s tests -p 'test_*.py'\""
+    },
+    {
+      "tool": "command_execution",
+      "category": "other_shell",
+      "start_s": 174.157,
+      "end_s": 174.201,
+      "dur_s": 0.044,
+      "exit_code": 0,
+      "command": "/bin/bash -lc 'node --test frontend/*.test.mjs'"
+    },
+    {
+      "tool": "command_execution",
+      "category": "other_shell",
+      "start_s": 179.648,
+      "end_s": 179.649,
+      "dur_s": 0.001,
+      "exit_code": 0,
+      "command": "/bin/bash -lc \"find backend/__pycache__ tests/__pycache__ -type f -name '*.pyc' -delete; rmdir backend/__pycache__ tests/__pycache__; git status --short\""
+    }
+  ]
+}

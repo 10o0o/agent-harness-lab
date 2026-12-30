@@ -53,6 +53,47 @@ impl ClaudeCliEvaluator {
             model: model.to_string(),
         }
     }
+
+    pub fn finalize_output(
+        exit_success: bool,
+        stdout_text: &str,
+        stderr_text: &str,
+        model: &str,
+    ) -> Result<EvalVerdict, ProviderError> {
+        let upper = stdout_text.to_ascii_uppercase();
+        let has_verdict = upper.contains("VERDICT: PASS") || upper.contains("VERDICT: FAIL");
+        let combined = if stderr_text.trim().is_empty() {
+            stdout_text.trim().to_string()
+        } else if stdout_text.trim().is_empty() {
+            stderr_text.trim().to_string()
+        } else {
+            format!("{}\n{}", stdout_text.trim(), stderr_text.trim())
+        };
+        let lower = combined.to_ascii_lowercase();
+        let looks_like_quota = lower.contains("weekly limit")
+            || lower.contains("you've hit your")
+            || lower.contains("usage limit")
+            || lower.contains("rate limit")
+            || lower.contains("quota exceeded")
+            || lower.contains("out of usage")
+            || (lower.contains("limit") && lower.contains("resets "));
+
+        if !has_verdict && looks_like_quota {
+            return Err(ProviderError::QuotaExhausted {
+                provider: "claude".to_string(),
+                message: combined.chars().take(400).collect(),
+            });
+        }
+        if !exit_success && !has_verdict {
+            let detail = if combined.is_empty() {
+                "claude evaluator exited with non-zero status without verdict".to_string()
+            } else {
+                combined.chars().take(400).collect()
+            };
+            return Err(ProviderError::Transport(detail));
+        }
+        Ok(Self::parse_verdict(stdout_text, model))
+    }
 }
 
 #[async_trait]
@@ -100,6 +141,15 @@ impl DelegatedEvaluator for ClaudeCliEvaluator {
             .stdout
             .take()
             .ok_or_else(|| ProviderError::Transport("claude stdout unavailable".into()))?;
+        let stderr_pipe = child.stderr.take();
+        let stderr_task = tokio::spawn(async move {
+            let mut buf = String::new();
+            if let Some(se) = stderr_pipe {
+                let mut reader = BufReader::new(se);
+                let _ = tokio::io::AsyncReadExt::read_to_string(&mut reader, &mut buf).await;
+            }
+            buf
+        });
         let mut reader = BufReader::new(stdout).lines();
         let mut accumulated = String::new();
 
@@ -170,12 +220,8 @@ impl DelegatedEvaluator for ClaudeCliEvaluator {
             .wait()
             .await
             .map_err(|e| ProviderError::Transport(e.to_string()))?;
-        if !status.success() && accumulated.trim().is_empty() {
-            return Err(ProviderError::Transport(format!(
-                "claude evaluator exited with status {status}"
-            )));
-        }
-        Ok(Self::parse_verdict(&accumulated, &self.model))
+        let stderr_text = stderr_task.await.unwrap_or_default();
+        Self::finalize_output(status.success(), &accumulated, &stderr_text, &self.model)
     }
 }
 
@@ -190,5 +236,41 @@ mod tests {
         let fail =
             ClaudeCliEvaluator::parse_verdict("누락된 엣지케이스 발견\nVERDICT: FAIL", "opus");
         assert!(!fail.passed);
+    }
+
+    #[test]
+    fn detects_weekly_limit_as_quota_exhausted_not_fail_verdict() {
+        let err = ClaudeCliEvaluator::finalize_output(
+            false,
+            "You've hit your weekly limit · resets Dec 31, 7pm (Asia/Seoul)",
+            "",
+            "opus",
+        )
+        .expect_err("weekly limit must return QuotaExhausted");
+        assert!(err.is_terminal_quota(), "got {err:?}");
+    }
+
+    #[test]
+    fn does_not_misclassify_rate_limit_mention_inside_valid_verdict() {
+        let v = ClaudeCliEvaluator::finalize_output(
+            true,
+            "rate limit 헤더 검사가 누락되었습니다.\nVERDICT: FAIL",
+            "",
+            "opus",
+        )
+        .expect("explicit VERDICT: FAIL must remain a normal EvalVerdict");
+        assert!(!v.passed);
+    }
+
+    #[test]
+    fn errors_on_nonzero_exit_without_verdict() {
+        let err = ClaudeCliEvaluator::finalize_output(
+            false,
+            "",
+            "authentication required; run claude auth login",
+            "opus",
+        )
+        .expect_err("non-zero exit without verdict must return error");
+        assert!(matches!(err, ProviderError::Transport(_)));
     }
 }

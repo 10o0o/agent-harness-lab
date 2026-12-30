@@ -1,0 +1,283 @@
+{
+  "arm": "ah-gpt62",
+  "duration_sec": 147.314,
+  "breakdown_sec": {
+    "llm_ttft": 47.412,
+    "llm_decode": 98.49,
+    "llm_total": 145.902,
+    "tools_total": 1.371,
+    "tools_by_category": {
+      "other_shell": 0.03,
+      "read": 0.0,
+      "apply_patch": 0.395,
+      "test_shell": 0.946
+    },
+    "startup_gaps_shutdown": 0.041,
+    "shadow_launches": 0,
+    "shadow_coalesced_count": 0,
+    "async_detached_count": 0
+  },
+  "turns": [
+    {
+      "step": 1,
+      "start_s": 0.03,
+      "end_s": 2.086,
+      "ttft_s": 1.642,
+      "decode_s": 0.414,
+      "input": 1779,
+      "cache_read": 0,
+      "output": 36,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 2,
+      "start_s": 2.098,
+      "end_s": 5.853,
+      "ttft_s": 3.736,
+      "decode_s": 0.019,
+      "input": 1919,
+      "cache_read": 1776,
+      "output": 133,
+      "reasoning": 0,
+      "tools": [
+        "read",
+        "read",
+        "bash",
+        "bash"
+      ]
+    },
+    {
+      "step": 3,
+      "start_s": 5.868,
+      "end_s": 56.885,
+      "ttft_s": 7.724,
+      "decode_s": 43.293,
+      "input": 4095,
+      "cache_read": 3692,
+      "output": 1691,
+      "reasoning": 805,
+      "tools": [
+        "apply_patch"
+      ]
+    },
+    {
+      "step": 4,
+      "start_s": 57.011,
+      "end_s": 68.358,
+      "ttft_s": 9.017,
+      "decode_s": 2.33,
+      "input": 2559,
+      "cache_read": 7784,
+      "output": 63,
+      "reasoning": 303,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 5,
+      "start_s": 68.56,
+      "end_s": 114.485,
+      "ttft_s": 7.106,
+      "decode_s": 38.819,
+      "input": 553,
+      "cache_read": 10340,
+      "output": 2099,
+      "reasoning": 131,
+      "tools": [
+        "apply_patch"
+      ]
+    },
+    {
+      "step": 6,
+      "start_s": 114.635,
+      "end_s": 129.861,
+      "ttft_s": 6.977,
+      "decode_s": 8.25,
+      "input": 2278,
+      "cache_read": 10890,
+      "output": 336,
+      "reasoning": 350,
+      "tools": [
+        "apply_patch"
+      ]
+    },
+    {
+      "step": 7,
+      "start_s": 129.985,
+      "end_s": 133.836,
+      "ttft_s": 3.761,
+      "decode_s": 0.09,
+      "input": 735,
+      "cache_read": 13165,
+      "output": 55,
+      "reasoning": 22,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 8,
+      "start_s": 134.58,
+      "end_s": 141.368,
+      "ttft_s": 6.18,
+      "decode_s": 0.607,
+      "input": 269,
+      "cache_read": 13897,
+      "output": 36,
+      "reasoning": 52,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 9,
+      "start_s": 141.372,
+      "end_s": 147.309,
+      "ttft_s": 1.269,
+      "decode_s": 4.668,
+      "input": 152,
+      "cache_read": 14163,
+      "output": 234,
+      "reasoning": 0,
+      "tools": []
+    }
+  ],
+  "tool_events": [
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 2.086,
+      "end_s": 2.098,
+      "dur_s": 0.011,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "git status --short; ls backend frontend; cat backend/{auth,app,db}.py"
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 5.853,
+      "end_s": 5.853,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 5.853,
+      "end_s": 5.853,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 5.853,
+      "end_s": 5.86,
+      "dur_s": 0.007,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cat frontend/{api_client,workspace_store,baseline.test,checkout_client,doc_store}.mjs; cat tests/test_baseline_smoke.py"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 5.86,
+      "end_s": 5.868,
+      "dur_s": 0.008,
+      "is_error": false,
+      "exit_code": 1,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cat README.md shared/api_contract.json; rg 'invoice_naive|list_invoices_naive|setSession' "
+    },
+    {
+      "tool": "apply_patch",
+      "category": "apply_patch",
+      "start_s": 56.885,
+      "end_s": 57.01,
+      "dur_s": 0.126,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 68.358,
+      "end_s": 68.56,
+      "dur_s": 0.202,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "sed -n '1,105p' backend/db.py; git diff --check; python3 -m unittest discover -s tests -p 'test_*.py' && node --test frontend/*.test.mjs"
+    },
+    {
+      "tool": "apply_patch",
+      "category": "apply_patch",
+      "start_s": 114.487,
+      "end_s": 114.634,
+      "dur_s": 0.147,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "apply_patch",
+      "category": "apply_patch",
+      "start_s": 129.863,
+      "end_s": 129.985,
+      "dur_s": 0.122,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 133.836,
+      "end_s": 134.58,
+      "dur_s": 0.744,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "python3 -m unittest discover -s tests -p 'test_*.py' && node --test frontend/*.test.mjs && git diff --check && git status --short"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 141.368,
+      "end_s": 141.372,
+      "dur_s": 0.004,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "rm -rf backend/__pycache__ tests/__pycache__; git status --short"
+    }
+  ]
+}
