@@ -876,6 +876,7 @@ async fn run_agent_turn<B: ratatui::backend::Backend>(
 
         loop {
             let elapsed = started.elapsed().as_secs_f64();
+            let live_preview = md.live_table_preview();
             let live_tail = md.pending_tail().to_string();
             let q_part = if queued_prompts.is_empty() {
                 String::new()
@@ -906,6 +907,7 @@ async fn run_agent_turn<B: ratatui::backend::Backend>(
                 queued_count: queued_prompts.len(),
                 spinner_tick,
                 live_headline: live_headline.clone(),
+                live_preview: &live_preview,
                 live_tail,
                 input,
                 secret_prompt_provider: None,
@@ -1339,6 +1341,7 @@ fn build_idle_screen<'a>(
         queued_count,
         spinner_tick: 0,
         live_headline: String::new(),
+        live_preview: &[],
         live_tail: String::new(),
         input,
         secret_prompt_provider,
@@ -1725,6 +1728,7 @@ mod tests {
             queued_count: 0,
             spinner_tick: 0,
             live_headline: String::new(),
+            live_preview: &[],
             live_tail: String::new(),
             input: &input,
             secret_prompt_provider: None,
@@ -1776,6 +1780,7 @@ mod tests {
             queued_count: 0,
             spinner_tick: 0,
             live_headline: String::new(),
+            live_preview: &[],
             live_tail: String::new(),
             input: &input,
             secret_prompt_provider: Some("openrouter"),
@@ -1818,6 +1823,7 @@ mod tests {
             queued_count: 0,
             spinner_tick: 0,
             live_headline: String::new(),
+            live_preview: &[],
             live_tail: String::new(),
             input: &input,
             secret_prompt_provider: None,
@@ -1856,6 +1862,7 @@ mod tests {
             queued_count: 0,
             spinner_tick: 0,
             live_headline: "Awaiting approval...".into(),
+            live_preview: &[],
             live_tail: String::new(),
             input: &input,
             secret_prompt_provider: None,

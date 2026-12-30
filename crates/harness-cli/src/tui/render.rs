@@ -107,6 +107,16 @@ impl MarkdownStreamRenderer {
         &self.pending
     }
 
+    /// Returns a live column-aligned preview of any currently buffered Markdown table rows
+    /// so streamed rows remain visible continuously instead of vanishing at each newline.
+    pub fn live_table_preview(&self) -> Vec<Line<'static>> {
+        if self.table_rows.is_empty() {
+            Vec::new()
+        } else {
+            render_table_rows(&self.table_rows)
+        }
+    }
+
     pub fn reset(&mut self) {
         self.in_code_block = false;
         self.code_lang.clear();
@@ -147,69 +157,7 @@ impl MarkdownStreamRenderer {
             return Vec::new();
         }
         let rows = std::mem::take(&mut self.table_rows);
-        let col_count = rows
-            .iter()
-            .filter_map(|r| match r {
-                TableRow::Cells(c) => Some(c.len()),
-                TableRow::Separator => None,
-            })
-            .max()
-            .unwrap_or(0);
-        if col_count == 0 {
-            return Vec::new();
-        }
-
-        let mut col_widths = vec![1usize; col_count];
-        for r in &rows {
-            if let TableRow::Cells(cells) = r {
-                for (i, cell) in cells.iter().enumerate() {
-                    let plain = strip_inline_md(cell);
-                    col_widths[i] = col_widths[i].max(plain.width().min(36));
-                }
-            }
-        }
-
-        let border = Style::default().fg(theme::BORDER);
-        let mut out = Vec::new();
-        let mut seen_header = false;
-
-        for r in rows {
-            match r {
-                TableRow::Separator => {
-                    let bar: String = col_widths
-                        .iter()
-                        .map(|&w| "─".repeat(w + 2))
-                        .collect::<Vec<_>>()
-                        .join("┼");
-                    out.push(Line::from(Span::styled(format!("  ├{bar}┤"), border)));
-                }
-                TableRow::Cells(cells) => {
-                    let is_header = !seen_header;
-                    seen_header = true;
-                    let mut spans = vec![Span::styled("  │ ", border)];
-                    for (i, &col_w) in col_widths.iter().enumerate() {
-                        let raw_cell = cells.get(i).map(String::as_str).unwrap_or("");
-                        let plain_w = strip_inline_md(raw_cell).width();
-                        if is_header {
-                            spans.push(Span::styled(
-                                strip_inline_md(raw_cell),
-                                Style::default()
-                                    .fg(theme::ACCENT)
-                                    .add_modifier(Modifier::BOLD),
-                            ));
-                        } else {
-                            spans.extend(parse_inline_spans(raw_cell));
-                        }
-                        if plain_w < col_w {
-                            spans.push(Span::raw(" ".repeat(col_w - plain_w)));
-                        }
-                        spans.push(Span::styled(" │ ", border));
-                    }
-                    out.push(Line::from(spans));
-                }
-            }
-        }
-        out
+        render_table_rows(&rows)
     }
 
     fn render_line(&mut self, line: &str) -> Line<'static> {
@@ -315,6 +263,72 @@ impl MarkdownStreamRenderer {
 
         Line::from(parse_inline_spans(line))
     }
+}
+
+fn render_table_rows(rows: &[TableRow]) -> Vec<Line<'static>> {
+    let col_count = rows
+        .iter()
+        .filter_map(|r| match r {
+            TableRow::Cells(c) => Some(c.len()),
+            TableRow::Separator => None,
+        })
+        .max()
+        .unwrap_or(0);
+    if col_count == 0 {
+        return Vec::new();
+    }
+
+    let mut col_widths = vec![1usize; col_count];
+    for r in rows {
+        if let TableRow::Cells(cells) = r {
+            for (i, cell) in cells.iter().enumerate() {
+                let plain = strip_inline_md(cell);
+                col_widths[i] = col_widths[i].max(plain.width().min(36));
+            }
+        }
+    }
+
+    let border = Style::default().fg(theme::BORDER);
+    let mut out = Vec::new();
+    let mut seen_header = false;
+
+    for r in rows {
+        match r {
+            TableRow::Separator => {
+                let bar: String = col_widths
+                    .iter()
+                    .map(|&w| "─".repeat(w + 2))
+                    .collect::<Vec<_>>()
+                    .join("┼");
+                out.push(Line::from(Span::styled(format!("  ├{bar}┤"), border)));
+            }
+            TableRow::Cells(cells) => {
+                let is_header = !seen_header;
+                seen_header = true;
+                let mut spans = vec![Span::styled("  │ ", border)];
+                for (i, &col_w) in col_widths.iter().enumerate() {
+                    let raw_cell = cells.get(i).map(String::as_str).unwrap_or("");
+                    let plain_w = strip_inline_md(raw_cell).width();
+                    if is_header {
+                        spans.push(Span::styled(
+                            strip_inline_md(raw_cell),
+                            Style::default()
+                                .fg(theme::ACCENT)
+                                .add_modifier(Modifier::BOLD),
+                        ));
+                    } else {
+                        spans.extend(parse_inline_spans(raw_cell));
+                    }
+                    if plain_w < col_w {
+                        spans.push(Span::raw(" ".repeat(col_w - plain_w)));
+                    }
+                    spans.push(Span::styled(" │ ", border));
+                }
+                out.push(Line::from(spans));
+            }
+        }
+    }
+    out
 }
 
 fn strip_inline_md(s: &str) -> String {
@@ -799,6 +813,27 @@ mod tests {
 
         let flushed = r.flush();
         assert_eq!(flushed.len(), 1);
+    }
+
+    #[test]
+    fn streams_table_preview_live_without_vanishing_rows() {
+        let mut r = MarkdownStreamRenderer::default();
+        assert!(r.push_delta("| Name | Score |\n").is_empty());
+        assert_eq!(r.live_table_preview().len(), 1);
+
+        assert!(r.push_delta("|---|---|\n| ah | 99 |\n").is_empty());
+        let preview = r.live_table_preview();
+        assert_eq!(preview.len(), 3);
+        let row_txt: String = preview[2]
+            .spans
+            .iter()
+            .map(|s| s.content.as_ref())
+            .collect();
+        assert!(row_txt.contains("ah") && row_txt.contains("99"));
+
+        let committed = r.push_delta("Done\n");
+        assert_eq!(committed.len(), 4);
+        assert!(r.live_table_preview().is_empty());
     }
 
     #[test]

@@ -859,6 +859,7 @@ async fn run_streaming_diff_review<B: ratatui::backend::Backend>(
             queued_count: 0,
             spinner_tick,
             live_headline: format!("{live_headline} ({elapsed:.1}s)"),
+            live_preview: &[],
             live_tail: String::new(),
             input: &empty_input,
             secret_prompt_provider: None,

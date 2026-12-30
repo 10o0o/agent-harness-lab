@@ -108,6 +108,7 @@ pub struct ScreenState<'a> {
     pub queued_count: usize,
     pub spinner_tick: usize,
     pub live_headline: String,
+    pub live_preview: &'a [Line<'static>],
     pub live_tail: String,
     pub input: &'a InputBuffer,
     pub secret_prompt_provider: Option<&'a str>,
@@ -202,6 +203,7 @@ pub fn draw_screen<B: ratatui::backend::Backend>(
             inset_h(chunks[idx], 1),
             transcript,
             state.busy,
+            state.live_preview,
             &state.live_tail,
         );
         idx += 1;
@@ -338,6 +340,7 @@ fn render_transcript(
     area: Rect,
     transcript: &mut Transcript,
     busy: bool,
+    live_preview: &[Line<'static>],
     live_tail: &str,
 ) {
     let text_area = Rect {
@@ -347,16 +350,22 @@ fn render_transcript(
     let width = text_area.width as usize;
     let height = text_area.height as usize;
 
-    let mut wrapped: Vec<Line<'static>> = Vec::with_capacity(transcript.lines.len() + 2);
+    let mut wrapped: Vec<Line<'static>> =
+        Vec::with_capacity(transcript.lines.len() + live_preview.len() + 2);
     for line in &transcript.lines {
         wrap_styled_line(line, width, &mut wrapped);
     }
-    if busy && !live_tail.is_empty() {
-        let live = Line::from(vec![
-            Span::styled(live_tail.to_string(), Style::default().fg(theme::TEXT)),
-            Span::styled("▍", Style::default().fg(theme::ACCENT)),
-        ]);
-        wrap_styled_line(&live, width, &mut wrapped);
+    if busy {
+        for line in live_preview {
+            wrap_styled_line(line, width, &mut wrapped);
+        }
+        if !live_tail.is_empty() {
+            let live = Line::from(vec![
+                Span::styled(live_tail.to_string(), Style::default().fg(theme::TEXT)),
+                Span::styled("▍", Style::default().fg(theme::ACCENT)),
+            ]);
+            wrap_styled_line(&live, width, &mut wrapped);
+        }
     }
 
     let total_visual_rows = wrapped.len();
