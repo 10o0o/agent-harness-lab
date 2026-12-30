@@ -4,6 +4,7 @@ mod completion;
 mod input;
 mod render;
 mod sessions;
+mod suggestions;
 mod viewport;
 
 pub use sessions::{find_latest_session_for_cwd, sessions_root_dir};
@@ -28,12 +29,16 @@ use ratatui::Terminal;
 use ratatui::backend::CrosstermBackend;
 use ratatui::style::{Color, Modifier, Style};
 use ratatui::text::{Line, Span};
-use render::{MarkdownStreamRenderer, format_thinking_lines, format_tool_end_lines};
+use render::{
+    MarkdownStreamRenderer, format_thinking_lines, format_tool_end_lines, format_turn_summary_line,
+    format_user_message_lines,
+};
 use sessions::{history_file_path, render_restored_messages};
 use std::collections::{HashMap, VecDeque};
 use std::io;
 use std::process::Command;
 use std::time::{Duration, Instant};
+use suggestions::{SuggestionPicker, extract_suggestions};
 use tokio::sync::mpsc;
 use tokio_util::sync::CancellationToken;
 use viewport::{ScreenState, Transcript, draw_screen, theme, truncate_to_width};
@@ -157,6 +162,7 @@ async fn tui_loop<B: ratatui::backend::Backend>(
     spawn_file_scan(kernel.cwd().to_path_buf(), file_tx.clone());
 
     let mut popup: Option<CompletionPopup> = None;
+    let mut suggestions: Option<SuggestionPicker> = None;
     let mut secret_prompt_provider: Option<String> = None;
     let mut show_trace = false;
     let mut mouse_enabled = true;
@@ -208,6 +214,7 @@ async fn tui_loop<B: ratatui::backend::Backend>(
                 &mut history,
                 &mut queued_prompts,
                 &mut secret_prompt_provider,
+                &mut suggestions,
                 &repo_loc,
                 &hdr,
                 &mut show_trace,
@@ -233,6 +240,7 @@ async fn tui_loop<B: ratatui::backend::Backend>(
                 &input,
                 secret_prompt_provider.as_deref(),
                 popup.as_ref(),
+                suggestions.as_ref(),
                 &hdr,
                 show_trace,
                 mouse_enabled,
@@ -365,6 +373,7 @@ async fn tui_loop<B: ratatui::backend::Backend>(
 
         match ev {
             Event::Paste(pasted) => {
+                suggestions = None;
                 input.insert_str(&pasted);
                 popup = compute_completion(&input, kernel, auth_store, &catalog, &file_index);
                 dirty = true;
@@ -387,6 +396,48 @@ async fn tui_loop<B: ratatui::backend::Backend>(
                 dirty = true;
                 if handle_scroll_key(&mut transcript, key) {
                     continue;
+                }
+                if popup.is_none() && input.is_empty() {
+                    match handle_suggestion_key(&mut suggestions, &mut input, key) {
+                        SuggestionKeyOutcome::Ignored => {}
+                        SuggestionKeyOutcome::Consumed => continue,
+                        SuggestionKeyOutcome::SubmitNow(reply) => {
+                            if process_submitted_input(
+                                terminal,
+                                &mut transcript,
+                                kernel,
+                                auth_store,
+                                &catalog,
+                                &catalog_cfg,
+                                include_local,
+                                &cat_tx,
+                                &mut events,
+                                guard,
+                                &mut input,
+                                &mut history,
+                                &mut queued_prompts,
+                                &mut secret_prompt_provider,
+                                &mut suggestions,
+                                &repo_loc,
+                                &hdr,
+                                &mut show_trace,
+                                &mut mouse_enabled,
+                                &mut last_assistant_text,
+                                &mut status_note,
+                                &file_tx,
+                                &reply,
+                            )
+                            .await?
+                            {
+                                break;
+                            }
+                            continue;
+                        }
+                    }
+                }
+                // Any normal typing dismisses the suggestion picker cleanly
+                if suggestions.is_some() {
+                    suggestions = None;
                 }
                 match handle_popup_key(&mut popup, &mut input, key) {
                     PopupKeyOutcome::Ignored => {}
@@ -412,6 +463,7 @@ async fn tui_loop<B: ratatui::backend::Backend>(
                             &mut history,
                             &mut queued_prompts,
                             &mut secret_prompt_provider,
+                            &mut suggestions,
                             &repo_loc,
                             &hdr,
                             &mut show_trace,
@@ -469,6 +521,7 @@ async fn tui_loop<B: ratatui::backend::Backend>(
                             &mut history,
                             &mut queued_prompts,
                             &mut secret_prompt_provider,
+                            &mut suggestions,
                             &repo_loc,
                             &hdr,
                             &mut show_trace,
@@ -619,6 +672,7 @@ async fn process_submitted_input<B: ratatui::backend::Backend>(
     history: &mut PromptHistory,
     queued_prompts: &mut VecDeque<String>,
     secret_prompt_provider: &mut Option<String>,
+    suggestions: &mut Option<SuggestionPicker>,
     repo_loc: &str,
     hdr: &HeaderParts,
     show_trace: &mut bool,
@@ -632,6 +686,7 @@ async fn process_submitted_input<B: ratatui::backend::Backend>(
     if trimmed.is_empty() {
         return Ok(false);
     }
+    *suggestions = None;
     history.push(trimmed.to_string());
 
     if let Some(shell_cmd) = trimmed.strip_prefix('!') {
@@ -765,7 +820,10 @@ async fn process_submitted_input<B: ratatui::backend::Backend>(
     .await?;
     *status_note = note;
     if !final_text.is_empty() {
-        *last_assistant_text = final_text;
+        *last_assistant_text = final_text.clone();
+        if queued_prompts.is_empty() {
+            *suggestions = extract_suggestions(&final_text);
+        }
     }
     spawn_file_scan(kernel.cwd().to_path_buf(), file_tx.clone());
     Ok(false)
@@ -783,26 +841,7 @@ async fn run_agent_turn<B: ratatui::backend::Backend>(
     show_trace: &mut bool,
     prompt_text: &str,
 ) -> Result<(String, String)> {
-    let mut user_lines = vec![Line::from("")];
-    for (idx, line) in prompt_text.lines().enumerate() {
-        let prefix = if idx == 0 { "› " } else { "  " };
-        user_lines.push(Line::from(vec![
-            Span::styled(
-                prefix,
-                Style::default()
-                    .fg(Color::Cyan)
-                    .add_modifier(Modifier::BOLD),
-            ),
-            Span::styled(
-                line.to_string(),
-                Style::default()
-                    .fg(Color::White)
-                    .add_modifier(Modifier::BOLD),
-            ),
-        ]));
-    }
-    user_lines.push(Line::from(""));
-    transcript.push_lines(user_lines);
+    transcript.push_lines(format_user_message_lines(prompt_text));
     transcript.scroll_to_bottom();
 
     let (ctx_badge, ctx_warn) = format_ctx_badge(kernel);
@@ -856,6 +895,7 @@ async fn run_agent_turn<B: ratatui::backend::Backend>(
             input,
             secret_prompt_provider: None,
             completion: None,
+            suggestions: None,
         };
         draw_screen(terminal, transcript, &screen)?;
 
@@ -1005,13 +1045,19 @@ async fn run_agent_turn<B: ratatui::backend::Backend>(
 
     let elapsed = started.elapsed().as_secs_f64();
     match report {
-        Ok(rep) => Ok((
-            format!(
-                "Done in {elapsed:.1}s ({} steps, in={} cache={} out={})",
-                rep.telemetry.steps, rep.usage.input, rep.usage.cache_read, rep.usage.output
-            ),
-            rep.final_text,
-        )),
+        Ok(rep) => {
+            transcript.push_line(format_turn_summary_line(
+                elapsed,
+                rep.telemetry.steps,
+                rep.usage.input,
+                rep.usage.cache_read,
+                rep.usage.output,
+            ));
+            Ok((
+                format!("Done in {elapsed:.1}s ({} steps)", rep.telemetry.steps),
+                rep.final_text,
+            ))
+        }
         Err(e) => {
             transcript.push_line(Line::from(Span::styled(
                 format!("[error] {e}"),
@@ -1179,6 +1225,7 @@ fn build_idle_screen<'a>(
     input: &'a InputBuffer,
     secret_prompt_provider: Option<&'a str>,
     popup: Option<&'a CompletionPopup>,
+    suggestions: Option<&'a SuggestionPicker>,
     hdr: &HeaderParts,
     show_trace: bool,
     mouse_enabled: bool,
@@ -1217,6 +1264,56 @@ fn build_idle_screen<'a>(
         input,
         secret_prompt_provider,
         completion: popup,
+        suggestions,
+    }
+}
+
+enum SuggestionKeyOutcome {
+    Ignored,
+    Consumed,
+    SubmitNow(String),
+}
+
+fn handle_suggestion_key(
+    suggestions: &mut Option<SuggestionPicker>,
+    input: &mut InputBuffer,
+    key: KeyEvent,
+) -> SuggestionKeyOutcome {
+    let Some(sug) = suggestions.as_mut() else {
+        return SuggestionKeyOutcome::Ignored;
+    };
+    match key.code {
+        KeyCode::Up => {
+            sug.select_prev();
+            SuggestionKeyOutcome::Consumed
+        }
+        KeyCode::Down => {
+            sug.select_next();
+            SuggestionKeyOutcome::Consumed
+        }
+        KeyCode::Enter
+            if !key.modifiers.contains(KeyModifiers::SHIFT)
+                && !key.modifiers.contains(KeyModifiers::ALT) =>
+        {
+            if let Some(opt) = sug.selected_option().cloned() {
+                *suggestions = None;
+                return SuggestionKeyOutcome::SubmitNow(opt.reply_text);
+            }
+            *suggestions = None;
+            SuggestionKeyOutcome::Consumed
+        }
+        KeyCode::Tab => {
+            if let Some(opt) = sug.selected_option().cloned() {
+                input.set_text(&opt.reply_text);
+            }
+            *suggestions = None;
+            SuggestionKeyOutcome::Consumed
+        }
+        KeyCode::Esc => {
+            *suggestions = None;
+            SuggestionKeyOutcome::Consumed
+        }
+        _ => SuggestionKeyOutcome::Ignored,
     }
 }
 
@@ -1552,6 +1649,7 @@ mod tests {
             input: &input,
             secret_prompt_provider: None,
             completion: None,
+            suggestions: None,
         };
         draw_screen(&mut terminal, &mut transcript, &screen).unwrap();
         let buf = terminal.backend().buffer();
@@ -1601,6 +1699,7 @@ mod tests {
             input: &input,
             secret_prompt_provider: Some("openrouter"),
             completion: None,
+            suggestions: None,
         };
         draw_screen(&mut terminal, &mut transcript, &screen).unwrap();
         let rendered: String = terminal
@@ -1612,5 +1711,47 @@ mod tests {
             .collect();
         assert!(!rendered.contains("sk-secret-value"));
         assert!(rendered.contains("•••••"));
+    }
+
+    #[test]
+    fn renders_suggestion_picker_and_user_block_cleanly() {
+        let backend = TestBackend::new(84, 22);
+        let mut terminal = Terminal::new(backend).unwrap();
+        let mut transcript = Transcript::default();
+        transcript.push_lines(format_user_message_lines("어느 방향으로 갈까요?"));
+        let picker = extract_suggestions(
+            "어느 안으로 진행할까요?\n- **1안 (추천):** 경량 제안창\n- **2안:** ask_user 도구 추가",
+        )
+        .unwrap();
+        let input = InputBuffer::default();
+        let screen = ScreenState {
+            header_model: "openai-codex/gpt-6.2-sol".into(),
+            header_thinking: "thinking: medium".into(),
+            header_thinking_supported: true,
+            header_right: "repo".into(),
+            status_left: "Done in 1.2s".into(),
+            status_right: "Shift+Tab thinking · /help".into(),
+            status_warn: false,
+            busy: false,
+            queued_count: 0,
+            spinner_tick: 0,
+            live_headline: String::new(),
+            live_tail: String::new(),
+            input: &input,
+            secret_prompt_provider: None,
+            completion: None,
+            suggestions: Some(&picker),
+        };
+        draw_screen(&mut terminal, &mut transcript, &screen).unwrap();
+        let rendered: String = terminal
+            .backend()
+            .buffer()
+            .content
+            .iter()
+            .map(|c| c.symbol())
+            .collect();
+        assert!(rendered.contains("Suggested Replies"));
+        assert!(rendered.contains("1안"));
+        assert!(rendered.contains("2안"));
     }
 }

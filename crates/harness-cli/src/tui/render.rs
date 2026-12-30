@@ -1,14 +1,84 @@
-use ratatui::style::{Color, Modifier, Style};
+use crate::tui::viewport::theme;
+use ratatui::style::{Modifier, Style};
 use ratatui::text::{Line, Span};
+use unicode_width::UnicodeWidthStr;
 
-/// Incremental line-level Markdown renderer for `Viewport::Inline` streaming:
-/// commits completed lines to native terminal scrollback while keeping the
-/// incomplete tail accessible for live viewport preview.
+/// Renders a user prompt block with a subtle slate background and left accent bar
+/// so user turns stand out cleanly in long transcripts.
+pub fn format_user_message_lines(prompt_text: &str) -> Vec<Line<'static>> {
+    let mut lines = vec![Line::from("")];
+    for line in prompt_text.lines() {
+        lines.push(Line::from(vec![
+            Span::styled(
+                "▎ ",
+                Style::default()
+                    .fg(theme::ACCENT)
+                    .bg(theme::SEL_BG)
+                    .add_modifier(Modifier::BOLD),
+            ),
+            Span::styled(
+                format!("{line} "),
+                Style::default()
+                    .fg(theme::TEXT)
+                    .bg(theme::SEL_BG)
+                    .add_modifier(Modifier::BOLD),
+            ),
+        ]));
+    }
+    lines.push(Line::from(""));
+    lines
+}
+
+/// Renders a muted 1-line turn footer summarizing elapsed time, steps, and tokens.
+pub fn format_turn_summary_line(
+    elapsed_sec: f64,
+    steps: usize,
+    input: u64,
+    cache_read: u64,
+    output: u64,
+) -> Line<'static> {
+    let total_in = input + cache_read;
+    let cache_part = if total_in > 0 {
+        let pct = (cache_read as f64 / total_in as f64) * 100.0;
+        format!(" · cache {pct:.0}%")
+    } else {
+        String::new()
+    };
+    Line::from(Span::styled(
+        format!(
+            "  ── {elapsed_sec:.1}s · {steps} step(s) · in {} · out {}{cache_part}",
+            format_compact_tok(total_in),
+            format_compact_tok(output),
+        ),
+        Style::default().fg(theme::DIM),
+    ))
+}
+
+fn format_compact_tok(n: u64) -> String {
+    if n >= 1000 {
+        format!("{:.1}k", n as f64 / 1000.0)
+    } else {
+        n.to_string()
+    }
+}
+
+/// Incremental line-level Markdown renderer for transcript streaming:
+/// - TrueColor muted palette matching `viewport::theme`
+/// - Rounded code block fences (`╭─ lang ─` / `╰───`) with lightweight syntax highlighting
+/// - Buffered column-aligned Markdown tables
+/// - Inline `` `code` ``, `**bold**`, `*italic*`, and `[label](url)` links
 #[derive(Debug, Default)]
 pub struct MarkdownStreamRenderer {
     in_code_block: bool,
     code_lang: String,
     pending: String,
+    table_rows: Vec<TableRow>,
+}
+
+#[derive(Debug)]
+enum TableRow {
+    Cells(Vec<String>),
+    Separator,
 }
 
 impl MarkdownStreamRenderer {
@@ -18,17 +88,19 @@ impl MarkdownStreamRenderer {
         while let Some(pos) = self.pending.find('\n') {
             let line = self.pending[..pos].trim_end_matches('\r').to_string();
             self.pending.drain(..=pos);
-            out.push(self.render_line(&line));
+            out.extend(self.process_completed_line(&line));
         }
         out
     }
 
     pub fn flush(&mut self) -> Vec<Line<'static>> {
-        if self.pending.is_empty() {
-            return Vec::new();
+        let mut out = Vec::new();
+        if !self.pending.is_empty() {
+            let tail = std::mem::take(&mut self.pending);
+            out.extend(self.process_completed_line(tail.trim_end_matches('\r')));
         }
-        let tail = std::mem::take(&mut self.pending);
-        vec![self.render_line(tail.trim_end_matches('\r'))]
+        out.extend(self.flush_table());
+        out
     }
 
     pub fn pending_tail(&self) -> &str {
@@ -39,6 +111,105 @@ impl MarkdownStreamRenderer {
         self.in_code_block = false;
         self.code_lang.clear();
         self.pending.clear();
+        self.table_rows.clear();
+    }
+
+    fn process_completed_line(&mut self, line: &str) -> Vec<Line<'static>> {
+        let trimmed = line.trim_start();
+
+        // If we are outside a code block and this looks like a Markdown table row, buffer it for alignment.
+        if !self.in_code_block
+            && trimmed.starts_with('|')
+            && trimmed.ends_with('|')
+            && trimmed.len() >= 3
+        {
+            let inner = &trimmed[1..trimmed.len() - 1];
+            let cells: Vec<String> = inner.split('|').map(|c| c.trim().to_string()).collect();
+            let is_sep = !cells.is_empty()
+                && cells
+                    .iter()
+                    .all(|c| !c.is_empty() && c.chars().all(|ch| ch == '-' || ch == ':'));
+            if is_sep {
+                self.table_rows.push(TableRow::Separator);
+            } else {
+                self.table_rows.push(TableRow::Cells(cells));
+            }
+            return Vec::new();
+        }
+
+        let mut out = self.flush_table();
+        out.push(self.render_line(line));
+        out
+    }
+
+    fn flush_table(&mut self) -> Vec<Line<'static>> {
+        if self.table_rows.is_empty() {
+            return Vec::new();
+        }
+        let rows = std::mem::take(&mut self.table_rows);
+        let col_count = rows
+            .iter()
+            .filter_map(|r| match r {
+                TableRow::Cells(c) => Some(c.len()),
+                TableRow::Separator => None,
+            })
+            .max()
+            .unwrap_or(0);
+        if col_count == 0 {
+            return Vec::new();
+        }
+
+        let mut col_widths = vec![1usize; col_count];
+        for r in &rows {
+            if let TableRow::Cells(cells) = r {
+                for (i, cell) in cells.iter().enumerate() {
+                    let plain = strip_inline_md(cell);
+                    col_widths[i] = col_widths[i].max(plain.width().min(36));
+                }
+            }
+        }
+
+        let border = Style::default().fg(theme::BORDER);
+        let mut out = Vec::new();
+        let mut seen_header = false;
+
+        for r in rows {
+            match r {
+                TableRow::Separator => {
+                    let bar: String = col_widths
+                        .iter()
+                        .map(|&w| "─".repeat(w + 2))
+                        .collect::<Vec<_>>()
+                        .join("┼");
+                    out.push(Line::from(Span::styled(format!("  ├{bar}┤"), border)));
+                }
+                TableRow::Cells(cells) => {
+                    let is_header = !seen_header;
+                    seen_header = true;
+                    let mut spans = vec![Span::styled("  │ ", border)];
+                    for (i, &col_w) in col_widths.iter().enumerate() {
+                        let raw_cell = cells.get(i).map(String::as_str).unwrap_or("");
+                        let plain_w = strip_inline_md(raw_cell).width();
+                        if is_header {
+                            spans.push(Span::styled(
+                                strip_inline_md(raw_cell),
+                                Style::default()
+                                    .fg(theme::ACCENT)
+                                    .add_modifier(Modifier::BOLD),
+                            ));
+                        } else {
+                            spans.extend(parse_inline_spans(raw_cell));
+                        }
+                        if plain_w < col_w {
+                            spans.push(Span::raw(" ".repeat(col_w - plain_w)));
+                        }
+                        spans.push(Span::styled(" │ ", border));
+                    }
+                    out.push(Line::from(spans));
+                }
+            }
+        }
+        out
     }
 
     fn render_line(&mut self, line: &str) -> Line<'static> {
@@ -48,46 +219,28 @@ impl MarkdownStreamRenderer {
                 self.in_code_block = false;
                 self.code_lang.clear();
                 return Line::from(Span::styled(
-                    "  └────────────────────────────────────────",
-                    Style::default().fg(Color::DarkGray),
+                    "  ╰────────────────────────────────────────────",
+                    Style::default().fg(theme::BORDER),
                 ));
             } else {
                 self.in_code_block = true;
                 self.code_lang = after_fence.trim().to_string();
                 let header = if self.code_lang.is_empty() {
-                    "  ┌─ code ─────────────────────────────────".to_string()
+                    "  ╭─ code ─────────────────────────────────────".to_string()
                 } else {
-                    format!("  ┌─ {} ────────────────────────────────", self.code_lang)
+                    format!(
+                        "  ╭─ {} {}",
+                        self.code_lang,
+                        "─".repeat(39usize.saturating_sub(self.code_lang.width()))
+                    )
                 };
-                return Line::from(Span::styled(header, Style::default().fg(Color::DarkGray)));
+                return Line::from(Span::styled(header, Style::default().fg(theme::BORDER)));
             }
         }
 
         if self.in_code_block {
-            let mut spans = vec![Span::styled("  │ ", Style::default().fg(Color::DarkGray))];
+            let mut spans = vec![Span::styled("  │ ", Style::default().fg(theme::BORDER))];
             spans.extend(highlight_code_line(&self.code_lang, line));
-            return Line::from(spans);
-        }
-
-        // Markdown table row (`| a | b |`)
-        if trimmed.starts_with('|') && trimmed.ends_with('|') && trimmed.len() >= 3 {
-            let inner = &trimmed[1..trimmed.len() - 1];
-            let is_sep = inner.split('|').all(|cell| {
-                let c = cell.trim();
-                !c.is_empty() && c.chars().all(|ch| ch == '-' || ch == ':')
-            });
-            if is_sep {
-                let sep_bar = "─".repeat(trimmed.len().min(72));
-                return Line::from(Span::styled(
-                    format!("  {sep_bar}"),
-                    Style::default().fg(Color::DarkGray),
-                ));
-            }
-            let mut spans = vec![Span::styled("  │ ", Style::default().fg(Color::DarkGray))];
-            for cell in inner.split('|') {
-                spans.extend(parse_inline_spans(cell.trim()));
-                spans.push(Span::styled(" │ ", Style::default().fg(Color::DarkGray)));
-            }
             return Line::from(spans);
         }
 
@@ -100,7 +253,7 @@ impl MarkdownStreamRenderer {
             return Line::from(Span::styled(
                 h.to_string(),
                 Style::default()
-                    .fg(Color::Cyan)
+                    .fg(theme::ACCENT)
                     .add_modifier(Modifier::BOLD),
             ));
         }
@@ -108,11 +261,11 @@ impl MarkdownStreamRenderer {
         // Blockquote
         if let Some(q) = trimmed.strip_prefix("> ") {
             return Line::from(vec![
-                Span::styled("  ▎ ", Style::default().fg(Color::DarkGray)),
+                Span::styled("  ▎ ", Style::default().fg(theme::BORDER)),
                 Span::styled(
                     q.to_string(),
                     Style::default()
-                        .fg(Color::Gray)
+                        .fg(theme::MUTED)
                         .add_modifier(Modifier::ITALIC),
                 ),
             ]);
@@ -121,8 +274,8 @@ impl MarkdownStreamRenderer {
         // Horizontal rule
         if trimmed == "---" || trimmed == "***" || trimmed == "___" {
             return Line::from(Span::styled(
-                "────────────────────────────────────────────",
-                Style::default().fg(Color::DarkGray),
+                "  ────────────────────────────────────────────",
+                Style::default().fg(theme::BORDER),
             ));
         }
 
@@ -135,7 +288,7 @@ impl MarkdownStreamRenderer {
         {
             let mut spans = vec![
                 Span::raw(indent.to_string()),
-                Span::styled("• ", Style::default().fg(Color::Yellow)),
+                Span::styled("• ", Style::default().fg(theme::AMBER)),
             ];
             spans.extend(parse_inline_spans(rest));
             return Line::from(spans);
@@ -149,7 +302,12 @@ impl MarkdownStreamRenderer {
         {
             let mut spans = vec![
                 Span::raw(indent.to_string()),
-                Span::styled(format!("{num_part}. "), Style::default().fg(Color::Yellow)),
+                Span::styled(
+                    format!("{num_part}. "),
+                    Style::default()
+                        .fg(theme::AMBER)
+                        .add_modifier(Modifier::BOLD),
+                ),
             ];
             spans.extend(parse_inline_spans(rest));
             return Line::from(spans);
@@ -159,7 +317,11 @@ impl MarkdownStreamRenderer {
     }
 }
 
-/// Parses inline `` `code` `` and `**bold**` segments into styled spans.
+fn strip_inline_md(s: &str) -> String {
+    s.replace("**", "").replace('`', "")
+}
+
+/// Parses inline `` `code` ``, `**bold**`, `*italic*`, and `[label](url)` links into styled spans.
 pub fn parse_inline_spans(text: &str) -> Vec<Span<'static>> {
     let mut spans = Vec::new();
     let chars: Vec<char> = text.chars().collect();
@@ -173,10 +335,16 @@ pub fn parse_inline_spans(text: &str) -> Vec<Span<'static>> {
         {
             let end = i + 1 + rel_end;
             if !buf.is_empty() {
-                spans.push(Span::raw(std::mem::take(&mut buf)));
+                spans.push(Span::styled(
+                    std::mem::take(&mut buf),
+                    Style::default().fg(theme::TEXT),
+                ));
             }
             let code: String = chars[i + 1..end].iter().collect();
-            spans.push(Span::styled(code, Style::default().fg(Color::Yellow)));
+            spans.push(Span::styled(
+                code,
+                Style::default().fg(theme::AMBER).bg(theme::SEL_BG),
+            ));
             i = end + 1;
             continue;
         }
@@ -191,22 +359,80 @@ pub fn parse_inline_spans(text: &str) -> Vec<Span<'static>> {
         {
             let end = i + 2 + rel_end;
             if !buf.is_empty() {
-                spans.push(Span::raw(std::mem::take(&mut buf)));
+                spans.push(Span::styled(
+                    std::mem::take(&mut buf),
+                    Style::default().fg(theme::TEXT),
+                ));
             }
             let bold: String = chars[i + 2..end].iter().collect();
             spans.push(Span::styled(
                 bold,
-                Style::default().add_modifier(Modifier::BOLD),
+                Style::default()
+                    .fg(theme::TEXT)
+                    .add_modifier(Modifier::BOLD),
             ));
             i = end + 2;
             continue;
+        }
+
+        // Italic: *...*
+        if chars[i] == '*'
+            && (i + 1 < chars.len() && chars[i + 1] != ' ' && chars[i + 1] != '*')
+            && let Some(rel_end) = chars[i + 1..].iter().position(|&c| c == '*')
+        {
+            let end = i + 1 + rel_end;
+            if end > i + 1 {
+                if !buf.is_empty() {
+                    spans.push(Span::styled(
+                        std::mem::take(&mut buf),
+                        Style::default().fg(theme::TEXT),
+                    ));
+                }
+                let italic: String = chars[i + 1..end].iter().collect();
+                spans.push(Span::styled(
+                    italic,
+                    Style::default()
+                        .fg(theme::MUTED)
+                        .add_modifier(Modifier::ITALIC),
+                ));
+                i = end + 1;
+                continue;
+            }
+        }
+
+        // Markdown link: [label](url)
+        if chars[i] == '['
+            && let Some(rel_close_br) = chars[i + 1..].iter().position(|&c| c == ']')
+        {
+            let close_br = i + 1 + rel_close_br;
+            if close_br + 1 < chars.len()
+                && chars[close_br + 1] == '('
+                && let Some(rel_close_p) = chars[close_br + 2..].iter().position(|&c| c == ')')
+            {
+                let close_p = close_br + 2 + rel_close_p;
+                if !buf.is_empty() {
+                    spans.push(Span::styled(
+                        std::mem::take(&mut buf),
+                        Style::default().fg(theme::TEXT),
+                    ));
+                }
+                let label: String = chars[i + 1..close_br].iter().collect();
+                spans.push(Span::styled(
+                    label,
+                    Style::default()
+                        .fg(theme::ACCENT)
+                        .add_modifier(Modifier::UNDERLINED),
+                ));
+                i = close_p + 1;
+                continue;
+            }
         }
 
         buf.push(chars[i]);
         i += 1;
     }
     if !buf.is_empty() {
-        spans.push(Span::raw(buf));
+        spans.push(Span::styled(buf, Style::default().fg(theme::TEXT)));
     }
     if spans.is_empty() {
         spans.push(Span::raw(String::new()));
@@ -222,8 +448,9 @@ pub fn format_duration(ms: u64) -> String {
     }
 }
 
-/// Renders a compact completed tool execution card (with colored diff for `apply_patch`
-/// and concise preview lines for `bash`).
+/// Renders a completed tool execution card with visual hierarchy:
+/// - Quiet muted style for read-only exploration (`read`, `grep`)
+/// - Clear accent + colored diff/preview for mutations & shell runs (`apply_patch`, `bash`)
 pub fn format_tool_end_lines(
     name: &str,
     arg_summary: &str,
@@ -233,37 +460,45 @@ pub fn format_tool_end_lines(
     preview: &[String],
 ) -> Vec<Line<'static>> {
     let is_detached = result_summary.starts_with("detached ->");
+    let is_readonly = matches!(name, "read" | "grep") && !is_error;
+
     let (icon, icon_color) = if is_error {
-        ("✗", Color::Red)
+        ("✗", theme::RED)
     } else if is_detached {
-        ("⇄", Color::Magenta)
+        ("⇄", theme::PURPLE)
+    } else if is_readonly {
+        ("·", theme::DIM)
     } else {
-        ("✓", Color::Green)
+        ("✓", theme::GREEN)
     };
 
     let dur = format_duration(duration_ms);
+    let name_style = if is_readonly {
+        Style::default().fg(theme::MUTED)
+    } else {
+        Style::default()
+            .fg(theme::AMBER)
+            .add_modifier(Modifier::BOLD)
+    };
+    let arg_style = if is_readonly {
+        Style::default().fg(theme::DIM)
+    } else {
+        Style::default().fg(theme::TEXT)
+    };
+
     let mut header_spans = vec![
         Span::styled(
             format!("  {icon} "),
             Style::default().fg(icon_color).add_modifier(Modifier::BOLD),
         ),
-        Span::styled(
-            format!("{name} "),
-            Style::default()
-                .fg(Color::Yellow)
-                .add_modifier(Modifier::BOLD),
-        ),
+        Span::styled(format!("{name} "), name_style),
     ];
     if !arg_summary.is_empty() {
-        header_spans.push(Span::raw(format!("{arg_summary} ")));
+        header_spans.push(Span::styled(format!("{arg_summary} "), arg_style));
     }
     header_spans.push(Span::styled(
         format!("— {result_summary} ({dur})"),
-        Style::default().fg(if is_error {
-            Color::Red
-        } else {
-            Color::DarkGray
-        }),
+        Style::default().fg(if is_error { theme::RED } else { theme::DIM }),
     ));
 
     let mut lines = vec![Line::from(header_spans)];
@@ -276,19 +511,19 @@ pub fn format_tool_end_lines(
             }
             let style = if raw.starts_with("*** ") {
                 Style::default()
-                    .fg(Color::Cyan)
+                    .fg(theme::ACCENT)
                     .add_modifier(Modifier::BOLD)
             } else if raw.starts_with("@@") {
-                Style::default().fg(Color::Magenta)
+                Style::default().fg(theme::PURPLE)
             } else if raw.starts_with('+') {
-                Style::default().fg(Color::Green)
+                Style::default().fg(theme::GREEN)
             } else if raw.starts_with('-') {
-                Style::default().fg(Color::Red)
+                Style::default().fg(theme::RED)
             } else {
-                Style::default().fg(Color::DarkGray)
+                Style::default().fg(theme::DIM)
             };
             lines.push(Line::from(vec![
-                Span::styled("    │ ", Style::default().fg(Color::DarkGray)),
+                Span::styled("    │ ", Style::default().fg(theme::BORDER)),
                 Span::styled(raw.clone(), style),
             ]));
         }
@@ -298,18 +533,14 @@ pub fn format_tool_end_lines(
                     "    … (+{} more patch lines)",
                     preview.len() - MAX_DIFF_LINES
                 ),
-                Style::default().fg(Color::DarkGray),
+                Style::default().fg(theme::DIM),
             )));
         }
     } else if !preview.is_empty() {
-        let preview_color = if is_error {
-            Color::Red
-        } else {
-            Color::DarkGray
-        };
+        let preview_color = if is_error { theme::RED } else { theme::MUTED };
         for raw in preview {
             lines.push(Line::from(vec![
-                Span::styled("    │ ", Style::default().fg(Color::DarkGray)),
+                Span::styled("    │ ", Style::default().fg(theme::BORDER)),
                 Span::styled(raw.clone(), Style::default().fg(preview_color)),
             ]));
         }
@@ -322,11 +553,11 @@ pub fn format_thinking_lines(text: &str) -> Vec<Line<'static>> {
     text.lines()
         .map(|l| {
             Line::from(vec![
-                Span::styled("  ⋯ ", Style::default().fg(Color::DarkGray)),
+                Span::styled("  ⋯ ", Style::default().fg(theme::DIM)),
                 Span::styled(
                     l.to_string(),
                     Style::default()
-                        .fg(Color::DarkGray)
+                        .fg(theme::DIM)
                         .add_modifier(Modifier::ITALIC),
                 ),
             ])
@@ -334,7 +565,7 @@ pub fn format_thinking_lines(text: &str) -> Vec<Line<'static>> {
         .collect()
 }
 
-/// Renders unified `git diff` output with colored headers, hunks, and +/- lines.
+/// Renders unified `git diff` output with muted TrueColor headers, hunks, and +/- lines.
 pub fn format_git_diff_lines(diff: &str, max_lines: usize) -> Vec<Line<'static>> {
     let all: Vec<&str> = diff.lines().collect();
     let mut out = Vec::new();
@@ -344,33 +575,32 @@ pub fn format_git_diff_lines(diff: &str, max_lines: usize) -> Vec<Line<'static>>
             || raw.starts_with("--- ")
         {
             Style::default()
-                .fg(Color::Cyan)
+                .fg(theme::ACCENT)
                 .add_modifier(Modifier::BOLD)
         } else if raw.starts_with("@@") {
-            Style::default().fg(Color::Magenta)
+            Style::default().fg(theme::PURPLE)
         } else if raw.starts_with('+') {
-            Style::default().fg(Color::Green)
+            Style::default().fg(theme::GREEN)
         } else if raw.starts_with('-') {
-            Style::default().fg(Color::Red)
+            Style::default().fg(theme::RED)
         } else {
-            Style::default().fg(Color::DarkGray)
+            Style::default().fg(theme::DIM)
         };
         out.push(Line::from(vec![
-            Span::styled("  │ ", Style::default().fg(Color::DarkGray)),
+            Span::styled("  │ ", Style::default().fg(theme::BORDER)),
             Span::styled((*raw).to_string(), style),
         ]));
     }
     if all.len() > max_lines {
         out.push(Line::from(Span::styled(
             format!("  … (+{} more diff lines)", all.len() - max_lines),
-            Style::default().fg(Color::DarkGray),
+            Style::default().fg(theme::DIM),
         )));
     }
     out
 }
 
-/// Zero-dependency lightweight syntax highlighter for fenced code blocks
-/// (Rust, Python, TS/JS, Go, Bash, SQL, JSON/YAML) — keeps binary size & startup ~0 overhead.
+/// Zero-dependency lightweight syntax highlighter for fenced code blocks.
 pub fn highlight_code_line(lang: &str, line: &str) -> Vec<Span<'static>> {
     let l = lang.trim().to_ascii_lowercase();
     let hash_comments = matches!(
@@ -388,33 +618,31 @@ pub fn highlight_code_line(lang: &str, line: &str) -> Vec<Span<'static>> {
     let mut plain = String::new();
 
     while i < chars.len() {
-        // Line comment (`//` or `#`)
         if (slash_comments && i + 1 < chars.len() && chars[i] == '/' && chars[i + 1] == '/')
             || (hash_comments && chars[i] == '#')
         {
             if !plain.is_empty() {
                 spans.push(Span::styled(
                     std::mem::take(&mut plain),
-                    Style::default().fg(Color::Gray),
+                    Style::default().fg(theme::TEXT),
                 ));
             }
             let rest: String = chars[i..].iter().collect();
             spans.push(Span::styled(
                 rest,
                 Style::default()
-                    .fg(Color::DarkGray)
+                    .fg(theme::DIM)
                     .add_modifier(Modifier::ITALIC),
             ));
             break;
         }
 
-        // Quoted string (`"..."` or `'...'`)
         if chars[i] == '"' || chars[i] == '\'' {
             let quote = chars[i];
             if !plain.is_empty() {
                 spans.push(Span::styled(
                     std::mem::take(&mut plain),
-                    Style::default().fg(Color::Gray),
+                    Style::default().fg(theme::TEXT),
                 ));
             }
             let start = i;
@@ -431,11 +659,10 @@ pub fn highlight_code_line(lang: &str, line: &str) -> Vec<Span<'static>> {
                 i += 1;
             }
             let s: String = chars[start..i].iter().collect();
-            spans.push(Span::styled(s, Style::default().fg(Color::Green)));
+            spans.push(Span::styled(s, Style::default().fg(theme::GREEN)));
             continue;
         }
 
-        // Identifier / keyword
         if chars[i].is_ascii_alphabetic() || chars[i] == '_' {
             let start = i;
             while i < chars.len() && (chars[i].is_ascii_alphanumeric() || chars[i] == '_') {
@@ -446,13 +673,13 @@ pub fn highlight_code_line(lang: &str, line: &str) -> Vec<Span<'static>> {
                 if !plain.is_empty() {
                     spans.push(Span::styled(
                         std::mem::take(&mut plain),
-                        Style::default().fg(Color::Gray),
+                        Style::default().fg(theme::TEXT),
                     ));
                 }
                 spans.push(Span::styled(
                     word,
                     Style::default()
-                        .fg(Color::LightBlue)
+                        .fg(theme::ACCENT)
                         .add_modifier(Modifier::BOLD),
                 ));
             } else {
@@ -461,7 +688,6 @@ pub fn highlight_code_line(lang: &str, line: &str) -> Vec<Span<'static>> {
             continue;
         }
 
-        // Numeric literal
         if chars[i].is_ascii_digit() {
             let start = i;
             while i < chars.len()
@@ -472,11 +698,11 @@ pub fn highlight_code_line(lang: &str, line: &str) -> Vec<Span<'static>> {
             if !plain.is_empty() {
                 spans.push(Span::styled(
                     std::mem::take(&mut plain),
-                    Style::default().fg(Color::Gray),
+                    Style::default().fg(theme::TEXT),
                 ));
             }
             let num: String = chars[start..i].iter().collect();
-            spans.push(Span::styled(num, Style::default().fg(Color::Magenta)));
+            spans.push(Span::styled(num, Style::default().fg(theme::PURPLE)));
             continue;
         }
 
@@ -485,7 +711,7 @@ pub fn highlight_code_line(lang: &str, line: &str) -> Vec<Span<'static>> {
     }
 
     if !plain.is_empty() {
-        spans.push(Span::styled(plain, Style::default().fg(Color::Gray)));
+        spans.push(Span::styled(plain, Style::default().fg(theme::TEXT)));
     }
     if spans.is_empty() {
         spans.push(Span::raw(String::new()));
@@ -548,25 +774,31 @@ mod tests {
     use super::*;
 
     #[test]
-    fn markdown_stream_renders_headings_codeblocks_tables_and_inline_spans() {
+    fn markdown_stream_renders_aligned_tables_links_italics_and_rounded_code() {
         let mut r = MarkdownStreamRenderer::default();
         let lines = r.push_delta(
-            "# Title\n1. Use `cargo test` for **fast** check\n| col | val |\n|---|---|\n| a | 1 |\n```rust\nfn main() { let x = 42; // hi }\n```\ntail",
+            "# Title\n1. Use `cargo test` for *fast* [docs](https://example.com)\n| Metric | Value |\n|---|---|\n| a | 12345 |\n```rust\nfn main() { let x = 42; }\n```\ntail",
         );
         assert_eq!(lines.len(), 8);
         assert_eq!(r.pending_tail(), "tail");
 
-        let code_line = &lines[6];
+        // Table cells should be column-aligned
+        let table_header: String = lines[2].spans.iter().map(|s| s.content.as_ref()).collect();
+        let table_row: String = lines[4].spans.iter().map(|s| s.content.as_ref()).collect();
+        assert_eq!(table_header.width(), table_row.width());
+
+        // Code block uses rounded top fence and TrueColor accent keyword
+        let fence: String = lines[5].spans.iter().map(|s| s.content.as_ref()).collect();
+        assert!(fence.contains("╭─ rust"));
         assert!(
-            code_line
+            lines[6]
                 .spans
                 .iter()
-                .any(|s| s.content == "fn" && s.style.fg == Some(Color::LightBlue))
+                .any(|s| s.content == "fn" && s.style.fg == Some(theme::ACCENT))
         );
 
         let flushed = r.flush();
         assert_eq!(flushed.len(), 1);
-        assert_eq!(r.pending_tail(), "");
     }
 
     #[test]
@@ -587,9 +819,8 @@ mod tests {
             "patched src/app.rs",
             &preview,
         );
-        // Header + 4 visible diff lines (Begin/End Patch stripped)
         assert_eq!(lines.len(), 5);
-        assert_eq!(lines[3].spans[1].style.fg, Some(Color::Red));
-        assert_eq!(lines[4].spans[1].style.fg, Some(Color::Green));
+        assert_eq!(lines[3].spans[1].style.fg, Some(theme::RED));
+        assert_eq!(lines[4].spans[1].style.fg, Some(theme::GREEN));
     }
 }

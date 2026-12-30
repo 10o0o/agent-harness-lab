@@ -1,6 +1,6 @@
-use crate::tui::render::MarkdownStreamRenderer;
+use crate::tui::render::{MarkdownStreamRenderer, format_user_message_lines};
 use harness_protocol::{Message, Role, SessionEntry, SessionEntryKind};
-use ratatui::style::{Color, Modifier, Style};
+use ratatui::style::{Color, Style};
 use ratatui::text::{Line, Span};
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -175,24 +175,8 @@ pub fn render_restored_messages(messages: &[Message]) -> Vec<Line<'static>> {
         }
         match msg.role {
             Role::User => {
-                out.push(Line::from(""));
-                for (i, line) in text.lines().take(6).enumerate() {
-                    let prefix = if i == 0 { "› " } else { "  " };
-                    out.push(Line::from(vec![
-                        Span::styled(
-                            prefix,
-                            Style::default()
-                                .fg(Color::Cyan)
-                                .add_modifier(Modifier::BOLD),
-                        ),
-                        Span::styled(
-                            line.to_string(),
-                            Style::default()
-                                .fg(Color::White)
-                                .add_modifier(Modifier::BOLD),
-                        ),
-                    ]));
-                }
+                let preview_block: String = text.lines().take(6).collect::<Vec<_>>().join("\n");
+                out.extend(format_user_message_lines(&preview_block));
             }
             Role::Assistant => {
                 md.reset();

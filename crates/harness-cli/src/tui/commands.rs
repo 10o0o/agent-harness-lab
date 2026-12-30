@@ -683,6 +683,7 @@ async fn run_streaming_claude_eval<B: ratatui::backend::Backend>(
             input: &empty_input,
             secret_prompt_provider: None,
             completion: None,
+            suggestions: None,
         };
         draw_screen(terminal, transcript, &screen)?;
 

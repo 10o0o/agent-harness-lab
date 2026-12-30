@@ -1,5 +1,6 @@
 use crate::tui::completion::CompletionPopup;
 use crate::tui::input::InputBuffer;
+use crate::tui::suggestions::SuggestionPicker;
 use anyhow::Result;
 use crossterm::terminal::{BeginSynchronizedUpdate, EndSynchronizedUpdate};
 use ratatui::Terminal;
@@ -111,6 +112,7 @@ pub struct ScreenState<'a> {
     pub input: &'a InputBuffer,
     pub secret_prompt_provider: Option<&'a str>,
     pub completion: Option<&'a CompletionPopup>,
+    pub suggestions: Option<&'a SuggestionPicker>,
 }
 
 pub fn draw_screen<B: ratatui::backend::Backend>(
@@ -135,10 +137,14 @@ pub fn draw_screen<B: ratatui::backend::Backend>(
         let max_rows = if state.busy { 4 } else { 6 };
         let input_box_height = visual_input_rows.clamp(1, max_rows) + 2;
 
-        let pop_height = if !state.busy
-            && let Some(pop) = state.completion
-        {
-            (pop.items.len() as u16).clamp(1, 7) + 2
+        let pop_height = if !state.busy {
+            if let Some(pop) = state.completion {
+                (pop.items.len() as u16).clamp(1, 7) + 2
+            } else if let Some(sug) = state.suggestions {
+                (sug.options.len() as u16).clamp(1, 6) + 2
+            } else {
+                0
+            }
         } else {
             0
         };
@@ -198,10 +204,12 @@ pub fn draw_screen<B: ratatui::backend::Backend>(
             idx += 1;
         }
 
-        if pop_height > 0
-            && let Some(pop) = state.completion
-        {
-            render_completion_popup(frame, inset_h(chunks[idx], 1), pop);
+        if pop_height > 0 {
+            if let Some(pop) = state.completion {
+                render_completion_popup(frame, inset_h(chunks[idx], 1), pop);
+            } else if let Some(sug) = state.suggestions {
+                render_suggestion_picker(frame, inset_h(chunks[idx], 1), sug);
+            }
             idx += 1;
         }
 
@@ -556,6 +564,92 @@ fn render_completion_popup(frame: &mut ratatui::Frame<'_>, area: Rect, pop: &Com
             .border_type(BorderType::Rounded)
             .border_style(Style::default().fg(theme::BORDER))
             .title(Span::styled(title, Style::default().fg(theme::MUTED))),
+    );
+    frame.render_widget(widget, area);
+}
+
+fn render_suggestion_picker(frame: &mut ratatui::Frame<'_>, area: Rect, sug: &SuggestionPicker) {
+    let inner_w = area.width.saturating_sub(2) as usize;
+    let visible_slots = area.height.saturating_sub(2).max(1) as usize;
+    let start = if sug.selected >= visible_slots {
+        sug.selected + 1 - visible_slots
+    } else {
+        0
+    };
+    let end = (start + visible_slots).min(sug.options.len());
+
+    let max_label_w = sug.options[start..end]
+        .iter()
+        .map(|o| o.label.width())
+        .max()
+        .unwrap_or(10)
+        .clamp(10, (inner_w / 2).clamp(10, 32));
+
+    let lines: Vec<Line<'_>> = sug.options[start..end]
+        .iter()
+        .enumerate()
+        .map(|(offset, opt)| {
+            let idx = start + offset;
+            let selected = idx == sug.selected;
+            let row_bg = if selected {
+                theme::SEL_BG
+            } else {
+                Color::Reset
+            };
+
+            let bar_span = if selected {
+                Span::styled(
+                    "▎ ",
+                    Style::default()
+                        .fg(theme::AMBER)
+                        .bg(row_bg)
+                        .add_modifier(Modifier::BOLD),
+                )
+            } else {
+                Span::styled("  ", Style::default().bg(row_bg))
+            };
+
+            let label_fit = pad_or_truncate(&opt.label, max_label_w);
+            let label_style = if selected {
+                Style::default()
+                    .fg(theme::TEXT)
+                    .bg(row_bg)
+                    .add_modifier(Modifier::BOLD)
+            } else {
+                Style::default().fg(theme::AMBER).bg(row_bg)
+            };
+
+            let prefix_used = 2 + max_label_w + 2;
+            let detail_budget = inner_w.saturating_sub(prefix_used);
+            let detail_fit = truncate_to_width(&opt.detail, detail_budget);
+            let detail_pad = detail_budget.saturating_sub(detail_fit.width());
+            let detail_style = Style::default()
+                .fg(if selected { theme::TEXT } else { theme::DIM })
+                .bg(row_bg);
+
+            Line::from(vec![
+                bar_span,
+                Span::styled(label_fit, label_style),
+                Span::styled("  ", Style::default().bg(row_bg)),
+                Span::styled(detail_fit, detail_style),
+                Span::styled(" ".repeat(detail_pad), Style::default().bg(row_bg)),
+            ])
+        })
+        .collect();
+
+    let title = format!(
+        " {} · ↑↓ move · Enter send · Tab edit · Esc dismiss ",
+        sug.title
+    );
+    let widget = Paragraph::new(lines).block(
+        Block::default()
+            .borders(Borders::ALL)
+            .border_type(BorderType::Rounded)
+            .border_style(Style::default().fg(theme::AMBER))
+            .title(Span::styled(
+                truncate_to_width(&title, inner_w),
+                Style::default().fg(theme::AMBER),
+            )),
     );
     frame.render_widget(widget, area);
 }
