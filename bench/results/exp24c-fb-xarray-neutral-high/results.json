@@ -1,0 +1,241 @@
+[
+  {
+    "short": "fb-xarray-chunks",
+    "dataset": "featurebench",
+    "task_id": "pydata__xarray.97f3a746.test_backends_chunks.fa55f68a.lv1",
+    "arm": "codex-cli-astra",
+    "model_spec": "openai-codex/gpt-6.3-astra#high",
+    "duration_sec": 365.725,
+    "returncode": 0,
+    "timed_out": false,
+    "stderr_tail": "",
+    "judge": {
+      "passed": true,
+      "details": {
+        "docker_image": "libercoders/featurebench-specs_xarray-instance_62de996a",
+        "returncode": 0,
+        "grade_mode": "featurebench_f2p_p2p",
+        "f2p_rc": 0,
+        "p2p_rc": 0,
+        "f2p_passed": 18,
+        "f2p_failed": 0,
+        "p2p_passed": 101,
+        "p2p_failed": 0
+      },
+      "output_tail": "t_assertions.py::test_ensure_warnings_not_elevated[assert_identical]\nPASSED xarray/tests/test_assertions.py::test_ensure_warnings_not_elevated[assert_allclose]\nPASSED xarray/tests/test_assertions.py::test_ensure_warnings_not_elevated[assert_duckarray_equal]\nPASSED xarray/tests/test_assertions.py::test_ensure_warnings_not_elevated[assert_duckarray_allclose]\nPASSED xarray/tests/test_error_messages.py::test_no_var_in_dataset[1-numpy]\nPASSED xarray/tests/test_error_messages.py::test_no_var_in_dataset[1-dask]\nSKIPPED [3] xarray/tests/test_assertions.py:104: requires pint\nSKIPPED [3] xarray/tests/test_assertions.py:137: requires pint\n================== 101 passed, 6 skipped, 1 warning in 0.50s ===================\n===FB_P2P_RC=0===\n\nChecking patch xarray/backends/chunks.py...\nChecking patch xarray/backends/zarr.py...\nChecking patch xarray/coding/cftimeindex.py...\nChecking patch xarray/core/common.py...\nChecking patch xarray/groupers.py...\nChecking patch xarray/namedarray/parallelcompat.py...\nChecking patch xarray/tests/test_grid_chunks.py...\nApplied patch xarray/backends/chunks.py cleanly.\nApplied patch xarray/backends/zarr.py cleanly.\nApplied patch xarray/coding/cftimeindex.py cleanly.\nApplied patch xarray/core/common.py cleanly.\nApplied patch xarray/groupers.py cleanly.\nApplied patch xarray/namedarray/parallelcompat.py cleanly.\nApplied patch xarray/tests/test_grid_chunks.py cleanly."
+    },
+    "ledger": {
+      "source": "codex_cli_json",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "codex-vanilla": 1
+      },
+      "parent_steps": 41,
+      "total_tree_steps": 41,
+      "first_turn_input_tokens": 12730,
+      "parent_max_context_tokens": 69285,
+      "tree_max_context_tokens": 69285,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 0,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 5,
+      "verify_calls_after_last_edit": 0,
+      "last_verify_exit_code": null,
+      "tokens": {
+        "input": 61663,
+        "output": 7571,
+        "reasoning": 3000,
+        "cache_read": 1990603,
+        "cache_write": 0
+      },
+      "total_tokens": 2062837,
+      "frontier_tokens": 2062837,
+      "flash_tokens": 0,
+      "offloaded_token_share_pct": 0.0,
+      "cache_hit_pct": 97.0,
+      "run_cost_usd": 1.712385,
+      "frontier_cost_usd": 1.712385,
+      "flash_cost_usd": 0.0,
+      "pre_final_review_cost_usd": 1.712385,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 1.712385
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "exec": 40,
+        "file_change": 5
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c5dd-4c1f-7291-9e1c-01c42b50faf2",
+          "is_root": true,
+          "agent": "codex-vanilla",
+          "model": "openai-codex/gpt-6.3-astra",
+          "tier": "frontier",
+          "steps": 41,
+          "max_context_tokens": 69285,
+          "tokens": {
+            "input": 61663,
+            "output": 7571,
+            "reasoning": 3000,
+            "cache_read": 1990603,
+            "cache_write": 0
+          },
+          "total_tokens": 2062837,
+          "cost_usd": 1.712385
+        }
+      ]
+    },
+    "trace_summary": {
+      "startup": 1.409,
+      "shutdown": 1.008,
+      "llm_est_total": 350.78,
+      "tools_total": 12.528,
+      "tools_pty_raw_total": 85.046,
+      "tools_pty_union": 84.82,
+      "tools_bg_overlap_est": 72.292,
+      "pure_non_overlap_tps": 30.14,
+      "pure_non_overlap_steps": 8,
+      "overlapped_steps": 33,
+      "tools_by_category": {
+        "other_shell": 8.524,
+        "test_shell": 73.228,
+        "apply_patch": 0.014,
+        "build_shell": 3.28
+      },
+      "tool_counts_by_category": {
+        "other_shell": 18,
+        "test_shell": 12,
+        "apply_patch": 5,
+        "build_shell": 1
+      }
+    },
+    "trace_file": "bench/results/exp24c-fb-xarray-neutral-high/traces/fb-xarray-chunks__codex-cli-astra.trace.json"
+  },
+  {
+    "short": "fb-xarray-chunks",
+    "dataset": "featurebench",
+    "task_id": "pydata__xarray.97f3a746.test_backends_chunks.fa55f68a.lv1",
+    "arm": "ah-astra",
+    "model_spec": "openai-codex/gpt-6.3-astra#high",
+    "duration_sec": 633.509,
+    "returncode": 0,
+    "timed_out": false,
+    "stderr_tail": "",
+    "judge": {
+      "passed": true,
+      "details": {
+        "docker_image": "libercoders/featurebench-specs_xarray-instance_62de996a",
+        "returncode": 0,
+        "grade_mode": "featurebench_f2p_p2p",
+        "f2p_rc": 0,
+        "p2p_rc": 0,
+        "f2p_passed": 18,
+        "f2p_failed": 0,
+        "p2p_passed": 101,
+        "p2p_failed": 0
+      },
+      "output_tail": "ions.py::test_ensure_warnings_not_elevated[assert_identical]\nPASSED xarray/tests/test_assertions.py::test_ensure_warnings_not_elevated[assert_allclose]\nPASSED xarray/tests/test_assertions.py::test_ensure_warnings_not_elevated[assert_duckarray_equal]\nPASSED xarray/tests/test_assertions.py::test_ensure_warnings_not_elevated[assert_duckarray_allclose]\nPASSED xarray/tests/test_error_messages.py::test_no_var_in_dataset[1-numpy]\nPASSED xarray/tests/test_error_messages.py::test_no_var_in_dataset[1-dask]\nSKIPPED [3] xarray/tests/test_assertions.py:104: requires pint\nSKIPPED [3] xarray/tests/test_assertions.py:137: requires pint\n================== 101 passed, 6 skipped, 1 warning in 0.52s ===================\n===FB_P2P_RC=0===\n\nChecking patch xarray/backends/chunks.py...\nChecking patch xarray/backends/zarr.py...\nChecking patch xarray/coding/cftimeindex.py...\nChecking patch xarray/core/common.py...\nChecking patch xarray/groupers.py...\nChecking patch xarray/namedarray/parallelcompat.py...\nChecking patch xarray/tests/test_backends_chunks.py...\nApplied patch xarray/backends/chunks.py cleanly.\nApplied patch xarray/backends/zarr.py cleanly.\nApplied patch xarray/coding/cftimeindex.py cleanly.\nApplied patch xarray/core/common.py cleanly.\nApplied patch xarray/groupers.py cleanly.\nApplied patch xarray/namedarray/parallelcompat.py cleanly.\nApplied patch xarray/tests/test_backends_chunks.py cleanly."
+    },
+    "ledger": {
+      "source": "pi_json_stream",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "pi-lean": 1
+      },
+      "parent_steps": 50,
+      "total_tree_steps": 50,
+      "first_turn_input_tokens": 4363,
+      "parent_max_context_tokens": 57756,
+      "tree_max_context_tokens": 57756,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 19,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 3,
+      "verify_calls_after_last_edit": 8,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 57903,
+        "output": 8708,
+        "reasoning": 3676,
+        "cache_read": 1828060,
+        "cache_write": 0
+      },
+      "total_tokens": 1898347,
+      "frontier_tokens": 1898347,
+      "flash_tokens": 0,
+      "offloaded_token_share_pct": 0.0,
+      "cache_hit_pct": 96.93,
+      "run_cost_usd": 1.689808,
+      "frontier_cost_usd": 1.689808,
+      "flash_cost_usd": 0.0,
+      "pre_final_review_cost_usd": 1.689808,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 1.689808
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "apply_patch": 3,
+        "bash": 41,
+        "read": 11
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c5dd-46e1-715a-b5bf-5fb1bf9562d1",
+          "is_root": true,
+          "agent": "pi-lean",
+          "model": "openai-codex/gpt-6.3-astra",
+          "tier": "frontier",
+          "steps": 50,
+          "max_context_tokens": 57756,
+          "tokens": {
+            "input": 57903,
+            "output": 8708,
+            "reasoning": 3676,
+            "cache_read": 1828060,
+            "cache_write": 0
+          },
+          "total_tokens": 1898347,
+          "cost_usd": 1.689808
+        }
+      ]
+    },
+    "trace_summary": {
+      "llm_ttft": 302.668,
+      "llm_decode": 208.111,
+      "llm_total": 510.779,
+      "tools_total": 122.62,
+      "tools_by_category": {
+        "other_shell": 18.836,
+        "test_shell": 103.701,
+        "read": 0.0,
+        "apply_patch": 0.083
+      },
+      "startup_gaps_shutdown": 0.11,
+      "shadow_launches": 0,
+      "shadow_coalesced_count": 0,
+      "async_detached_count": 4
+    },
+    "trace_file": "bench/results/exp24c-fb-xarray-neutral-high/traces/fb-xarray-chunks__ah-astra.trace.json"
+  }
+]

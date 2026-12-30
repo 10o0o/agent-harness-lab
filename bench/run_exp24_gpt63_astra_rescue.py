@@ -211,7 +211,7 @@ def main(argv: list[str] | None = None) -> int:
                 "judge": {
                     "passed": jr.passed,
                     "details": jr.details,
-                    "output_tail": (jr.output_tail or "")[-600:],
+                    "output_tail": (jr.output_tail or "")[-1600:],
                 },
                 "ledger": lg,
                 "trace_summary": tb,

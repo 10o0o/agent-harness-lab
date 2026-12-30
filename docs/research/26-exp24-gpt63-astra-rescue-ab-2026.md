@@ -1,6 +1,6 @@
-# 실험 24 / 24b (`exp24` · `exp24b`): `GPT-6.3 Astra` (`#medium` vs `#high`) 구제 A/B — `exp19` `GPT-6.2` 전원 FAIL 4과제 정면 재검증 (누적 `1,254`트라이얼)
+# 실험 24 / 24b / 24c (`exp24` · `exp24b` · `exp24c`): `GPT-6.3 Astra` (`#medium` vs `#high`) 구제 A/B — `exp19` `GPT-6.2` 전원 FAIL 4과제 정면 재검증 (누적 `1,256`트라이얼)
 
-> **최종 판정 (총 `16`런 — `#medium` `0/8` · `#high` `1/8` 구제, 자동 승격 `DROP` + 수동 `#high` 비상 슬롯만 유지):**
+> **최종 판정 (총 `18`런 — `#medium` `0/8` · `#high` `1/8` → 중립 프롬프트 `exp24c` `fb-xarray-chunks` `2/2` 전원 완파, 자동 승격 `DROP` + 수동 `#high` 비상 슬롯 확정):**
 > - **1차 `exp24` (`#medium`, 8런): 구제 `0/4` (`0/8`) · 과소 추론 발견:** `exp19`에서 `GPT-6.2 medium` 3군이 전원 실패한 4과제에 `GPT-6.3 Astra (#medium)`을 투입하자 양쪽 하네스 모두 `GPT-6.2`와 동일한 부분 점수(`6/7`·`2/4`·`0`·`9/18`)로 실패했다. 원장 분해 결과 4과제 중 3과제(`fb-xarray-chunks` `130`/`261` tok, `tb-git-web` `190`/`100` tok, `ssb-ba-baseurl` `241`/`367` tok)에서 **`GPT-6.3 Astra #medium`이 `GPT-6.2 medium` 대비 추론 토큰을 `3–22배` 적게 쓰고 조기 마감**하는 경향이 확인됐다.
 > - **2차 `exp24b` (`#high`, 8런): `fb-xarray-chunks` 최초 완파 (`18/18 PASS`) 확인 · 나머지 3과제는 여전히 `0/6`:** 추론 강도를 `#high`로 올리자 추론 토큰이 `ah-astra` **`2.2배`**(`6,519 → 14,471`), `codex-cli-astra` **`7.7배`**(`1,536 → 11,755`) 증가했고, **`codex-cli-astra #high`가 `fb-xarray-chunks`를 `F2P 18/18 · P2P 101/101`로 사상 최초 구제(PASS)** 했다(`ah-astra #high`는 `4,968` tok 추론·`0`에러로 `F2P 9/18` — 런타임 없는 블라인드 설계 과제의 경로 분산). 반면 비공개 채점 경계가 핵심인 3과제(`ssb-ba-baseurl` `6/7`, `ssb-prefect-rec` `2/4`, `tb-git-web` `0`)는 양쪽 모두 `#high`에서도 단 1건도 바뀌지 않았다.
 > - **실전 라우팅 확정:** `GPT-6.3 Astra #high`는 `GPT-6.2 medium` 대비 비용이 **`5.6–7.4배`** (`$0.6731 → $3.8015` / `$0.8411 → $6.2220`) · 시간이 **`1.6–1.9배`** 뛰면서 4난제 구제율은 `1/8 (12.5%)`에 그치므로 **자동 3단 승격은 `DROP`** 하고 **2단 기본 라우팅(`DeepSeek Flash → GPT-6.2 medium`)** 을 유지한다. 단, 고난도 알고리즘/다중 모듈 설계 과제에서 사람이 명시적으로 호출하는 **수동 비상 탈출 슬롯은 `#medium`이 아닌 `#high`로 지정**할 실익이 확인됐다.
@@ -61,10 +61,22 @@
   - `ah-astra #high`는 스텝 `[21]`에서 `rg -A24 'def rechunk\(' xarray/namedarray/parallelcompat.py`를 실행해 `313–337`줄(docstring 중간)에서 멈추면서 지뢰(`349`/`352`줄)까지 `12–15`줄이 모자랐고, `xarray` 표준 관례(`v.chunk(...)`)를 그대로 따랐다(`ah`의 `read` 300줄 제한이나 출력 슬라이서 절단이 아닌 모델 자체 `rg -A24` 선택).
   - 근본적으로는 `tbench`·`polyglot`·`senior_swebench`와 달리 [`bench/adapters/featurebench.py`](../../bench/adapters/featurebench.py)가 컨테이너 실행 브리지 없이 호스트 `bwrap`(의존성 없음)에서만 에이전트를 실행하기 때문에, 실제 컨테이너 `pytest` 1회면 즉시 잡혔을 `NameError`가 정적 탐색 창 크기의 `n=1` 분기로 증폭된 구조적 한계다.
 
+### 3.4. `exp24c` 중립 프롬프트 재검증 (`fb-xarray-chunks`, `2/2` 전원 PASS — 포렌식 가설 실증 완료)
+
+- **변경 변인 (`856a55b`):** [featurebench.py](../../bench/adapters/featurebench.py)에서 사전 설치 오안내·패키지 설치 금지 보일러플레이트 2줄과 정적 검증 힌트를 제거해 완전히 중립적인 프롬프트로 바꾼 뒤, `fb-xarray-chunks` 2군(`ah-astra` vs `codex-cli-astra`, `GPT-6.3 Astra #high`, `--workers 2`)을 동시 재실측했다([원장](../../bench/results/exp24c-fb-xarray-neutral-high/summary.md) / [`results.json`](../../bench/results/exp24c-fb-xarray-neutral-high/results.json)).
+- **결과 (`2/2` 전원 `F2P 18/18 · P2P 101/101 PASS`, `stderr` `0`건, 잔류 이미지 `0`건):**
+
+| 비교군 (`exp24c`, `#high`) | 당락 | 세부채점 | 총시간 | LLM | 도구 | 오버헤드 | 스텝 | 피크 | 추론토큰 | `Async` | 비용 |
+| :--- | :---: | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| **`ah-astra`** | **PASS** | `F2P 18/18, P2P 101/101` | `633.5s` | `510.8s` | `122.6s` | **`0.11s`** | `50` | **`57,756`** | `3,676` | `4` | **`$1.6898`** |
+| **`codex-cli-astra`** | **PASS** | `F2P 18/18, P2P 101/101` | **`365.7s`** | **`350.8s`** | **`12.5s`** | `2.42s` | **`41`** | `69,285` | `3,000` | `0` | `$1.7124` |
+
+- **결정적 실증:** 패키지 설치 금지 문구가 사라지자 **두 에이전트 모두 자율적으로 `uv venv` + `uv pip install`(`numpy`/`dask`/`zarr`/`pytest`)로 테스트 환경을 6–8초 만에 직접 구축**하고 실제 `pytest`를 돌려 `_contains_cftime_datetimes` `NameError`/`F821` 지뢰를 즉시 발견, `common.py`·`parallelcompat.py`·`cftimeindex.py`·`groupers.py` 4개 파일을 정석 복구한 뒤 **`2/2` 전원 `18/18` 완파**했다. `ah-astra`는 추가 백엔드(`scipy`/`h5py`/`pyarrow`)와 광범위 통합 테스트까지 실행해 시간은 길었으나(`633.5s` vs `365.7s`), **피크 컨텍스트 `-16.6%` (`57,756` vs `69,285`) · 비용 `-1.3%` (`$1.6898` vs `$1.7124`) · 고정오버헤드 `22배` 축소(`0.11s` vs `2.42s`)** 를 유지하며 `exp24b`의 `9/18`이 `ah` 하네스 결함이 아니었음을 실험으로 완전 입증했다.
+
 ---
 
-## 4. 누적 캠페인 결산 (`1,254`트라이얼)
+## 4. 누적 캠페인 결산 (`1,256`트라이얼)
 
 - `exp1`–`exp23`: `1,238`트라이얼
-- `exp24` (`GPT-6.3 Astra #medium`, 8런) + `exp24b` (`GPT-6.3 Astra #high`, 8런): `+16`트라이얼 (`stderr` `0`건, 잔류 이미지 `0`건)
-- **총 누적:** **`1,254`트라이얼**. `GPT-6.3 Astra` 전 구간(`#medium`·`#high`)에서 `ah`의 경량 컨텍스트·비용 우위(`-27.9%` / `-38.9%` 비용, `-40.0%` / `-37.9%` 피크, `-19.3%` / `-32.7%` 스텝)가 일관되게 유지되며, 기본 자동 라우팅은 **2단(`DeepSeek Flash → GPT-6.2 medium`)** 으로 유지하고 `GPT-6.3 Astra`는 필요 시 사람이 직접 **`#high`** 로만 호출하는 수동 비상 슬롯 전략을 최종 확정한다.
+- `exp24` (`#medium`, 8런) + `exp24b` (`#high`, 8런) + `exp24c` (`fb-xarray-chunks` 중립 프롬프트 `#high`, 2런): `+18`트라이얼 (`stderr` `0`건, 잔류 이미지 `0`건)
+- **총 누적:** **`1,256`트라이얼**. `GPT-6.3 Astra` 전 구간(`#medium`·`#high`)에서 `ah`의 경량 컨텍스트·비용 우위(`-27.9%` / `-38.9%` 비용, `-40.0%` / `-37.9%` 피크, `-19.3%` / `-32.7%` 스텝)가 일관되게 유지되며, 기본 자동 라우팅은 **2단(`DeepSeek Flash → GPT-6.2 medium`)** 으로 유지하고 `GPT-6.3 Astra`는 필요 시 사람이 직접 **`#high`** 로만 호출하는 수동 비상 슬롯 전략을 최종 확정한다.
