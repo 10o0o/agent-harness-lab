@@ -1,0 +1,108 @@
+{
+  "harness": "dsh",
+  "provider": "vercel",
+  "model": "vercel/deepseek/deepseek-v4.1-flash-1214#high",
+  "root_session_id": "session-eb00402f-dee9-4edc-8649-90473b3c41df",
+  "tool_events": [
+    {
+      "tool": "bash",
+      "command": "ls && git status --short && git log --oneline -3"
+    },
+    {
+      "tool": "grep",
+      "command": ""
+    },
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "grep",
+      "command": ""
+    },
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "bash",
+      "command": "ls src/a2a/server/tasks tests/server/tasks tests/server/agent_execution tests/server/request_handlers"
+    },
+    {
+      "tool": "grep",
+      "command": ""
+    },
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "bash",
+      "command": "git remote -v; timeout 8 git ls-remote https://github.com/a2aproject/a2a-python.git refs/pull/443/head 2>&1 | head"
+    },
+    {
+      "tool": "bash",
+      "command": "python - <<'PY'\nfrom pathlib import Path\n\np = Path('src/a2a/server/tasks/task_store.py')\np.write_text('''from abc import ABC, abstractmethod\n\nfrom a2a.server.context import ServerCallContext\nfrom a2a.types import Task\n\n\nclass TaskStore(ABC):\n    \"\"\"Agent Task Store interface.\n\n    Defines the methods for persisting and retrieving `Task` objects.\n    \"\"\"\n\n    @abstractmethod\n    async def save(\n        self, task: Task, context: ServerCallContext | None = None\n    ) -> None:\n        \"\"\"Saves or updates a task in the store.\"\"\"\n\n    @abstractmethod\n    async def get(\n        self, task_id: str, context: ServerCallContext | None = None\n    ) -> Task | None:\n        \"\"\"Retrieves a task from the store by ID.\"\"\"\n\n    @abstractmethod\n    async def delete(\n        self, task_id: str, context: ServerCallContext | None = None\n    ) -> None:\n        \"\"\"Deletes a task from the store by ID.\"\"\"\n''')\n\np = Path('src/a2a/server/tasks/inmemory_task_store.py')\ns = p.read_text()\ns = s.replace(\n    \"from a2a.server.tasks.task_store import TaskStore\\n\",\n    \"from a2a.server.context import ServerCallContext\\nfrom a2a.server.tasks.task_store import TaskStore\\n\",\n)\ns = s.replace(\n    \"    async def save(self, task: Task) -> None:\\n\",\n    \"    async def save(\\n        self, task: Task, context: ServerCallContext | None = None\\n    ) -> None:\\n\",\n)\ns = s.replace(\n    \"    async def get(self, task_id: str) -> Task | None:\\n\",\n    \"    async def get(\\n        self, task_id: str, context: ServerCallContext | None = None\\n    ) -> Task | None:\\n\",\n)\ns = s.replace(\n    \"    async def delete(self, task_id: str) -> None:\\n\",\n    \"    async def delete(\\n        self, task_id: str, context: ServerCallContext | None = None\\n    ) -> None:\\n\",\n)\np.write_text(s)\n\np = Path('src/a2a/server/tasks/database_task_store.py')\ns = p.read_text()\ns = s.replace(\n    \"from a2a.server.models import Base, TaskModel, create_task_model\\n\",\n    \"from a2a.server.context import ServerCallContext\\nfrom a2a.server.models import Base, TaskModel, create_task_model\\n\",\n)\ns = s.replace(\n    \"    async def save(self, task: Task) -> None:\\n\",\n    \"    async def save(\\n        self, task: Task, context: ServerCallContext | None = None\\n    ) -> None:\\n\",\n)\ns = s.replace(\n    \"    async def get(self, task_id: str) -> Task | None:\\n\",\n    \"    async def get(\\n        self, task_id: str, context: ServerCallContext | None = None\\n    ) -> Task | None:\\n\",\n)\ns = s.replace(\n    \"    async def delete(self, task_id: str) -> None:\\n\",\n    \"    async def delete(\\n        self, task_id: str, context: ServerCallContext | None = None\\n    ) -> None:\\n\",\n)\np.write_text(s)\n\np = Path('src/a2a/server/tasks/task_manager.py')\ns = p.read_text()\ns = s.replace(\n    \"from a2a.server.events.event_queue import Event\\n\",\n    \"from a2a.server.context import ServerCallContext\\nfrom a2a.server.events.event_queue import Event\\n\",\n)\ns = s.replace(\n    \"        task_store: TaskStore,\\n        initial_message: Message | None,\\n    ):\",\n    \"        task_store: TaskStore,\\n        initial_message: Message | None,\\n        context: ServerCallContext | None = None,\\n    ):\",\n)\ns = s.replace(\n    \"            initial_message: The `Message` that initiated the task, if any.\\n                             Used when creating a new task object.\\n\",\n    \"            initial_message: The `Message` that initiated the task, if any.\\n                             Used when creating a new task object.\\n            context: The `ServerCallContext` associated with the request.\\n\",\n)\ns = s.replace(\n    \"        self.task_store = task_store\\n        self._initial_message = initial_message\\n\",\n    \"        self.task_store = task_store\\n        self._initial_message = initial_message\\n        self._context = context\\n\",\n)\ns = s.replace(\n    \"        self._current_task = await self.task_store.get(self.task_id)\\n\",\n    \"        self._current_task = await self.task_store.get(\\n            self.task_id, self._context\\n        )\\n\",\n)\ns = s.replace(\n    \"            task = await self.task_store.get(self.task_id)\\n\",\n    \"            task = await self.task_store.get(self.task_id, self._context)\\n\",\n)\ns = s.replace(\n    \"        await self.task_store.save(task)\\n\",\n    \"        await self.task_store.save(task, self._context)\\n\",\n)\np.write_text(s)\n\np = Path('src/a2a/server/agent_execution/simple_request_context_builder.py')\ns = p.read_text()\ns = s.replace(\n    \"                    self._task_store.get(task_id)\\n\",\n    \"                    self._task_store.get(task_id, context)\\n\",\n)\np.write_text(s)\n\np = Path('src/a2a/server/request_handlers/default_request_handler.py')\ns = p.read_text()\n# All direct task_store.get calls receive the request context.\ns = s.replace(\n    \"await self.task_store.get(params.id)\",\n    \"await self.task_store.get(params.id, context)\",\n)\ns = s.replace(\n    \"await self.task_store.get(params.task_id)\",\n    \"await self.task_store.get(params.task_id, context)\",\n)\n# Add context to TaskManager constructions.\ns = s.replace(\n    \"            task_store=self.task_store,\\n            initial_message=None,\\n        )\",\n    \"            task_store=self.task_store,\\n            initial_message=None,\\n            context=context,\\n        )\",\n)\ns = s.replace(\n    \"            task_store=self.task_store,\\n            initial_message=params.message,\\n        )\",\n    \"            task_store=self.task_store,\\n            initial_message=params.message,\\n            context=context,\\n        )\",\n)\np.write_text(s)\nPY\n\ngit diff --stat && git diff"
+    },
+    {
+      "tool": "apply_patch",
+      "command": ""
+    },
+    {
+      "tool": "grep",
+      "command": ""
+    },
+    {
+      "tool": "bash",
+      "command": "python3 -m compileall -q src && git diff --check && git diff --stat"
+    },
+    {
+      "tool": "bash",
+      "command": "which uv pytest python3; python3 -c \"import pydantic; print(pydantic.__version__)\" 2>&1 | head -2"
+    },
+    {
+      "tool": "bash",
+      "command": "ls -a | head -20; timeout 20 uv run --offline pytest --version 2>&1 | head -20"
+    }
+  ],
+  "breakdown_sec": {
+    "total": 56.504,
+    "async_detached_count": 0
+  }
+}

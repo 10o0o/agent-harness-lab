@@ -1,0 +1,167 @@
+{
+  "arm": "ah-flash",
+  "duration_sec": 22.951,
+  "breakdown_sec": {
+    "llm_ttft": 21.231,
+    "llm_decode": 1.625,
+    "llm_total": 22.856,
+    "tools_total": 0.051,
+    "tools_by_category": {
+      "grep": 0.001,
+      "other_shell": 0.006,
+      "read": 0.0,
+      "apply_patch": 0.01,
+      "test_shell": 0.034
+    },
+    "startup_gaps_shutdown": 0.044,
+    "shadow_launches": 0,
+    "shadow_coalesced_count": 0,
+    "async_detached_count": 0
+  },
+  "turns": [
+    {
+      "step": 1,
+      "start_s": 0.041,
+      "end_s": 17.24,
+      "ttft_s": 16.729,
+      "decode_s": 0.47,
+      "input": 1344,
+      "cache_read": 0,
+      "output": 110,
+      "reasoning": 7,
+      "tools": [
+        "grep",
+        "bash"
+      ]
+    },
+    {
+      "step": 2,
+      "start_s": 17.247,
+      "end_s": 18.711,
+      "ttft_s": 1.075,
+      "decode_s": 0.389,
+      "input": 268,
+      "cache_read": 1280,
+      "output": 103,
+      "reasoning": 7,
+      "tools": [
+        "read",
+        "read"
+      ]
+    },
+    {
+      "step": 3,
+      "start_s": 18.711,
+      "end_s": 20.216,
+      "ttft_s": 1.12,
+      "decode_s": 0.385,
+      "input": 843,
+      "cache_read": 1536,
+      "output": 91,
+      "reasoning": 13,
+      "tools": [
+        "apply_patch"
+      ]
+    },
+    {
+      "step": 4,
+      "start_s": 20.226,
+      "end_s": 21.534,
+      "ttft_s": 1.19,
+      "decode_s": 0.118,
+      "input": 202,
+      "cache_read": 2304,
+      "output": 53,
+      "reasoning": 1,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 5,
+      "start_s": 21.569,
+      "end_s": 22.949,
+      "ttft_s": 1.117,
+      "decode_s": 0.263,
+      "input": 286,
+      "cache_read": 2304,
+      "output": 57,
+      "reasoning": 1,
+      "tools": []
+    }
+  ],
+  "tool_events": [
+    {
+      "tool": "grep",
+      "category": "grep",
+      "start_s": 17.24,
+      "end_s": 17.24,
+      "dur_s": 0.001,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 17.241,
+      "end_s": 17.247,
+      "dur_s": 0.006,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "wc -l src/pipeline.py tests/test_pipeline.py && git status --short"
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 18.711,
+      "end_s": 18.711,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 18.711,
+      "end_s": 18.711,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "apply_patch",
+      "category": "apply_patch",
+      "start_s": 20.216,
+      "end_s": 20.226,
+      "dur_s": 0.01,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 21.534,
+      "end_s": 21.568,
+      "dur_s": 0.034,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "python3 -m unittest discover -s tests -p 'test_*.py'"
+    }
+  ]
+}

@@ -1,0 +1,231 @@
+{
+  "arm": "baekji",
+  "duration_sec": 17.533,
+  "breakdown_sec": {
+    "llm_ttft": 11.171,
+    "llm_decode": 5.941,
+    "llm_total": 17.112,
+    "tools_total": 0.342,
+    "tools_by_category": {
+      "read": 0.0,
+      "other_shell": 0.093,
+      "apply_patch": 0.193,
+      "test_shell": 0.056
+    },
+    "startup_gaps_shutdown": 0.079,
+    "shadow_launches": 0,
+    "shadow_coalesced_count": 0,
+    "async_detached_count": 0
+  },
+  "turns": [
+    {
+      "step": 1,
+      "start_s": 0.068,
+      "end_s": 1.659,
+      "ttft_s": 1.16,
+      "decode_s": 0.432,
+      "input": 2374,
+      "cache_read": 0,
+      "output": 108,
+      "reasoning": 7,
+      "tools": [
+        "read",
+        "bash"
+      ]
+    },
+    {
+      "step": 2,
+      "start_s": 1.687,
+      "end_s": 5.082,
+      "ttft_s": 3.025,
+      "decode_s": 0.37,
+      "input": 4775,
+      "cache_read": 2304,
+      "output": 80,
+      "reasoning": 23,
+      "tools": [
+        "read"
+      ]
+    },
+    {
+      "step": 3,
+      "start_s": 5.083,
+      "end_s": 8.427,
+      "ttft_s": 1.177,
+      "decode_s": 2.167,
+      "input": 875,
+      "cache_read": 7168,
+      "output": 421,
+      "reasoning": 97,
+      "tools": [
+        "apply_patch"
+      ]
+    },
+    {
+      "step": 4,
+      "start_s": 8.621,
+      "end_s": 10.16,
+      "ttft_s": 1.243,
+      "decode_s": 0.295,
+      "input": 231,
+      "cache_read": 8448,
+      "output": 68,
+      "reasoning": 5,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 5,
+      "start_s": 10.165,
+      "end_s": 11.47,
+      "ttft_s": 1.046,
+      "decode_s": 0.258,
+      "input": 330,
+      "cache_read": 8448,
+      "output": 69,
+      "reasoning": 5,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 6,
+      "start_s": 11.49,
+      "end_s": 13.028,
+      "ttft_s": 1.168,
+      "decode_s": 0.37,
+      "input": 173,
+      "cache_read": 8704,
+      "output": 86,
+      "reasoning": 6,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 7,
+      "start_s": 13.059,
+      "end_s": 15.736,
+      "ttft_s": 1.162,
+      "decode_s": 1.515,
+      "input": 322,
+      "cache_read": 8704,
+      "output": 205,
+      "reasoning": 101,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 8,
+      "start_s": 15.806,
+      "end_s": 17.53,
+      "ttft_s": 1.19,
+      "decode_s": 0.534,
+      "input": 413,
+      "cache_read": 8960,
+      "output": 123,
+      "reasoning": 1,
+      "tools": []
+    }
+  ],
+  "tool_events": [
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 1.663,
+      "end_s": 1.663,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 1.664,
+      "end_s": 1.687,
+      "dur_s": 0.023,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "grep -rn \"lambda_sources\\|defaults_repr\\|consts_repr\" hypothesis-python/tests hypothesis-python/src | head -50"
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 5.083,
+      "end_s": 5.083,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "apply_patch",
+      "category": "apply_patch",
+      "start_s": 8.428,
+      "end_s": 8.621,
+      "dur_s": 0.193,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 10.16,
+      "end_s": 10.165,
+      "dur_s": 0.005,
+      "is_error": false,
+      "exit_code": 127,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cd hypothesis-python && python -m pytest tests/cover/test_reflection.py -q -k \"cache_key_size or function_key or code_normalization\""
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 11.47,
+      "end_s": 11.49,
+      "dur_s": 0.02,
+      "is_error": false,
+      "exit_code": 1,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cd hypothesis-python && python3 -m pytest tests/cover/test_reflection.py -q -k \"cache_key_size or function_key or code_normalization\""
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 13.028,
+      "end_s": 13.059,
+      "dur_s": 0.031,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cd hypothesis-python && which -a python3 python pytest 2>/dev/null; ls -d .venv venv /opt/*venv* 2>/dev/null; python3 -c \"import sys; print(sys.version)\""
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 15.736,
+      "end_s": 15.806,
+      "dur_s": 0.07,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cd hypothesis-python && python3 -m py_compile src/hypothesis/internal/lambda_sources.py tests/cover/test_reflection.py && python3 - <<'PY'\nimport ast, hashlib\nsrc = open('src/hypothesis/internal/lambda_sources.py').read()\ntree = ast.parse(src)\n# Verify no remaining reference to consts_repr inside defaults branch\nfor node in ast.walk(tree):\n    if isinstance(node, ast.If) and isinstance(node.test, "
+    }
+  ]
+}

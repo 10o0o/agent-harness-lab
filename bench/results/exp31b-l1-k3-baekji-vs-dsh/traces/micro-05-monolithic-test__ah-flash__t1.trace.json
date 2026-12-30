@@ -1,0 +1,205 @@
+{
+  "arm": "ah-flash",
+  "duration_sec": 15.969,
+  "breakdown_sec": {
+    "llm_ttft": 7.969,
+    "llm_decode": 5.814,
+    "llm_total": 13.783,
+    "tools_total": 0.67,
+    "tools_by_category": {
+      "read": 0.0,
+      "apply_patch": 0.009,
+      "test_shell": 0.077,
+      "other_shell": 0.584
+    },
+    "startup_gaps_shutdown": 1.516,
+    "shadow_launches": 0,
+    "shadow_coalesced_count": 0,
+    "async_detached_count": 0
+  },
+  "turns": [
+    {
+      "step": 1,
+      "start_s": 0.172,
+      "end_s": 1.5,
+      "ttft_s": 1.161,
+      "decode_s": 0.167,
+      "input": 1349,
+      "cache_read": 0,
+      "output": 71,
+      "reasoning": 1,
+      "tools": [
+        "read",
+        "read"
+      ]
+    },
+    {
+      "step": 2,
+      "start_s": 1.5,
+      "end_s": 3.333,
+      "ttft_s": 1.249,
+      "decode_s": 0.583,
+      "input": 412,
+      "cache_read": 1280,
+      "output": 107,
+      "reasoning": 29,
+      "tools": [
+        "apply_patch"
+      ]
+    },
+    {
+      "step": 3,
+      "start_s": 3.342,
+      "end_s": 4.675,
+      "ttft_s": 1.222,
+      "decode_s": 0.111,
+      "input": 315,
+      "cache_read": 1536,
+      "output": 52,
+      "reasoning": 1,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 4,
+      "start_s": 4.685,
+      "end_s": 5.825,
+      "ttft_s": 0.923,
+      "decode_s": 0.217,
+      "input": 138,
+      "cache_read": 1792,
+      "output": 53,
+      "reasoning": 4,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 5,
+      "start_s": 5.841,
+      "end_s": 11.11,
+      "ttft_s": 0.988,
+      "decode_s": 4.28,
+      "input": 226,
+      "cache_read": 1792,
+      "output": 53,
+      "reasoning": 4,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 6,
+      "start_s": 12.159,
+      "end_s": 13.495,
+      "ttft_s": 1.104,
+      "decode_s": 0.232,
+      "input": 145,
+      "cache_read": 2048,
+      "output": 56,
+      "reasoning": 6,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 7,
+      "start_s": 14.079,
+      "end_s": 15.625,
+      "ttft_s": 1.322,
+      "decode_s": 0.224,
+      "input": 227,
+      "cache_read": 2048,
+      "output": 85,
+      "reasoning": 1,
+      "tools": []
+    }
+  ],
+  "tool_events": [
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 1.5,
+      "end_s": 1.5,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 1.5,
+      "end_s": 1.5,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "apply_patch",
+      "category": "apply_patch",
+      "start_s": 3.333,
+      "end_s": 3.342,
+      "dur_s": 0.009,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 4.675,
+      "end_s": 4.685,
+      "dur_s": 0.01,
+      "is_error": false,
+      "exit_code": 127,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "python -m pytest tests/test_pricing.py -q && git status --short"
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 5.825,
+      "end_s": 5.841,
+      "dur_s": 0.016,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "python3 -m pytest tests/test_pricing.py -q; git status --short"
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 12.108,
+      "end_s": 12.159,
+      "dur_s": 0.051,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "python3 -m unittest tests/test_pricing.py -v && git status --short"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 13.495,
+      "end_s": 14.079,
+      "dur_s": 0.584,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "rm -rf src/__pycache__ tests/__pycache__ && git status --short"
+    }
+  ]
+}

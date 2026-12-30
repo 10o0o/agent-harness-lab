@@ -1,0 +1,144 @@
+{
+  "harness": "dsh",
+  "provider": "vercel",
+  "model": "vercel/deepseek/deepseek-v4.1-flash-1214#high",
+  "root_session_id": "session-8704a6a6-e9ed-40b5-b624-5e2a8161d6d4",
+  "tool_events": [
+    {
+      "tool": "bash",
+      "command": "ls && git log --oneline -5 && git status"
+    },
+    {
+      "tool": "grep",
+      "command": ""
+    },
+    {
+      "tool": "grep",
+      "command": ""
+    },
+    {
+      "tool": "bash",
+      "command": "find authlib/oidc -type f | sort && ls authlib/oauth2"
+    },
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \"generate_id_token\\|id_token\\|signing_alg\\|get_jwt_config\\|create_jwt\" authlib/oidc authlib/oauth2 authlib/integrations | head -80"
+    },
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \"client_metadata\\|get_client_metadata\\|metadata\" authlib/oauth2 authlib/integrations | grep -v __pycache__ | head -80"
+    },
+    {
+      "tool": "bash",
+      "command": "find tests -path '*oidc*' -o -path '*openid*' | sort && grep -rn \"get_jwt_config\\|process_token\\|process_implicit_token\\|generate_id_token\" tests | head -60"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \"def get_client_metadata\\|client_metadata\\|get_client_id\" authlib | grep -v __pycache__ | head -80"
+    },
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn '\"none\"\\|alg.*none\\|NoneAlgorithm' authlib/jose authlib/oidc | grep -v __pycache__ | head -50; sed -n '1,220p' authlib/oidc/core/userinfo.py; sed -n '1,140p' authlib/integrations/sqla_oauth2/client_mixin.py"
+    },
+    {
+      "tool": "bash",
+      "command": "ls authlib/jose/rfc7518 && grep -rn \"register_algorithm\\|Algorithm\" authlib/jose/rfc7518/jws_algs.py | head -40"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '120,360p' tests/flask/test_oauth2/test_openid_code_grant.py"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '1,300p' tests/flask/test_oauth2/test_openid_implict_grant.py; echo ====; sed -n '1,280p' tests/flask/test_oauth2/test_openid_hybrid_grant.py"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '1,90p' authlib/jose/rfc7518/jws_algs.py; grep -n \"class Client\\|client_metadata\\|set_client_metadata\" tests/flask/test_oauth2/models.py | head -30; sed -n '1,180p' tests/flask/test_oauth2/models.py"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '1,140p' authlib/oidc/core/util.py; sed -n '300,400p' tests/flask/test_oauth2/test_client_registration_endpoint.py; sed -n '1,100p' tests/core/test_oidc/test_registration.py"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '1,160p' authlib/jose/rfc7515/jws.py 2>/dev/null || find authlib/jose -maxdepth 2 -type f | sort; grep -rn \"def encode\\|prepare_key\\|algorithm\" authlib/jose/rfc7515 authlib/jose/rfc7519 | head -60"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '240,270p' authlib/jose/rfc7515/jws.py; sed -n '1,90p' authlib/jose/rfc7519/jwt.py"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -n \"def find_encode_key\\|def jwt\\|jwt =\" -A25 authlib/jose/rfc7519/jwt.py authlib/jose/__init__.py"
+    },
+    {
+      "tool": "apply_patch",
+      "command": ""
+    },
+    {
+      "tool": "bash",
+      "command": "python -m pytest tests/core/test_oidc tests/flask/test_oauth2/test_openid_code_grant.py tests/flask/test_oauth2/test_openid_implict_grant.py tests/flask/test_oauth2/test_openid_hybrid_grant.py -q"
+    },
+    {
+      "tool": "bash",
+      "command": "python -m py_compile authlib/oidc/core/grants/code.py authlib/oidc/core/grants/implicit.py && git diff"
+    },
+    {
+      "tool": "bash",
+      "command": "which python3 || ls /usr/bin/python*; ls -d .venv venv 2>/dev/null"
+    },
+    {
+      "tool": "bash",
+      "command": "python3 -m py_compile authlib/oidc/core/grants/code.py authlib/oidc/core/grants/implicit.py && git diff"
+    },
+    {
+      "tool": "bash",
+      "command": "python3 -m pytest tests/core/test_oidc tests/flask/test_oauth2/test_openid_code_grant.py tests/flask/test_oauth2/test_openid_implict_grant.py tests/flask/test_oauth2/test_openid_hybrid_grant.py -q"
+    },
+    {
+      "tool": "bash",
+      "command": "ls /opt 2>/dev/null; ls ~/.local/bin 2>/dev/null | head; find / -maxdepth 4 -name pytest -type f 2>/dev/null | head; ls /usr/local/bin | head"
+    },
+    {
+      "tool": "bash",
+      "command": "python3 -c \"import authlib; print(authlib.__version__)\" 2>&1; python3 -c \"import cryptography; print(cryptography.__version__)\" 2>&1"
+    },
+    {
+      "tool": "bash",
+      "command": "python3 - <<'PY'\nfrom authlib.oidc.core.grants.util import generate_id_token\nfrom authlib.jose import jwt\nt = generate_id_token({\"access_token\": \"at\", \"scope\": \"openid\"}, {\"sub\": \"1\"}, key=\"secret\", iss=\"Authlib\", aud=[\"c\"], alg=\"none\", code=\"abc\")\nprint(t)\nheader = jwt.decode(t, None)\nprint(header.header)\nprint(header.payload)\nPY"
+    }
+  ],
+  "breakdown_sec": {
+    "total": 57.536,
+    "async_detached_count": 0
+  }
+}

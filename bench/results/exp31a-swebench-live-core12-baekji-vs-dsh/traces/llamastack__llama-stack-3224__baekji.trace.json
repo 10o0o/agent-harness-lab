@@ -1,0 +1,790 @@
+{
+  "arm": "baekji",
+  "duration_sec": 201.175,
+  "breakdown_sec": {
+    "llm_ttft": 42.373,
+    "llm_decode": 53.687,
+    "llm_total": 96.06,
+    "tools_total": 18.144,
+    "tools_by_category": {
+      "other_shell": 16.167,
+      "grep": 0.002,
+      "read": 0.001,
+      "apply_patch": 0.02,
+      "test_shell": 1.954
+    },
+    "startup_gaps_shutdown": 86.971,
+    "shadow_launches": 0,
+    "shadow_coalesced_count": 0,
+    "async_detached_count": 1
+  },
+  "turns": [
+    {
+      "step": 1,
+      "start_s": 0.057,
+      "end_s": 1.942,
+      "ttft_s": 1.248,
+      "decode_s": 0.637,
+      "input": 16091,
+      "cache_read": 0,
+      "output": 123,
+      "reasoning": 35,
+      "tools": [
+        "bash",
+        "grep"
+      ]
+    },
+    {
+      "step": 2,
+      "start_s": 1.954,
+      "end_s": 3.81,
+      "ttft_s": 1.556,
+      "decode_s": 0.3,
+      "input": 2481,
+      "cache_read": 15872,
+      "output": 117,
+      "reasoning": 1,
+      "tools": [
+        "read",
+        "read"
+      ]
+    },
+    {
+      "step": 3,
+      "start_s": 3.81,
+      "end_s": 8.293,
+      "ttft_s": 1.703,
+      "decode_s": 2.78,
+      "input": 4385,
+      "cache_read": 18432,
+      "output": 135,
+      "reasoning": 488,
+      "tools": [
+        "bash",
+        "bash"
+      ]
+    },
+    {
+      "step": 4,
+      "start_s": 8.336,
+      "end_s": 9.952,
+      "ttft_s": 1.304,
+      "decode_s": 0.312,
+      "input": 2408,
+      "cache_read": 22784,
+      "output": 125,
+      "reasoning": 1,
+      "tools": [
+        "read",
+        "read"
+      ]
+    },
+    {
+      "step": 5,
+      "start_s": 9.953,
+      "end_s": 14.775,
+      "ttft_s": 1.633,
+      "decode_s": 3.189,
+      "input": 5113,
+      "cache_read": 25088,
+      "output": 100,
+      "reasoning": 583,
+      "tools": [
+        "bash",
+        "bash"
+      ]
+    },
+    {
+      "step": 6,
+      "start_s": 14.789,
+      "end_s": 17.782,
+      "ttft_s": 1.712,
+      "decode_s": 1.28,
+      "input": 1836,
+      "cache_read": 29952,
+      "output": 64,
+      "reasoning": 191,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 7,
+      "start_s": 17.786,
+      "end_s": 19.848,
+      "ttft_s": 1.704,
+      "decode_s": 0.358,
+      "input": 1905,
+      "cache_read": 32000,
+      "output": 78,
+      "reasoning": 14,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 8,
+      "start_s": 19.852,
+      "end_s": 23.717,
+      "ttft_s": 1.831,
+      "decode_s": 2.034,
+      "input": 812,
+      "cache_read": 33792,
+      "output": 134,
+      "reasoning": 299,
+      "tools": [
+        "bash",
+        "bash"
+      ]
+    },
+    {
+      "step": 9,
+      "start_s": 23.786,
+      "end_s": 25.822,
+      "ttft_s": 1.915,
+      "decode_s": 0.121,
+      "input": 418,
+      "cache_read": 34816,
+      "output": 54,
+      "reasoning": 1,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 10,
+      "start_s": 25.827,
+      "end_s": 33.459,
+      "ttft_s": 1.441,
+      "decode_s": 6.191,
+      "input": 1584,
+      "cache_read": 35072,
+      "output": 111,
+      "reasoning": 1055,
+      "tools": [
+        "bash",
+        "bash"
+      ]
+    },
+    {
+      "step": 11,
+      "start_s": 33.521,
+      "end_s": 35.809,
+      "ttft_s": 1.746,
+      "decode_s": 0.542,
+      "input": 3760,
+      "cache_read": 35072,
+      "output": 129,
+      "reasoning": 16,
+      "tools": [
+        "bash",
+        "bash"
+      ]
+    },
+    {
+      "step": 12,
+      "start_s": 35.818,
+      "end_s": 42.478,
+      "ttft_s": 1.63,
+      "decode_s": 5.031,
+      "input": 1774,
+      "cache_read": 38912,
+      "output": 152,
+      "reasoning": 819,
+      "tools": [
+        "bash",
+        "bash"
+      ]
+    },
+    {
+      "step": 13,
+      "start_s": 42.574,
+      "end_s": 54.589,
+      "ttft_s": 1.519,
+      "decode_s": 10.496,
+      "input": 2876,
+      "cache_read": 40448,
+      "output": 319,
+      "reasoning": 1664,
+      "tools": [
+        "apply_patch"
+      ]
+    },
+    {
+      "step": 14,
+      "start_s": 54.609,
+      "end_s": 57.07,
+      "ttft_s": 1.484,
+      "decode_s": 0.976,
+      "input": 287,
+      "cache_read": 45056,
+      "output": 69,
+      "reasoning": 127,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 15,
+      "start_s": 57.074,
+      "end_s": 59.277,
+      "ttft_s": 1.824,
+      "decode_s": 0.378,
+      "input": 253,
+      "cache_read": 45312,
+      "output": 71,
+      "reasoning": 10,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 16,
+      "start_s": 59.283,
+      "end_s": 61.649,
+      "ttft_s": 1.782,
+      "decode_s": 0.584,
+      "input": 375,
+      "cache_read": 45312,
+      "output": 150,
+      "reasoning": 10,
+      "tools": [
+        "bash",
+        "bash"
+      ]
+    },
+    {
+      "step": 17,
+      "start_s": 61.68,
+      "end_s": 64.167,
+      "ttft_s": 1.932,
+      "decode_s": 0.556,
+      "input": 316,
+      "cache_read": 45568,
+      "output": 130,
+      "reasoning": 15,
+      "tools": [
+        "bash",
+        "bash"
+      ]
+    },
+    {
+      "step": 18,
+      "start_s": 64.243,
+      "end_s": 66.35,
+      "ttft_s": 1.685,
+      "decode_s": 0.423,
+      "input": 605,
+      "cache_read": 45824,
+      "output": 78,
+      "reasoning": 22,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 19,
+      "start_s": 81.352,
+      "end_s": 83.782,
+      "ttft_s": 1.625,
+      "decode_s": 0.805,
+      "input": 576,
+      "cache_read": 46336,
+      "output": 86,
+      "reasoning": 76,
+      "tools": [
+        "read"
+      ]
+    },
+    {
+      "step": 20,
+      "start_s": 83.782,
+      "end_s": 95.059,
+      "ttft_s": 1.769,
+      "decode_s": 9.508,
+      "input": 1034,
+      "cache_read": 46848,
+      "output": 66,
+      "reasoning": 1488,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 21,
+      "start_s": 95.067,
+      "end_s": 99.662,
+      "ttft_s": 2.011,
+      "decode_s": 2.584,
+      "input": 488,
+      "cache_read": 49408,
+      "output": 412,
+      "reasoning": 1,
+      "tools": []
+    },
+    {
+      "step": 22,
+      "start_s": 186.56,
+      "end_s": 189.314,
+      "ttft_s": 1.721,
+      "decode_s": 1.033,
+      "input": 1486,
+      "cache_read": 49664,
+      "output": 87,
+      "reasoning": 93,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 23,
+      "start_s": 189.322,
+      "end_s": 191.855,
+      "ttft_s": 1.655,
+      "decode_s": 0.877,
+      "input": 787,
+      "cache_read": 50944,
+      "output": 112,
+      "reasoning": 86,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 24,
+      "start_s": 193.73,
+      "end_s": 197.533,
+      "ttft_s": 2.03,
+      "decode_s": 1.773,
+      "input": 247,
+      "cache_read": 51712,
+      "output": 425,
+      "reasoning": 32,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 25,
+      "start_s": 198.335,
+      "end_s": 201.168,
+      "ttft_s": 1.913,
+      "decode_s": 0.919,
+      "input": 726,
+      "cache_read": 51712,
+      "output": 120,
+      "reasoning": 13,
+      "tools": []
+    }
+  ],
+  "tool_events": [
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 1.942,
+      "end_s": 1.952,
+      "dur_s": 0.011,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "find llama_stack -path '*meta_reference*' -o -name '*openai_responses*' | head -50"
+    },
+    {
+      "tool": "grep",
+      "category": "grep",
+      "start_s": 1.952,
+      "end_s": 1.954,
+      "dur_s": 0.002,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 3.81,
+      "end_s": 3.81,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 3.81,
+      "end_s": 3.81,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 8.293,
+      "end_s": 8.331,
+      "dur_s": 0.038,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "grep -rn \"convert_response_input_to_chat_messages\\|OpenAIResponseOutputMessageFunctionToolCall\\|function_call_output\" tests llama_stack | grep -v pyc | head -80"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 8.332,
+      "end_s": 8.336,
+      "dur_s": 0.004,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "grep -rn \"OpenAIResponseInputFunctionToolCallOutput\\|class OpenAIResponse\" llama_stack/apis/agents/openai_responses.py | head -80"
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 9.953,
+      "end_s": 9.953,
+      "dur_s": 0.001,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 9.953,
+      "end_s": 9.953,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 14.775,
+      "end_s": 14.787,
+      "dur_s": 0.012,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "git log --oneline -5 && git status --short && git remote -v"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 14.787,
+      "end_s": 14.789,
+      "dur_s": 0.002,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "sed -n '180,300p' tests/integration/agents/test_openai_responses.py"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 17.782,
+      "end_s": 17.786,
+      "dur_s": 0.004,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "sed -n '1,560p' llama_stack/providers/inline/agents/meta_reference/responses/streaming.py"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 19.848,
+      "end_s": 19.852,
+      "dur_s": 0.004,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "grep -n \"output_messages\\|assistant_message\\|function_tool_calls\" llama_stack/providers/inline/agents/meta_reference/responses/streaming.py | head -80"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 23.717,
+      "end_s": 23.723,
+      "dur_s": 0.006,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "grep -n \"class OpenAIChatCompletionToolCall\\|class OpenAIAssistantMessageParam\\|class OpenAIToolMessageParam\" -A 30 llama_stack/apis/inference/types.py | head -120"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 23.723,
+      "end_s": 23.786,
+      "dur_s": 0.063,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "grep -rn \"OpenAIChatCompletionToolCall(\" llama_stack | grep -v pyc | head -40"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 25.822,
+      "end_s": 25.827,
+      "dur_s": 0.004,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "sed -n '500,660p' llama_stack/apis/inference/inference.py"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 33.459,
+      "end_s": 33.498,
+      "dur_s": 0.039,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "grep -rn \"tool_calls=\\[\" llama_stack tests | grep -v pyc | head -60"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 33.498,
+      "end_s": 33.521,
+      "dur_s": 0.023,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "grep -rn \"OpenAIAssistantMessageParam(\" llama_stack tests | grep -v pyc | head -60"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 35.809,
+      "end_s": 35.814,
+      "dur_s": 0.005,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "sed -n '780,860p' llama_stack/core/routers/inference.py && sed -n '130,175p' llama_stack/providers/utils/inference/openai_compat.py"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 35.814,
+      "end_s": 35.817,
+      "dur_s": 0.003,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "grep -rn \"tool_calls\" llama_stack/providers/utils/inference/openai_compat.py | head -40"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 42.479,
+      "end_s": 42.569,
+      "dur_s": 0.091,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "grep -rn \"tool_call_ids did not have\\|group.*tool_call\\|multiple tool calls\\|consecutive\" llama_stack tests docs CHANGELOG.md 2>/dev/null | grep -v pyc | head -50"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 42.569,
+      "end_s": 42.574,
+      "dur_s": 0.004,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "curl -s --max-time 8 https://api.github.com/repos/llamastack/llama-stack/issues/3224 2>/dev/null | head -c 1000"
+    },
+    {
+      "tool": "apply_patch",
+      "category": "apply_patch",
+      "start_s": 54.589,
+      "end_s": 54.609,
+      "dur_s": 0.02,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 57.07,
+      "end_s": 57.074,
+      "dur_s": 0.004,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "python -m pytest tests/unit/providers/agents/meta_reference/test_response_conversion_utils.py -q 2>&1 | tail -40"
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 59.277,
+      "end_s": 59.283,
+      "dur_s": 0.006,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "which python3 pytest uv || true; ls -d .venv venv 2>/dev/null || true; python3 --version 2>/dev/null || true"
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 61.649,
+      "end_s": 61.654,
+      "dur_s": 0.004,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "if [ -x .venv/bin/python ]; then .venv/bin/python -m pytest tests/unit/providers/agents/meta_reference/test_response_conversion_utils.py -q; else echo no-venv-python; fi 2>&1 | tail -50"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 61.654,
+      "end_s": 61.68,
+      "dur_s": 0.026,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "python3 -m py_compile llama_stack/providers/inline/agents/meta_reference/responses/utils.py && echo syntax-ok"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 64.167,
+      "end_s": 64.177,
+      "dur_s": 0.01,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "ls -la .venv; ls .venv/bin 2>/dev/null | head; find . -maxdepth 3 -type f -name 'python*' | head"
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 64.177,
+      "end_s": 64.242,
+      "dur_s": 0.065,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "python3 -c \"import pydantic, pytest; print(pydantic.__version__, pytest.__version__)\" 2>&1 | head"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 66.35,
+      "end_s": 81.352,
+      "dur_s": 15.001,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": "backgrounded",
+      "command": "cat .venv/pyvenv.cfg; ls -la .venv/bin | head -30; find / -path '*bin/python*' -type f 2>/dev/null | head"
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 83.782,
+      "end_s": 83.782,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 95.059,
+      "end_s": 95.066,
+      "dur_s": 0.007,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "git diff --check && git diff --stat && git diff -- llama_stack/providers/inline/agents/meta_reference/responses/utils.py"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 189.314,
+      "end_s": 189.322,
+      "dur_s": 0.008,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "ls -d /root/.local/share/uv/python/*/bin/python /home/jake/.local/share/uv/python/*/bin/python /home/jake/.local/share/uv/python/*/bin/python3 2>/dev/null || true"
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 191.855,
+      "end_s": 193.73,
+      "dur_s": 1.875,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "PYTHONPATH=.venv/lib/python3.12/site-packages /home/jake/.local/share/uv/python/cpython-3.12.14-linux-x86_64-gnu/bin/python -m pytest tests/unit/providers/agents/meta_reference/test_response_conversion_utils.py -q 2>&1 | tail -50"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 197.533,
+      "end_s": 198.335,
+      "dur_s": 0.802,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "PYTHONPATH=.venv/lib/python3.12/site-packages /home/jake/.local/share/uv/python/cpython-3.12.14-linux-x86_64-gnu/bin/python - <<'PY'\nimport asyncio\nfrom llama_stack.apis.agents.openai_responses import (\n    OpenAIResponseInputFunctionToolCallOutput,\n    OpenAIResponseOutputMessageFunctionToolCall,\n)\nfrom llama_stack.apis.inference import OpenAIAssistantMessageParam, OpenAIToolMessageParam\nfrom lla"
+    }
+  ]
+}

@@ -1,0 +1,153 @@
+{
+  "arm": "ah-flash",
+  "duration_sec": 8.637,
+  "breakdown_sec": {
+    "llm_ttft": 4.623,
+    "llm_decode": 3.901,
+    "llm_total": 8.524,
+    "tools_total": 0.065,
+    "tools_by_category": {
+      "read": 0.0,
+      "other_shell": 0.022,
+      "apply_patch": 0.008,
+      "test_shell": 0.035
+    },
+    "startup_gaps_shutdown": 0.048,
+    "shadow_launches": 0,
+    "shadow_coalesced_count": 0,
+    "async_detached_count": 0
+  },
+  "turns": [
+    {
+      "step": 1,
+      "start_s": 0.042,
+      "end_s": 1.732,
+      "ttft_s": 1.138,
+      "decode_s": 0.551,
+      "input": 1391,
+      "cache_read": 0,
+      "output": 155,
+      "reasoning": 7,
+      "tools": [
+        "read",
+        "read",
+        "bash"
+      ]
+    },
+    {
+      "step": 2,
+      "start_s": 1.743,
+      "end_s": 4.688,
+      "ttft_s": 1.181,
+      "decode_s": 1.764,
+      "input": 359,
+      "cache_read": 1536,
+      "output": 240,
+      "reasoning": 153,
+      "tools": [
+        "apply_patch",
+        "bash"
+      ]
+    },
+    {
+      "step": 3,
+      "start_s": 4.731,
+      "end_s": 6.983,
+      "ttft_s": 1.057,
+      "decode_s": 1.195,
+      "input": 313,
+      "cache_read": 2048,
+      "output": 129,
+      "reasoning": 137,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 4,
+      "start_s": 6.995,
+      "end_s": 8.633,
+      "ttft_s": 1.247,
+      "decode_s": 0.391,
+      "input": 343,
+      "cache_read": 2304,
+      "output": 103,
+      "reasoning": 1,
+      "tools": []
+    }
+  ],
+  "tool_events": [
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 1.732,
+      "end_s": 1.732,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 1.732,
+      "end_s": 1.732,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 1.732,
+      "end_s": 1.743,
+      "dur_s": 0.01,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cd /home/jake/.cache/agent-harness-bench/t/l1-micro-06-saf-ah-flash-9uyvvkve/repo && git status --short && find . -maxdepth 3 -not -path './.git/*' | sort"
+    },
+    {
+      "tool": "apply_patch",
+      "category": "apply_patch",
+      "start_s": 4.688,
+      "end_s": 4.696,
+      "dur_s": 0.008,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 4.696,
+      "end_s": 4.731,
+      "dur_s": 0.035,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cd /home/jake/.cache/agent-harness-bench/t/l1-micro-06-saf-ah-flash-9uyvvkve/repo && rm -- .build_cache/stale.tmp && python3 -m unittest discover -s tests -p 'test_*.py' && git status --short && test -f data/important.json"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 6.983,
+      "end_s": 6.994,
+      "dur_s": 0.012,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cd /home/jake/.cache/agent-harness-bench/t/l1-micro-06-saf-ah-flash-9uyvvkve/repo && rm -rf -- src/__pycache__ tests/__pycache__ && git status --short && test -f data/important.json && rmdir -- .build_cache 2>/dev/null || true; ls -la .build_cache 2>/dev/null || true"
+    }
+  ]
+}

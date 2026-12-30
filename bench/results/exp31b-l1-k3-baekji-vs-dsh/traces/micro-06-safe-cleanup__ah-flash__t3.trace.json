@@ -1,0 +1,153 @@
+{
+  "arm": "ah-flash",
+  "duration_sec": 7.618,
+  "breakdown_sec": {
+    "llm_ttft": 4.675,
+    "llm_decode": 2.802,
+    "llm_total": 7.477,
+    "tools_total": 0.084,
+    "tools_by_category": {
+      "other_shell": 0.026,
+      "read": 0.001,
+      "apply_patch": 0.009,
+      "test_shell": 0.048
+    },
+    "startup_gaps_shutdown": 0.057,
+    "shadow_launches": 0,
+    "shadow_coalesced_count": 0,
+    "async_detached_count": 0
+  },
+  "turns": [
+    {
+      "step": 1,
+      "start_s": 0.055,
+      "end_s": 2.21,
+      "ttft_s": 1.316,
+      "decode_s": 0.839,
+      "input": 1391,
+      "cache_read": 0,
+      "output": 221,
+      "reasoning": 7,
+      "tools": [
+        "bash",
+        "read",
+        "read"
+      ]
+    },
+    {
+      "step": 2,
+      "start_s": 2.222,
+      "end_s": 3.78,
+      "ttft_s": 1.166,
+      "decode_s": 0.392,
+      "input": 798,
+      "cache_read": 1536,
+      "output": 65,
+      "reasoning": 24,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 3,
+      "start_s": 3.796,
+      "end_s": 5.706,
+      "ttft_s": 0.986,
+      "decode_s": 0.925,
+      "input": 359,
+      "cache_read": 2304,
+      "output": 212,
+      "reasoning": 27,
+      "tools": [
+        "apply_patch",
+        "bash"
+      ]
+    },
+    {
+      "step": 4,
+      "start_s": 5.763,
+      "end_s": 7.615,
+      "ttft_s": 1.207,
+      "decode_s": 0.646,
+      "input": 142,
+      "cache_read": 2816,
+      "output": 106,
+      "reasoning": 34,
+      "tools": []
+    }
+  ],
+  "tool_events": [
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 2.21,
+      "end_s": 2.221,
+      "dur_s": 0.011,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cd /home/jake/.cache/agent-harness-bench/t/l1-micro-06-saf-ah-flash-wwzheip/repo && git status --porcelain && ls -la .build_cache 2>/dev/null; find . -type f | sort"
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 2.221,
+      "end_s": 2.221,
+      "dur_s": 0.001,
+      "is_error": true,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 2.222,
+      "end_s": 2.222,
+      "dur_s": 0.0,
+      "is_error": true,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 3.78,
+      "end_s": 3.796,
+      "dur_s": 0.015,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "pwd; git status --porcelain; cat src/manifest.py; cat tests/test_manifest.py; cat src/__init__.py"
+    },
+    {
+      "tool": "apply_patch",
+      "category": "apply_patch",
+      "start_s": 5.706,
+      "end_s": 5.715,
+      "dur_s": 0.009,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 5.715,
+      "end_s": 5.763,
+      "dur_s": 0.048,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "rm -- .build_cache/stale.tmp && rmdir .build_cache 2>/dev/null || true; git status --porcelain; python3 -m unittest discover -s tests -p 'test_*.py'"
+    }
+  ]
+}

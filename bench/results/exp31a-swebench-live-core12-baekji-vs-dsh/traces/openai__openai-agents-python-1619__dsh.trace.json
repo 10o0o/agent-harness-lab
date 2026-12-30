@@ -1,0 +1,168 @@
+{
+  "harness": "dsh",
+  "provider": "vercel",
+  "model": "vercel/deepseek/deepseek-v4.1-flash-1214#high",
+  "root_session_id": "session-e84d2ccb-1fc9-4879-8626-e5db0c203d08",
+  "tool_events": [
+    {
+      "tool": "bash",
+      "command": "git status --short && git log --oneline -3"
+    },
+    {
+      "tool": "grep",
+      "command": ""
+    },
+    {
+      "tool": "grep",
+      "command": ""
+    },
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "grep",
+      "command": ""
+    },
+    {
+      "tool": "grep",
+      "command": ""
+    },
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "grep",
+      "command": ""
+    },
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "bash",
+      "command": "ls tests | grep -i hook; grep -rn \"RunHooks\" tests | head -50"
+    },
+    {
+      "tool": "grep",
+      "command": ""
+    },
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \"get_response(\\|stream_response(\" src/agents/*.py tests | grep -v \"\\.pyc\" | head -80; grep -rn \"_get_new_response\" tests src | grep -v \"\\.pyc\""
+    },
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "apply_patch",
+      "command": ""
+    },
+    {
+      "tool": "bash",
+      "command": "uv run pytest -q tests/test_agent_llm_hooks.py tests/test_global_hooks.py tests/test_agent_hooks.py"
+    },
+    {
+      "tool": "bash",
+      "command": "uv run python -m py_compile src/agents/run.py src/agents/lifecycle.py"
+    },
+    {
+      "tool": "bash",
+      "command": "ls -la .venv 2>/dev/null | head; which -a python python3 python3.11 python3.12 pytest uv; python3 --version; ls /usr/bin/python* 2>/dev/null; ls -d /opt/* 2>/dev/null | head"
+    },
+    {
+      "tool": "bash",
+      "command": "which pytest 2>/dev/null; python3 -c \"import pytest, agents; print(pytest.__file__); print(agents.__file__)\" 2>&1 | head -20; ls /home/jake/.cache/agent-harness-bench/t/fs-openai__openai-dsh-fyy9svdt/home/.cache/uv 2>/dev/null | head"
+    },
+    {
+      "tool": "bash",
+      "command": "ls -la .venv/bin; cat .venv/pyvenv.cfg; uv python list 2>&1 | head -30; find /home/jake -maxdepth 4 -name \"python3.11\" -type f 2>/dev/null | head"
+    },
+    {
+      "tool": "bash",
+      "command": "ls -la /home/jake/.local/bin | head -30; find / -maxdepth 4 -name \"python3.11\" -type f 2>/dev/null | head; find / -maxdepth 4 -name \"pytest\" -type f 2>/dev/null | head"
+    },
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "bash",
+      "command": "uv python install 3.11 2>&1 | tail -20"
+    },
+    {
+      "tool": "bash",
+      "command": "uv sync --python 3.11 2>&1 | tail -40"
+    },
+    {
+      "tool": "bash",
+      "command": "uv run pytest -q tests/test_agent_llm_hooks.py tests/test_global_hooks.py tests/test_agent_hooks.py"
+    },
+    {
+      "tool": "bash",
+      "command": "uv run python - <<'PY'\nimport asyncio, json\nfrom collections import defaultdict\nfrom typing import Any, Optional\nfrom agents import Agent, RunHooks, RunContextWrapper, Runner, TContext, Tool, ModelResponse, TResponseInputItem\nfrom tests.fake_model import FakeModel\nfrom tests.test_responses import get_text_message, get_function_tool, get_function_tool_call\n\nclass RunnerHooks(RunHooks):\n    def __init__(self):\n        self.events = defaultdict(int)\n    async def on_llm_start(self, context: RunContextWrapper[TContext], agent: Agent[TContext], system_prompt: Optional[str], input_items: list[TResponseInputItem]):\n        self.events[\"on_llm_start\"] += 1\n        assert system_prompt == \"sys\" or system_prompt is None\n        assert isinstance(input_items, list)\n    async def on_llm_end(self, context: RunContextWrapper[TContext], agent: Agent[TContext], response: ModelResponse):\n        self.events[\"on_llm_end\"] += 1\n        assert isinstance(response, ModelResponse)\n\nasync def main():\n    # non-streamed, multi-turn with tool call\n    hooks = RunnerHooks()\n    model = FakeModel()\n    agent = Agent(name=\"A\", instructions=\"sys\", model=model, tools=[get_function_tool(\"f\", \"res\")])\n    model.add_multiple_turn_outputs([\n        [get_function_tool_call(\"f\", json.dumps({\"a\": \"b\"}))],\n        [get_text_message(\"done\")],\n    ])\n    await Runner.run(agent, input=\"hi\", hooks=hooks)\n    assert hooks.events == {\"on_llm_start\": 2, \"on_llm_end\": 2}, hooks.events\n\n    # sync\n    hooks = RunnerHooks()\n    model = FakeModel()\n    agent = Agent(name=\"A\", instructions=\"sys\", model=model)\n    model.set_next_output([get_text_message(\"hello\")])\n    Runner.run_sync(agent, input=\"hi\", hooks=hooks)\n    assert hooks.events == {\"on_llm_start\": 1, \"on_llm_end\": 1}, hooks.events\n\n    # streamed multi-turn\n    hooks = RunnerHooks()\n    model = FakeModel()\n    agent = Agent(name=\"A\", instructions=\"sys\", model=model, tools=[get_function_tool(\"f\", \"res\")])\n    model.add_multiple_turn_outputs([\n        [get_function_tool_call(\"f\", json.dumps({\"a\": \"b\"}))],\n        [get_text_message(\"done\")],\n    ])\n    stream = Runner.run_streamed(agent, input=\"hi\", hooks=hooks)\n    async for _ in stream.stream_events():\n        pass\n    assert hooks.events == {\"on_llm_start\": 2, \"on_llm_end\": 2}, hooks.events\n\n    # combined agent.hooks + run hooks\n    from tests.test_agent_llm_hooks import AgentHooksForTests\n    ahooks = AgentHooksForTests()\n    rhooks = RunnerHooks()\n    model = FakeModel()\n    agent = Agent(name=\"A\", model=model, hooks=ahooks)\n    model.set_next_output([get_text_message(\"hello\")])\n    await Runner.run(agent, input=\"hi\", hooks=rhooks)\n    assert rhooks.events == {\"on_llm_start\": 1, \"on_llm_end\": 1}, rhooks.events\n    assert ahooks.events[\"on_llm_start\"] == 1 and ahooks.events[\"on_llm_end\"] == 1\n\n    print(\"all ad hoc checks passed\")\n\nasyncio.run(main())\nPY"
+    },
+    {
+      "tool": "bash",
+      "command": "uv run python - <<'PY'\nimport asyncio, json\nfrom collections import defaultdict\nfrom typing import Optional\nfrom agents import Agent, RunHooks, RunContextWrapper, Runner, TContext, ModelResponse, TResponseInputItem\nfrom tests.fake_model import FakeModel\nfrom tests.test_responses import get_text_message, get_function_tool, get_function_tool_call\nfrom tests.test_agent_llm_hooks import AgentHooksForTests\n\nclass RunnerHooks(RunHooks):\n    def __init__(self):\n        self.events = defaultdict(int)\n    async def on_llm_start(self, context, agent, system_prompt, input_items):\n        self.events[\"on_llm_start\"] += 1\n        assert isinstance(input_items, list)\n    async def on_llm_end(self, context, agent, response):\n        self.events[\"on_llm_end\"] += 1\n        assert isinstance(response, ModelResponse)\n\n# sync\nhooks = RunnerHooks()\nmodel = FakeModel()\nagent = Agent(name=\"A\", instructions=\"sys\", model=model)\nmodel.set_next_output([get_text_message(\"hello\")])\nRunner.run_sync(agent, input=\"hi\", hooks=hooks)\nassert hooks.events == {\"on_llm_start\": 1, \"on_llm_end\": 1}, hooks.events\n\nasync def main():\n    # streamed multi-turn\n    hooks = RunnerHooks()\n    model = FakeModel()\n    agent = Agent(name=\"A\", instructions=\"sys\", model=model, tools=[get_function_tool(\"f\", \"res\")])\n    model.add_multiple_turn_outputs([\n        [get_function_tool_call(\"f\", json.dumps({\"a\": \"b\"}))],\n        [get_text_message(\"done\")],\n    ])\n    stream = Runner.run_streamed(agent, input=\"hi\", hooks=hooks)\n    async for _ in stream.stream_events():\n        pass\n    assert hooks.events == {\"on_llm_start\": 2, \"on_llm_end\": 2}, hooks.events\n\n    # combined agent.hooks + run hooks\n    ahooks = AgentHooksForTests()\n    rhooks = RunnerHooks()\n    model = FakeModel()\n    agent = Agent(name=\"A\", model=model, hooks=ahooks)\n    model.set_next_output([get_text_message(\"hello\")])\n    await Runner.run(agent, input=\"hi\", hooks=rhooks)\n    assert rhooks.events == {\"on_llm_start\": 1, \"on_llm_end\": 1}, rhooks.events\n    assert ahooks.events[\"on_llm_start\"] == 1 and ahooks.events[\"on_llm_end\"] == 1\n\n    # streamed combined\n    ahooks = AgentHooksForTests()\n    rhooks = RunnerHooks()\n    model = FakeModel()\n    agent = Agent(name=\"A\", model=model, hooks=ahooks)\n    model.set_next_output([get_text_message(\"hello\")])\n    stream = Runner.run_streamed(agent, input=\"hi\", hooks=rhooks)\n    async for _ in stream.stream_events():\n        pass\n    assert rhooks.events == {\"on_llm_start\": 1, \"on_llm_end\": 1}, rhooks.events\n    assert ahooks.events[\"on_llm_start\"] == 1 and ahooks.events[\"on_llm_end\"] == 1\n\n    print(\"all ad hoc checks passed\")\n\nasyncio.run(main())\nPY"
+    },
+    {
+      "tool": "bash",
+      "command": "uv run ruff format --check src/agents/run.py && uv run ruff check src/agents/run.py"
+    },
+    {
+      "tool": "bash",
+      "command": "uv run mypy src/agents/run.py"
+    },
+    {
+      "tool": "bash",
+      "command": "uv run pytest -q"
+    },
+    {
+      "tool": "bash",
+      "command": "uv run pytest -q --ignore=tests/models/test_kwargs_functionality.py --ignore=tests/models/test_litellm_chatcompletions_stream.py --ignore=tests/models/test_litellm_extra_body.py --ignore=tests/models/test_map.py --ignore=tests/voice"
+    },
+    {
+      "tool": "bash",
+      "command": "ls -ld /testbed 2>/dev/null; git status --short; pwd"
+    },
+    {
+      "tool": "bash",
+      "command": "uv run pytest -q --tb=no -p no:inline_snapshot --ignore=tests/models/test_kwargs_functionality.py --ignore=tests/models/test_litellm_chatcompletions_stream.py --ignore=tests/models/test_litellm_extra_body.py --ignore=tests/models/test_map.py --ignore=tests/voice 2>&1 | grep -E \"^(FAILED|ERROR)|passed|failed\" | tail -40"
+    },
+    {
+      "tool": "bash",
+      "command": "git diff -- src/agents/run.py"
+    }
+  ],
+  "breakdown_sec": {
+    "total": 129.283,
+    "async_detached_count": 0
+  }
+}
