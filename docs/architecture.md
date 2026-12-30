@@ -50,7 +50,7 @@ flowchart TD
 
 - **Vercel Token Pass:** `https://ai-gateway.vercel.sh/v1` + `AI_GATEWAY_API_KEY`
 - **OpenCode Go:** `https://opencode.ai/inference/go/...` + Bearer API Key
-- **OpenAI 구독 (개인·오픈소스 로컬 허용):** PKCE 기반 *"Sign in with ChatGPT"* OAuth + `Responses API`. 서드파티 OAuth `codex/responses` 경로는 1st-party `Codex CLI` 대비 기본 출력 처리량(공식 `service_tier` 티어 차이)과 보안·암호해독 키워드에 대한 `reasoning=0` 과민 거절(False Refusal) 경계가 존재한다. 이를 헤더 스푸핑으로 우회하지 않고, 거절이 발생하는 특수 보안·암호 과제만 `OpenCode Go`·`Vercel` 등 타 구독 프로바이더로 명시 라우팅한다.
+- **OpenAI 구독 (개인·오픈소스 로컬 허용):** PKCE 기반 *"Sign in with ChatGPT"* OAuth + `Responses API`. 서드파티 OAuth `codex/responses` 경로는 1st-party `Codex CLI` 대비 비겹침 순수 출력 처리량이 소폭(`약 8–16%`, `35–38` vs `40–44 tok/s`) 낮고, 보안·암호해독 키워드에 대한 `reasoning=0` 과민 거절(False Refusal) 경계가 존재한다. 이를 헤더 스푸핑으로 우회하지 않고, 거절이 발생하는 특수 보안·암호 과제만 `OpenCode Go`·`Vercel` 등 타 구독 프로바이더로 명시 라우팅한다.
 - **로컬 LLM (`PolyStrata Qwen4-35B-A3B`):** `http://127.0.0.1:8080/v1`
 - **Google AI Studio API Key (선택적 개발·학습용):** Gemini까지 내 Rust 단일 루프 위에서 네이티브로 실험할 때는 소비자 OAuth가 아닌 표준 Gemini API Key(무료 티어/종량제)를 이 계층에 연결합니다.
 

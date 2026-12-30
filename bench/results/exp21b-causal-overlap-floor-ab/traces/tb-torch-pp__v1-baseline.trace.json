@@ -1,0 +1,268 @@
+{
+  "arm": "v1-baseline",
+  "duration_sec": 123.737,
+  "breakdown_sec": {
+    "llm_ttft": 44.45,
+    "llm_decode": 46.056,
+    "llm_total": 90.506,
+    "tools_total": 33.2,
+    "tools_by_category": {
+      "other_shell": 18.198,
+      "build_shell": 15.002
+    },
+    "startup_gaps_shutdown": 0.031,
+    "shadow_launches": 0,
+    "shadow_coalesced_count": 0,
+    "async_detached_count": 1
+  },
+  "turns": [
+    {
+      "step": 1,
+      "start_s": 0.027,
+      "end_s": 2.562,
+      "ttft_s": 1.767,
+      "decode_s": 0.768,
+      "input": 1500,
+      "cache_read": 0,
+      "output": 53,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 2,
+      "start_s": 2.635,
+      "end_s": 4.795,
+      "ttft_s": 1.005,
+      "decode_s": 1.154,
+      "input": 676,
+      "cache_read": 1497,
+      "output": 72,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 3,
+      "start_s": 4.873,
+      "end_s": 7.033,
+      "ttft_s": 1.167,
+      "decode_s": 0.993,
+      "input": 364,
+      "cache_read": 2170,
+      "output": 66,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 4,
+      "start_s": 7.106,
+      "end_s": 13.689,
+      "ttft_s": 6.499,
+      "decode_s": 0.084,
+      "input": 177,
+      "cache_read": 2531,
+      "output": 92,
+      "reasoning": 98,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 5,
+      "start_s": 13.765,
+      "end_s": 24.399,
+      "ttft_s": 6.73,
+      "decode_s": 3.904,
+      "input": 905,
+      "cache_read": 2705,
+      "output": 49,
+      "reasoning": 243,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 6,
+      "start_s": 36.295,
+      "end_s": 39.582,
+      "ttft_s": 1.023,
+      "decode_s": 2.264,
+      "input": 776,
+      "cache_read": 3607,
+      "output": 129,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 7,
+      "start_s": 54.583,
+      "end_s": 84.582,
+      "ttft_s": 8.325,
+      "decode_s": 21.673,
+      "input": 231,
+      "cache_read": 4380,
+      "output": 746,
+      "reasoning": 709,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 8,
+      "start_s": 84.649,
+      "end_s": 102.881,
+      "ttft_s": 5.261,
+      "decode_s": 12.972,
+      "input": 1500,
+      "cache_read": 4608,
+      "output": 798,
+      "reasoning": 75,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 9,
+      "start_s": 102.948,
+      "end_s": 105.199,
+      "ttft_s": 1.459,
+      "decode_s": 0.792,
+      "input": 1726,
+      "cache_read": 6105,
+      "output": 58,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 10,
+      "start_s": 111.069,
+      "end_s": 123.735,
+      "ttft_s": 11.214,
+      "decode_s": 1.452,
+      "input": 88,
+      "cache_read": 7828,
+      "output": 142,
+      "reasoning": 133,
+      "tools": []
+    }
+  ],
+  "tool_events": [
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 2.562,
+      "end_s": 2.635,
+      "dur_s": 0.073,
+      "is_error": false,
+      "exit_code": 127,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec \"ls -la /app; ls -la /; python -c 'import torch, transformers; print(torch.__version__, transformers.__version__)'\""
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 4.795,
+      "end_s": 4.872,
+      "dur_s": 0.077,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cat .tbench-readme.txt; tbench-exec 'ls -la /root /opt /home; which python3 uv pip3; python3 -c \"import torch, transformers; print(torch.__version__, transformers.__version__)\"; env | sort'"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 7.033,
+      "end_s": 7.106,
+      "dur_s": 0.073,
+      "is_error": false,
+      "exit_code": 1,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cat .tbench-readme.txt; tbench-exec 'ls /usr/bin/python* /usr/local/bin; ls -la /tmp; dpkg -l | grep -E \"python|curl\"'"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 13.689,
+      "end_s": 13.765,
+      "dur_s": 0.076,
+      "is_error": false,
+      "exit_code": 127,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "which tbench-exec; ls -la; tbench-exec 'command -v apt-get; cat /etc/apt/sources.list.d/*; ls /var/cache/apt/archives; ls -l /tests' ; ls /tmp | head; python -c 'import torch, transformers; print(torch.__version__, transformers.__version__)'"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 24.399,
+      "end_s": 36.295,
+      "dur_s": 11.896,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec 'apt-get -o Acquire::Retries=0 -o Acquire::http::Timeout=8 update'"
+    },
+    {
+      "tool": "bash",
+      "category": "build_shell",
+      "start_s": 39.582,
+      "end_s": 54.583,
+      "dur_s": 15.002,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": "backgrounded",
+      "command": "tbench-exec 'apt-get -qy install python3-venv ca-certificates >/tmp/pipeline-install.log 2>&1 && python3 -m venv /tmp/pipeline-venv && /tmp/pipeline-venv/bin/pip install --disable-pip-version-check torch==2.6.0 --index-url https://download.pytorch.org/whl/cpu && /tmp/pipeline-venv/bin/pip install --disable-pip-version-check transformers==4.51.3'"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 84.582,
+      "end_s": 84.648,
+      "dur_s": 0.066,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec \"cat > /app/pipeline_parallel.py <<'PY'\nfrom copy import copy\n\nimport torch\nimport torch.distributed as dist\nimport torch.nn.functional as F\nfrom torch import nn\n\n\ndef _stage_view(module, **children):\n    # Reuse the original parameters without changing the caller's module tree.\n    view = copy(module)\n    view._modules = {**module._modules, **children}\n    return view\n\n\ndef train_step"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 102.881,
+      "end_s": 102.948,
+      "dur_s": 0.067,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec \"cat > /tmp/test_pipeline_afab.py <<'PY'\nimport copy\nimport os\nimport tempfile\n\nimport torch\nimport torch.distributed as dist\nimport torch.nn.functional as F\nimport torch.multiprocessing as mp\nfrom transformers import LlamaConfig, LlamaForCausalLM\n\nfrom pipeline_parallel import train_step_pipeline_afab\n\n\ndef run(rank, size, rendezvous):\n    torch.set_num_threads(1)\n    dist.init_proces"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 105.199,
+      "end_s": 111.069,
+      "dur_s": 5.87,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec 'PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=/app /tmp/pipeline-venv/bin/python /tmp/test_pipeline_afab.py'"
+    }
+  ]
+}

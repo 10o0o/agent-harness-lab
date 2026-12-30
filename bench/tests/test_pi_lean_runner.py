@@ -251,6 +251,43 @@ class PiLeanLedgerTests(unittest.TestCase):
         # 7683*2 + 1000*10 + 28573*0.10 = 15366 + 10000 + 2857.3 = 28223.3 / 1M = $0.028223
         self.assertEqual(lg["run_cost_usd"], 0.028223)
 
+    def test_codex_overlap_aware_breakdown_does_not_inflate_tps_from_background_pty(self) -> None:
+        from run_exp15_interleaved_latency_audit import compute_codex_overlap_aware_breakdown
+
+        # 100s run: startup=2s, shutdown=0s => active_wall=98s.
+        # Steps 1..2 are pure non-overlapped (20s total, 800 output tokens => 40.0 tok/s).
+        # Then a 70s background `unified_exec` PTY runs [22s, 92s] while Steps 3..5 generate
+        # 2400 tokens concurrently (60s of LLM work inside the 70s PTY), followed by Step 6 (8s, 320 tokens).
+        # Total output+reasoning = 3520 tokens => true LLM time = 88.0s, foreground tool wait = 10.0s,
+        # background overlap = 60.0s (instead of naive 98 - 70 = 28s LLM / 125.7 tok/s!).
+        sess_steps = [
+            {"timestamp": "2026-12-30T00:00:12.000Z", "input": 3000, "cache_read": 0, "output": 400, "reasoning": 200},
+            {"timestamp": "2026-12-30T00:00:22.000Z", "input": 3500, "cache_read": 2800, "output": 400, "reasoning": 200},
+            {"timestamp": "2026-12-30T00:00:42.000Z", "input": 4000, "cache_read": 3400, "output": 800, "reasoning": 400},
+            {"timestamp": "2026-12-30T00:01:02.000Z", "input": 4500, "cache_read": 3900, "output": 800, "reasoning": 400},
+            {"timestamp": "2026-12-30T00:01:22.000Z", "input": 5000, "cache_read": 4400, "output": 800, "reasoning": 400},
+            {"timestamp": "2026-12-30T00:01:40.000Z", "input": 5500, "cache_read": 4900, "output": 320, "reasoning": 120},
+        ]
+        tool_events = [
+            {"tool": "command_execution", "category": "test_shell", "start_s": 22.0, "end_s": 92.0, "dur_s": 70.0},
+        ]
+        ledger = {"tokens": {"input": 4000, "cache_read": 19400, "output": 1800, "reasoning": 1720, "cache_write": 0}}
+        bd = compute_codex_overlap_aware_breakdown(
+            duration_sec=100.0,
+            startup_s=2.0,
+            shutdown_s=0.0,
+            tool_events=tool_events,
+            sess_steps=sess_steps,
+            ledger=ledger,
+        )
+        self.assertAlmostEqual(bd["pure_non_overlap_tps"], 40.0, places=1)
+        self.assertAlmostEqual(bd["llm_est_total"], 88.0, places=1)
+        self.assertAlmostEqual(bd["tools_total"], 10.0, places=1)
+        self.assertAlmostEqual(bd["tools_bg_overlap_est"], 60.0, places=1)
+        self.assertEqual(bd["tools_pty_union"], 70.0)
+        self.assertEqual(bd["pure_non_overlap_steps"], 2)
+        self.assertEqual(bd["overlapped_steps"], 4)
+
 
 if __name__ == "__main__":
     unittest.main()

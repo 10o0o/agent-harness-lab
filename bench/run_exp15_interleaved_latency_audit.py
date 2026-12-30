@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import argparse
 from dataclasses import replace as dc_replace
+from datetime import datetime
 import json
 import os
 import re
@@ -390,28 +391,21 @@ def run_codex_with_trace(
                         "reasoning": int(lu.get("reasoning_output_tokens") or 0),
                     })
 
-    by_cat: dict[str, float] = {}
-    cnt_cat: dict[str, int] = {}
-    for te in tool_events:
-        c = te["category"]
-        by_cat[c] = round(by_cat.get(c, 0.0) + te["dur_s"], 3)
-        cnt_cat[c] = cnt_cat.get(c, 0) + 1
-    tot_tool = round(sum(te["dur_s"] for te in tool_events), 3)
     startup_s = round(turn_started_s or 0.0, 3)
     shutdown_s = round(max(0.0, duration_sec - last_event_s), 3)
-    llm_est = round(max(0.0, duration_sec - tot_tool - startup_s - shutdown_s), 3)
+    breakdown = compute_codex_overlap_aware_breakdown(
+        duration_sec=duration_sec,
+        startup_s=startup_s,
+        shutdown_s=shutdown_s,
+        tool_events=tool_events,
+        sess_steps=sess_steps,
+        ledger=ledger,
+    )
 
     trace = {
         "arm": CODEX_ARM,
         "duration_sec": duration_sec,
-        "breakdown_sec": {
-            "startup": startup_s,
-            "shutdown": shutdown_s,
-            "llm_est_total": llm_est,
-            "tools_total": tot_tool,
-            "tools_by_category": by_cat,
-            "tool_counts_by_category": cnt_cat,
-        },
+        "breakdown_sec": breakdown,
         "session_steps": sess_steps,
         "timeline": timeline,
         "tool_events": tool_events,
@@ -425,6 +419,109 @@ def run_codex_with_trace(
         "post_final_review_snapshot": snap,
     }
     return exec_res, trace
+
+
+def compute_codex_overlap_aware_breakdown(
+    *,
+    duration_sec: float,
+    startup_s: float,
+    shutdown_s: float,
+    tool_events: list[dict[str, Any]],
+    sess_steps: list[dict[str, Any]],
+    ledger: dict[str, Any],
+) -> dict[str, Any]:
+    """Decompose Codex CLI wall-clock runtime without subtracting background `unified_exec` PTY overlap.
+
+    `codex exec --json` emits `item.started` when a `unified_exec` PTY spawns and `item.completed`
+    only when the background process finally exits, even when multiple LLM turns ran concurrently
+    inside that window. Subtracting raw PTY lifetimes from `duration_sec` under-counts LLM time and
+    inflates `tok/s`. We measure pure non-overlapped step `tok/s` directly from `sess_steps` ISO
+    timestamps and separate foreground tool wait (`tools_total`) from background PTY overlap.
+    """
+    by_cat: dict[str, float] = {}
+    cnt_cat: dict[str, int] = {}
+    intervals: list[tuple[float, float]] = []
+    for te in tool_events:
+        c = str(te.get("category") or "other_shell")
+        dur_e = float(te.get("dur_s") or 0.0)
+        by_cat[c] = round(by_cat.get(c, 0.0) + dur_e, 3)
+        cnt_cat[c] = cnt_cat.get(c, 0) + 1
+        st_e = float(te.get("start_s") or 0.0)
+        en_e = float(te.get("end_s") or 0.0)
+        if en_e > st_e:
+            intervals.append((st_e, en_e))
+
+    pty_raw_total = round(sum(float(te.get("dur_s") or 0.0) for te in tool_events), 3)
+    intervals.sort()
+    merged: list[tuple[float, float]] = []
+    for st_e, en_e in intervals:
+        if merged and st_e <= merged[-1][1]:
+            merged[-1] = (merged[-1][0], max(merged[-1][1], en_e))
+        else:
+            merged.append((st_e, en_e))
+    pty_union = round(sum(en_e - st_e for st_e, en_e in merged), 3)
+
+    active_wall = max(0.0, round(duration_sec - startup_s - shutdown_s, 3))
+    non_pty_wall = max(0.0, round(active_wall - pty_union, 3))
+    tok = (ledger.get("tokens") or {}) if isinstance(ledger, dict) else {}
+    total_outr = int(tok.get("output") or 0) + int(tok.get("reasoning") or 0)
+
+    pure_dt = 0.0
+    pure_tok = 0
+    pure_steps = 0
+    overlapped_steps = 0
+    if sess_steps:
+        try:
+            t0_iso = datetime.fromisoformat(str(sess_steps[0]["timestamp"]).replace("Z", "+00:00")).timestamp()
+            t_last_iso = datetime.fromisoformat(str(sess_steps[-1]["timestamp"]).replace("Z", "+00:00")).timestamp()
+            offset = (duration_sec - shutdown_s) - (t_last_iso - t0_iso)
+            prev = startup_s
+            for s in sess_steps:
+                ts = (
+                    datetime.fromisoformat(str(s["timestamp"]).replace("Z", "+00:00")).timestamp() - t0_iso
+                ) + offset
+                dt = max(0.0, ts - prev)
+                # `s["output"]` comes from Responses API `output_tokens`, which already includes reasoning tokens.
+                outr = int(s.get("output") or 0)
+                ov = any(not (en_e <= prev + 0.05 or st_e >= ts - 0.05) for st_e, en_e in merged)
+                if ov:
+                    overlapped_steps += 1
+                elif dt > 0.05:
+                    pure_dt += dt
+                    pure_tok += outr
+                    pure_steps += 1
+                prev = ts
+        except (KeyError, ValueError, TypeError):
+            pure_dt = 0.0
+            pure_tok = 0
+
+    if overlapped_steps == 0 or pure_dt <= 0.0 or pure_tok <= 0:
+        llm_est = non_pty_wall
+        fg_wait = round(max(0.0, active_wall - llm_est), 3)
+        bg_overlap = round(max(0.0, pty_union - fg_wait), 3)
+        pure_tps = round((total_outr / llm_est), 2) if llm_est > 0 else 0.0
+    else:
+        pure_tps_raw = pure_tok / pure_dt
+        est_from_tps = total_outr / pure_tps_raw if pure_tps_raw > 0 else non_pty_wall
+        llm_est = round(min(active_wall, max(non_pty_wall, est_from_tps)), 3)
+        fg_wait = round(max(0.0, active_wall - llm_est), 3)
+        bg_overlap = round(max(0.0, pty_union - fg_wait), 3)
+        pure_tps = round(pure_tps_raw, 2)
+
+    return {
+        "startup": startup_s,
+        "shutdown": shutdown_s,
+        "llm_est_total": llm_est,
+        "tools_total": fg_wait,
+        "tools_pty_raw_total": pty_raw_total,
+        "tools_pty_union": pty_union,
+        "tools_bg_overlap_est": bg_overlap,
+        "pure_non_overlap_tps": pure_tps,
+        "pure_non_overlap_steps": pure_steps,
+        "overlapped_steps": overlapped_steps,
+        "tools_by_category": by_cat,
+        "tool_counts_by_category": cnt_cat,
+    }
 
 
 def write_exp15_outputs(out_dir: Path, records: list[dict[str, Any]]) -> None:
