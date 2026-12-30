@@ -31,6 +31,7 @@ if str(BENCH_DIR) not in sys.path:
 
 from adapters.base import BENCH_CACHE_ROOT
 from adapters.senior_swebench import SeniorSweBenchAdapter
+from core.cleanroom_net import ANTI_CHEAT_GIT_ENV, bwrap_anti_cheat_args
 from core.ledger import load_price_sheet
 from core.models import TaskInstance, WorkspaceHandle
 from core.snapshots import capture_workspace_snapshot
@@ -148,6 +149,7 @@ def build_rust_command_and_env(
         mount_auth.touch()
         args += ["--bind", str(AH_HOST_AUTH), str(mount_auth)]
 
+    args += bwrap_anti_cheat_args(trial_home)
     for src_p, dst_p, writable in (workspace.extra_binds or []):
         if src_p.exists():
             args += ["--bind" if writable else "--ro-bind", str(src_p), str(dst_p)]
@@ -196,6 +198,7 @@ def build_rust_command_and_env(
         "GIT_AUTHOR_EMAIL": "benchmark@example.invalid",
         "GIT_COMMITTER_NAME": "benchmark",
         "GIT_COMMITTER_EMAIL": "benchmark@example.invalid",
+        **ANTI_CHEAT_GIT_ENV,
     }
     if workspace.extra_env:
         env.update(workspace.extra_env)

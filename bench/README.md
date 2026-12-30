@@ -1,6 +1,6 @@
 # 재사용형 다중 데이터셋 · 3계층 하네스 A/B 벤치마크 프레임워크 (`bench/`)
 
-`baekji` (구 코드명 `ah`), `Codex CLI`, `@deepseek-ai/dsh`, `OpenCode`, `Pi` (`pi-lean v1.5`)를 동일 `bwrap` 클린룸과 100% 결정론적 오라클 위에서 정량 비교하는 벤치마크 프레임워크 및 **누적 `1,392`트라이얼 실측 원장**입니다.
+`baekji` (구 코드명 `ah`), `Codex CLI`, `@deepseek-ai/dsh`, `OpenCode`, `Pi` (`pi-lean v1.5`)를 동일 `bwrap` 클린룸과 100% 결정론적 오라클 위에서 정량 비교하는 벤치마크 프레임워크 및 **누적 `1,402`트라이얼 실측 원장**입니다.
 
 ---
 
@@ -45,7 +45,7 @@
 
 ---
 
-## 4. 누적 `1,392`트라이얼 주요 벤치마크 결과 요약 (`baekji` 중심)
+## 4. 누적 `1,402`트라이얼 주요 벤치마크 결과 요약 (`baekji` 중심)
 
 | 실험 | 벤치셋 / 조건 | 비교군 | 핵심 실측 결과 | 상세 보고서 |
 | :--- | :--- | :--- | :--- | :--- |
@@ -55,7 +55,8 @@
 | **`exp22`–`23`** (`21`런) | `fullstack_v2` 4과제 + Rust 3과제 (`FFI`/`unsafe`/`lifetime`) | `baekji (Flash/GPT-6.2)` vs `Codex CLI` | `21/21 PASS` · `fullstack_v2` 시간 `-7.0%`/비용 `-28.6%`/피크 `-53.7%` · Rust 비용 `-23.0%`/피크 `-56.3%` | [24–25](../docs/research/25-exp23-rust-target-mini-validation-2026.md) |
 | **`exp24`–`27`** (`26`런) | `GPT-6.3 Astra` (`#medium`→`#max`) + `prompt.rs` 카나리아 | `baekji` vs `Codex CLI` | `prompt.rs` 1줄 보정 `KEEP`(비용 `-26.6%`) · `#max` 대칭 대결에서 `baekji` 비용 `-49.8%` · 피크 `-54.8%` · 스텝 `-50.8%` 완승 | [26-exp24](../docs/research/26-exp24-gpt63-astra-rescue-ab-2026.md) |
 | **`exp28`** (`97`런) | L1 (`k=1`/`k=3`) · L3 (3턴) · `fullstack_v2` · Hard 3과제 (`DeepSeek v4.1 Flash`) | `baekji` vs `opencode-vanilla` | `L1 k=3`에서 `HTTP 429` 재시도 결함 적발·복구(`pass^3 66.7%→100.0%`) · L1 피크 `-65.2%`/비용 `-46.3%` · L3 시간 `-12.9%`/피크 `-27.2%` · **Hard 3과제 `3/3` 원샷 완승** vs `opencode-vanilla` `1/3` (`#max` 구제 후 `2/3`) | [27-exp28](../docs/research/27-exp28-l1-l3-and-deepseek-baekji-vs-opencode-2026.md) |
-| **`exp29`** (`31`런) | L1 · L3 · 비포화 극한 4과제 (`DeepSeek v4.1 Flash`, `OpenCode Go ↔ Vercel` 폴백) | **`baekji` vs 공식 `dsh`** | L1 시간 `-17.1%`/피크 `-63.5%`/비용 `-32.4%` · L3 시간 `-31.3%`/피크 `-35.5%`/비용 `-37.0%` · **극한 4과제 `3/4` 동률 + 시간 `-15.8%`/피크 `-23.1%`/비용 `-23.9%` 우세** (`FeatureBench Lv2` 위양성 버그 적발·패치) | [28-exp29](../docs/research/28-exp29-extreme-baekji-vs-dsh-2026.md) |
+| **`exp29`** (`31`런) | L1 · L3 · 극한 벤치 (`DeepSeek v4.1 Flash`, `OpenCode Go ↔ Vercel` 폴백) | **`baekji` vs 공식 `dsh`** | L1 시간 `-17.1%`/피크 `-63.5%`/비용 `-32.4%` · L3 시간 `-31.3%`/피크 `-35.5%`/비용 `-37.0%` · `FeatureBench Lv2` 위양성 버그 적발·패치 및 보상 해킹 포렌식 | [28-exp29](../docs/research/28-exp29-extreme-baekji-vs-dsh-2026.md) |
+| **`exp30`** (`10`런) | **3중 치팅 봉쇄** 후 청정 극한 7과제 통합 (`FeatureBench Lv2` · `Senior-SWE` · `SWE-bench Pro` · `TB-2.0`) | **`baekji` vs 공식 `dsh`** | **`baekji` `3/7 (42.9%)` vs `dsh` `2/7 (28.6%)`** (`fb-pandas-iceberg` Lv2 단독 PASS, `fb-xarray-tree` `32/34` vs `0/34`, `turborepo` `2/3` vs `1/3`) · 시간 **`-21.3%`** · 피크 **`-18.5%`** · 비용 **`-27.8%`** (`7/7` 전 과제 우세) | [29-exp30](../docs/research/29-exp30-anti-cheat-seal-and-clean-baekji-vs-dsh-2026.md) |
 
 ---
 

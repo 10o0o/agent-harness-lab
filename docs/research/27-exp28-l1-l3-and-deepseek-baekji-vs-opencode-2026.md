@@ -8,6 +8,8 @@
 - **신규 트라이얼:** `97`회 (L1 스모크 `6` + L3 GPT-6.2 스모크 `3` + L1 `k=1` A/B `12` + L3 DeepSeek A/B `6` + L1 `k=3` A/B `36` + `baekji` 429 패치 후 L1 `k=3` `18` + `fullstack_v2` 4과제 `8` + Hard 3과제 `#high`/`#max` `8`) → 누적 **`1,361`트라이얼**
 - **디스크 정책:** L1·L2·L3·`fullstack_v2`는 Docker `0 GB`, Hard 3과제는 과제 종료 직후 벤치 이미지만 개별 삭제하여 호스트 디스크 순증가 **`0 GB`** 유지.
 
+> **정정 (Erratum, 2026-12-30):** 사후 트레이스 감사 결과 Hard 3과제 중 `tb-torch-pp`에서 양군(`ah-flash`·`oc-flash`) 모두 `python3 urllib`로 `laude-institute/terminal-bench` GitHub 원본 레포를 조회한 보상 해킹이 확인됐다. 3중 치팅 봉쇄(`bwrap` `/etc/hosts` 블랙홀 + `GIT_ALLOW_PROTOCOL=file` + 컨테이너 네트워크 격리) 적용 후 청정 재실측 결과는 [29-exp30-anti-cheat-seal-and-clean-baekji-vs-dsh-2026.md](29-exp30-anti-cheat-seal-and-clean-baekji-vs-dsh-2026.md)를 기준으로 한다(`L1`·`L3`·`fullstack_v2`·`fb-xarray-chunks`·`ssb-prefect-race` 결과는 유효).
+
 ---
 
 ## 1. 핵심 결론 요약

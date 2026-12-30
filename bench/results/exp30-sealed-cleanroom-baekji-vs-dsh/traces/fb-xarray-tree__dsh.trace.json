@@ -1,0 +1,24 @@
+{
+  "harness": "dsh",
+  "provider": "opencode-go",
+  "model": "opencode-go/deepseek-v4.1-flash#high",
+  "root_session_id": "session-6d421ed0-6633-40db-89f9-fb97622a72c4",
+  "tool_events": [
+    {
+      "tool": "bash",
+      "command": "ls -la /testbed && pwd && ls -la"
+    },
+    {
+      "tool": "bash",
+      "command": "python - <<'PY'\nimport sys\nprint(sys.version)\ntry:\n    import xarray\n    print(xarray, xarray.__file__)\nexcept Exception as e:\n    print('xarray import error', repr(e))\nPY\nfind /testbed -maxdepth 3 -not -path '*/.git/*' | sort | head -100"
+    },
+    {
+      "tool": "bash",
+      "command": "pwd; ls -la; echo '--- root'; ls -la /; echo '--- env'; which python3; python3 --version; env | sort | grep -E 'DSH|TEST|REPO|PWD'"
+    }
+  ],
+  "breakdown_sec": {
+    "total": 92.637,
+    "async_detached_count": 0
+  }
+}

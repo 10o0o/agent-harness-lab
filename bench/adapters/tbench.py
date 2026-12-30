@@ -21,6 +21,7 @@ from adapters.base import (
     stratified_sample,
     write_bridge_shim,
 )
+from core.cleanroom_net import docker_add_host_block_args
 from core.models import JudgeVerdict, SnapshotArtifact, TaskInstance, WorkspaceHandle
 
 TBENCH_REPO_URLS = (
@@ -213,9 +214,9 @@ class TerminalBenchAdapter:
             if build_proc.returncode != 0:
                 raise RuntimeError(f"docker build failed for {slug}: {build_proc.stderr[-400:]}")
 
-        # Launch isolated detached container
+        # Launch isolated detached container (GitHub/benchmark domains blackholed; PyPI kept for uvx test.sh)
         run_proc = subprocess.run(
-            ["docker", "run", "-d", "--rm", image_tag, "sleep", "infinity"],
+            ["docker", "run", "-d", "--rm", *docker_add_host_block_args(), image_tag, "sleep", "infinity"],
             text=True,
             capture_output=True,
             timeout=60,

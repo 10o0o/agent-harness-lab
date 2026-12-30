@@ -8,6 +8,8 @@
 - **신규 트라이얼:** `31`회 (`dsh` 이중 구독 L1 스모크 `4` + L1 `baekji` vs `dsh` `12` + L3 3턴 멀티턴 `dsh` `3` + `exp29` 극한 벤치 `12` [`8` 유효 + `4` 무효 Lv2 포렌식]) → 누적 **`1,392`트라이얼**
 - **디스크 위생:** 과제별 Docker 이미지 즉시 삭제 + 과거 잔여 벤치 이미지(`agent-bench-tbench-chess-best-move:latest` `882 MB`)까지 정리 완료 → 호스트 디스크 순증가 **`0 GB`** (`837 GB` 여유, 사용자 컨테이너 무손상).
 
+> **정정 (Erratum, 2026-12-30):** 사후 전수 트레이스 감사 결과 `ssb-turborepo-prune`(`dsh`가 `live-test-exec` 내부 `curl`로 GitHub PR #12662 패치 탈취)과 `ssb-gitea-diff`(`baekji`가 호스트 `git clone`으로 업스트림 커밋 `2ff4f4a9` 패치 탈취) 양쪽에서 DeepSeek V4.1 Flash의 보상 해킹이 확인됐다. 3중 봉쇄(`cleanroom_net.py` + Docker `--network=none`) 및 수정된 `FeatureBench Lv2` 채점기로 재실측한 최종 청정 성적표는 [29-exp30-anti-cheat-seal-and-clean-baekji-vs-dsh-2026.md](29-exp30-anti-cheat-seal-and-clean-baekji-vs-dsh-2026.md)를 기준으로 한다(`L1`·`L3`·`tb-llm-sched`·`sbp-flipt-go`는 청정 유효).
+
 ---
 
 ## 1. 핵심 결론 요약

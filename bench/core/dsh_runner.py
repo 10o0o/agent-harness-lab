@@ -17,6 +17,7 @@ import time
 from pathlib import Path
 from typing import Any
 
+from core.cleanroom_net import ANTI_CHEAT_GIT_ENV, bwrap_anti_cheat_args
 from core.ledger import compute_token_cost_usd, detect_quota_error
 from core.models import QuotaExhaustedError, TaskInstance, WorkspaceHandle
 from core.overrides import BASE_PATH, HOST_CACHE, HOST_HOME, _hide_path, _write_cleanroom_shims
@@ -311,6 +312,7 @@ def build_dsh_cleanroom_command_and_env(
         hp = HOST_HOME / hist
         if hp.is_file():
             args += ["--ro-bind", "/dev/null", str(hp)]
+    args += bwrap_anti_cheat_args(trial_home)
     for src_p, dst_p, writable in (extra_binds or []):
         if src_p.exists():
             args += ["--bind" if writable else "--ro-bind", str(src_p), str(dst_p)]
@@ -330,6 +332,7 @@ def build_dsh_cleanroom_command_and_env(
         "GIT_AUTHOR_EMAIL": "benchmark@example.invalid",
         "GIT_COMMITTER_NAME": "benchmark",
         "GIT_COMMITTER_EMAIL": "benchmark@example.invalid",
+        **ANTI_CHEAT_GIT_ENV,
     }
     if api_keys.get("opencode-go"):
         env["OPENCODE_API_KEY"] = api_keys["opencode-go"]

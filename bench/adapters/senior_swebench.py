@@ -150,7 +150,7 @@ class SeniorSweBenchAdapter:
         repo_name = str(task.metadata["repo_name"])
 
         live_run = subprocess.run(
-            ["docker", "run", "-d", "--rm", "-e", f"REPO_NAME={repo_name}", image, "sleep", "3600"],
+            ["docker", "run", "-d", "--rm", "--network=none", "-e", f"REPO_NAME={repo_name}", image, "sleep", "3600"],
             text=True,
             capture_output=True,
             timeout=60,

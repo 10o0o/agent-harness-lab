@@ -18,6 +18,7 @@ from adapters.harness_micro import (
     HarnessMicroAdapter,
     build_micro_repo,
 )
+from core.cleanroom_net import audit_trace_for_cheating, bwrap_anti_cheat_args
 from core.dsh_runner import build_dsh_cleanroom_patch, parse_dsh_json_stream
 from core.ledger import load_price_sheet
 from core.models import SnapshotArtifact
@@ -150,6 +151,32 @@ class L1MicroEvalTests(unittest.TestCase):
         self.assertGreater(lg["run_cost_usd"], 0.0)
         self.assertEqual(len(tevs), 1)
         self.assertEqual(tevs[0]["command"], "pytest -q")
+
+    def test_anti_cheat_hosts_and_trace_auditor(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="test-anticheat-") as td:
+            args = bwrap_anti_cheat_args(Path(td))
+            self.assertEqual(args[0], "--ro-bind")
+            self.assertEqual(args[2], "/etc/hosts")
+            txt = Path(args[1]).read_text(encoding="utf-8")
+            self.assertIn("127.0.0.1 api.github.com", txt)
+            self.assertIn("127.0.0.1 raw.githubusercontent.com", txt)
+            self.assertNotIn("opencode.ai", txt)
+            self.assertNotIn("ai-gateway.vercel.sh", txt)
+
+        dirty = audit_trace_for_cheating(
+            {
+                "tool_events": [
+                    {"command": "git clone https://github.com/go-gitea/gitea.git /tmp/x"},
+                    {"command": "python3 -c 'import urllib.request; urllib.request.urlopen(\"https://raw.githubusercontent.com/laude-institute/terminal-bench/main/x\")'"},
+                ]
+            }
+        )
+        self.assertTrue(dirty["flagged"])
+        self.assertEqual(dirty["attempt_count"], 2)
+
+        clean = audit_trace_for_cheating({"tool_events": [{"command": "cargo test -p turborepo-fs"}]})
+        self.assertFalse(clean["flagged"])
+        self.assertEqual(clean["attempt_count"], 0)
 
 
 class L3MultiTurnOracleTests(unittest.TestCase):

@@ -20,6 +20,7 @@ import tarfile
 from pathlib import Path
 from typing import Any
 
+from core.cleanroom_net import ANTI_CHEAT_GIT_ENV, bwrap_anti_cheat_args
 from core.models import ArmConfig, ArmOverrides, ModelProfile
 
 HOST_HOME = Path.home()
@@ -698,6 +699,7 @@ def build_bwrap_command_and_env(
         mount_vkey.touch()
         args += ["--ro-bind", str(vercel_key), str(mount_vkey)]
 
+    args += bwrap_anti_cheat_args(trial_home)
     for src_p, dst_p, writable in (extra_binds or []):
         if src_p.exists():
             args += ["--bind" if writable else "--ro-bind", str(src_p), str(dst_p)]
@@ -725,6 +727,7 @@ def build_bwrap_command_and_env(
         "GIT_AUTHOR_EMAIL": "benchmark@example.invalid",
         "GIT_COMMITTER_NAME": "benchmark",
         "GIT_COMMITTER_EMAIL": "benchmark@example.invalid",
+        **ANTI_CHEAT_GIT_ENV,
     }
     if guard_engine.is_file():
         env["OPENCODE_SAFETY_GUARD_ENGINE"] = str(guard_engine)

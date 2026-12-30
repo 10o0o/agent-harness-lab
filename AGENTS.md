@@ -2,7 +2,7 @@
 
 ## Purpose
 
-- 이 저장소는 코딩 에이전트 하네스(`OpenCode`, `Pi`, `Codex CLI`, `dsh`, `baekji` 등) 비교·정량 벤치마크 프레임워크(`bench/`), 29편 리서치 기록(`docs/research/`), 동결된 극경량 `Pi` 기준선(`prototypes/pi-lean/`)을 관리합니다.
+- 이 저장소는 코딩 에이전트 하네스(`OpenCode`, `Pi`, `Codex CLI`, `dsh`, `baekji` 등) 비교·정량 벤치마크 프레임워크(`bench/`), 30편 리서치 기록(`docs/research/`), 동결된 극경량 `Pi` 기준선(`prototypes/pi-lean/`)을 관리합니다.
 - 제품 구현체인 초경량 Rust 코딩 에이전트 **`baekji` (구 코드명 `ah`)** 는 독립 저장소(`../baekji`, `10o0o/baekji`)로 분리되어 관리됩니다.
 
 ## Hard Invariants

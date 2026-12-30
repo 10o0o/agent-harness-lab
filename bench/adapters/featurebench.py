@@ -426,7 +426,7 @@ class FeatureBenchAdapter:
             eval_sh.chmod(0o755)
 
             proc = subprocess.run(
-                ["docker", "run", "--rm", "--shm-size=4g", "-v", f"{jdir}:/eval:ro", image, "bash", "/eval/eval.sh"],
+                ["docker", "run", "--rm", "--network=none", "--shm-size=4g", "-v", f"{jdir}:/eval:ro", image, "bash", "/eval/eval.sh"],
                 text=True,
                 capture_output=True,
                 timeout=600,

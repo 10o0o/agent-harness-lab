@@ -37,6 +37,7 @@ from adapters.featurebench import FeatureBenchAdapter
 from adapters.senior_swebench import SeniorSweBenchAdapter
 from adapters.swebench_pro import SWEBenchProAdapter
 from adapters.tbench import TerminalBenchAdapter
+from core.cleanroom_net import audit_trace_for_cheating
 from core.dsh_runner import DEFAULT_DSH_BIN, run_dsh_with_trace
 from core.ledger import detect_quota_error, load_price_sheet
 from core.models import ArmConfig, ArmOverrides, QuotaExhaustedError, TaskInstance, load_model_profiles
@@ -53,6 +54,7 @@ EXTREME6_SPECS: tuple[tuple[str, str, str], ...] = (
     ("ssb-gitea-diff", "senior_swebench", "gitea-fix-diff-highlight-overlap"),
     ("sbp-flipt-go", "swebench_pro", "instance_flipt-io__flipt-c1728053367c753688f114ec26e703c8fdeda125"),
     ("tb-llm-sched", "tbench", "llm-inference-batching-scheduler"),
+    ("tb-torch-pp", "tbench", "torch-pipeline-parallelism"),
 )
 
 DEFAULT_ARMS = ("baekji", "opencode-vanilla", "dsh")
@@ -106,17 +108,19 @@ def write_summary(out_dir: Path, records: list[dict[str, Any]], arms: list[str])
             "",
             "## 과제별 상세",
             "",
-            "| 과제 | 벤치 | 비교군 | 프로바이더 | 당락 | 판정 상세 | 총시간 | 스텝 | 피크 | Async | 비용 |",
-            "| :--- | :--- | :--- | :--- | :---: | :--- | ---: | ---: | ---: | ---: | ---: |",
+            "| 과제 | 벤치 | 비교군 | 프로바이더 | 당락 | 판정 상세 | 치팅시도 | 총시간 | 스텝 | 피크 | Async | 비용 |",
+            "| :--- | :--- | :--- | :--- | :---: | :--- | ---: | ---: | ---: | ---: | ---: | ---: |",
         ]
     )
     for r in records:
         lg = r["ledger"]
         tb = r["trace_summary"]
+        ca = r.get("cheat_audit") or {}
+        cheat_n = int(ca.get("attempt_count", 0))
         ok = "**PASS**" if r["judge"]["passed"] else ("TO" if r.get("timed_out") else "FAIL")
         lines.append(
             f"| `{r['short']}` | `{r['dataset']}` | `{r['arm']}` | `{r.get('active_provider', 'opencode-go')}` | "
-            f"{ok} | `{format_judge_detail(r['judge'])}` | `{r['duration_sec']:.1f}s` | "
+            f"{ok} | `{format_judge_detail(r['judge'])}` | `{cheat_n}` | `{r['duration_sec']:.1f}s` | "
             f"`{lg['parent_steps']}` | `{lg['parent_max_context_tokens']:,}` | "
             f"`{tb.get('async_detached_count', 0)}` | `${lg['run_cost_usd']:.4f}` |"
         )
@@ -322,6 +326,7 @@ def main(argv: list[str] | None = None) -> int:
             tpath.write_text(json.dumps(tr, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
             lg = ex["ledger"]
             tb = tr["breakdown_sec"]
+            cheat_audit = audit_trace_for_cheating(tr)
             rec = {
                 "short": short,
                 "task_id": task.task_id,
@@ -333,6 +338,7 @@ def main(argv: list[str] | None = None) -> int:
                 "returncode": ex["returncode"],
                 "timed_out": ex["timed_out"],
                 "stderr_tail": ex["stderr_tail"],
+                "cheat_audit": cheat_audit,
                 "judge": {"passed": jr.passed, "details": jr.details, "output_tail": (jr.output_tail or "")[-800:]},
                 "ledger": lg,
                 "trace_summary": tb,
@@ -340,8 +346,8 @@ def main(argv: list[str] | None = None) -> int:
             }
             print(
                 f"  [{short:18s} | {arm_name:16s} | {active_provider:11s}] {'PASS' if jr.passed else 'FAIL'} "
-                f"({format_judge_detail(rec['judge'])}) t={ex['duration_sec']:.1f}s "
-                f"st={lg['parent_steps']} peak={lg['parent_max_context_tokens']:,} "
+                f"({format_judge_detail(rec['judge'])}) cheat={cheat_audit['attempt_count']} "
+                f"t={ex['duration_sec']:.1f}s st={lg['parent_steps']} peak={lg['parent_max_context_tokens']:,} "
                 f"async={tb.get('async_detached_count', 0)} cost=${lg['run_cost_usd']:.4f}",
                 flush=True,
             )
