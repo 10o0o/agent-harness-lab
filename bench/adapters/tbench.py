@@ -285,6 +285,23 @@ class TerminalBenchAdapter:
         fmt = str(task.metadata.get("format", "harbor"))
 
         # Inject withheld tests ONLY after agent execution has completed
+        # First restore `/etc/hosts` inside the container (truncate+write in place to avoid EBUSY on bind mount)
+        # so official Harbor `test.sh` can fetch `uv` release binaries from github.com/astral-sh/uv during grading.
+        subprocess.run(
+            [
+                "docker",
+                "exec",
+                cid,
+                "bash",
+                "-c",
+                "if [ -f /etc/hosts ]; then "
+                "grep -vE '^(127\\.0\\.0\\.1|::1)[[:space:]]+.*(github|githubusercontent|gitlab|bitbucket|codeberg|huggingface|snorkel|tbench\\.ai)' /etc/hosts > /tmp/.clean_hosts || true; "
+                "cat /tmp/.clean_hosts > /etc/hosts && rm -f /tmp/.clean_hosts; "
+                "fi",
+            ],
+            capture_output=True,
+            check=False,
+        )
         subprocess.run(["docker", "exec", cid, "mkdir", "-p", "/tests", "/logs/verifier"], capture_output=True, check=False)
         if tests_dir.is_dir():
             subprocess.run(["docker", "cp", f"{tests_dir}/.", f"{cid}:/tests/"], capture_output=True, check=True)
