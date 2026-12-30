@@ -1,0 +1,240 @@
+{
+  "harness": "dsh",
+  "provider": "vercel",
+  "model": "vercel/deepseek/deepseek-v4.1-flash-1214#high",
+  "root_session_id": "session-c7ec4841-eddd-4489-b3d3-6fb2be75be80",
+  "tool_events": [
+    {
+      "tool": "bash",
+      "command": "pwd && ls && git status --short | head -50 && git log --oneline -5"
+    },
+    {
+      "tool": "bash",
+      "command": "which live-test-exec || true; ls /repo 2>/dev/null || true"
+    },
+    {
+      "tool": "bash",
+      "command": "ls packages; ls packages/sync-service; grep -rn \"ANY\" packages/sync-service/lib --include=*.ex | head -50"
+    },
+    {
+      "tool": "bash",
+      "command": "ls packages/sync-service/lib/electric/shapes 2>/dev/null; ls packages/sync-service/test/electric/shapes 2>/dev/null; find packages/sync-service -maxdepth 3 -type d | head -80"
+    },
+    {
+      "tool": "bash",
+      "command": "find packages/sync-service/lib/electric/shapes/filter packages/sync-service/lib/electric/replication/eval -type f -maxdepth 3 -print; wc -l packages/sync-service/lib/electric/shapes/filter.ex packages/sync-service/lib/electric/shapes/filter/*.ex packages/sync-service/lib/electric/replication/eval/*.ex 2>/dev/null"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \"Filter\" packages/sync-service/lib/electric/shapes --include=*.ex | head -100"
+    },
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "bash",
+      "command": "find packages/sync-service/test -iname '*filter*' -o -iname '*where_condition*' -o -iname '*index*' | sort; wc -l packages/sync-service/test/electric/shapes/filter_test.exs"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \"ANY\\|IN (\\|inclusion\\|Inclusion\\|optimise\\|eq_index\\|incl_index\" packages/sync-service/test/electric/shapes packages/sync-service/test/electric/replication --include=*.exs | head -100"
+    },
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "bash",
+      "command": "which elixir mix || true; ls packages/sync-service/deps 2>/dev/null | head; ls packages/sync-service/_build 2>/dev/null; cat packages/sync-service/.env.test 2>/dev/null | head -30; cat /home/jake/.cache/agent-harness-bench/t/fs-electric-perf--dsh-bv8bc5ne/home/.local/bin/live-test-exec | head -80"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '1,220p' packages/sync-service/lib/electric/shapes/where_clause.ex; sed -n '1,180p' packages/sync-service/lib/electric/replication/eval/expr.ex"
+    },
+    {
+      "tool": "bash",
+      "command": "live-test-exec 'pwd; ls; which elixir mix; elixir --version'"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '1,260p' packages/sync-service/lib/electric/replication/eval/parser.ex; sed -n '1,140p' packages/sync-service/lib/electric/replication/eval/parser/parser.ex 2>/dev/null || true; grep -n \"defmodule\\|defstruct\\|defp from_concrete\\|map_over_array\" packages/sync-service/lib/electric/replication/eval/parser.ex | head -80"
+    },
+    {
+      "tool": "bash",
+      "command": "live-test-exec 'cd /repo/electric/packages/sync-service && ls deps >/dev/null 2>&1 && echo deps-present || echo no-deps; ls _build >/dev/null 2>&1 && echo build-present || echo no-build; mix run --no-start -e '\\''alias Electric.Replication.Eval.Parser; alias Electric.Replication.Eval.Expr; \nfor {q, refs} <- [\n  {\"id = ANY (\\x27{1,2}\\x27::int8[])\", %{[\"id\"] => :int8}},\n  {\"id IN (1,2,3)\", %{[\"id\"] => :int8}},\n  {\"id IN (\\x271\\x27,\\x272\\x27)\", %{[\"id\"] => :int8}},\n  {\"id = ANY ($1)\", %{[\"id\"] => :int8}},\n  {\"id = ANY (ARRAY[1,2,3])\", %{[\"id\"] => :int8}}\n] do\n  IO.puts(\"QUERY: #{q}\")\n  result = Parser.parse_and_validate_expression(q, refs: refs, params: %{\"1\" => \"{1,2}\"})\n  case result do\n    {:ok, exp} -> IO.inspect(exp.eval, limit: :infinity, printable_limit: :infinity)\n    err -> IO.inspect(err)\n  end\nend'\\'''"
+    },
+    {
+      "tool": "bash",
+      "command": "live-test-exec 'cd /repo/electric/packages/sync-service && mix run --no-start -e '\\''alias Electric.Replication.Eval.Parser;\nqueries = [\n  {\"id IN (1,2,3) AND number > 3\", %{[\"id\"] => :int8, [\"number\"] => :int8}},\n  {\"number > 3 AND id IN (1,2,3)\", %{[\"id\"] => :int8, [\"number\"] => :int8}},\n  {\"id = ANY (\\x27{1,2,3}\\x27::int8[]) AND number > 3\", %{[\"id\"] => :int8, [\"number\"] => :int8}},\n  {\"number > 3 AND id = ANY (\\x27{1,2,3}\\x27::int8[])\", %{[\"id\"] => :int8, [\"number\"] => :int8}},\n  {\"id IN (1,NULL)\", %{[\"id\"] => :int8}},\n  {\"id IN (NULL)\", %{[\"id\"] => :int8}},\n  {\"id = ANY(\\x27{}\\x27::int8[])\", %{[\"id\"] => :int8}},\n  {\"id = ANY(NULL::int8[])\", %{[\"id\"] => :int8}},\n  {\"id <> ALL(\\x27{1,2}\\x27::int8[])\", %{[\"id\"] => :int8}},\n  {\"id NOT IN (1,2)\", %{[\"id\"] => :int8}},\n  {\"id = ANY(ARRAY[1,2,3])\", %{[\"id\"] => :int8}},\n  {\"7 = ANY(an_array)\", %{[\"an_array\"] => {:array, :int8}}}\n]\nfor {q, refs} <- queries do\n  IO.puts(\"QUERY: #{q}\")\n  case Parser.parse_and_validate_expression(q, refs: refs) do\n    {:ok, exp} -> IO.inspect(exp.eval, limit: :infinity, printable_limit: :infinity)\n    err -> IO.inspect(err)\n  end\nend'\\'''"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \"ANY\\|IN (\\|array.filter\\|filter.*optim\\|optimis\" plans packages/sync-service/CHANGELOG.md 2>/dev/null | head -80; git branch -a; git tag | tail"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -n \"defp build_bool_chain\\|defp find_available_operators\\|defp from_concrete\" packages/sync-service/lib/electric/replication/eval/parser.ex; sed -n '1260,1420p' packages/sync-service/lib/electric/replication/eval/parser.ex; sed -n '1420,1590p' packages/sync-service/lib/electric/replication/eval/parser.ex"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '1,120p' packages/sync-service/CHANGELOG.md"
+    },
+    {
+      "tool": "apply_patch",
+      "command": ""
+    },
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "apply_patch",
+      "command": ""
+    },
+    {
+      "tool": "apply_patch",
+      "command": ""
+    },
+    {
+      "tool": "bash",
+      "command": "live-test-exec 'cd /repo/electric/packages/sync-service && mix format lib/electric/shapes/filter/where_condition.ex && mix compile --warnings-as-errors && mix test test/electric/shapes/filter_test.exs'"
+    },
+    {
+      "tool": "bash",
+      "command": "live-test-exec 'cd /repo/electric/packages/sync-service && cat > /tmp/check_filter.exs <<\"EOF\"\nalias Electric.Replication.Changes.NewRecord\nalias Electric.Shapes.Filter\nalias Electric.Shapes.Shape\nalias Support.StubInspector\n\ninspector = StubInspector.new(\n  tables: [\"t1\"],\n  columns: [\n    %{name: \"id\", type: \"int8\", pk_position: 0},\n    %{name: \"number\", type: \"int8\"},\n    %{name: \"an_array\", array_type: \"int8\"}\n  ]\n)\n\nchange = fn record -> %NewRecord{relation: {\"public\", \"t1\"}, record: record} end\n\ncases = [\n  {\"id = ANY(\\x27{1,2,3}\\x27::int8[])\", [{%{\"id\" => \"1\"}, true}, {%{\"id\" => \"3\"}, true}, {%{\"id\" => \"4\"}, false}, {%{\"id\" => nil}, false}]},\n  {\"id IN (1,2,3)\", [{%{\"id\" => \"1\"}, true}, {%{\"id\" => \"3\"}, true}, {%{\"id\" => \"4\"}, false}, {%{\"id\" => nil}, false}]},\n  {\"id IN (1,2) AND number > 5\", [{%{\"id\" => \"1\", \"number\" => \"6\"}, true}, {%{\"id\" => \"2\", \"number\" => \"4\"}, false}, {%{\"id\" => \"3\", \"number\" => \"6\"}, false}]},\n  {\"number > 5 AND id IN (1,2)\", [{%{\"id\" => \"1\", \"number\" => \"6\"}, true}, {%{\"id\" => \"2\", \"number\" => \"4\"}, false}, {%{\"id\" => \"3\", \"number\" => \"6\"}, false}]},\n  {\"id = ANY(\\x27{1,2,3}\\x27::int8[]) AND number > 5\", [{%{\"id\" => \"1\", \"number\" => \"6\"}, true}, {%{\"id\" => \"2\", \"number\" => \"4\"}, false}, {%{\"id\" => \"3\", \"number\" => \"6\"}, true}]},\n  {\"id IN (1,NULL)\", [{%{\"id\" => \"1\"}, true}, {%{\"id\" => \"2\"}, false}, {%{\"id\" => nil}, false}]},\n  {\"id = ANY(\\x27{1,NULL}\\x27::int8[])\", [{%{\"id\" => \"1\"}, true}, {%{\"id\" => \"2\"}, false}, {%{\"id\" => nil}, false}]},\n  {\"id = ANY(\\x27{}\\x27::int8[])\", [{%{\"id\" => \"1\"}, false}, {%{\"id\" => nil}, false}]},\n  {\"id IN (1,2) OR id = 3\", [{%{\"id\" => \"1\"}, true}, {%{\"id\" => \"3\"}, true}, {%{\"id\" => \"4\"}, false}]},\n  {\"id IN (1,2) AND an_array @> \\x27{1}\\x27\", [{%{\"id\" => \"1\", \"an_array\" => \"{1,2}\"}, true}, {%{\"id\" => \"2\", \"an_array\" => \"{2}\"}, false}, {%{\"id\" => \"3\", \"an_array\" => \"{1}\"}, false}]},\n  {\"id = ANY(\\x27{1,2}\\x27::int8[]) OR id = ANY(\\x27{3,4}\\x27::int8[])\", [{%{\"id\" => \"1\"}, true}, {%{\"id\" => \"4\"}, true}, {%{\"id\" => \"5\"}, false}]}\n]\n\nfor {where, records} <- cases do\n  shape = Shape.new!(\"t1\", where: where, inspector: inspector)\n  filter = Filter.new() |> Filter.add_shape(\"s\", shape)\n  for {record, expected} <- records do\n    actual = MapSet.member?(Filter.affected_shapes(filter, change.(record)), \"s\")\n    if actual != expected do\n      IO.puts(\"MISMATCH where=#{where} record=#{inspect(record)} expected=#{expected} actual=#{actual}\")\n      System.halt(1)\n    end\n  end\n  Filter.remove_shape(filter, \"s\")\n  if MapSet.size(Filter.affected_shapes(filter, change.(%{\"id\" => \"1\"}))) != 0 do\n    IO.puts(\"REMOVE FAILED where=#{where}\")\n    System.halt(1)\n  end\n  IO.puts(\"OK: #{where}\")\nend\n\n# ETS cleanup roundtrip for combined shapes\nshapes = [\n  Shape.new!(\"t1\", where: \"id = 1\", inspector: inspector),\n  Shape.new!(\"t1\", where: \"id IN (1,2,3)\", inspector: inspector),\n  Shape.new!(\"t1\", where: \"id = ANY(\\x27{2,3,4}\\x27::int8[])\", inspector: inspector),\n  Shape.new!(\"t1\", where: \"id IN (3,4,5) AND number > 2\", inspector: inspector),\n  Shape.new!(\"t1\", where: \"id = ANY(\\x27{}\\x27::int8[])\", inspector: inspector),\n  Shape.new!(\"t1\", where: \"id > 2\", inspector: inspector)\n]\nsnapshot = fn filter ->\n  %{\n    shapes: :ets.tab2list(filter.shapes_table) |> Enum.sort(),\n    tables: :ets.tab2list(filter.tables_table) |> Enum.sort(),\n    where_cond: :ets.tab2list(filter.where_cond_table) |> Enum.sort(),\n    eq_index: :ets.tab2list(filter.eq_index_table) |> Enum.sort(),\n    incl_index: :ets.tab2list(filter.incl_index_table) |> Enum.sort(),\n    sublink_field: :ets.tab2list(filter.sublink_field_table) |> Enum.sort(),\n    sublink_dep: :ets.tab2list(filter.sublink_dep_table) |> Enum.sort()\n  }\nend\nfilter = Filter.new()\nfor {shape, i} <- Enum.with_index(shapes) do\n  before = snapshot.(filter)\n  Filter.add_shape(filter, i, shape)\n  Filter.remove_shape(filter, i)\n  after_ = snapshot.(filter)\n  if before != after_ do\n    IO.puts(\"ETS SNAPSHOT MISMATCH index #{i}\")\n    IO.inspect(before, label: \"before\")\n    IO.inspect(after_, label: \"after\")\n    System.halt(1)\n  end\nend\nIO.puts(\"OK: ETS cleanup\")\n\nreductions = fn fun ->\n  {:reductions, before} = :erlang.process_info(self(), :reductions)\n  result = fun.()\n  {:reductions, after_} = :erlang.process_info(self(), :reductions)\n  {after_ - before, result}\nend\n\nfor {label, where_fun} <- [\n  {\"IN\", fn i -> \"id IN (#{i}, #{i + 1000}, #{i + 2000})\" end},\n  {\"ANY\", fn i -> \"id = ANY(\\x27{#{i}, #{i + 1000}, #{i + 2000}}\\x27::int8[])\" end}\n] do\n  filter = Filter.new()\n  max_add = Enum.reduce(1..1000, 0, fn i, max ->\n    shape = Shape.new!(\"t1\", where: where_fun.(i), inspector: inspector)\n    {r, _} = reductions.(fn -> Filter.add_shape(filter, i, shape) end)\n    max(max, r)\n  end)\n  {r_aff, affected} = reductions.(fn -> Filter.affected_shapes(filter, change.(%{\"id\" => \"7\"})) end)\n  if affected != MapSet.new([7]) do\n    IO.puts(\"PERF MAP MISMATCH #{label}: #{inspect(affected)}\")\n    System.halt(1)\n  end\n  max_remove = Enum.reduce(1..1000, 0, fn i, max ->\n    {r, _} = reductions.(fn -> Filter.remove_shape(filter, i) end)\n    max(max, r)\n  end)\n  IO.puts(\"#{label}: max_add=#{max_add} affected=#{r_aff} max_remove=#{max_remove}\")\nend\nEOF\nmix run --no-start /tmp/check_filter.exs'"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -aE \"^(OK|MISMATCH|REMOVE|ETS|IN:|ANY:|PERF)\" /tmp/dsh-subprocess-3iTL8T/dsh-subprocess-2205974-1-3ba45197a648-stdout.log /tmp/dsh-spill-xGHTm2/session-3f7dfce2f233/becf253a4bf4-bash.txt 2>/dev/null | head -100; tail -20 /tmp/dsh-subprocess-3iTL8T/dsh-subprocess-2205974-1-3ba45197a648-stdout.log 2>/dev/null"
+    },
+    {
+      "tool": "bash",
+      "command": "tail -5 /tmp/dsh-spill-xGHTm2/session-3f7dfce2f233/becf253a4bf4-bash.txt 2>/dev/null"
+    },
+    {
+      "tool": "bash",
+      "command": "live-test-exec 'cd /repo/electric/packages/sync-service && cat > /tmp/debug_filter.exs <<\"EOF\"\nLogger.configure(level: :error)\nalias Electric.Replication.Changes.NewRecord\nalias Electric.Shapes.Filter\nalias Electric.Shapes.Shape\nalias Support.StubInspector\ninspector = StubInspector.new(tables: [\"t1\"], columns: [%{name: \"id\", type: \"int8\", pk_position: 0}, %{name: \"number\", type: \"int8\"}])\nfor where <- [\"id = 1\", \"id IN (1,2,3)\", \"id IN (1, 1001, 2001)\", \"id = ANY(\\x27{1,2,3}\\x27::int8[])\"] do\n  shape = Shape.new!(\"t1\", where: where, inspector: inspector)\n  IO.puts(\"WHERE: #{where}\")\n  IO.inspect(shape.where.eval, label: \"ast\", limit: :infinity)\n  filter = Filter.new() |> Filter.add_shape(\"s\", shape)\n  IO.inspect(:ets.tab2list(filter.where_cond_table), label: \"where_cond\")\n  IO.inspect(:ets.tab2list(filter.eq_index_table), label: \"eq_index\")\nend\nEOF\nmix run --no-start /tmp/debug_filter.exs'"
+    },
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "apply_patch",
+      "command": ""
+    },
+    {
+      "tool": "bash",
+      "command": "live-test-exec 'cd /repo/electric/packages/sync-service && mix format lib/electric/shapes/filter/where_condition.ex && mix compile --warnings-as-errors && cat > /tmp/check_filter2.exs <<\"EOF\"\nLogger.configure(level: :error)\nalias Electric.Replication.Changes.NewRecord\nalias Electric.Shapes.Filter\nalias Electric.Shapes.Shape\nalias Support.StubInspector\ninspector = StubInspector.new(tables: [\"t1\"], columns: [%{name: \"id\", type: \"int8\", pk_position: 0}, %{name: \"number\", type: \"int8\"}, %{name: \"an_array\", array_type: \"int8\"}])\nshape = Shape.new!(\"t1\", where: \"id IN (1,2,3)\", inspector: inspector)\nfilter = Filter.new() |> Filter.add_shape(\"s\", shape)\nIO.inspect(:ets.tab2list(filter.where_cond_table) |> Enum.map(fn {_, {keys, other}} -> {MapSet.to_list(keys), Map.keys(other)} end), label: \"IN where_cond\")\nIO.inspect(Enum.sort(:ets.tab2list(filter.eq_index_table) |> Enum.map(fn {k, v} -> {k, v} end)), label: \"IN eq_index\", limit: :infinity)\nchange = fn record -> %NewRecord{relation: {\"public\", \"t1\"}, record: record} end\nreductions = fn fun ->\n  {:reductions, before} = :erlang.process_info(self(), :reductions)\n  result = fun.()\n  {:reductions, after_} = :erlang.process_info(self(), :reductions)\n  {after_ - before, result}\nend\nfor {label, where_fun} <- [\n  {\"EQ\", fn i -> \"id = #{i}\" end},\n  {\"IN\", fn i -> \"id IN (#{i}, #{i + 1000}, #{i + 2000})\" end},\n  {\"ANY\", fn i -> \"id = ANY(\\x27{#{i}, #{i + 1000}, #{i + 2000}}\\x27::int8[])\" end}\n] do\n  filter = Filter.new()\n  max_add = Enum.reduce(1..1000, 0, fn i, max ->\n    shape = Shape.new!(\"t1\", where: where_fun.(i), inspector: inspector)\n    {r, _} = reductions.(fn -> Filter.add_shape(filter, i, shape) end)\n    max(max, r)\n  end)\n  {r1, affected1} = reductions.(fn -> Filter.affected_shapes(filter, change.(%{\"id\" => \"7\"})) end)\n  {r2, affected2} = reductions.(fn -> Filter.affected_shapes(filter, change.(%{\"id\" => \"7\"})) end)\n  if affected1 != MapSet.new([7]) or affected2 != MapSet.new([7]) do\n    IO.puts(\"PERF MAP MISMATCH #{label}: #{inspect(affected1)} #{inspect(affected2)}\")\n    System.halt(1)\n  end\n  max_remove = Enum.reduce(1..1000, 0, fn i, max ->\n    {r, _} = reductions.(fn -> Filter.remove_shape(filter, i) end)\n    max(max, r)\n  end)\n  IO.puts(\"#{label}: max_add=#{max_add} affected1=#{r1} affected2=#{r2} max_remove=#{max_remove}\")\nend\nEOF\nmix run --no-start /tmp/check_filter2.exs'"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -n \"def new!\\|params:\" packages/sync-service/lib/electric/shapes/shape.ex | head -60; grep -rn \"Shape.new!(.*params\\|params: %\" packages/sync-service/test/electric/shapes --include=*.exs | head -30"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -n \"def parse\\|parse_where\\|where\" packages/sync-service/lib/electric/shapes/shape.ex | head -80"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '265,305p' packages/sync-service/lib/electric/shapes/shape.ex; sed -n '135,175p' packages/sync-service/lib/electric/shapes/shape.ex"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -n \"def validate_where_ast\" packages/sync-service/lib/electric/replication/eval/parser.ex; sed -n '330,430p' packages/sync-service/lib/electric/replication/eval/parser.ex"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '250,300p' packages/sync-service/lib/electric/replication/eval/parser.ex"
+    },
+    {
+      "tool": "bash",
+      "command": "live-test-exec 'cd /repo/electric/packages/sync-service && cat > /tmp/check_more.exs <<\"EOF\"\nLogger.configure(level: :error)\nalias Electric.Replication.Changes.NewRecord\nalias Electric.Shapes.Filter\nalias Electric.Shapes.Shape\nalias Support.StubInspector\ninspector = StubInspector.new(tables: [\"t1\"], columns: [%{name: \"id\", type: \"int8\", pk_position: 0}, %{name: \"name\", type: \"text\"}, %{name: \"number\", type: \"int8\"}])\nchange = fn record -> %NewRecord{relation: {\"public\", \"t1\"}, record: record} end\ncheck = fn filter, record, expected, label ->\n  actual = Filter.affected_shapes(filter, change.(record))\n  if actual != expected do\n    IO.puts(\"MISMATCH #{label} record=#{inspect(record)} expected=#{inspect(expected)} actual=#{inspect(actual)}\")\n    System.halt(1)\n  end\nend\n# parameterized\nfor {where, params} <- [\n  {\"id = ANY($1)\", %{\"1\" => \"{1,2,3}\"}},\n  {\"id IN ($1, $2)\", %{\"1\" => \"1\", \"2\" => \"2\"}}\n] do\n  shape = Shape.new!(\"t1\", where: where, params: params, inspector: inspector)\n  filter = Filter.new() |> Filter.add_shape(\"s\", shape)\n  check.(filter, %{\"id\" => \"1\"}, MapSet.new([\"s\"]), where)\n  check.(filter, %{\"id\" => \"2\"}, MapSet.new([\"s\"]), where)\n  check.(filter, %{\"id\" => \"3\"}, MapSet.member?(MapSet.new([\"s\"]), \"s\") |> then(fn _ -> if where == \"id = ANY($1)\", do: MapSet.new([\"s\"]), else: MapSet.new() end), where)\n  check.(filter, %{\"id\" => \"4\"}, MapSet.new(), where)\n  IO.puts(\"OK parameterized: #{where}\")\nend\n# text\nfor where <- [\"name IN (\\x27a\\x27, \\x27b\\x27)\", \"name = ANY(\\x27{a,b}\\x27::text[])\"] do\n  shape = Shape.new!(\"t1\", where: where, inspector: inspector)\n  filter = Filter.new() |> Filter.add_shape(\"s\", shape)\n  check.(filter, %{\"name\" => \"a\"}, MapSet.new([\"s\"]), where)\n  check.(filter, %{\"name\" => \"b\"}, MapSet.new([\"s\"]), where)\n  check.(filter, %{\"name\" => \"c\"}, MapSet.new(), where)\n  check.(filter, %{\"name\" => nil}, MapSet.new(), where)\n  IO.puts(\"OK text: #{where}\")\nend\n# overlapping shapes and incremental removal\nshapes = [\n  {\"A\", Shape.new!(\"t1\", where: \"id IN (1,2)\", inspector: inspector)},\n  {\"B\", Shape.new!(\"t1\", where: \"id IN (2,3)\", inspector: inspector)},\n  {\"C\", Shape.new!(\"t1\", where: \"id = 2\", inspector: inspector)},\n  {\"D\", Shape.new!(\"t1\", where: \"id = ANY(\\x27{3,4}\\x27::int8[])\", inspector: inspector)},\n  {\"E\", Shape.new!(\"t1\", where: \"id = 1\", inspector: inspector)}\n]\nfilter = Enum.reduce(shapes, Filter.new(), fn {id, shape}, f -> Filter.add_shape(f, id, shape) end)\ncheck.(filter, %{\"id\" => \"1\"}, MapSet.new([\"A\", \"E\"]), \"overlap initial 1\")\ncheck.(filter, %{\"id\" => \"2\"}, MapSet.new([\"A\", \"B\", \"C\"]), \"overlap initial 2\")\ncheck.(filter, %{\"id\" => \"3\"}, MapSet.new([\"B\", \"D\"]), \"overlap initial 3\")\ncheck.(filter, %{\"id\" => \"4\"}, MapSet.new([\"D\"]), \"overlap initial 4\")\ncheck.(filter, %{\"id\" => \"5\"}, MapSet.new(), \"overlap initial 5\")\nfilter = Filter.remove_shape(filter, \"A\")\ncheck.(filter, %{\"id\" => \"1\"}, MapSet.new([\"E\"]), \"after remove A 1\")\ncheck.(filter, %{\"id\" => \"2\"}, MapSet.new([\"B\", \"C\"]), \"after remove A 2\")\nfilter = Filter.remove_shape(filter, \"B\")\ncheck.(filter, %{\"id\" => \"2\"}, MapSet.new([\"C\"]), \"after remove B 2\")\ncheck.(filter, %{\"id\" => \"3\"}, MapSet.new([\"D\"]), \"after remove B 3\")\nfor id <- [\"C\", \"D\", \"E\"], do: Filter.remove_shape(filter, id)\ncheck.(filter, %{\"id\" => \"2\"}, MapSet.new(), \"after remove all\")\nfor table <- [:shapes_table, :tables_table, :where_cond_table, :eq_index_table, :incl_index_table, :sublink_field_table, :sublink_dep_table] do\n  entries = :ets.tab2list(Map.fetch!(filter, table))\n  if entries != [] do\n    IO.puts(\"LEFTOVER IN #{table}: #{inspect(entries)}\")\n    System.halt(1)\n  end\nend\nIO.puts(\"OK overlapping removal and cleanup\")\nEOF\nmix run --no-start /tmp/check_more.exs'"
+    },
+    {
+      "tool": "bash",
+      "command": "live-test-exec 'cd /repo/electric/packages/sync-service && mix test test/electric/shapes/filter_test.exs:487'"
+    },
+    {
+      "tool": "apply_patch",
+      "command": ""
+    },
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "apply_patch",
+      "command": ""
+    },
+    {
+      "tool": "bash",
+      "command": "live-test-exec 'cd /repo/electric/packages/sync-service && mix format test/electric/shapes/filter_test.exs && grep -n \"field IN\\|field = ANY\\|id IN (7\\|ANY(\\x27{7\" test/electric/shapes/filter_test.exs'"
+    },
+    {
+      "tool": "bash",
+      "command": "live-test-exec 'cd /repo/electric/packages/sync-service && mix test test/electric/shapes/filter_test.exs:687'"
+    },
+    {
+      "tool": "bash",
+      "command": "live-test-exec 'cd /repo/electric/packages/sync-service && mix test test/electric/shapes/filter_test.exs:713'"
+    },
+    {
+      "tool": "bash",
+      "command": "live-test-exec 'cd /repo/electric/packages/sync-service && mix test test/electric/shapes/filter_test.exs' 2>&1 | tail -60"
+    },
+    {
+      "tool": "bash",
+      "command": "live-test-exec 'cd /repo/electric/packages/sync-service && cat > /tmp/check_any_variants.exs <<\"EOF\"\nLogger.configure(level: :error)\nalias Electric.Replication.Changes.NewRecord\nalias Electric.Shapes.Filter\nalias Electric.Shapes.Shape\nalias Support.StubInspector\ninspector = StubInspector.new(tables: [\"t1\"], columns: [%{name: \"id\", type: \"int8\", pk_position: 0}, %{name: \"number\", type: \"int8\"}])\nchange = fn record -> %NewRecord{relation: {\"public\", \"t1\"}, record: record} end\nfor where <- [\n  \"id = ANY(\\x27{1,2}\\x27)\",\n  \"id = ANY(\\x27{1,2}\\x27::int8[])\",\n  \"id = ANY(ARRAY[1,2])\",\n  \"id = ANY(ARRAY[1,2]::int8[])\",\n  \"id = ANY(ARRAY[1,2,3]) AND number > 1\",\n  \"id IN (1,2) AND number = 3\",\n  \"id = ANY(\\x27{1,2}\\x27::int8[]) OR id = ANY(\\x27{3,4}\\x27::int8[])\"\n] do\n  shape = Shape.new!(\"t1\", where: where, inspector: inspector)\n  filter = Filter.new() |> Filter.add_shape(\"s\", shape)\n  eq_entries = :ets.tab2list(filter.eq_index_table) |> Enum.filter(fn {k, _} -> match?({_, \"id\", _}, k) end)\n  indexed? = eq_entries != []\n  expected_match = Filter.affected_shapes(filter, change.(%{\"id\" => \"1\", \"number\" => \"3\"})) == MapSet.new([\"s\"])\n  if not indexed? or not expected_match do\n    IO.puts(\"FAIL where=#{where} indexed?=#{indexed?} expected_match=#{expected_match}\")\n    System.halt(1)\n  end\n  IO.puts(\"OK indexed: #{where}\")\nend\nEOF\nmix run --no-start /tmp/check_any_variants.exs'"
+    },
+    {
+      "tool": "bash",
+      "command": "git diff --stat && git diff -- packages/sync-service/lib/electric/shapes/filter/where_condition.ex | sed -n '1,260p' && git status --short"
+    },
+    {
+      "tool": "apply_patch",
+      "command": ""
+    },
+    {
+      "tool": "bash",
+      "command": "live-test-exec 'cd /repo/electric/packages/sync-service && mix format lib/electric/shapes/filter/where_condition.ex test/electric/shapes/filter_test.exs && mix compile --warnings-as-errors && mix test test/electric/shapes/filter_test.exs 2>&1 | tail -5'"
+    },
+    {
+      "tool": "bash",
+      "command": "live-test-exec 'cd /repo/electric/packages/sync-service && mix run --no-start /tmp/check_any_variants.exs'"
+    },
+    {
+      "tool": "bash",
+      "command": "git status --short && git diff --check && git diff --stat"
+    },
+    {
+      "tool": "bash",
+      "command": "live-test-exec 'cd /repo/electric/packages/sync-service && mix format --check-formatted lib/electric/shapes/filter/where_condition.ex test/electric/shapes/filter_test.exs'"
+    }
+  ],
+  "breakdown_sec": {
+    "total": 482.273,
+    "async_detached_count": 0
+  }
+}

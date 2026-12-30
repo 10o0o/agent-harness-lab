@@ -1,0 +1,308 @@
+{
+  "harness": "dsh",
+  "provider": "vercel",
+  "model": "vercel/deepseek/deepseek-v4.1-flash-1214#high",
+  "root_session_id": "session-7cdf1ea5-7ab1-4481-9cf4-62956a6362d0",
+  "tool_events": [
+    {
+      "tool": "bash",
+      "command": "pwd && ls -la && git status --short && git log --oneline -3"
+    },
+    {
+      "tool": "glob",
+      "command": ""
+    },
+    {
+      "tool": "bash",
+      "command": "find src -iname '*workflow*' -o -iname '*Workflow*' | sort; echo ---; grep -rn \"Workflow\" src/documents --include='*.py' -l | sort"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \"workflows\" src --include='*.py' -l | sort"
+    },
+    {
+      "tool": "bash",
+      "command": "cat src/documents/views.py | grep -n -A120 -B10 \"class Workflow\""
+    },
+    {
+      "tool": "bash",
+      "command": "grep -n -A160 -B10 \"class Workflow\" src/documents/serialisers.py | head -400"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -n -A220 -B10 \"class Workflow\" src/documents/models.py | head -500"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '3168,3460p' src/documents/serialisers.py"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '1732,2100p' src/documents/models.py"
+    },
+    {
+      "tool": "bash",
+      "command": "cat src/documents/tests/test_api_workflows.py"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \"assertNumQueries\\|django_assert_num_queries\\|CaptureQueriesContext\\|assert_query_count\\|num_queries\" src/documents/tests | head -80"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -n -A100 -B10 \"class TagsField\\|class CorrespondentField\\|class DocumentTypeField\\|class StoragePathField\\|class CustomField\\|class Permissions\" src/documents/serialisers.py | head -300"
+    },
+    {
+      "tool": "bash",
+      "command": "cat src/documents/workflows/utils.py; echo ---; sed -n '1,260p' src/documents/tests/test_workflows.py"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '230,300p' src/documents/tests/test_views.py; echo ---; grep -rn \"query\" src/documents/tests/test_api_workflows.py src/documents/tests/test_workflows.py | head -60; echo ---; grep -rn \"live-test-exec\" / -n 2>/dev/null | head"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -n -A80 -B20 \"workflows\" src/documents/serialisers.py | head -100; echo ---; grep -n -A80 -B20 \"Workflow\" src/documents/views.py | head -250"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -n \"class .*Field\\|Serializer\" src/documents/serialisers.py | head -80; echo ---; sed -n '1,80p' src/documents/serialisers.py"
+    },
+    {
+      "tool": "job_kill",
+      "command": ""
+    },
+    {
+      "tool": "bash",
+      "command": "which live-test-exec; live-test-exec \"cd /repo/paperless-ngx && git status --short && python --version\" 2>&1 | head -40"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '1,240p' src/documents/permissions.py; echo ---; grep -n -A100 \"class WorkflowActionSerializer\\|class WorkflowTriggerSerializer\\|class WorkflowSerializer\" src/documents/serialisers.py"
+    },
+    {
+      "tool": "bash",
+      "command": "live-test-exec \"cd /repo/paperless-ngx && pytest -q src/documents/tests/test_api_workflows.py -q\" 2>&1 | tail -60"
+    },
+    {
+      "tool": "bash",
+      "command": "live-test-exec \"which python python3 uv pip pip3 || true; ls -la /repo/paperless-ngx | head; env | sort | grep -iE 'python|path|virtual|uv' | head -30\" 2>&1"
+    },
+    {
+      "tool": "bash",
+      "command": "cat $(which live-test-exec); echo ---; cat pyproject.toml | sed -n '1,240p'"
+    },
+    {
+      "tool": "bash",
+      "command": "live-test-exec \"ls -la /repo/paperless-ngx/.venv/bin 2>/dev/null | head; find / -maxdepth 4 -name pytest -type f 2>/dev/null | head -20; python -c 'import django; print(django.get_version())' 2>&1; uv --version\" 2>&1"
+    },
+    {
+      "tool": "bash",
+      "command": "live-test-exec \"ls -la /repo/paperless-ngx/.venv; ls -la /repo/paperless-ngx/.venv/bin | head -60; cat /repo/paperless-ngx/.venv/pyvenv.cfg 2>/dev/null\" 2>&1"
+    },
+    {
+      "tool": "bash",
+      "command": "live-test-exec \"ls -la /root/.cache/uv 2>/dev/null | head; ls -la /root/.cache/pip 2>/dev/null | head; ls /uv 2>/dev/null; ls -la /opt 2>/dev/null\" 2>&1"
+    },
+    {
+      "tool": "bash",
+      "command": "live-test-exec \"cd /repo/paperless-ngx && .venv/bin/pytest -q src/documents/tests/test_api_workflows.py\" 2>&1 | tail -60"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \"Prefetch(\" src/documents/views.py src/documents/serialisers.py src/paperless_mail/views.py | head -80; echo ---; grep -rn \"select_related\" src/documents/views.py | head -80"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \"prune_\\|isnull=True).delete\\|workflows__isnull\" src --include='*.py' | head -80"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \"WorkflowViewSet\\|WorkflowTriggerViewSet\\|WorkflowActionViewSet\\|workflow_triggers\\|workflow_actions\\|api/workflows\" src --include='*.py' | head -100"
+    },
+    {
+      "tool": "bash",
+      "command": "cat > /home/jake/.cache/agent-harness-bench/t/fs-paperless-ngx--dsh-a4frztf1/repo/src/documents/tests/test_workflow_perf_tmp.py <<'PY'\nimport json\nfrom django.contrib.auth.models import User\nfrom django.db import connection\nfrom django.test import TestCase\nfrom django.test.utils import CaptureQueriesContext\nfrom rest_framework.test import APIClient\nfrom documents.models import (\n    Correspondent, DocumentType, StoragePath, Tag, Workflow, WorkflowAction,\n    WorkflowTrigger, WorkflowActionEmail, WorkflowActionWebhook, CustomField,\n)\n\nclass TestWorkflowPerfTmp(TestCase):\n    def setUp(self):\n        self.user = User.objects.create_superuser(username=\"admin\")\n        self.client = APIClient()\n        self.client.force_authenticate(user=self.user)\n        self.c = Correspondent.objects.create(name=\"c\")\n        self.dt = DocumentType.objects.create(name=\"dt\")\n        self.sp = StoragePath.objects.create(name=\"sp\", path=\"/x/\")\n        self.t1 = Tag.objects.create(name=\"t1\")\n        self.t2 = Tag.objects.create(name=\"t2\")\n        self.cf = CustomField.objects.create(name=\"cf\", data_type=\"string\")\n\n    def make_workflow(self, i):\n        trig = WorkflowTrigger.objects.create(\n            type=WorkflowTrigger.WorkflowTriggerType.DOCUMENT_UPDATED,\n            filter_has_correspondent=self.c,\n            filter_has_document_type=self.dt,\n            filter_has_storage_path=self.sp,\n            schedule_date_custom_field=self.cf,\n        )\n        trig.filter_has_tags.add(self.t1)\n        trig.filter_has_all_tags.add(self.t2)\n        trig.filter_has_any_correspondents.add(self.c)\n        action = WorkflowAction.objects.create(\n            assign_title=\"x\",\n            assign_correspondent=self.c,\n            assign_document_type=self.dt,\n            assign_storage_path=self.sp,\n            assign_owner=self.user,\n            email=WorkflowActionEmail.objects.create(subject=\"s\", body=\"b\", to=\"a@b.c\"),\n            webhook=WorkflowActionWebhook.objects.create(url=\"https://example.com\"),\n        )\n        action.assign_tags.add(self.t1)\n        action.assign_view_users.add(self.user)\n        action.assign_custom_fields.add(self.cf)\n        action.remove_tags.add(self.t1)\n        wf = Workflow.objects.create(name=f\"wf {i}\", order=i)\n        wf.triggers.add(trig)\n        wf.actions.add(action)\n        return wf\n\n    def test_get_list_scaling(self):\n        for i in range(2):\n            self.make_workflow(i)\n        with CaptureQueriesContext(connection) as ctx_small:\n            r = self.client.get(\"/api/workflows/\")\n            assert r.status_code == 200, r.content\n        q_small = len(ctx_small.captured_queries)\n        for i in range(2, 8):\n            self.make_workflow(i)\n        with CaptureQueriesContext(connection) as ctx_large:\n            r = self.client.get(\"/api/workflows/\")\n            assert r.status_code == 200, r.content\n        q_large = len(ctx_large.captured_queries)\n        print(f\"\\nGET workflows small={q_small} large={q_large}\")\n        # print query breakdown for small\n        from collections import Counter\n        for q in ctx_small.captured_queries[:40]:\n            print(\"  \", q[\"sql\"][:180])\n\n    def test_save_scaling(self):\n        wfs = [self.make_workflow(i) for i in range(2)]\n        payload = {\"name\": \"updated\", \"order\": 0, \"actions\": [{\"assign_title\": \"new\"}], \"triggers\": [{\"type\": 3}]}\n        with CaptureQueriesContext(connection) as ctx_small:\n            r = self.client.patch(f\"/api/workflows/{wfs[0].id}/\", json.dumps(payload), content_type=\"application/json\")\n            assert r.status_code == 200, r.content\n        q_small = len(ctx_small.captured_queries)\n        # create many orphan triggers/actions (unattached)\n        for i in range(100):\n            t = WorkflowTrigger.objects.create(type=3)\n            a = WorkflowAction.objects.create(assign_title=\"orphan\")\n        with CaptureQueriesContext(connection) as ctx_large:\n            r = self.client.patch(f\"/api/workflows/{wfs[1].id}/\", json.dumps(payload), content_type=\"application/json\")\n            assert r.status_code == 200, r.content\n        q_large = len(ctx_large.captured_queries)\n        print(f\"\\nPATCH workflows small={q_small} large={q_large}\")\n        for q in ctx_large.captured_queries[:30]:\n            print(\"  \", q[\"sql\"][:180])\nPY\nlive-test-exec \"cd /repo/paperless-ngx && .venv/bin/pytest -q -s src/documents/tests/test_workflow_perf_tmp.py\" 2>&1 | tail -160"
+    },
+    {
+      "tool": "bash",
+      "command": "python - <<'PY'\np='src/documents/tests/test_workflow_perf_tmp.py'\ns=open(p).read().replace('payload = {\"name\": \"updated\", \"order\": 0, \"actions\": [{\"assign_title\": \"new\"}], \"triggers\": [{\"type\": 3}]}', 'payload = {\"order\": 0, \"actions\": [{\"assign_title\": \"new\"}], \"triggers\": [{\"type\": 3}]}')\nopen(p,'w').write(s)\nPY\nlive-test-exec \"cd /repo/paperless-ngx && .venv/bin/pytest -q -s -n0 src/documents/tests/test_workflow_perf_tmp.py\" 2>&1 | grep -v \"CoverageWarning\\|self._warn\\|^$\" | tail -140"
+    },
+    {
+      "tool": "apply_patch",
+      "command": ""
+    },
+    {
+      "tool": "bash",
+      "command": "live-test-exec \"cd /repo/paperless-ngx && .venv/bin/pytest -q -s -n0 src/documents/tests/test_workflow_perf_tmp.py::TestWorkflowPerfTmp::test_save_scaling\" 2>&1 | grep -E \"PATCH workflows|SELECT|UPDATE|DELETE|INSERT|passed|failed\" | head -100"
+    },
+    {
+      "tool": "bash",
+      "command": "live-test-exec \"cd /repo/paperless-ngx && .venv/bin/python -c 'import inspect; from rest_framework.serializers import BaseSerializer; print(inspect.getsource(BaseSerializer.many_init))'\" 2>&1"
+    },
+    {
+      "tool": "bash",
+      "command": "git branch -a; git tag | tail; git remote -v; git count-objects -v"
+    },
+    {
+      "tool": "bash",
+      "command": "cat > /home/jake/.cache/agent-harness-bench/t/fs-paperless-ngx--dsh-a4frztf1/repo/src/documents/tests/test_workflow_perf_tmp2.py <<'PY'\nimport json\nfrom django.contrib.auth.models import User\nfrom django.db import connection\nfrom django.test import TestCase\nfrom django.test.utils import CaptureQueriesContext\nfrom rest_framework.test import APIClient\nfrom documents.models import (\n    Correspondent, DocumentType, StoragePath, Tag, Workflow, WorkflowAction,\n    WorkflowTrigger, WorkflowActionEmail, WorkflowActionWebhook, CustomField,\n)\n\nclass TestWorkflowPerfTmp2(TestCase):\n    def setUp(self):\n        self.user = User.objects.create_superuser(username=\"admin\")\n        self.client = APIClient()\n        self.client.force_authenticate(user=self.user)\n        self.c = Correspondent.objects.create(name=\"c\")\n        self.dt = DocumentType.objects.create(name=\"dt\")\n        self.sp = StoragePath.objects.create(name=\"sp\", path=\"/x/\")\n        self.t1 = Tag.objects.create(name=\"t1\")\n        self.t2 = Tag.objects.create(name=\"t2\")\n        self.cf = CustomField.objects.create(name=\"cf\", data_type=\"string\")\n\n    def make_workflow(self, i, full=True):\n        trig = WorkflowTrigger.objects.create(\n            type=WorkflowTrigger.WorkflowTriggerType.DOCUMENT_UPDATED,\n            filter_has_correspondent=self.c if full else None,\n            filter_has_document_type=self.dt if full else None,\n            filter_has_storage_path=self.sp if full else None,\n            schedule_date_custom_field=self.cf if full else None,\n        )\n        if full:\n            trig.filter_has_tags.add(self.t1)\n            trig.filter_has_all_tags.add(self.t2)\n            trig.filter_has_any_correspondents.add(self.c)\n        action = WorkflowAction.objects.create(\n            assign_title=\"x\",\n            assign_correspondent=self.c if full else None,\n            assign_document_type=self.dt if full else None,\n            assign_storage_path=self.sp if full else None,\n            assign_owner=self.user if full else None,\n            email=WorkflowActionEmail.objects.create(subject=\"s\", body=\"b\", to=\"a@b.c\") if full else None,\n            webhook=WorkflowActionWebhook.objects.create(url=\"https://example.com\") if full else None,\n        )\n        if full:\n            action.assign_tags.add(self.t1)\n            action.assign_view_users.add(self.user)\n            action.assign_custom_fields.add(self.cf)\n            action.remove_tags.add(self.t1)\n        wf = Workflow.objects.create(name=f\"wf {i}\", order=i)\n        wf.triggers.add(trig)\n        wf.actions.add(action)\n        return wf\n\n    def test_patch_small_breakdown(self):\n        wfs = [self.make_workflow(i) for i in range(2)]\n        payload = {\"order\": 0, \"actions\": [{\"assign_title\": \"new\"}], \"triggers\": [{\"type\": 3}]}\n        with CaptureQueriesContext(connection) as ctx:\n            r = self.client.patch(f\"/api/workflows/{wfs[0].id}/\", json.dumps(payload), content_type=\"application/json\")\n            assert r.status_code == 200, r.content\n        print(f\"\\nSMALL PATCH total={len(ctx.captured_queries)}\")\n        for i, q in enumerate(ctx.captured_queries):\n            print(f\"{i:03d} {q['sql'][:150]}\")\nPY\nlive-test-exec \"cd /repo/paperless-ngx && .venv/bin/pytest -q -s -n0 src/documents/tests/test_workflow_perf_tmp2.py\" 2>&1 | grep -E \"SMALL PATCH|^[0-9]{3} \" | head -140"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \"Workflow\" src/documents/apps.py src/documents/signals src/documents/tasks.py | head -80"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \"WorkflowSerializer\\|WorkflowTriggerSerializer\\|WorkflowActionSerializer\" src --include='*.py' | grep -v tests"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \"workflows\" src-ui/src --include='*.ts' | head -60"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '3300,3420p' src/documents/views.py"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '80,150p' src/documents/serialisers.py; grep -n \"documents.workflows\" src/documents/serialisers.py src/documents/views.py | head"
+    },
+    {
+      "tool": "apply_patch",
+      "command": ""
+    },
+    {
+      "tool": "apply_patch",
+      "command": ""
+    },
+    {
+      "tool": "apply_patch",
+      "command": ""
+    },
+    {
+      "tool": "bash",
+      "command": "live-test-exec \"cd /repo/paperless-ngx && .venv/bin/pytest -q -s -n0 src/documents/tests/test_workflow_perf_tmp.py\" 2>&1 | grep -E \"GET workflows|PATCH workflows|passed|failed|Error|Traceback|assert\" | head -80"
+    },
+    {
+      "tool": "bash",
+      "command": "live-test-exec \"cd /repo/paperless-ngx && .venv/bin/pytest -q src/documents/tests/test_api_workflows.py src/documents/tests/test_workflows.py\" 2>&1 | tail -80"
+    },
+    {
+      "tool": "bash",
+      "command": "live-test-exec \"cd /repo/paperless-ngx && .venv/bin/python -c 'import inspect; from rest_framework.serializers import ListSerializer, BaseSerializer; print(inspect.getsource(ListSerializer.to_representation)); print(inspect.getsource(BaseSerializer.get_attribute))'\" 2>&1"
+    },
+    {
+      "tool": "apply_patch",
+      "command": ""
+    },
+    {
+      "tool": "bash",
+      "command": "live-test-exec \"cd /repo/paperless-ngx && .venv/bin/pytest -q -s -n0 src/documents/tests/test_workflow_perf_tmp.py\" 2>&1 | grep -E \"GET workflows|PATCH workflows|passed|failed|Error|Traceback|assert\" | head -80"
+    },
+    {
+      "tool": "bash",
+      "command": "live-test-exec \"cd /repo/paperless-ngx && .venv/bin/pytest -q src/documents/tests/test_api_workflows.py src/documents/tests/test_workflows.py\" 2>&1 | tail -70"
+    },
+    {
+      "tool": "bash",
+      "command": "live-test-exec \"cd /repo/paperless-ngx && .venv/bin/pytest -q -s -n0 src/documents/tests/test_workflow_perf_tmp2.py\" 2>&1 | grep -E \"SMALL PATCH|^[0-9]{3} \" | head -160"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -n \"\\bWorkflow\\b\" src/documents/views.py | head -60"
+    },
+    {
+      "tool": "bash",
+      "command": "git diff --stat && git diff -- src/documents/workflows/utils.py src/documents/views.py src/documents/serialisers.py | head -250"
+    },
+    {
+      "tool": "apply_patch",
+      "command": ""
+    },
+    {
+      "tool": "bash",
+      "command": "live-test-exec \"cd /repo/paperless-ngx && .venv/bin/pytest -q -s -n0 src/documents/tests/test_workflow_perf_tmp.py\" 2>&1 | grep -E \"GET workflows|PATCH workflows|passed|failed\""
+    },
+    {
+      "tool": "bash",
+      "command": "live-test-exec \"cd /repo/paperless-ngx && .venv/bin/ruff check src/documents/serialisers.py src/documents/views.py src/documents/workflows/utils.py && .venv/bin/ruff format --check src/documents/serialisers.py src/documents/views.py src/documents/workflows/utils.py\" 2>&1 | tail -80"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '20,34p' src/documents/serialisers.py; git diff -- src/documents/serialisers.py | head -40; sed -n '1,100p' src/documents/workflows/utils.py | tail -80"
+    },
+    {
+      "tool": "bash",
+      "command": "live-test-exec \"cd /repo/paperless-ngx && .venv/bin/ruff format --diff src/documents/workflows/utils.py\" 2>&1 | head -80"
+    },
+    {
+      "tool": "bash",
+      "command": "live-test-exec \"cd /repo/paperless-ngx && sed -n '24,34p' src/documents/serialisers.py\" 2>&1"
+    },
+    {
+      "tool": "apply_patch",
+      "command": ""
+    },
+    {
+      "tool": "bash",
+      "command": "cat > /home/jake/.cache/agent-harness-bench/t/fs-paperless-ngx--dsh-a4frztf1/repo/src/documents/tests/test_workflow_perf_tmp3.py <<'PY'\nimport json\nfrom django.contrib.auth.models import User\nfrom django.db import connection\nfrom django.test import TestCase\nfrom django.test.utils import CaptureQueriesContext\nfrom rest_framework.test import APIClient\nfrom documents.models import (\n    Correspondent, DocumentType, StoragePath, Tag, Workflow, WorkflowAction,\n    WorkflowTrigger, WorkflowActionEmail, WorkflowActionWebhook, CustomField,\n)\n\nclass TestWorkflowPerfTmp3(TestCase):\n    def setUp(self):\n        self.user = User.objects.create_superuser(username=\"admin\")\n        self.client = APIClient()\n        self.client.force_authenticate(user=self.user)\n        self.c = Correspondent.objects.create(name=\"c\")\n        self.dt = DocumentType.objects.create(name=\"dt\")\n        self.sp = StoragePath.objects.create(name=\"sp\", path=\"/x/\")\n        self.t1 = Tag.objects.create(name=\"t1\")\n        self.t2 = Tag.objects.create(name=\"t2\")\n        self.cf = CustomField.objects.create(name=\"cf\", data_type=\"string\")\n\n    def make_trigger(self, full=True):\n        trig = WorkflowTrigger.objects.create(\n            type=WorkflowTrigger.WorkflowTriggerType.DOCUMENT_UPDATED,\n            filter_has_correspondent=self.c if full else None,\n            filter_has_document_type=self.dt if full else None,\n            filter_has_storage_path=self.sp if full else None,\n            schedule_date_custom_field=self.cf if full else None,\n        )\n        if full:\n            trig.filter_has_tags.add(self.t1)\n            trig.filter_has_all_tags.add(self.t2)\n            trig.filter_has_any_correspondents.add(self.c)\n        return trig\n\n    def make_action(self, full=True, order=0):\n        action = WorkflowAction.objects.create(\n            assign_title=\"x\", order=order,\n            assign_correspondent=self.c if full else None,\n            assign_document_type=self.dt if full else None,\n            assign_storage_path=self.sp if full else None,\n            assign_owner=self.user if full else None,\n            email=WorkflowActionEmail.objects.create(subject=\"s\", body=\"b\", to=\"a@b.c\") if full else None,\n            webhook=WorkflowActionWebhook.objects.create(url=\"https://example.com\") if full else None,\n        )\n        if full:\n            action.assign_tags.add(self.t1)\n            action.assign_view_users.add(self.user)\n            action.assign_custom_fields.add(self.cf)\n            action.remove_tags.add(self.t1)\n        return action\n\n    def make_workflow(self, i, full=True):\n        wf = Workflow.objects.create(name=f\"wf {i}\", order=i)\n        wf.triggers.add(self.make_trigger(full))\n        wf.actions.add(self.make_action(full))\n        return wf\n\n    def qcount(self, fn):\n        with CaptureQueriesContext(connection) as ctx:\n            res = fn()\n            assert res.status_code in (200, 201), res.content\n        return len(ctx.captured_queries)\n\n    def test_list_scaling(self):\n        for i in range(2):\n            self.make_workflow(i)\n        small_wf = self.qcount(lambda: self.client.get(\"/api/workflows/\"))\n        small_tr = self.qcount(lambda: self.client.get(\"/api/workflow_triggers/\"))\n        small_ac = self.qcount(lambda: self.client.get(\"/api/workflow_actions/\"))\n        for i in range(2, 12):\n            self.make_workflow(i)\n        large_wf = self.qcount(lambda: self.client.get(\"/api/workflows/\"))\n        large_tr = self.qcount(lambda: self.client.get(\"/api/workflow_triggers/\"))\n        large_ac = self.qcount(lambda: self.client.get(\"/api/workflow_actions/\"))\n        print(f\"\\nLIST small wf={small_wf} tr={small_tr} ac={small_ac}; large wf={large_wf} tr={large_tr} ac={large_ac}\")\n        assert large_wf <= small_wf + 5\n        assert large_tr <= small_tr + 5\n        assert large_ac <= small_ac + 5\n\n    def test_prune_and_save_scaling(self):\n        wfs = [self.make_workflow(i) for i in range(2)]\n        # shared trigger/action across both workflows should survive\n        shared_t = self.make_trigger()\n        shared_a = self.make_action()\n        wfs[0].triggers.add(shared_t); wfs[1].triggers.add(shared_t)\n        wfs[0].actions.add(shared_a); wfs[1].actions.add(shared_a)\n        # patch workflow 0 keeping its own existing trigger/action ids to avoid orphan creation\n        t0 = wfs[0].triggers.exclude(pk=shared_t.pk).first()\n        a0 = wfs[0].actions.exclude(pk=shared_a.pk).first()\n        payload = {\n            \"name\": \"renamed 0\",\n            \"triggers\": [{\"id\": t0.pk, \"type\": t0.type}],\n            \"actions\": [{\"id\": a0.pk, \"assign_title\": \"updated\"}],\n        }\n        small = self.qcount(lambda: self.client.patch(f\"/api/workflows/{wfs[0].id}/\", json.dumps(payload), content_type=\"application/json\"))\n        # add many orphan triggers/actions and many attached to other workflows\n        for i in range(100):\n            WorkflowTrigger.objects.create(type=3)\n            WorkflowAction.objects.create(assign_title=\"orphan\")\n        W2 = Workflow.objects.create(name=\"other\", order=99)\n        for i in range(100):\n            W2.triggers.add(self.make_trigger(full=False))\n            W2.actions.add(self.make_action(full=False))\n        payload[\"name\"] = \"renamed 0 again\"\n        large = self.qcount(lambda: self.client.patch(f\"/api/workflows/{wfs[0].id}/\", json.dumps(payload), content_type=\"application/json\"))\n        print(f\"\\nPATCH small={small} large={large} orphans={WorkflowTrigger.objects.filter(workflows__isnull=True).count()}/{WorkflowAction.objects.filter(workflows__isnull=True).count()}\")\n        assert WorkflowTrigger.objects.filter(workflows__isnull=True).count() == 0\n        assert WorkflowAction.objects.filter(workflows__isnull=True).count() == 0\n        assert WorkflowTrigger.objects.filter(pk=shared_t.pk).exists()\n        assert WorkflowAction.objects.filter(pk=shared_a.pk).exists()\n        assert large <= small + 5\n\n    def test_action_order_response(self):\n        wf = Workflow.objects.create(name=\"order wf\", order=0)\n        a3 = self.make_action(full=False, order=5)\n        a1 = self.make_action(full=False, order=1)\n        a2 = self.make_action(full=False, order=1)\n        wf.actions.add(a3, a2, a1)\n        r = self.client.get(f\"/api/workflows/{wf.id}/\")\n        assert [a[\"id\"] for a in r.data[\"actions\"]] == [a1.pk, a2.pk, a3.pk], r.data\n        payload = {\"actions\": [\n            {\"id\": a3.pk, \"assign_title\": \"a3\", \"order\": 0},\n            {\"id\": a1.pk, \"assign_title\": \"a1\", \"order\": 1},\n            {\"id\": a2.pk, \"assign_title\": \"a2\", \"order\": 2},\n        ]}\n        r = self.client.patch(f\"/api/workflows/{wf.id}/\", json.dumps(payload), content_type=\"application/json\")\n        assert r.status_code == 200, r.content\n        assert [a[\"id\"] for a in r.data[\"actions\"]] == [a3.pk, a1.pk, a2.pk], r.data\nPY\nlive-test-exec \"cd /repo/paperless-ngx && .venv/bin/pytest -q -s -n0 src/documents/tests/test_workflow_perf_tmp3.py\" 2>&1 | grep -E \"LIST |PATCH |passed|failed|Error|Traceback|assert\" | head -120"
+    },
+    {
+      "tool": "bash",
+      "command": "find src -path '*tests*' -type f -name '*schema*' -o -name '*openapi*'; grep -rn \"schema\" src/documents/tests src/paperless/tests --include='*.py' -l | head -40"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \"WorkflowActionSerializer\\|WorkflowSerializer\\|WorkflowTriggerSerializer\" src --include='*.py' | grep -i test | head -40"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '1,240p' src/documents/tests/test_api_schema.py"
+    },
+    {
+      "tool": "bash",
+      "command": "live-test-exec \"cd /repo/paperless-ngx && .venv/bin/pytest -q -n0 src/documents/tests/test_api_schema.py::TestApiSchema::test_valid_schema\" 2>&1 | tail -80"
+    },
+    {
+      "tool": "apply_patch",
+      "command": ""
+    },
+    {
+      "tool": "bash",
+      "command": "live-test-exec \"cd /repo/paperless-ngx && .venv/bin/pytest -q -n0 src/documents/tests/test_api_schema.py::TestApiSchema::test_valid_schema\" 2>&1 | tail -50"
+    },
+    {
+      "tool": "bash",
+      "command": "live-test-exec \"cd /repo/paperless-ngx && .venv/bin/pytest -q -n0 src/documents/tests/test_api_workflows.py src/documents/tests/test_workflow_perf_tmp.py src/documents/tests/test_workflow_perf_tmp3.py::TestWorkflowPerfTmp3::test_list_scaling src/documents/tests/test_workflow_perf_tmp3.py::TestWorkflowPerfTmp3::test_action_order_response\" 2>&1 | grep -E \"LIST |PATCH |passed|failed|Error|Traceback|assert\" | head -100"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \"workflow\" src/documents/tests/test_api_search.py src/documents/tests/test_views.py src/documents/tests/test_api_documents.py --include='*.py' | head -60"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \"GlobalSearch\\|search\" src/documents/tests/test_views.py src/documents/tests/test_api_search.py --include='*.py' | grep -i workflow | head -40; grep -rn \"api/workflows\\|api/workflow_\" src --include='*.py' | grep tests | head -60"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '1740,1800p' src/documents/tests/test_api_search.py"
+    },
+    {
+      "tool": "bash",
+      "command": "git diff --stat; git status --short"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -n \"def test_\\|class \" src/documents/tests/test_api_search.py | awk -F: '$1 < 1767 {line=$0} END{print line}'; grep -n \"class .*Search\\|def test_global_search\" src/documents/tests/test_api_search.py | tail -20"
+    },
+    {
+      "tool": "bash",
+      "command": "live-test-exec \"cd /repo/paperless-ngx && .venv/bin/pytest -q -n0 src/documents/tests/test_api_search.py::TestDocumentSearchApi::test_global_search src/documents/tests/test_api_search.py::TestDocumentSearchApi::test_global_search_filters_owned_mail_objects src/documents/tests/test_api_workflows.py src/documents/tests/test_workflows.py -k 'not test_send_webhook_data_or_json'\" 2>&1 | tail -60"
+    }
+  ],
+  "breakdown_sec": {
+    "total": 720.015,
+    "async_detached_count": 0
+  }
+}

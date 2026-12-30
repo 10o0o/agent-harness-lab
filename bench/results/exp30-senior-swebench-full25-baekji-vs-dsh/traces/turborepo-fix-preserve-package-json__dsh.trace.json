@@ -1,0 +1,372 @@
+{
+  "harness": "dsh",
+  "provider": "vercel",
+  "model": "vercel/deepseek/deepseek-v4.1-flash-1214#high",
+  "root_session_id": "session-658685d6-3cdf-436a-b368-dd73fb8998a3",
+  "tool_events": [
+    {
+      "tool": "bash",
+      "command": "pwd && git status && ls && git log --oneline -5"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \"prune\" --include=\"*.rs\" crates/ | head -50"
+    },
+    {
+      "tool": "bash",
+      "command": "find crates -iname \"*prune*\" -o -iname \"*lockfile*\" | head -50"
+    },
+    {
+      "tool": "bash",
+      "command": "ls crates/turborepo-lib/src/run/prune 2>/dev/null || find crates/turborepo-lib/src -path \"*prune*\""
+    },
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "bash",
+      "command": "ls crates/turborepo-lockfiles/src && ls crates/turborepo-lockfiles/src/pnpm* 2>/dev/null"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \"prune_patched_packages\" crates/"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \"fn patches\" crates/turborepo-lockfiles/src/"
+    },
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \"patch\" crates/turborepo-lockfiles/src/pnpm/ | head -60"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '1,200p' crates/turborepo-repository/src/package_manager/pnpm.rs; echo ===YARN; grep -n \"prune_patches\" -A60 crates/turborepo-repository/src/package_manager/yarn.rs; echo ===BUN; grep -n \"prune_patches\" -A60 crates/turborepo-repository/src/package_manager/bun.rs"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '1,240p' crates/turborepo-lockfiles/src/pnpm/data.rs"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \"package.json\" crates/turborepo-lib/src/hashing.rs crates/turborepo-lib/src/task_hash.rs crates/turborepo-repository/src/package_graph/mod.rs 2>/dev/null | head -50; grep -rn \"package_json\" crates/turborepo-lib/src/task_hash.rs | head -50"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \"lockfile\" crates/turborepo-lib/src/ | head -80"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \"Lockfile::\\|lockfile()\\|subgraph\\|external_dependencies\" crates/turborepo-lib/src crates/turborepo-repository/src | head -100"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '680,800p' crates/turborepo-lib/src/run/mod.rs"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \"external_dependencies_hash\\|package_json_hash\\|lockfile.*hash\\|hash.*lockfile\" crates/turborepo-lib/src/ crates/turborepo-repository/src/ crates/turborepo-cache/src/ | head -80"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \"fn get_external_deps_hash\\|fn collect_global_file_hash_inputs\\|lockfile\" crates/turborepo-lib/src/hashing* crates/turborepo-lib/src/run/global_hash.rs crates/turborepo-lib/src/*.rs 2>/dev/null | head -100"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \"get_external_deps_hash\\|collect_global_file_hash_inputs\" crates/ | head -30"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '240,720p' crates/turborepo-lockfiles/src/pnpm/data.rs"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '1,300p' crates/turborepo/tests/prune_test.rs"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '1,220p' crates/turborepo-task-hash/src/global_hash.rs"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '1,620p' crates/turborepo-task-hash/src/lib.rs"
+    },
+    {
+      "tool": "bash",
+      "command": "find crates -path \"*monorepo_with_root_dep*\" -o -path \"*pnpm*patches*\" | head -80; ls turborepo-tests/integration/tests 2>/dev/null | head"
+    },
+    {
+      "tool": "bash",
+      "command": "find . -name package.json -path \"*patch*\" | head -40; grep -rln \"patchedDependencies\" crates/turborepo/tests/fixtures turborepo-tests 2>/dev/null | head -40"
+    },
+    {
+      "tool": "bash",
+      "command": "ls -R lockfile-tests/fixtures/pnpm-10-patch; echo ====; cat lockfile-tests/fixtures/pnpm-10-patch/package.json; echo ====; cat lockfile-tests/fixtures/pnpm-10-patch/pnpm-lock.yaml | head -120"
+    },
+    {
+      "tool": "bash",
+      "command": "ls lockfile-tests; find lockfile-tests -maxdepth 2 -type f | head -40; sed -n '1,260p' crates/turborepo/tests/lockfile_aware_caching_test.rs"
+    },
+    {
+      "tool": "bash",
+      "command": "cat lockfile-tests/fixtures/pnpm-10-patch/pnpm-lock.yaml; echo ====META; cat lockfile-tests/fixtures/pnpm-10-patch/meta.json; echo ====V7; cat lockfile-tests/fixtures/pnpm-v7-patch/pnpm-lock.yaml; cat lockfile-tests/fixtures/pnpm-v7-patch/meta.json; echo ====; ls lockfile-tests/fixtures"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '1,240p' lockfile-tests/check-lockfiles.ts; ls lockfile-tests/fixtures"
+    },
+    {
+      "tool": "bash",
+      "command": "which live-test-exec; live-test-exec \"echo hi\" 2>&1 | head"
+    },
+    {
+      "tool": "bash",
+      "command": "cat lockfile-tests/fixtures/pnpm-10-patch/pnpm-workspace.yaml; cat lockfile-tests/fixtures/pnpm-10-patch/packages/pkg-a/package.json; cat lockfile-tests/fixtures/pnpm-10-patch/packages/pkg-b/package.json; cat lockfile-tests/fixtures/pnpm-10-patch/patches/*.patch"
+    },
+    {
+      "tool": "bash",
+      "command": "live-test-exec \"cargo --version; ls target/debug/turbo 2>/dev/null; ls ~/.cargo/registry 2>/dev/null | head\""
+    },
+    {
+      "tool": "bash",
+      "command": "cat lockfile-tests/fixtures/pnpm-patch/package.json; echo ====; cat lockfile-tests/fixtures/pnpm-patch/pnpm-lock.yaml; echo ====; cat lockfile-tests/fixtures/pnpm-patch/packages/a/package.json; cat lockfile-tests/fixtures/pnpm-patch/packages/b/package.json"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '700,860p' crates/turborepo-lockfiles/src/pnpm/data.rs; sed -n '140,360p' crates/turborepo-lockfiles/src/pnpm/dep_path.rs; sed -n '440,570p' crates/turborepo-repository/src/package_graph/mod.rs"
+    },
+    {
+      "tool": "bash",
+      "command": "cat $(which live-test-exec)"
+    },
+    {
+      "tool": "bash",
+      "command": "live-test-exec \"pwd; ls -la | head; ls target 2>/dev/null; ls /repo 2>/dev/null\""
+    },
+    {
+      "tool": "bash",
+      "command": "live-test-exec \"ls -la ~/.cargo 2>/dev/null; ls ~/.cargo/registry/cache 2>/dev/null | head; ls /root/.cargo/registry/cache 2>/dev/null | head; find / -maxdepth 4 -type f -name turbo 2>/dev/null | head\""
+    },
+    {
+      "tool": "bash",
+      "command": "cat Cargo.toml | head -80; cat rust-toolchain.toml; cat package.json | head -80"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rni \"preserve\" crates/ | head -50"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \"struct PackageJson\\|pub pnpm\" -A80 crates/turborepo-repository/src/package_json.rs | head -180"
+    },
+    {
+      "tool": "bash",
+      "command": "live-test-exec \"env | sort | grep -E 'CARGO|RUST|HOME|PATH'; ls -la /usr/local/cargo 2>/dev/null; ls /usr/local/cargo/registry/cache 2>/dev/null | head; ls -la /repo/turborepo/.cargo\""
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \"prune\" crates/turborepo/tests crates/turborepo-lib/src/commands --include=\"*.rs\" | grep -i \"patch\\|cache\\|hash\" | head -50"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \"package.json\\|package_json\" crates/turborepo-task-hash/src crates/turborepo-scm/src crates/turborepo-lib/src/run | head -80"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \"global_dependencies\\|globalDependencies\\|root_package_json\" crates/turborepo-lib/src/turbo_json crates/turborepo-turbo-json/src crates/turborepo-lib/src/config | head -80"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \"global_deps\\|global_file_dependencies\\|globalDependencies\" crates/turborepo-lib/src/run crates/turborepo-lib/src/turbo_json crates/turborepo-turbo-json/src | head -100"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '1,180p' crates/turborepo-repository/src/package_graph/builder.rs; sed -n '430,630p' crates/turborepo-repository/src/package_graph/builder.rs"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '200,520p' crates/turborepo-repository/src/package_manager/pnpm.rs"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \"pnpm-patches\\|prune_patches\\|prune_patched\" crates/turborepo-repository/src/package_manager/pnpm.rs crates/turborepo/tests; find lockfile-tests/fixtures/pnpm-patch -maxdepth 3 -type f -not -name \"pnpm-lock.yaml\" -print -exec sh -c 'echo ---; cat \"$1\"' _ {} \\;"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \"fn all_transitive_closures\" -A220 crates/turborepo-lockfiles/src/lib.rs"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \"root_internal_package_dependencies_paths\\|root_internal_dependencies\" -A30 crates/turborepo-repository/src/package_graph/mod.rs crates/turborepo-lib/src/run/mod.rs"
+    },
+    {
+      "tool": "bash",
+      "command": "cat turborepo-tests/integration/fixtures/monorepo_with_root_dep/package.json; echo ====; cat turborepo-tests/integration/fixtures/monorepo_with_root_dep/pnpm-workspace.yaml; echo ====; find turborepo-tests/integration/fixtures/monorepo_with_root_dep -maxdepth 3 -type f | sort"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \"enum PackageNode\\|PackageNode::Root\\|PackageNode::Workspace\" crates/turborepo-repository/src/package_graph/mod.rs | head -40; grep -rn \"enum PackageNode\" -A40 crates/turborepo-repository/src/package_graph/mod.rs"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '60,170p' crates/turborepo-turbo-json/src/lib.rs"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '730,800p' crates/turborepo-lib/src/run/builder.rs; sed -n '860,920p' crates/turborepo-lib/src/run/builder.rs; sed -n '960,1010p' crates/turborepo-lib/src/run/builder.rs"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '1,145p' crates/turborepo-lockfiles/src/pnpm/dep_path.rs"
+    },
+    {
+      "tool": "bash",
+      "command": "live-test-exec \"cd /repo/turborepo && timeout 280 cargo test -p turborepo-lockfiles --lib --quiet\""
+    },
+    {
+      "tool": "bash",
+      "command": "live-test-exec \"cd /repo/turborepo && timeout 280 cargo build --bin turbo --quiet\""
+    },
+    {
+      "tool": "bash",
+      "command": "live-test-exec 'set -e\nTURBO=/repo/turborepo/target/debug/turbo\nrm -rf /tmp/repro && cp -r /repo/turborepo/lockfile-tests/fixtures/pnpm-v7-patch /tmp/repro\ncd /tmp/repro\ngit init -q && git add . && git -c user.email=a@b -c user.name=x commit -qm init\necho ORIGINAL\n$TURBO run build --dry=json --filter=packages/a > /tmp/orig.json\npython3 - <<PY\nimport json\nj=json.load(open(\"/tmp/orig.json\"))\nfor t in j[\"tasks\"]:\n    print(t[\"taskId\"], t[\"hash\"], t.get(\"externalDepsHash\"), t.get(\"hashOfExternalDependencies\"))\nprint(\"global\", j[\"globalCacheInputs\"][\"hashOfExternalDependencies\"])\nPY\n$TURBO prune packages/a --out-dir=out >/tmp/prune.log\ncat /tmp/prune.log\necho PRUNED LOCKFILE\ncat out/pnpm-lock.yaml\necho PRUNED\ncd out\n$TURBO run build --dry=json --filter=packages/a > /tmp/pruned.json 2>/tmp/pruned.err || cat /tmp/pruned.err\npython3 - <<PY\nimport json\nj=json.load(open(\"/tmp/pruned.json\"))\nfor t in j[\"tasks\"]:\n    print(t[\"taskId\"], t[\"hash\"], t.get(\"externalDepsHash\"), t.get(\"hashOfExternalDependencies\"))\nprint(\"global\", j[\"globalCacheInputs\"][\"hashOfExternalDependencies\"])\nPY\n'"
+    },
+    {
+      "tool": "bash",
+      "command": "cat lockfile-tests/fixtures/pnpm-v7-patch/packages/a/package.json; live-test-exec 'set -e\nTURBO=/repo/turborepo/target/debug/turbo\ncd /tmp/repro\necho ORIGINAL\n$TURBO run build --dry=json --filter=a > /tmp/orig.json 2>/dev/null || $TURBO run build --dry=json --filter=a\npython3 - <<PY\nimport json\nj=json.load(open(\"/tmp/orig.json\"))\nfor t in j[\"tasks\"]:\n    print(t[\"taskId\"], t[\"hash\"], t.get(\"externalDepsHash\"), t.get(\"hashOfExternalDependencies\"))\nprint(\"global\", j[\"globalCacheInputs\"][\"hashOfExternalDependencies\"])\nPY\n$TURBO prune a --out-dir=out >/tmp/prune.log\ncat /tmp/prune.log\necho PRUNED LOCKFILE\ncat out/pnpm-lock.yaml\necho PRUNED\ncd out\n$TURBO run build --dry=json --filter=a > /tmp/pruned.json 2>/tmp/pruned.err || cat /tmp/pruned.err\npython3 - <<PY\nimport json\nj=json.load(open(\"/tmp/pruned.json\"))\nfor t in j[\"tasks\"]:\n    print(t[\"taskId\"], t[\"hash\"], t.get(\"externalDepsHash\"), t.get(\"hashOfExternalDependencies\"))\nprint(\"global\", j[\"globalCacheInputs\"][\"hashOfExternalDependencies\"])\nPY\n'"
+    },
+    {
+      "tool": "bash",
+      "command": "live-test-exec 'set -e\nTURBO=/repo/turborepo/target/debug/turbo\nfor fixture in pnpm-patch pnpm-patch-v6 pnpm-10-patch pnpm-v7-patch; do\n  echo ==== $fixture\n  rm -rf /tmp/repro && cp -r /repo/turborepo/lockfile-tests/fixtures/$fixture /tmp/repro\n  cd /tmp/repro\n  git init -q && git add . && git -c user.email=a@b -c user.name=x commit -qm init\n  target=$(python3 - <<PY\nimport json,glob,os\nfor p in sorted(glob.glob(\"packages/*/package.json\")):\n    print(json.load(open(p))[\"name\"]); break\nPY\n)\n  echo target=$target\n  $TURBO run build --dry=json --filter=$target > /tmp/orig.json 2>/dev/null || { echo ORIGFAIL; $TURBO run build --dry=json --filter=$target; continue; }\n  $TURBO prune $target --out-dir=out >/tmp/prune.log 2>/tmp/prune.err || { echo PRUNEFAIL; cat /tmp/prune.err; continue; }\n  cd out\n  $TURBO run build --dry=json --filter=$target > /tmp/pruned.json 2>/tmp/pruned.err || { echo PRUNEDRUNFAIL; cat /tmp/pruned.err; continue; }\n  python3 - <<PY\nimport json\nfor name in [\"orig\",\"pruned\"]:\n    j=json.load(open(f\"/tmp/{name}.json\"))\n    print(name, [(t[\"taskId\"], t[\"hash\"]) for t in j[\"tasks\"]], \"global ext\", j[\"globalCacheInputs\"].get(\"hashOfExternalDependencies\"))\nPY\ndone\n'"
+    },
+    {
+      "tool": "bash",
+      "command": "git remote -v; git branch -a; git tag | tail -5; git log --all --oneline | head -10"
+    },
+    {
+      "tool": "bash",
+      "command": "timeout 10 curl -sI https://github.com 2>&1 | head -5; echo rc=$?"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rni \"patch\" docs apps packages turborepo-tests/integration/tests 2>/dev/null | grep -i \"prune\\|cache\\|package.json\" | head -50"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \"prune\" turborepo-tests/integration/tests | head -80; find crates/turborepo/tests -maxdepth 1 -type f | sort"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rni \"prune\" apps/docs/content | grep -i \"patch\\|package.json\\|cache\" | head -50; ls apps/docs/content/blog | sort | tail -20"
+    },
+    {
+      "tool": "bash",
+      "command": "live-test-exec 'set -e\nTURBO=/repo/turborepo/target/debug/turbo\nfor fixture in pnpm-patch pnpm-v7-patch monorepo_with_root_dep; do\n if [ \"$fixture\" = monorepo_with_root_dep ]; then src=/repo/turborepo/turborepo-tests/integration/fixtures/$fixture; else src=/repo/turborepo/lockfile-tests/fixtures/$fixture; fi\n rm -rf /tmp/repro && cp -r $src /tmp/repro\n cd /tmp/repro\n git init -q && git add . && git -c user.email=a@b -c user.name=x commit -qm init\n target=$(python3 - <<PY\nimport json,glob\nfor p in sorted(glob.glob(\"packages/*/package.json\")):\n    print(json.load(open(p))[\"name\"]); break\nPY\n)\n $TURBO prune $target --out-dir=out >/dev/null 2>&1 || true\n echo ==== $fixture ORIGINAL; cat package.json; echo ---- PRUNED; cat out/package.json; echo;\ndone'"
+    },
+    {
+      "tool": "bash",
+      "command": "ls crates/turborepo-json-rewrite/src; grep -rn \"json_rewrite\\|JsonRewrite\\|json-rewrite\" crates --include=\"*.rs\" | head -50; sed -n '1,160p' crates/turborepo-json-rewrite/src/lib.rs"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '330,460p' crates/turborepo-task-hash/src/global_hash.rs"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \"globalDependencies\" turborepo-tests/integration/fixtures crates/turborepo/tests/fixtures lockfile-tests/fixtures | head -40"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \"globalDependencies\" --include=\"*.json\" --include=\"*.jsonc\" . | head -40"
+    },
+    {
+      "tool": "bash",
+      "command": "live-test-exec 'set -e\nTURBO=/repo/turborepo/target/debug/turbo\nfor fixture in pnpm-v7-patch pnpm-patch pnpm-10-patch; do\n  echo ==== $fixture\n  rm -rf /tmp/repro && cp -r /repo/turborepo/lockfile-tests/fixtures/$fixture /tmp/repro\n  cd /tmp/repro\n  python3 - <<PY\nimport json\np=\"turbo.json\"\nj=json.load(open(p)); j[\"globalDependencies\"]=[\"package.json\"]; json.dump(j,open(p,\"w\"))\nPY\n  git init -q && git add . && git -c user.email=a@b -c user.name=x commit -qm init\n  target=$(python3 - <<PY\nimport json,glob\nfor p in sorted(glob.glob(\"packages/*/package.json\")):\n    print(json.load(open(p))[\"name\"]); break\nPY\n)\n  $TURBO run build --dry=json --filter=$target > /tmp/orig.json 2>/dev/null || { echo ORIGFAIL; $TURBO run build --dry=json --filter=$target; continue; }\n  $TURBO prune $target --out-dir=out >/tmp/prune.log 2>/tmp/prune.err || { echo PRUNEFAIL; cat /tmp/prune.err; continue; }\n  cd out\n  $TURBO run build --dry=json --filter=$target > /tmp/pruned.json 2>/tmp/pruned.err || { echo PRUNEDRUNFAIL; cat /tmp/pruned.err; continue; }\n  python3 - <<PY\nimport json\nfor name in [\"orig\",\"pruned\"]:\n    j=json.load(open(f\"/tmp/{name}.json\"))\n    print(name, [(t[\"taskId\"], t[\"hash\"]) for t in j[\"tasks\"]], \"global hash\", j[\"globalCacheInputs\"][\"hashOfExternalDependencies\"])\nPY\ndone'"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '300,700p' crates/turborepo/tests/prune_test.rs"
+    },
+    {
+      "tool": "bash",
+      "command": "live-test-exec \"which node pnpm npm; node -v 2>/dev/null; pnpm -v 2>/dev/null; ls /repo/turborepo/target/debug/turbo\""
+    },
+    {
+      "tool": "bash",
+      "command": "for f in turborepo-tests/integration/fixtures/monorepo_with_root_dep/apps/*/package.json turborepo-tests/integration/fixtures/monorepo_with_root_dep/packages/*/package.json; do echo ===$f; cat $f; done; cat turborepo-tests/integration/fixtures/monorepo_with_root_dep/pnpm-lock.yaml | head -100"
+    },
+    {
+      "tool": "bash",
+      "command": "live-test-exec \"pnpm --version 2>&1; ls -l /usr/bin/pnpm; head -5 /usr/bin/pnpm 2>/dev/null\""
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '1,60p' crates/turborepo-repository/src/package_json.rs; sed -n '150,260p' crates/turborepo-repository/src/package_json.rs"
+    },
+    {
+      "tool": "bash",
+      "command": "live-test-exec 'set -e\nTURBO=/repo/turborepo/target/debug/turbo\nrm -rf /tmp/repro && cp -r /repo/turborepo/lockfile-tests/fixtures/pnpm-v7-patch /tmp/repro\ncd /tmp/repro\npython3 - <<PY\nimport json\np=json.load(open(\"package.json\")); patches=p.pop(\"pnpm\")\np[\"private\"]=True\njson.dump(p,open(\"package.json\",\"w\"),indent=2)\nopen(\"package.json\",\"a\").write(\"\\n\")\nws=open(\"pnpm-workspace.yaml\").read()\nws += \"patchedDependencies:\\n  ajv-keywords@5.1.0: patches/ajv-keywords@5.1.0.patch\\n\"\nopen(\"pnpm-workspace.yaml\",\"w\").write(ws)\nt=json.load(open(\"turbo.json\")); t[\"globalDependencies\"]=[\"package.json\"]; json.dump(t,open(\"turbo.json\",\"w\"))\nPY\ngit init -q && git add . && git -c user.email=a@b -c user.name=x commit -qm init\n$TURBO run build --dry=json --filter=a > /tmp/orig.json 2>/dev/null || $TURBO run build --dry=json --filter=a\n$TURBO prune a --out-dir=out >/tmp/prune.log 2>&1 || true\necho ORIG; cat package.json; echo PRUNED; cat out/package.json; echo\ncd out\n$TURBO run build --dry=json --filter=a > /tmp/pruned.json 2>/dev/null || $TURBO run build --dry=json --filter=a\npython3 - <<PY\nimport json\nfor name in [\"orig\",\"pruned\"]:\n j=json.load(open(f\"/tmp/{name}.json\")); print(name, [(t[\"taskId\"],t[\"hash\"]) for t in j[\"tasks\"]])\nPY\n'"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -n \"turborepo-json-rewrite\" crates/turborepo-lib/Cargo.toml"
+    },
+    {
+      "tool": "apply_patch",
+      "command": ""
+    },
+    {
+      "tool": "bash",
+      "command": "live-test-exec \"cd /repo/turborepo && timeout 280 cargo test -p turborepo --test prune_test --quiet\""
+    },
+    {
+      "tool": "bash",
+      "command": "head -40 crates/turborepo/Cargo.toml"
+    },
+    {
+      "tool": "bash",
+      "command": "live-test-exec \"cd /repo/turborepo && timeout 280 cargo test -p turbo --test prune_test --quiet\""
+    },
+    {
+      "tool": "bash",
+      "command": "live-test-exec 'set -e\ncd /repo/turborepo\ntimeout 280 cargo build --bin turbo --quiet\nTURBO=/repo/turborepo/target/debug/turbo\nfor fixture in pnpm-v7-patch pnpm-patch; do\n  echo ==== $fixture\n  rm -rf /tmp/repro && cp -r /repo/turborepo/lockfile-tests/fixtures/$fixture /tmp/repro\n  cd /tmp/repro\n  python3 - <<PY\nimport json\np=\"turbo.json\"; j=json.load(open(p)); j[\"globalDependencies\"]=[\"package.json\"]; json.dump(j,open(p,\"w\"))\nPY\n  git init -q && git add . && git -c user.email=a@b -c user.name=x commit -qm init\n  target=$(python3 - <<PY\nimport json,glob\nfor p in sorted(glob.glob(\"packages/*/package.json\")):\n    print(json.load(open(p))[\"name\"]); break\nPY\n)\n  $TURBO run build --dry=json --filter=$target > /tmp/orig.json 2>/dev/null\n  $TURBO prune $target --out-dir=out >/tmp/prune.log 2>&1\n  diff -u package.json out/package.json && echo PACKAGE_JSON_IDENTICAL\n  cd out\n  $TURBO run build --dry=json --filter=$target > /tmp/pruned.json 2>/dev/null\n  python3 - <<PY\nimport json\nfor name in [\"orig\",\"pruned\"]:\n j=json.load(open(f\"/tmp/{name}.json\")); print(name, [(t[\"taskId\"],t[\"hash\"]) for t in j[\"tasks\"]])\nPY\ndone\n# workspace yaml case\necho ==== workspace-yaml\nrm -rf /tmp/repro && cp -r /repo/turborepo/lockfile-tests/fixtures/pnpm-v7-patch /tmp/repro\ncd /tmp/repro\npython3 - <<PY\nimport json\np=json.load(open(\"package.json\")); patches=p.pop(\"pnpm\")\np[\"private\"]=True\njson.dump(p,open(\"package.json\",\"w\"),indent=2); open(\"package.json\",\"a\").write(\"\\n\")\nws=open(\"pnpm-workspace.yaml\").read()+\"patchedDependencies:\\n  ajv-keywords@5.1.0: patches/ajv-keywords@5.1.0.patch\\n\"\nopen(\"pnpm-workspace.yaml\",\"w\").write(ws)\nt=json.load(open(\"turbo.json\")); t[\"globalDependencies\"]=[\"package.json\"]; json.dump(t,open(\"turbo.json\",\"w\"))\nPY\ngit init -q && git add . && git -c user.email=a@b -c user.name=x commit -qm init\n$TURBO run build --dry=json --filter=a > /tmp/orig.json 2>/dev/null\n$TURBO prune a --out-dir=out >/tmp/prune.log 2>&1\ndiff -u package.json out/package.json && echo PACKAGE_JSON_IDENTICAL\ncd out\n$TURBO run build --dry=json --filter=a > /tmp/pruned.json 2>/dev/null\npython3 - <<PY\nimport json\nfor name in [\"orig\",\"pruned\"]:\n j=json.load(open(f\"/tmp/{name}.json\")); print(name, [(t[\"taskId\"],t[\"hash\"]) for t in j[\"tasks\"]])\nPY\n'"
+    },
+    {
+      "tool": "bash",
+      "command": "live-test-exec 'set -e\nTURBO=/repo/turborepo/target/debug/turbo\nrm -rf /tmp/repro && cp -r /repo/turborepo/turborepo-tests/integration/fixtures/monorepo_with_root_dep /tmp/repro\ncd /tmp/repro\ngit init -q && git add . && git -c user.email=a@b -c user.name=x commit -qm init\n$TURBO prune docs --out-dir=out >/tmp/prune.log 2>&1\necho ORIG; cat package.json; echo PRUNED; cat out/package.json; echo\necho PRUNED WEB\n$TURBO prune web --out-dir=out2 >/tmp/prune2.log 2>&1\ncat out2/package.json; echo\n'"
+    },
+    {
+      "tool": "bash",
+      "command": "which rustfmt; rustfmt --version; rustfmt --check --edition 2024 crates/turborepo-lib/src/commands/prune.rs 2>&1 | head -80"
+    },
+    {
+      "tool": "bash",
+      "command": "live-test-exec \"cd /repo/turborepo && cargo fmt --check -- crates/turborepo-lib/src/commands/prune.rs\" 2>&1 | head -100"
+    },
+    {
+      "tool": "apply_patch",
+      "command": ""
+    },
+    {
+      "tool": "bash",
+      "command": "live-test-exec \"cd /repo/turborepo && timeout 280 cargo test -p turborepo-repository --lib package_manager::pnpm --quiet && timeout 280 cargo build --bin turbo --quiet\""
+    },
+    {
+      "tool": "bash",
+      "command": "git diff --stat && git diff"
+    },
+    {
+      "tool": "bash",
+      "command": "git status --short"
+    }
+  ],
+  "breakdown_sec": {
+    "total": 710.235,
+    "async_detached_count": 0
+  }
+}

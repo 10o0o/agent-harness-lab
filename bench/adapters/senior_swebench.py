@@ -126,7 +126,7 @@ class SeniorSweBenchAdapter:
             ["docker", "build", "--label", "bench=senior-swebench", "-t", image, str(env_dir)],
             text=True,
             capture_output=True,
-            timeout=900,
+            timeout=1800,
             check=False,
         )
         if build.returncode != 0:

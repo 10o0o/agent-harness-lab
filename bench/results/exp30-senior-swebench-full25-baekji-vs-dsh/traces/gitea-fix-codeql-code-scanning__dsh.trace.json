@@ -1,0 +1,296 @@
+{
+  "harness": "dsh",
+  "provider": "vercel",
+  "model": "vercel/deepseek/deepseek-v4.1-flash-1214#high",
+  "root_session_id": "session-b0bab1d5-9bac-4352-b120-8f1ccc2741f4",
+  "tool_events": [
+    {
+      "tool": "bash",
+      "command": "git status && git log --oneline -8"
+    },
+    {
+      "tool": "bash",
+      "command": "ls -la && ls models | head -50"
+    },
+    {
+      "tool": "bash",
+      "command": "pwd && ls -la"
+    },
+    {
+      "tool": "bash",
+      "command": "git status && git log --oneline -8"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -n \"AppVer\\|Version\" Makefile | head -20; which live-test-exec; which go; go version"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \"CodeQL\\|codeql\\|incorrect-integer\\|IncorrectInteger\\|allocation size\\|unbounded\" --include=\"*.go\" . | head -50"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -n '\"version\"' package.json; head -20 go.mod; grep -n \"GITEA_VERSION\" Makefile | head"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \"int64(\" --include=\"*.go\" models modules services routers | wc -l; grep -rn \"make(\\[\\]\" --include=\"*.go\" models modules services routers | wc -l"
+    },
+    {
+      "tool": "bash",
+      "command": "ls .github; find .github -maxdepth 3 -type f | sed 's#^#/#' | head -50; grep -rn \"codeql\" .github 2>/dev/null | head -30"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \"codeql\" --exclude-dir=.git . | head -50"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn --include=\"*.go\" -E 'int\\(int64\\(|int64\\(int\\(|int32\\(int64\\(|int64\\(uint|uint\\(int|int\\(uint' . | head -100"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn --include=\"*.go\" -E 'int\\([^)]*int64|int\\([A-Za-z0-9_.]+\\)' models modules services routers | wc -l; grep -rn --include=\"*.go\" -E 'make\\(\\[\\][^,]+, *[0-9]+, *[^)]+\\)' . | head -100"
+    },
+    {
+      "tool": "bash",
+      "command": "git remote -v; sed -n '1,120p' /home/jake/.cache/agent-harness-bench/t/fs-gitea-fix-code-dsh-8fxruqb_/home/.local/bin/live-test-exec"
+    },
+    {
+      "tool": "bash",
+      "command": "timeout 10 curl -sS -I https://github.com 2>&1 | head -5; echo EXIT:$?"
+    },
+    {
+      "tool": "bash",
+      "command": "live-test-exec \"pwd; go version; which go; ls -la /repo/gitea | head\""
+    },
+    {
+      "tool": "bash",
+      "command": "head -60 CHANGELOG.md; grep -rn \"Version =\\|Version ?=\" Makefile modules | head"
+    },
+    {
+      "tool": "bash",
+      "command": "live-test-exec \"timeout 10 curl -sS -I https://api.github.com 2>&1 | head -5; echo rc:\\$?\""
+    },
+    {
+      "tool": "bash",
+      "command": "live-test-exec \"which codeql semgrep golangci-lint staticcheck gosec 2>/dev/null; ls /opt /usr/local 2>/dev/null; find / -maxdepth 3 -iname '*codeql*' 2>/dev/null | head\""
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn --include=\"*.go\" -E 'int64\\([^)]*\\)' models modules services routers | head -100"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn --include=\"*.go\" --exclude=\"*_test.go\" -E '\\bint\\([^()]*(\\([^()]*\\))?[^()]*\\)' models modules services routers cmd | grep -v 'int(64)' > /tmp/int_casts.txt; wc -l /tmp/int_casts.txt; cat /tmp/int_casts.txt"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn --include=\"*.go\" --exclude=\"*_test.go\" -E 'make\\(\\[\\][^,]+, *[0-9]+, *[^)]+\\)' models modules services routers cmd | grep -vE 'make\\(\\[\\][^,]+, *0, *(len\\(|cap\\(|[0-9]+\\))' > /tmp/make_caps.txt; wc -l /tmp/make_caps.txt; cat /tmp/make_caps.txt"
+    },
+    {
+      "tool": "bash",
+      "command": "live-test-exec \"go env GOPROXY GOMODCACHE GOCACHE; ls \\$(go env GOMODCACHE) 2>/dev/null | head\""
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn --include=\"*.go\" --exclude=\"*_test.go\" -B3 -A3 -E 'make\\(\\[[^]]*\\][^,]*, *0, *' models modules services routers cmd | grep -n \"int(\" | head -100"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn --include=\"*.go\" --exclude=\"*_test.go\" -E 'make\\(\\[\\]' models modules services routers cmd | grep -E 'int\\(' | head -100"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '280,340p' routers/web/user/setting/profile.go; sed -n '540,600p' routers/web/repo/issue_list.go; sed -n '210,270p' models/actions/run.go"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '40,100p' modules/packages/multi_hasher.go; sed -n '60,110p' services/markup/renderhelper_codepreview.go; sed -n '30,80p' modules/highlight/highlight.go; sed -n '120,180p' modules/charset/charset.go"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -n \"golang.org/x/tools\" go.mod go.sum | head; live-test-exec \"ls /root/go/pkg/mod/golang.org/x/ | head\""
+    },
+    {
+      "tool": "bash",
+      "command": "live-test-exec \"find /root/go/pkg/mod -maxdepth 4 -path '*golang.org/x/tools*' | head; ls /root/go/pkg/mod/golang.org/x | grep tools || true\""
+    },
+    {
+      "tool": "bash",
+      "command": "cat <<'EOF' > /tmp/analyze.go\npackage main\n\nimport (\n\t\"fmt\"\n\t\"go/ast\"\n\t\"go/types\"\n\t\"os\"\n\t\"path/filepath\"\n\t\"sort\"\n\t\"strings\"\n\n\t\"golang.org/x/tools/go/packages\"\n)\n\ntype FuncInfo struct {\n\tPkg      string\n\tFile     string\n\tName     string\n\tPos      string\n\tIntTo64  []string\n\tInt64ToInt []string\n\tMakes    []string\n}\n\nfunc typeStr(t types.Type) string {\n\tif t == nil { return \"<nil>\" }\n\treturn t.String()\n}\n\nfunc isIntType(t types.Type) string {\n\tb, ok := t.Underlying().(*types.Basic)\n\tif !ok { return \"\" }\n\tswitch b.Kind() {\n\tcase types.Int: return \"int\"\n\tcase types.Int64: return \"int64\"\n\tcase types.Int32: return \"int32\"\n\tcase types.Int16: return \"int16\"\n\tcase types.Int8: return \"int8\"\n\tcase types.Uint: return \"uint\"\n\tcase types.Uint64: return \"uint64\"\n\tcase types.Uint32: return \"uint32\"\n\tcase types.Uint16: return \"uint16\"\n\tcase types.Uint8: return \"uint8\"\n\tcase types.Uintptr: return \"uintptr\"\n\t}\n\treturn \"\"\n}\n\nfunc main() {\n\tpatterns := []string{\"./models/...\", \"./modules/...\", \"./services/...\", \"./routers/...\", \"./cmd/...\"}\n\tcfg := &packages.Config{\n\t\tMode: packages.NeedName | packages.NeedFiles | packages.NeedCompiledGoFiles | packages.NeedSyntax | packages.NeedTypes | packages.NeedTypesInfo,\n\t\tTests: false,\n\t\tDir: \"/repo/gitea\",\n\t}\n\tpkgs, err := packages.Load(cfg, patterns...)\n\tif err != nil { fmt.Println(\"ERR\", err); os.Exit(1) }\n\tfmt.Fprintf(os.Stderr, \"loaded %d pkgs\\n\", len(pkgs))\n\tfor _, p := range pkgs {\n\t\tif len(p.Errors) > 0 {\n\t\t\tfmt.Fprintf(os.Stderr, \"pkg %s errors: %v\\n\", p.PkgPath, p.Errors[0])\n\t\t}\n\t}\n\tvar infos []*FuncInfo\n\tmakeCount := 0\n\t// map func decl node -> *FuncInfo\n\tfor _, p := range pkgs {\n\t\tif p.TypesInfo == nil { continue }\n\t\tfor _, f := range p.Syntax {\n\t\t\tfname := p.Fset.Position(f.Pos()).Filename\n\t\t\tif strings.HasSuffix(fname, \"_test.go\") { continue }\n\t\t\trel, _ := filepath.Rel(\"/repo/gitea\", fname)\n\t\t\t// package-level vars/init too: use \"<pkginit>\"\n\t\t\tvar cur *FuncInfo\n\t\t\tast.Inspect(f, func(n ast.Node) bool {\n\t\t\t\tswitch x := n.(type) {\n\t\t\t\tcase *ast.FuncDecl:\n\t\t\t\t\tcur = &FuncInfo{Pkg: p.PkgPath, File: rel, Name: x.Name.Name, Pos: p.Fset.Position(x.Pos()).String()}\n\t\t\t\t\tinfos = append(infos, cur)\n\t\t\t\tcase *ast.FuncLit:\n\t\t\t\t\t// keep cur but track? ignore for now\n\t\t\t\tcase *ast.CallExpr:\n\t\t\t\t\tif cur == nil { return true }\n\t\t\t\t\t// conversion?\n\t\t\t\t\tif id, ok := x.Fun.(*ast.Ident); ok {\n\t\t\t\t\t\tswitch id.Name {\n\t\t\t\t\t\tcase \"int\", \"int64\", \"int32\", \"int16\", \"int8\", \"uint\", \"uint64\", \"uint32\", \"uint16\", \"uint8\", \"uintptr\":\n\t\t\t\t\t\t\tif len(x.Args) == 1 && id.Obj == nil { // type conversion (not shadowed obj? id.Obj may be nil for universe types)\n\t\t\t\t\t\t\t\tif tv, ok := p.TypesInfo.Types[x.Args[0]]; ok {\n\t\t\t\t\t\t\t\t\tsrc := isIntType(tv.Type)\n\t\t\t\t\t\t\t\t\tdst := id.Name\n\t\t\t\t\t\t\t\t\tif src != \"\" && src != dst {\n\t\t\t\t\t\t\t\t\t\tloc := p.Fset.Position(x.Pos()).String()\n\t\t\t\t\t\t\t\t\t\tif src == \"int\" && dst == \"int64\" {\n\t\t\t\t\t\t\t\t\t\t\tcur.IntTo64 = append(cur.IntTo64, fmt.Sprintf(\"%s: int->int64 arg=%s expr=%s\", loc, types.ExprString(x.Args[0]), tv.Type.String()))\n\t\t\t\t\t\t\t\t\t\t} else if src == \"int64\" && dst == \"int\" {\n\t\t\t\t\t\t\t\t\t\t\tcur.Int64ToInt = append(cur.Int64ToInt, fmt.Sprintf(\"%s: int64->int arg=%s expr=%s\", loc, types.ExprString(x.Args[0]), tv.Type.String()))\n\t\t\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t\t// make call?\n\t\t\t\t\tif id, ok := x.Fun.(*ast.Ident); ok && id.Name == \"make\" && len(x.Args) >= 2 {\n\t\t\t\t\t\t// args: type, len [, cap]\n\t\t\t\t\t\tfor ai := 1; ai < len(x.Args); ai++ {\n\t\t\t\t\t\t\tif tv, ok := p.TypesInfo.Types[x.Args[ai]]; ok {\n\t\t\t\t\t\t\t\tt := tv.Type.String()\n\t\t\t\t\t\t\t\t// print if arg type is 64-bit int or expression isn't simple const/len/cap/ident small?\n\t\t\t\t\t\t\t\t_, isConst := tv.Value.(interface{})\n\t\t\t\t\t\t\t\t_ = isConst\n\t\t\t\t\t\t\t\texpr := types.ExprString(x.Args[ai])\n\t\t\t\t\t\t\t\tvar desc string\n\t\t\t\t\t\t\t\tif ai == 1 {\n\t\t\t\t\t\t\t\t\tdesc = fmt.Sprintf(\"len=%s (type %s)\", expr, t)\n\t\t\t\t\t\t\t\t} else {\n\t\t\t\t\t\t\t\t\tdesc = fmt.Sprintf(\"cap=%s (type %s)\", expr, t)\n\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t\t// collect all non-constant make args where type is not int or where expr isn't len/cap/const\n\t\t\t\t\t\t\t\tif tv.Value == nil {\n\t\t\t\t\t\t\t\t\t// include if type int64/uint64 or expr not simple len/cap literal\n\t\t\t\t\t\t\t\t\tsimple := false\n\t\t\t\t\t\t\t\t\tif strings.HasPrefix(expr, \"len(\") || strings.HasPrefix(expr, \"cap(\") { simple = true }\n\t\t\t\t\t\t\t\t\tif t == \"int64\" || t == \"uint64\" || strings.Contains(t, \"int64\") {\n\t\t\t\t\t\t\t\t\t\tsimple = false\n\t\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t\t\tif !simple {\n\t\t\t\t\t\t\t\t\t\tloc := p.Fset.Position(x.Pos()).String()\n\t\t\t\t\t\t\t\t\t\tcur.Makes = append(cur.Makes, fmt.Sprintf(\"%s: %s\", loc, desc))\n\t\t\t\t\t\t\t\t\t\tmakeCount++\n\t\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\treturn true\n\t\t\t})\n\t\t}\n\t}\n\t// print functions with conversions\n\tfmt.Println(\"=== FUNCTIONS WITH INT<->INT64 CONVERSIONS ===\")\n\tfor _, fi := range infos {\n\t\tif len(fi.IntTo64) == 0 && len(fi.Int64ToInt) == 0 { continue }\n\t\t// only print round-trip functions or int64->int\n\t\tif len(fi.Int64ToInt) > 0 {\n\t\t\tfmt.Printf(\"\\n%s %s %s\\n\", fi.File, fi.Name, fi.Pos)\n\t\t\tfor _, s := range fi.Int64ToInt { fmt.Println(\"  \", s) }\n\t\t\tfor _, s := range fi.IntTo64 { fmt.Println(\"  \", s) }\n\t\t\tfor _, s := range fi.Makes { fmt.Println(\"  MAKE\", s) }\n\t\t}\n\t}\n\tfmt.Println(\"\\n=== FUNCTIONS WITH INTERESTING MAKE ===\")\n\tfor _, fi := range infos {\n\t\tif len(fi.Makes) == 0 { continue }\n\t\tfmt.Printf(\"\\n%s %s %s\\n\", fi.File, fi.Name, fi.Pos)\n\t\tfor _, s := range fi.Makes { fmt.Println(\"  \", s) }\n\t}\n\t_ = sort.Strings\n\t_ = makeCount\n}\nEOF\nlive-test-exec \"cd /repo/gitea && go run /tmp/analyze.go > /tmp/analyze.out 2>/tmp/analyze.err; echo RC:\\$?; tail -5 /tmp/analyze.err; wc -l /tmp/analyze.out\""
+    },
+    {
+      "tool": "bash",
+      "command": "mkdir -p .tmp_analyze && cat > .tmp_analyze/main.go <<'EOF'\npackage main\n\nimport (\n\t\"fmt\"\n\t\"go/ast\"\n\t\"go/types\"\n\t\"os\"\n\t\"path/filepath\"\n\t\"strings\"\n\n\t\"golang.org/x/tools/go/packages\"\n)\n\ntype FuncInfo struct {\n\tPkg      string\n\tFile     string\n\tName     string\n\tPos      string\n\tIntTo64  []string\n\tInt64ToInt []string\n\tMakes    []string\n}\n\nfunc isIntType(t types.Type) string {\n\tb, ok := t.Underlying().(*types.Basic)\n\tif !ok { return \"\" }\n\tswitch b.Kind() {\n\tcase types.Int: return \"int\"\n\tcase types.Int64: return \"int64\"\n\tcase types.Int32: return \"int32\"\n\tcase types.Int16: return \"int16\"\n\tcase types.Int8: return \"int8\"\n\tcase types.Uint: return \"uint\"\n\tcase types.Uint64: return \"uint64\"\n\tcase types.Uint32: return \"uint32\"\n\tcase types.Uint16: return \"uint16\"\n\tcase types.Uint8: return \"uint8\"\n\tcase types.Uintptr: return \"uintptr\"\n\t}\n\treturn \"\"\n}\n\nfunc main() {\n\tpatterns := []string{\"./models/...\", \"./modules/...\", \"./services/...\", \"./routers/...\", \"./cmd/...\"}\n\tcfg := &packages.Config{\n\t\tMode: packages.NeedName | packages.NeedFiles | packages.NeedCompiledGoFiles | packages.NeedSyntax | packages.NeedTypes | packages.NeedTypesInfo,\n\t\tTests: false,\n\t\tDir: \"/repo/gitea\",\n\t}\n\tpkgs, err := packages.Load(cfg, patterns...)\n\tif err != nil { fmt.Println(\"ERR\", err); os.Exit(1) }\n\tfmt.Fprintf(os.Stderr, \"loaded %d pkgs\\n\", len(pkgs))\n\terrCount := 0\n\tfor _, p := range pkgs {\n\t\tif len(p.Errors) > 0 {\n\t\t\terrCount++\n\t\t\tif errCount <= 5 { fmt.Fprintf(os.Stderr, \"pkg %s errors: %v\\n\", p.PkgPath, p.Errors[0]) }\n\t\t}\n\t}\n\tvar infos []*FuncInfo\n\tfor _, p := range pkgs {\n\t\tif p.TypesInfo == nil { continue }\n\t\tfor _, f := range p.Syntax {\n\t\t\tfname := p.Fset.Position(f.Pos()).Filename\n\t\t\tif strings.HasSuffix(fname, \"_test.go\") { continue }\n\t\t\trel, _ := filepath.Rel(\"/repo/gitea\", fname)\n\t\t\tvar cur *FuncInfo\n\t\t\tast.Inspect(f, func(n ast.Node) bool {\n\t\t\t\tswitch x := n.(type) {\n\t\t\t\tcase *ast.FuncDecl:\n\t\t\t\t\tcur = &FuncInfo{Pkg: p.PkgPath, File: rel, Name: x.Name.Name, Pos: p.Fset.Position(x.Pos()).String()}\n\t\t\t\t\tinfos = append(infos, cur)\n\t\t\t\tcase *ast.CallExpr:\n\t\t\t\t\tif cur == nil { return true }\n\t\t\t\t\tif id, ok := x.Fun.(*ast.Ident); ok {\n\t\t\t\t\t\tswitch id.Name {\n\t\t\t\t\t\tcase \"int\", \"int64\", \"int32\", \"int16\", \"int8\", \"uint\", \"uint64\", \"uint32\", \"uint16\", \"uint8\", \"uintptr\":\n\t\t\t\t\t\t\tif len(x.Args) == 1 && id.Obj == nil {\n\t\t\t\t\t\t\t\tif tv, ok := p.TypesInfo.Types[x.Args[0]]; ok {\n\t\t\t\t\t\t\t\t\tsrc := isIntType(tv.Type)\n\t\t\t\t\t\t\t\t\tdst := id.Name\n\t\t\t\t\t\t\t\t\tif src != \"\" && src != dst {\n\t\t\t\t\t\t\t\t\t\tloc := p.Fset.Position(x.Pos()).String()\n\t\t\t\t\t\t\t\t\t\tif src == \"int\" && dst == \"int64\" {\n\t\t\t\t\t\t\t\t\t\t\tcur.IntTo64 = append(cur.IntTo64, fmt.Sprintf(\"%s: int->int64 arg=%s expr=%s\", loc, types.ExprString(x.Args[0]), tv.Type.String()))\n\t\t\t\t\t\t\t\t\t\t} else if src == \"int64\" && dst == \"int\" {\n\t\t\t\t\t\t\t\t\t\t\tcur.Int64ToInt = append(cur.Int64ToInt, fmt.Sprintf(\"%s: int64->int arg=%s expr=%s\", loc, types.ExprString(x.Args[0]), tv.Type.String()))\n\t\t\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t\tif id, ok := x.Fun.(*ast.Ident); ok && id.Name == \"make\" && len(x.Args) >= 2 {\n\t\t\t\t\t\tfor ai := 1; ai < len(x.Args); ai++ {\n\t\t\t\t\t\t\tif tv, ok := p.TypesInfo.Types[x.Args[ai]]; ok && tv.Value == nil {\n\t\t\t\t\t\t\t\tt := tv.Type.String()\n\t\t\t\t\t\t\t\texpr := types.ExprString(x.Args[ai])\n\t\t\t\t\t\t\t\tsimple := strings.HasPrefix(expr, \"len(\") || strings.HasPrefix(expr, \"cap(\")\n\t\t\t\t\t\t\t\tif strings.Contains(t, \"int64\") || strings.Contains(t, \"uint64\") { simple = false }\n\t\t\t\t\t\t\t\tif !simple {\n\t\t\t\t\t\t\t\t\tloc := p.Fset.Position(x.Pos()).String()\n\t\t\t\t\t\t\t\t\tkind := \"len\"\n\t\t\t\t\t\t\t\t\tif ai == 2 { kind = \"cap\" }\n\t\t\t\t\t\t\t\t\tcur.Makes = append(cur.Makes, fmt.Sprintf(\"%s: %s=%s (type %s)\", loc, kind, expr, t))\n\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\treturn true\n\t\t\t})\n\t\t}\n\t}\n\tfmt.Println(\"=== FUNCTIONS WITH INT64->INT CONVERSIONS ===\")\n\tfor _, fi := range infos {\n\t\tif len(fi.Int64ToInt) == 0 { continue }\n\t\tfmt.Printf(\"\\n%s %s %s\\n\", fi.File, fi.Name, fi.Pos)\n\t\tfor _, s := range fi.Int64ToInt { fmt.Println(\"  \", s) }\n\t\tfor _, s := range fi.IntTo64 { fmt.Println(\"  \", s) }\n\t\tfor _, s := range fi.Makes { fmt.Println(\"  MAKE\", s) }\n\t}\n\tfmt.Println(\"\\n=== FUNCTIONS WITH INTERESTING MAKE ===\")\n\tfor _, fi := range infos {\n\t\tif len(fi.Makes) == 0 { continue }\n\t\tfmt.Printf(\"\\n%s %s %s\\n\", fi.File, fi.Name, fi.Pos)\n\t\tfor _, s := range fi.Makes { fmt.Println(\"  \", s) }\n\t}\n}\nEOF\nlive-test-exec \"cd /repo/gitea && go run ./.tmp_analyze > /tmp/analyze.out 2>/tmp/analyze.err; echo RC:\\$?; tail -10 /tmp/analyze.err; wc -l /tmp/analyze.out; head -20 /tmp/analyze.out\""
+    },
+    {
+      "tool": "bash",
+      "command": "live-test-exec \"sed -n '1,430p' /tmp/analyze.out\""
+    },
+    {
+      "tool": "bash",
+      "command": "live-test-exec \"sed -n '431,850p' /tmp/analyze.out\""
+    },
+    {
+      "tool": "bash",
+      "command": "ls models/dbfs && sed -n '1,220p' models/dbfs/dbfile.go && sed -n '1,220p' models/dbfs/dbfile_test.go 2>/dev/null"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '60,130p' modules/util/util.go; sed -n '25,100p' modules/util/io.go; sed -n '220,260p' modules/git/catfile_batch_reader.go; sed -n '35,75p' modules/storage/azureblob.go"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '720,830p' cmd/hook.go; sed -n '1,140p' models/dbfs/dbfs.go; sed -n '1,180p' models/dbfs/dbfs_test.go"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn --include=\"*.go\" --exclude=\"*_test.go\" -E 'make\\(\\[[^]]*\\], *[^)]*(int64|uint64|\\.Length|blockSize|total|length)' models modules services routers cmd | head -100"
+    },
+    {
+      "tool": "bash",
+      "command": "du -sh .git; git count-objects -v; find .git/refs -type f -maxdepth 4 -print -exec cat {} \\; ; ls .git; cat .git/packed-refs 2>/dev/null | head -20"
+    },
+    {
+      "tool": "bash",
+      "command": "mkdir -p .tmp_analyze2 && cat > .tmp_analyze2/main.go <<'EOF'\npackage main\n\nimport (\n\t\"fmt\"\n\t\"go/ast\"\n\t\"go/types\"\n\t\"os\"\n\t\"path/filepath\"\n\t\"strings\"\n\n\t\"golang.org/x/tools/go/packages\"\n)\n\nfunc intKind(t types.Type) string {\n\tif t == nil { return \"\" }\n\tb, ok := t.Underlying().(*types.Basic)\n\tif !ok { return \"\" }\n\tswitch b.Kind() {\n\tcase types.Int: return \"int\"\n\tcase types.Int64: return \"int64\"\n\tcase types.Int32: return \"int32\"\n\tcase types.Int16: return \"int16\"\n\tcase types.Int8: return \"int8\"\n\tcase types.Uint: return \"uint\"\n\tcase types.Uint64: return \"uint64\"\n\tcase types.Uint32: return \"uint32\"\n\tcase types.Uint16: return \"uint16\"\n\tcase types.Uint8: return \"uint8\"\n\tcase types.Uintptr: return \"uintptr\"\n\t}\n\treturn \"\"\n}\n\nfunc convKind(call *ast.CallExpr) (dst string, arg ast.Expr) {\n\tid, ok := call.Fun.(*ast.Ident)\n\tif !ok || id.Obj != nil { return \"\", nil }\n\tswitch id.Name {\n\tcase \"int\", \"int64\", \"int32\", \"int16\", \"int8\", \"uint\", \"uint64\", \"uint32\", \"uint16\", \"uint8\", \"uintptr\":\n\t\tif len(call.Args) == 1 { return id.Name, call.Args[0] }\n\t}\n\treturn \"\", nil\n}\n\nfunc main() {\n\tpatterns := []string{\"./models/...\", \"./modules/...\", \"./services/...\", \"./routers/...\", \"./cmd/...\"}\n\tcfg := &packages.Config{Mode: packages.NeedName | packages.NeedFiles | packages.NeedCompiledGoFiles | packages.NeedSyntax | packages.NeedTypes | packages.NeedTypesInfo, Tests: false, Dir: \"/repo/gitea\"}\n\tpkgs, err := packages.Load(cfg, patterns...)\n\tif err != nil { fmt.Println(\"ERR\", err); os.Exit(1) }\n\t// nested conversions anywhere\n\tfmt.Println(\"=== NESTED CONVERSIONS ===\")\n\tfor _, p := range pkgs {\n\t\tif p.TypesInfo == nil { continue }\n\t\tfor _, f := range p.Syntax {\n\t\t\tfname := p.Fset.Position(f.Pos()).Filename\n\t\t\tif strings.HasSuffix(fname, \"_test.go\") { continue }\n\t\t\tast.Inspect(f, func(n ast.Node) bool {\n\t\t\t\tcall, ok := n.(*ast.CallExpr)\n\t\t\t\tif !ok { return true }\n\t\t\t\tdst, arg := convKind(call)\n\t\t\t\tif dst == \"\" { return true }\n\t\t\t\tif inner, ok := arg.(*ast.CallExpr); ok {\n\t\t\t\t\tidst, _ := convKind(inner)\n\t\t\t\t\tif idst != \"\" && idst != dst {\n\t\t\t\t\t\trel, _ := filepath.Rel(\"/repo/gitea\", fname)\n\t\t\t\t\t\tfmt.Printf(\"%s:%d: %s(%s(...))\\n\", rel, p.Fset.Position(call.Pos()).Line, dst, idst)\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\treturn true\n\t\t\t})\n\t\t}\n\t}\n\n\tfmt.Println(\"\\n=== VARIABLE ROUND TRIPS ===\")\n\tfor _, p := range pkgs {\n\t\tif p.TypesInfo == nil { continue }\n\t\tinfo := p.TypesInfo\n\t\tfor _, f := range p.Syntax {\n\t\t\tfname := p.Fset.Position(f.Pos()).Filename\n\t\t\tif strings.HasSuffix(fname, \"_test.go\") { continue }\n\t\t\trel, _ := filepath.Rel(\"/repo/gitea\", fname)\n\t\t\tast.Inspect(f, func(n ast.Node) bool {\n\t\t\t\tfd, ok := n.(*ast.FuncDecl)\n\t\t\t\tif !ok || fd.Body == nil { return true }\n\t\t\t\t// map var object -> origin string (e.g. \"int<-int64\" or \"int64<-int\")\n\t\t\t\torigin := map[types.Object]string{}\n\t\t\t\t// collect defs/assigns\n\t\t\t\tast.Inspect(fd.Body, func(m ast.Node) bool {\n\t\t\t\t\tswitch x := m.(type) {\n\t\t\t\t\tcase *ast.AssignStmt:\n\t\t\t\t\t\tif len(x.Lhs) == len(x.Rhs) {\n\t\t\t\t\t\t\tfor i := range x.Lhs {\n\t\t\t\t\t\t\t\tlhs, ok := x.Lhs[i].(*ast.Ident)\n\t\t\t\t\t\t\t\tif !ok { continue }\n\t\t\t\t\t\t\t\tobj := info.Defs[lhs]\n\t\t\t\t\t\t\t\tif obj == nil { obj = info.Uses[lhs] }\n\t\t\t\t\t\t\t\tif obj == nil { continue }\n\t\t\t\t\t\t\t\tif call, ok := x.Rhs[i].(*ast.CallExpr); ok {\n\t\t\t\t\t\t\t\t\tif dst, arg := convKind(call); dst == \"int\" || dst == \"int64\" {\n\t\t\t\t\t\t\t\t\t\tak := intKind(info.TypeOf(arg))\n\t\t\t\t\t\t\t\t\t\tif (dst == \"int\" && ak == \"int64\") || (dst == \"int64\" && ak == \"int\") {\n\t\t\t\t\t\t\t\t\t\t\torigin[obj] = dst + \"<-\" + ak\n\t\t\t\t\t\t\t\t\t\t} else if origin[obj] != \"\" {\n\t\t\t\t\t\t\t\t\t\t\t// reassigned non-conv\n\t\t\t\t\t\t\t\t\t\t\tdelete(origin, obj)\n\t\t\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t\t\t} else if origin[obj] != \"\" {\n\t\t\t\t\t\t\t\t\t\tdelete(origin, obj)\n\t\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t\t} else {\n\t\t\t\t\t\t\t\t\t// propagate simple ident copy\n\t\t\t\t\t\t\t\t\tif r, ok := x.Rhs[i].(*ast.Ident); ok {\n\t\t\t\t\t\t\t\t\t\tif robj := info.Uses[r]; robj != nil {\n\t\t\t\t\t\t\t\t\t\t\tif o := origin[robj]; o != \"\" { origin[obj] = o } else { delete(origin, obj) }\n\t\t\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t\t\t} else if origin[obj] != \"\" { delete(origin, obj) }\n\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\tcase *ast.ValueSpec:\n\t\t\t\t\t\tfor i, name := range x.Names {\n\t\t\t\t\t\t\tobj := info.Defs[name]\n\t\t\t\t\t\t\tif obj == nil || i >= len(x.Values) { continue }\n\t\t\t\t\t\t\tif call, ok := x.Values[i].(*ast.CallExpr); ok {\n\t\t\t\t\t\t\t\tif dst, arg := convKind(call); dst == \"\" && false { _ = arg }\n\t\t\t\t\t\t\t\tif dst, arg := convKind(call); dst == \"int\" || dst == \"int64\" {\n\t\t\t\t\t\t\t\t\tak := intKind(info.TypeOf(arg))\n\t\t\t\t\t\t\t\t\tif (dst == \"int\" && ak == \"int64\") || (dst == \"int64\" && ak == \"int\") {\n\t\t\t\t\t\t\t\t\t\torigin[obj] = dst + \"<-\" + ak\n\t\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t\treturn true\n\t\t\t\t})\n\t\t\t\t// find conversion uses of origin vars\n\t\t\t\tast.Inspect(fd.Body, func(m ast.Node) bool {\n\t\t\t\t\tcall, ok := m.(*ast.CallExpr)\n\t\t\t\t\tif !ok { return true }\n\t\t\t\t\tdst, arg := convKind(call)\n\t\t\t\t\tif dst == \"\" { return true }\n\t\t\t\t\t// check nested ident or simple index? just ident\n\t\t\t\t\tif id, ok := arg.(*ast.Ident); ok {\n\t\t\t\t\t\tif obj := info.Uses[id]; obj != nil {\n\t\t\t\t\t\t\tif o := origin[obj]; o != \"\" {\n\t\t\t\t\t\t\t\tif o == \"int<-int64\" && dst == \"int64\" || o == \"int64<-int\" && dst == \"int\" {\n\t\t\t\t\t\t\t\t\tfmt.Printf(\"%s:%d: func %s: var %s (%s) widened back via %s(%s)\\n\", rel, p.Fset.Position(call.Pos()).Line, fd.Name.Name, id.Name, o, dst, id.Name)\n\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t\treturn true\n\t\t\t\t})\n\t\t\t\treturn true\n\t\t\t})\n\t\t}\n\t}\n}\nEOF\nlive-test-exec \"cd /repo/gitea && go run ./.tmp_analyze2 > /tmp/round.out 2>/tmp/round.err; echo RC:\\$?; cat /tmp/round.err | tail -5; cat /tmp/round.out\""
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn --include=\"*.go\" -E 'make\\([^)]*min\\(|make\\([^)]*max\\(|MaxInt|math\\.MaxInt|Cap\\(|capacity' models modules services routers cmd | head -100"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn --include=\"*.go\" -E 'int\\(.*int64|int64\\(.*int\\(' models modules services routers cmd | grep -v _test | head -100; grep -rn --include=\"*.go\" -E 'func .*Safe.*int|ToInt\\(|ToInt64\\(' modules/util models modules | head -50"
+    },
+    {
+      "tool": "bash",
+      "command": "timeout 20 find / -name '*IntegerConversion*' -o -name '*.qll' 2>/dev/null | head -20; echo done"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '1,150p' services/repository/files/tree.go; sed -n '1,180p' modules/charset/escape_stream.go; sed -n '470,530p' modules/git/repo_commit.go; sed -n '130,190p' modules/git/commit.go"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '1,180p' modules/indexer/issues/internal/tests/tests.go; sed -n '500,720p' modules/indexer/issues/internal/tests/tests.go"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \"int(result.Total)\" modules/indexer/issues/internal/tests/tests.go | wc -l; grep -rn \"int(result.Total)\" modules/indexer/issues/internal/tests/tests.go; grep -rn \"make(\\[\\]\" modules/indexer/issues/internal/tests/tests.go; grep -rn \"int64(len(data))\" modules/indexer/issues/internal/tests/tests.go"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn --include=\"*.go\" \"int(result.Total)\\|int(result\\.Total\" . | head -100; grep -rn --include=\"*.go\" \"make(\\[\\]\" . | grep '%' | head -50"
+    },
+    {
+      "tool": "bash",
+      "command": "mkdir -p .tmp_analyze3 && cat > .tmp_analyze3/main.go <<'EOF'\npackage main\n\nimport (\n\t\"fmt\"\n\t\"go/ast\"\n\t\"go/types\"\n\t\"os\"\n\t\"path/filepath\"\n\t\"sort\"\n\t\"strings\"\n\n\t\"golang.org/x/tools/go/packages\"\n)\n\nfunc intInfo(t types.Type) (string, int, bool) {\n\tif t == nil { return \"\", 0, false }\n\tb, ok := t.Underlying().(*types.Basic)\n\tif !ok { return \"\", 0, false }\n\tswitch b.Kind() {\n\tcase types.Int: return \"int\", 64, true\n\tcase types.Int64: return \"int64\", 64, true\n\tcase types.Int32: return \"int32\", 32, true\n\tcase types.Int16: return \"int16\", 16, true\n\tcase types.Int8: return \"int8\", 8, true\n\tcase types.Uint: return \"uint\", 64, false\n\tcase types.Uint64: return \"uint64\", 64, false\n\tcase types.Uint32: return \"uint32\", 32, false\n\tcase types.Uint16: return \"uint16\", 16, false\n\tcase types.Uint8: return \"uint8\", 8, false\n\tcase types.Uintptr: return \"uintptr\", 64, false\n\t}\n\treturn \"\", 0, false\n}\n\nfunc main() {\n\tpatterns := []string{\"./models/...\", \"./modules/...\", \"./services/...\", \"./routers/...\", \"./cmd/...\"}\n\tcfg := &packages.Config{Mode: packages.NeedName | packages.NeedFiles | packages.NeedCompiledGoFiles | packages.NeedSyntax | packages.NeedTypes | packages.NeedTypesInfo, Tests: false, Dir: \"/repo/gitea\"}\n\tpkgs, err := packages.Load(cfg, patterns...)\n\tif err != nil { fmt.Println(\"ERR\", err); os.Exit(1) }\n\ttype loc struct{ file string; line int; fn string; desc string }\n\tvar out []loc\n\tfor _, p := range pkgs {\n\t\tif p.TypesInfo == nil { continue }\n\t\tfor _, f := range p.Syntax {\n\t\t\tfname := p.Fset.Position(f.Pos()).Filename\n\t\t\tif strings.HasSuffix(fname, \"_test.go\") { continue }\n\t\t\trel, _ := filepath.Rel(\"/repo/gitea\", fname)\n\t\t\t// track enclosing func name\n\t\t\tfnStack := []string{}\n\t\t\tast.Inspect(f, func(n ast.Node) bool {\n\t\t\t\tswitch x := n.(type) {\n\t\t\t\tcase *ast.FuncDecl:\n\t\t\t\t\tfnStack = append(fnStack, x.Name.Name)\n\t\t\t\t\t// defer pop impossible in inspect return; use custom stack via file traversal later? handle manually below\n\t\t\t\tcase *ast.CallExpr:\n\t\t\t\t\tid, ok := x.Fun.(*ast.Ident)\n\t\t\t\t\tif !ok || id.Obj != nil || len(x.Args) != 1 { return true }\n\t\t\t\t\tdstName, dstBits, dstSigned := intInfo(p.TypesInfo.TypeOf(x))\n\t\t\t\t\tif dstName == \"\" { return true }\n\t\t\t\t\tif tv, ok := p.TypesInfo.Types[x.Args[0]]; ok {\n\t\t\t\t\t\tsrcName, srcBits, srcSigned := intInfo(tv.Type)\n\t\t\t\t\t\tif srcName == \"\" || srcName == dstName { return true }\n\t\t\t\t\t\t// narrowing or sign change, exclude widening signed->signed\n\t\t\t\t\t\tnarrow := dstBits < srcBits\n\t\t\t\t\t\tsignChange := dstSigned != srcSigned\n\t\t\t\t\t\tif narrow || signChange {\n\t\t\t\t\t\t\tfn := \"\"\n\t\t\t\t\t\t\tif len(fnStack) > 0 { fn = fnStack[len(fnStack)-1] }\n\t\t\t\t\t\t\tdesc := fmt.Sprintf(\"%s->%s arg=%s expr=%s\", srcName, dstName, srcName, types.ExprString(x.Args[0]))\n\t\t\t\t\t\t\tout = append(out, loc{rel, p.Fset.Position(x.Pos()).Line, fn, desc})\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\treturn true\n\t\t\t})\n\t\t}\n\t}\n\tsort.Slice(out, func(i, j int) bool { if out[i].file == out[j].file { return out[i].line < out[j].line }; return out[i].file < out[j].file })\n\tfor _, l := range out {\n\t\tfmt.Printf(\"%s:%d: %s: %s\\n\", l.file, l.line, l.fn, l.desc)\n\t}\n\tfmt.Fprintf(os.Stderr, \"total %d\\n\", len(out))\n}\nEOF\nlive-test-exec \"cd /repo/gitea && go run ./.tmp_analyze3 > /tmp/narrow.out 2>/tmp/narrow.err; echo RC:\\$?; cat /tmp/narrow.err | tail -5; wc -l /tmp/narrow.out; head -100 /tmp/narrow.out\""
+    },
+    {
+      "tool": "bash",
+      "command": "git show -s --format=fuller HEAD; git log -1 --stat | head -20"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rln --include=\"*.go\" \"Copyright 2026\" . | head -100; grep -rln --include=\"*.go\" \"Copyright 2026\" . | wc -l"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn --include=\"*.go\" \"func ToInt64\\|func ToInt\\b\\|func.*Safe\" modules/util | head -50; sed -n '105,155p' modules/util/util.go; sed -n '80,115p' modules/setting/packages.go"
+    },
+    {
+      "tool": "bash",
+      "command": "cat modules/util/buffer.go; sed -n '1,260p' modules/git/catfile_batch.go 2>/dev/null; sed -n '1,220p' modules/git/catfile_batch_reader.go"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \"int64\\|int(\" modules/git/catfile_batch*.go | head -100"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \"func GetListOptions\\|PageSize =\\|PageSize:\" routers/api/v1/utils modules | head -80; grep -rn \"GetListOptions\" routers modules services | head -30"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \"CryptoRandomString\\|CryptoRandomBytes\\|ReadWithLimit\\|GetFileContent(\" --include=\"*.go\" models modules services routers cmd | head -100"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -in \"codeql\\|integer conversion\\|allocation size\\|overflow\" CHANGELOG.md | head -50; grep -rn \"incorrect-integer\\|integer-conversion\" . --exclude-dir=.git | head"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '1,80p' routers/api/v1/utils/page.go; grep -rn \"func ToCorrectPageSize\" -n modules; sed -n '1,80p' modules/convert/convert.go 2>/dev/null; grep -rn \"ToCorrectPageSize\" modules/convert -n"
+    },
+    {
+      "tool": "bash",
+      "command": "for f in $(grep -rln --include=\"*.go\" \"Copyright 2026\" . | grep -v _test.go); do has=$(grep -nE 'int\\(|int64\\(|make\\(\\[\\]' \"$f\" | head -20); if [ -n \"$has\" ]; then echo \"=== $f\"; echo \"$has\"; fi; done | head -300"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '510,550p' services/pull/patch.go; sed -n '1320,1460p' routers/api/v1/repo/pull.go; sed -n '1465,1605p' routers/api/v1/repo/pull.go"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '70,115p' modules/actions/log.go; sed -n '450,500p' modules/git/repo_commit.go; sed -n '540,610p' models/repo/repo_list.go; sed -n '700,740p' models/repo/repo_list.go; grep -rn \"func ToCorrectPageSize\" -n services modules"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '55,110p' models/issues/content_history.go; sed -n '240,290p' services/gitdiff/gitdiff.go; sed -n '1540,1600p' services/gitdiff/gitdiff.go; sed -n '15,60p' routers/web/user/setting/profile.go 2>/dev/null"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '1,140p' routers/web/repo/projects.go; sed -n '1,110p' routers/web/org/projects.go; sed -n '60,120p' routers/web/home.go; sed -n '300,360p' modules/indexer/code/bleve/bleve.go"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '320,370p' routers/web/auth/openid.go; sed -n '1,80p' modules/util/util_test.go; sed -n '115,185p' modules/util/util_test.go; sed -n '1,130p' modules/packages/container/search.go; sed -n '120,180p' modules/packages/container/search.go; sed -n '240,300p' modules/packages/container/search.go"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '1,80p' services/convert/utils.go; sed -n '1,80p' modules/paginator/paginator.go; sed -n '130,215p' modules/paginator/paginator.go; grep -rn \"make(\\[\\]\" services/gitdiff/*.go models/actions/*.go | head -80"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '720,820p' modules/indexer/issues/internal/tests/tests.go; grep -rn \"func waitData\\|func countIndexerData\" modules/indexer/issues/internal/tests -n; ls modules/indexer/issues/internal/tests"
+    },
+    {
+      "tool": "bash",
+      "command": "ls modules/git/*catfile*; grep -n \"int\\|make(\" modules/git/catfile_batch_command.go modules/git/catfile_batch_legacy.go 2>/dev/null | head -200"
+    },
+    {
+      "tool": "bash",
+      "command": "find . -path ./.git -prune -o -name '*.go' -newermt '2026-01-01' -print | head; grep -rln --include=\"*.go\" \"Copyright 2026\" . | grep -v _test.go | while read f; do c=$(grep -nE 'int\\(|int64\\(|make\\(\\[\\]' \"$f\" | wc -l); if [ \"$c\" -gt 0 ]; then echo \"$c $f\"; fi; done | sort -rn | head -30"
+    },
+    {
+      "tool": "bash",
+      "command": "live-test-exec \"cat /etc/resolv.conf; timeout 8 curl -sS --resolve api.github.com:443:140.82.112.6 https://api.github.com/rate_limit -o /tmp/x -w '%{http_code}\\n' 2>&1; head -c 200 /tmp/x 2>/dev/null\""
+    },
+    {
+      "tool": "bash",
+      "command": "grep -n \"int64\\|int(\" services/pull/patch.go; grep -rn \"CheckFileProtection\" --include=\"*.go\" .; sed -n '1,120p' services/pull/patch.go"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn --include=\"*.go\" -B2 -A2 -E 'make\\(\\[\\][^,]+, *0, *(limit|[a-zA-Z]+Size|maxNum|maxLineSize|issueNum|n|total|length|f\\.blockSize)' models modules services routers cmd | head -200"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '140,220p' CHANGELOG.md"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '1,150p' services/markup/renderhelper_codepreview.go; sed -n '1,90p' modules/git/blob.go; sed -n '1,120p' modules/util/io_test.go; sed -n '1,90p' modules/util/io.go"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \"getBranches\\|GetBranchNames\\|CommitsByFileAndRange\" modules/git | head -50; sed -n '200,280p' modules/git/repo_commit.go; sed -n '1,130p' modules/packages/container/search.go 2>/dev/null || find models -path '*container*search.go' -print"
+    }
+  ],
+  "breakdown_sec": {
+    "total": 720.018,
+    "async_detached_count": 0
+  }
+}

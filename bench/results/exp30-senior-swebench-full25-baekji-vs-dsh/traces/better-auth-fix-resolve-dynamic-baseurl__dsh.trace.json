@@ -1,0 +1,240 @@
+{
+  "harness": "dsh",
+  "provider": "vercel",
+  "model": "vercel/deepseek/deepseek-v4.1-flash-1214#high",
+  "root_session_id": "session-c90a5669-1fe9-40af-96dc-80897bc213f3",
+  "tool_events": [
+    {
+      "tool": "bash",
+      "command": "git status && ls"
+    },
+    {
+      "tool": "grep",
+      "command": ""
+    },
+    {
+      "tool": "grep",
+      "command": ""
+    },
+    {
+      "tool": "bash",
+      "command": "pwd && ls packages"
+    },
+    {
+      "tool": "grep",
+      "command": ""
+    },
+    {
+      "tool": "grep",
+      "command": ""
+    },
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "bash",
+      "command": "ls packages/better-auth/src/api && ls packages/core/src/context"
+    },
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "grep",
+      "command": ""
+    },
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "bash",
+      "command": "git log --oneline -20 && git log --oneline --all | head -50 && git log --all --oneline --grep=\"dynamic\" | head -20"
+    },
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "bash",
+      "command": "ls node_modules >/dev/null 2>&1 && echo node_modules-present || echo no-node_modules; which pnpm; which live-test-exec; cat package.json | head -80"
+    },
+    {
+      "tool": "grep",
+      "command": ""
+    },
+    {
+      "tool": "grep",
+      "command": ""
+    },
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "bash",
+      "command": "grep -R \"allowedHosts\\|DynamicBaseURL\\|dynamic baseURL\" -n docs packages/core/src/types/init-options.ts | head -60; echo ---; live-test-exec \"pwd && ls node_modules >/dev/null 2>&1 && echo deps-present || echo no-deps\""
+    },
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "bash",
+      "command": "grep -R \"isDynamicBaseURLConfig\\|resolveBaseURL\\|resolveDynamicBaseURL\" -n packages docs --exclude=url.ts --exclude=url.test.ts | head -80"
+    },
+    {
+      "tool": "bash",
+      "command": "live-test-exec \"cd /repo/better-auth && node -e \\\"const r = new Request('https://placeholder.localhost', {headers: {host: 'tenant.example.com'}}); console.log(r.headers.get('host')); const r2 = new Request('http://localhost', {headers: {host: 'tenant.example.com'}}); console.log(r2.url, r2.headers.get('host'));\\\" && pnpm vitest run packages/better-auth/src/auth/full.test.ts packages/better-auth/src/api/to-auth-endpoints.test.ts packages/better-auth/src/utils/url.test.ts --reporter=dot\""
+    },
+    {
+      "tool": "bash",
+      "command": "live-test-exec \"cd /repo/better-auth && node -e \\\"const p=require.resolve('better-call/package.json'); console.log(p)\\\"\" && live-test-exec \"cd /repo/better-auth && grep -R \\\"type InputContext\\\\|interface InputContext\\\\|headers\\\\?:\\\" -n node_modules/.pnpm/better-call@*/node_modules/better-call/dist/*.d.ts | head -40\""
+    },
+    {
+      "tool": "bash",
+      "command": "live-test-exec \"cd /repo/better-auth && ls node_modules | head; ls packages/better-auth/node_modules/better-call 2>/dev/null; find node_modules -maxdepth 4 -path '*better-call*' -name '*.d.ts' | head\""
+    },
+    {
+      "tool": "bash",
+      "command": "live-test-exec \"cd /repo/better-auth && ls -la packages/better-auth/node_modules/better-call && grep -n \\\"InputContext\\\\|EndpointContext\\\\|headers\\\" packages/better-auth/node_modules/better-call/dist/index.d.ts | head -80\""
+    },
+    {
+      "tool": "bash",
+      "command": "live-test-exec \"cd /repo/better-auth && ls packages/better-auth/node_modules/better-call/dist | head && grep -rn \\\"type InputContext\\\\|interface InputContext\\\\|type EndpointContext\\\\|interface EndpointContext\\\" packages/better-auth/node_modules/better-call/dist | head -20\""
+    },
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "apply_patch",
+      "command": ""
+    },
+    {
+      "tool": "apply_patch",
+      "command": ""
+    },
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "apply_patch",
+      "command": ""
+    },
+    {
+      "tool": "apply_patch",
+      "command": ""
+    },
+    {
+      "tool": "apply_patch",
+      "command": ""
+    },
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "apply_patch",
+      "command": ""
+    },
+    {
+      "tool": "bash",
+      "command": "live-test-exec \"cd /repo/better-auth && pnpm vitest run packages/better-auth/src/auth/full.test.ts packages/better-auth/src/api/to-auth-endpoints.test.ts packages/better-auth/src/utils/url.test.ts --reporter=dot\""
+    },
+    {
+      "tool": "bash",
+      "command": "live-test-exec \"cd /repo/better-auth && cat packages/better-auth/package.json | grep -n '\\\"lint\\|\\\"typecheck\\|\\\"test' | head -20 && pnpm biome check packages/better-auth/src/auth/base.ts packages/better-auth/src/auth/request-context.ts packages/better-auth/src/api/to-auth-endpoints.ts packages/better-auth/src/utils/url.ts packages/better-auth/src/auth/full.test.ts\""
+    },
+    {
+      "tool": "bash",
+      "command": "live-test-exec \"cd /repo/better-auth && pnpm vitest run packages/oauth-provider/src/oauth.test.ts packages/better-auth/src/api/routes packages/better-auth/src/context/create-context.test.ts --reporter=dot\""
+    },
+    {
+      "tool": "bash",
+      "command": "live-test-exec \"cd /repo/better-auth && pnpm --filter better-auth typecheck\""
+    },
+    {
+      "tool": "apply_patch",
+      "command": ""
+    },
+    {
+      "tool": "bash",
+      "command": "live-test-exec \"cd /repo/better-auth && pnpm --filter better-auth typecheck && pnpm vitest run packages/better-auth/src/auth/full.test.ts packages/better-auth/src/api/to-auth-endpoints.test.ts packages/better-auth/src/utils/url.test.ts --reporter=dot\""
+    },
+    {
+      "tool": "bash",
+      "command": "live-test-exec \"cd /repo/better-auth && pnpm biome check packages/better-auth/src/auth/base.ts packages/better-auth/src/auth/request-context.ts packages/better-auth/src/api/to-auth-endpoints.ts packages/better-auth/src/utils/url.ts packages/better-auth/src/auth/full.test.ts\""
+    },
+    {
+      "tool": "bash",
+      "command": "git status --short && git diff --stat && git diff -- packages/better-auth/src/auth/base.ts packages/better-auth/src/auth/request-context.ts packages/better-auth/src/api/to-auth-endpoints.ts packages/better-auth/src/utils/url.ts packages/better-auth/src/auth/full.test.ts"
+    }
+  ],
+  "breakdown_sec": {
+    "total": 341.786,
+    "async_detached_count": 0
+  }
+}
