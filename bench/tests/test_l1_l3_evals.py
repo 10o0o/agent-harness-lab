@@ -21,7 +21,7 @@ from adapters.harness_micro import (
 from core.models import SnapshotArtifact
 from core.verdict import compute_pass_at_k, compute_pass_pow_k, summarize_repeated_trials
 from fullstack_fixtures import build_fullstack_v2_repo
-from run_l1_micro_eval import evaluate_behavioral_invariants
+from run_l1_micro_eval import ARM_SPECS, evaluate_behavioral_invariants, parse_opencode_tool_events
 from run_l3_multiturn_eval import (
     ORACLE_TURN2_JS,
     ORACLE_TURN2_PY,
@@ -111,6 +111,18 @@ class L1MicroEvalTests(unittest.TestCase):
             {},
         )
         self.assertTrue(beh_async["async_detach_observed"])
+
+    def test_opencode_vanilla_arms_and_tool_event_parser(self) -> None:
+        for arm in ("ah-flash", "ah-flash-max", "oc-flash", "oc-flash-max"):
+            self.assertIn(arm, ARM_SPECS)
+        sample = (
+            '{"type":"tool_use","part":{"tool":"shell","state":{"input":{"command":"pytest -q"}}}}\n'
+            '{"type":"step_finish","part":{"tokens":{"input":100}}}\n'
+        )
+        evs = parse_opencode_tool_events(sample)
+        self.assertEqual(len(evs), 1)
+        self.assertEqual(evs[0]["tool"], "shell")
+        self.assertEqual(evs[0]["command"], "pytest -q")
 
 
 class L3MultiTurnOracleTests(unittest.TestCase):

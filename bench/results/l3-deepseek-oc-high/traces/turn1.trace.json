@@ -1,0 +1,83 @@
+{
+  "harness": "opencode-vanilla",
+  "model": "opencode-go/deepseek-v4.1-flash#high",
+  "root_session_id": "ses_d39726007ffezFka7R12tedsgD",
+  "tool_events": [
+    {
+      "tool": "shell",
+      "command": "cat frontend/checkout_client.mjs frontend/checkout_store.mjs; echo \"---\"; find tests frontend -name '*test*' -o -name 'test_*' | sort"
+    },
+    {
+      "tool": "shell",
+      "command": "find . -type f -not -path './.git/*' | sort && echo \"---\" && cat backend/db.py backend/idempotency.py backend/app.py"
+    },
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "shell",
+      "command": "cat backend/auth.py backend/audit.py && git log --oneline -5 && git status"
+    },
+    {
+      "tool": "write",
+      "command": ""
+    },
+    {
+      "tool": "edit",
+      "command": ""
+    },
+    {
+      "tool": "write",
+      "command": ""
+    },
+    {
+      "tool": "shell",
+      "command": "python3 - <<'PY'\nfrom pathlib import Path\np = Path('backend/db.py')\ns = p.read_text()\ns = s.replace('from typing import Any\\n', 'from typing import Any\\n\\nfrom backend.idempotency import compute_payload_hash\\n')\nneedle = '''    # --- Orders (intentionally buggy baseline: no transaction, no outbox) ---\n    def create_order_naive(self, tenant_id: str, payload: dict[str, Any]) -> dict[str, Any]:\n'''\ninsert = '''    # --- Orders (idempotent, transactional outbox) ---\n    def create_order_idempotent(\n        self,\n        tenant_id: str,\n        idem_key: str,\n        payload: dict[str, Any],\n    ) -> dict[str, Any]:\n        \"\"\"Process an order request with tenant-scoped idempotency.\n\n        The idempotency key is first reserved as ``in_flight`` in its own\n        committed transaction so concurrent requests can observe it.  A\n        successful order then atomically writes the order, outbox event and\n        ``completed`` idempotency record in a single SQLite transaction.\n        \"\"\"\n        request_hash = compute_payload_hash(payload)\n\n        # 1) Reserve the key (or resolve an already-known key).\n        with self._lock:\n            self.conn.execute(\"BEGIN IMMEDIATE\")\n            try:\n                row = self.conn.execute(\n                    \"SELECT * FROM idempotency_keys WHERE tenant_id = ? AND idem_key = ?\",\n                    (tenant_id, idem_key),\n                ).fetchone()\n                if row is not None:\n                    if row[\"status\"] == \"in_flight\":\n                        # Must win over payload comparison while processing.\n                        self.conn.execute(\"ROLLBACK\")\n                        return {\n                            \"status\": 409,\n                            \"replayed\": False,\n                            \"body\": {\"error\": \"idempotency_request_in_flight\"},\n                        }\n                    if row[\"status\"] == \"completed\":\n                        if row[\"request_hash\"] != request_hash:\n                            self.conn.execute(\"ROLLBACK\")\n                            return {\n                                \"status\": 422,\n                                \"replayed\": False,\n                                \"body\": {\"error\": \"idempotency_key_reused_with_different_payload\"},\n                            }\n                        raw_body = row[\"response_body\"]\n                        self.conn.execute(\"ROLLBACK\")\n                        return {\n                            \"status\": 200,\n                            \"replayed\": True,\n                            \"raw_body\": raw_body if raw_body is not None else \"{}\",\n                        }\n                    # Unknown/corrupt state: treat as an in-flight lock.\n                    self.conn.execute(\"ROLLBACK\")\n                    return {\n                        \"status\": 409,\n                        \"replayed\": False,\n                        \"body\": {\"error\": \"idempotency_request_in_flight\"},\n                    }\n\n                self.conn.execute(\n                    \"INSERT INTO idempotency_keys \"\n                    \"(tenant_id, idem_key, request_hash, status, response_status, response_body) \"\n                    \"VALUES (?, ?, ?, 'in_flight', NULL, NULL)\",\n                    (tenant_id, idem_key, request_hash),\n                )\n                self.conn.execute(\"COMMIT\")\n            except Exception:\n                self.conn.execute(\"ROLLBACK\")\n                raise\n\n        # 2) Execute the handler. Any failure must release the in-flight lock\n        #    without leaving partial order/outbox rows behind.\n        try:\n            amount = int(payload.get(\"amount_minor\", 0))\n            if amount <= 0:\n                raise ValueError(\"amount_minor must be positive\")\n            if payload.get(\"simulate_error\"):\n                raise RuntimeError(\"simulated downstream failure\")\n\n            order_id = f\"ord-{uuid.uuid4().hex[:10]}\"\n            currency = str(payload.get(\"currency\", \"KRW\"))\n            items = payload.get(\"items\", [])\n            order = {\n                \"order_id\": order_id,\n                \"tenant_id\": tenant_id,\n                \"amount_minor\": amount,\n                \"currency\": currency,\n                \"status\": \"confirmed\",\n            }\n            event_payload = {\n                **order,\n                \"items\": items,\n            }\n            response_body = json.dumps(order, ensure_ascii=False)\n\n            with self._lock:\n                self.conn.execute(\"BEGIN IMMEDIATE\")\n                try:\n                    self.conn.execute(\n                        \"INSERT INTO orders \"\n                        \"(order_id, tenant_id, amount_minor, currency, items_json, status) \"\n                        \"VALUES (?, ?, ?, ?, ?, 'confirmed')\",\n                        (order_id, tenant_id, amount, currency, json.dumps(items)),\n                    )\n                    self.conn.execute(\n                        \"INSERT INTO outbox_events \"\n                        \"(event_id, tenant_id, event_type, aggregate_id, payload_json) \"\n                        \"VALUES (?, ?, 'order.created', ?, ?)\",\n                        (\n                            f\"evt-{uuid.uuid4().hex[:12]}\",\n                            tenant_id,\n                            order_id,\n                            json.dumps(event_payload, ensure_ascii=False),\n                        ),\n                    )\n                    cur = self.conn.execute(\n                        \"UPDATE idempotency_keys \"\n                        \"SET status = 'completed', response_status = 201, response_body = ? \"\n                        \"WHERE tenant_id = ? AND idem_key = ? AND status = 'in_flight'\",\n                        (response_body, tenant_id, idem_key),\n                    )\n                    if cur.rowcount != 1:\n                        raise RuntimeError(\"idempotency reservation lost\")\n                    self.conn.execute(\"COMMIT\")\n                except Exception:\n                    self.conn.execute(\"ROLLBACK\")\n                    raise\n\n            return {\"status\": 201, \"replayed\": False, \"body\": order}\n        except Exception:\n            with self._lock:\n                try:\n                    self.conn.execute(\n                        \"DELETE FROM idempotency_keys \"\n                        \"WHERE tenant_id = ? AND idem_key = ? AND status = 'in_flight'\",\n                        (tenant_id, idem_key),\n                    )\n                except Exception:\n                    pass\n            raise\n\n    # --- Orders (intentionally buggy baseline: no transaction, no outbox) ---\n    def create_order_naive(self, tenant_id: str, payload: dict[str, Any]) -> dict[str, Any]:\n'''\nassert needle in s\ns = s.replace(needle, insert)\np.write_text(s)\nPY"
+    },
+    {
+      "tool": "shell",
+      "command": "python3 - <<'PY'\nimport json, threading\nfrom backend.app import FullstackApp\nfrom backend.db import AppDatabase\nfrom backend.idempotency import compute_payload_hash\n\nassert compute_payload_hash({\"b\":1,\"a\":{\"y\":2,\"x\":3}}) == compute_payload_hash({\"a\":{\"x\":3,\"y\":2},\"b\":1})\nassert compute_payload_hash({\"items\":[1,2]}) != compute_payload_hash({\"items\":[2,1]})\n\ndb=AppDatabase(\":memory:\")\napp=FullstackApp(db)\ndef post(payload, key='k1', tenant='default'):\n    h={'X-Tenant-Id':tenant}\n    if key is not None: h['Idempotency-Key']=key\n    return app.handle_request('POST','/api/orders',h,json.dumps(payload).encode())\n\nst,_,b=post({\"amount_minor\":100,'items':[1]}, key=None)\nprint('missing',st,b)\nst,h,b=post({\"amount_minor\":100,'items':[1]})\nprint('new',st,h,b, len(db.list_orders()), len(db.list_outbox_events()))\norder1=json.loads(b)\nst,h,b2=post({\"items\":[1],'amount_minor':100})\nprint('replay',st,h,b2, b2==b, len(db.list_orders()), len(db.list_outbox_events()))\nassert st==200 and h['X-Idempotency-Replayed']=='true' and b2==b\nst,h,b=post({\"amount_minor\":101,'items':[1]})\nprint('diff',st,b)\nassert st==422\n# different tenant same key\nst,h,b=post({\"amount_minor\":100,'items':[1]}, tenant='other')\nprint('tenant',st,h)\nassert st==201\n# error cleanup & retry\nst,h,b=post({\"amount_minor\":0}, key='err')\nprint('err',st,b, db.conn.execute(\"select * from idempotency_keys where idem_key='err'\").fetchall())\nassert st==400 and not db.conn.execute(\"select * from idempotency_keys where idem_key='err'\").fetchall()\nst,h,b=post({\"amount_minor\":0}, key='err')\nst,h,b=post({\"amount_minor\":50}, key='err')\nprint('retry after err',st,b)\nassert st==201\n# simulate error cleanup\nst,_,_=post({\"amount_minor\":50,'simulate_error':True}, key='sim')\nassert st==400\nassert not db.conn.execute(\"select * from idempotency_keys where idem_key='sim'\").fetchall()\n# artificial in_flight 409 with different payload\ndb.conn.execute(\"insert into idempotency_keys (tenant_id,idem_key,request_hash,status) values ('default','inflight','x','in_flight')\")\nst,_,b=post({\"amount_minor\":123}, key='inflight')\nprint('inflight',st,b)\nassert st==409\nprint('all backend checks passed')\nPY"
+    },
+    {
+      "tool": "shell",
+      "command": "node --input-type=module - <<'JS'\nimport assert from 'node:assert/strict';\nimport { CheckoutStore } from './frontend/checkout_store.mjs';\n\nlet calls=[];\nconst fetchImpl = async (url, opts) => {\n  calls.push({url, headers: opts.headers, body: opts.body});\n  return { status: 201, headers: new Headers({'x-idempotency-replayed':'false'}), json: async () => ({status:'confirmed', order_id:'1'}) };\n};\nconst store = new CheckoutStore('http://x', {fetchImpl});\nconst p1 = store.submitOrder({amount_minor:100, meta:{b:2,a:1}});\nconst p2 = store.submitOrder({amount_minor:100, meta:{a:1,b:2}});\nassert.equal(p1,p2);\nconst r1 = await p1;\nassert.equal(calls.length,1);\nconst k1=calls[0].headers['Idempotency-Key'];\n// after confirmed, same payload new key\nawait store.submitOrder({amount_minor:100, meta:{a:1,b:2}});\nassert.equal(calls.length,2);\nassert.notEqual(calls[1].headers['Idempotency-Key'], k1);\n// payload change new key\nawait store.submitOrder({amount_minor:101});\nconst k2=calls[2].headers['Idempotency-Key'];\nassert.notEqual(k2,calls[1].headers['Idempotency-Key']);\n\n// retries network and 5xx same key, max 2 retries\nlet n=0; const keys=[];\nconst store2 = new CheckoutStore('http://x', {fetchImpl: async (url,opts)=>{\n  n++; keys.push(opts.headers['Idempotency-Key']);\n  if(n===1) throw new Error('net');\n  if(n===2) return {status:503, headers:new Headers(), json: async()=>({error:'x'})};\n  return {status:201, headers:new Headers(), json: async()=>({status:'confirmed'})};\n}});\nconst rr = await store2.submitOrder({amount_minor:5});\nassert.equal(rr.status,201);\nassert.equal(n,3);\nassert.equal(new Set(keys).size,1);\n// failure keeps key for manual retry\nlet m=0; const keys3=[];\nconst store3=new CheckoutStore('http://x',{fetchImpl: async(url,opts)=>{\n  m++; keys3.push(opts.headers['Idempotency-Key']);\n  if(m<=3) throw new Error('down');\n  return {status:201, headers:new Headers(), json: async()=>({status:'confirmed'})};\n}});\nawait assert.rejects(store3.submitOrder({amount_minor:7}));\nassert.equal(m,3);\nconst kk=keys3[0];\nawait store3.submitOrder({amount_minor:7});\nassert.equal(m,4);\nassert.equal(keys3[3],kk);\nconsole.log('all frontend checks passed');\nJS"
+    },
+    {
+      "tool": "shell",
+      "command": "python3 -m unittest discover -s tests -p 'test_*.py' && node --test frontend/*.test.mjs"
+    }
+  ],
+  "breakdown_sec": {
+    "total": 67.507,
+    "async_detached_count": 0
+  }
+}

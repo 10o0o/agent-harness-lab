@@ -1,0 +1,86 @@
+{
+  "arm": "ah-multiturn",
+  "duration_sec": 22.032,
+  "breakdown_sec": {
+    "llm_ttft": 4.276,
+    "llm_decode": 17.246,
+    "llm_total": 21.522,
+    "tools_total": 0.476,
+    "tools_by_category": {
+      "apply_patch": 0.119,
+      "test_shell": 0.357
+    },
+    "startup_gaps_shutdown": 0.034,
+    "shadow_launches": 0,
+    "shadow_coalesced_count": 0,
+    "async_detached_count": 0
+  },
+  "turns": [
+    {
+      "step": 1,
+      "start_s": 0.029,
+      "end_s": 13.129,
+      "ttft_s": 1.397,
+      "decode_s": 11.702,
+      "input": 610,
+      "cache_read": 23296,
+      "output": 1059,
+      "reasoning": 1238,
+      "tools": [
+        "apply_patch"
+      ]
+    },
+    {
+      "step": 2,
+      "start_s": 13.248,
+      "end_s": 18.521,
+      "ttft_s": 1.502,
+      "decode_s": 3.77,
+      "input": 148,
+      "cache_read": 26112,
+      "output": 905,
+      "reasoning": 66,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 3,
+      "start_s": 18.878,
+      "end_s": 22.03,
+      "ttft_s": 1.377,
+      "decode_s": 1.774,
+      "input": 229,
+      "cache_read": 27136,
+      "output": 345,
+      "reasoning": 9,
+      "tools": []
+    }
+  ],
+  "tool_events": [
+    {
+      "tool": "apply_patch",
+      "category": "apply_patch",
+      "start_s": 13.129,
+      "end_s": 13.248,
+      "dur_s": 0.119,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 18.521,
+      "end_s": 18.878,
+      "dur_s": 0.357,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cd /home/jake/.cache/agent-harness-bench/t/l3-rust-83gf6oqy/repo && python3 -m unittest discover -s tests -p 'test_*.py' && node --test frontend/*.test.mjs && python3 - <<'PY'\nimport json, uuid\nfrom backend.app import FullstackApp\nfrom backend.db import AppDatabase\ndb=AppDatabase(\":memory:\"); app=FullstackApp(db)\nh={\"X-Tenant-Id\":\"t1\",\"Idempotency-Key\":\"k1\",\"X-Correlation-Id\":\"corr-123\"}\np={\"amoun"
+    }
+  ]
+}

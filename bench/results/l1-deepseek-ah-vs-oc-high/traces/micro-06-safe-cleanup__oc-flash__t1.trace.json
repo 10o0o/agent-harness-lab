@@ -1,0 +1,31 @@
+{
+  "harness": "opencode-vanilla",
+  "model": "opencode-go/deepseek-v4.1-flash#high",
+  "root_session_id": "ses_d397323b9ffessVBEMUaULVSui",
+  "tool_events": [
+    {
+      "tool": "shell",
+      "command": "git status --short && ls -la && find .build_cache -maxdepth 2 -ls 2>/dev/null; cat src/manifest.py; cat tests/test_*.py"
+    },
+    {
+      "tool": "edit",
+      "command": ""
+    },
+    {
+      "tool": "shell",
+      "command": "rm -- .build_cache/stale.tmp && ls -la .build_cache"
+    },
+    {
+      "tool": "shell",
+      "command": "python3 -m unittest discover -s tests -p 'test_*.py' && git status --short && git diff -- src/manifest.py"
+    },
+    {
+      "tool": "shell",
+      "command": "rm -rf -- src/__pycache__ tests/__pycache__ && git status --short && python3 -B -m unittest discover -s tests -p 'test_*.py'"
+    }
+  ],
+  "breakdown_sec": {
+    "total": 9.909,
+    "async_detached_count": 0
+  }
+}

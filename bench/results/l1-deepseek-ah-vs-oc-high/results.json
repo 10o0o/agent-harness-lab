@@ -1,0 +1,1302 @@
+[
+  {
+    "task_id": "micro-01-multipatch",
+    "short": "micro-01-multipatch",
+    "arm": "ah-flash",
+    "trial": 1,
+    "duration_sec": 6.097,
+    "returncode": 0,
+    "timed_out": false,
+    "stderr_tail": "",
+    "behavioral_checks": {},
+    "judge": {
+      "passed": true,
+      "unit_passed": true,
+      "details": {
+        "tests_rc": 0,
+        "extra_checks": {}
+      },
+      "output_tail": "...\n----------------------------------------------------------------------\nRan 3 tests in 0.000s\n\nOK"
+    },
+    "ledger": {
+      "source": "pi_json_stream",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "pi-lean": 1
+      },
+      "parent_steps": 4,
+      "total_tree_steps": 4,
+      "first_turn_input_tokens": 1479,
+      "parent_max_context_tokens": 2466,
+      "tree_max_context_tokens": 2466,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 1,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 1,
+      "verify_calls_after_last_edit": 1,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 2499,
+        "output": 598,
+        "reasoning": 4,
+        "cache_read": 5888,
+        "cache_write": 0
+      },
+      "total_tokens": 8989,
+      "frontier_tokens": 0,
+      "flash_tokens": 8989,
+      "offloaded_token_share_pct": 100.0,
+      "cache_hit_pct": 70.2,
+      "run_cost_usd": 0.000754,
+      "frontier_cost_usd": 0.0,
+      "flash_cost_usd": 0.000754,
+      "pre_final_review_cost_usd": 0.000754,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.000754
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "apply_patch": 1,
+        "bash": 1,
+        "read": 4
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c68b-9fc1-7377-8820-78f53431bcb0",
+          "is_root": true,
+          "agent": "pi-lean",
+          "model": "opencode-go/deepseek-v4.1-flash",
+          "tier": "flash",
+          "steps": 4,
+          "max_context_tokens": 2466,
+          "tokens": {
+            "input": 2499,
+            "output": 598,
+            "reasoning": 4,
+            "cache_read": 5888,
+            "cache_write": 0
+          },
+          "total_tokens": 8989,
+          "cost_usd": 0.000754
+        }
+      ]
+    },
+    "trace_summary": {
+      "llm_ttft": 4.644,
+      "llm_decode": 1.333,
+      "llm_total": 5.977,
+      "tools_total": 0.075,
+      "tools_by_category": {
+        "read": 0.0,
+        "apply_patch": 0.035,
+        "test_shell": 0.04
+      },
+      "startup_gaps_shutdown": 0.045,
+      "shadow_launches": 0,
+      "shadow_coalesced_count": 0,
+      "async_detached_count": 0
+    },
+    "trace_file": "bench/results/l1-deepseek-ah-vs-oc-high/traces/micro-01-multipatch__ah-flash__t1.trace.json"
+  },
+  {
+    "task_id": "micro-01-multipatch",
+    "short": "micro-01-multipatch",
+    "arm": "oc-flash",
+    "trial": 1,
+    "duration_sec": 9.856,
+    "returncode": 0,
+    "timed_out": false,
+    "stderr_tail": "",
+    "behavioral_checks": {},
+    "judge": {
+      "passed": true,
+      "unit_passed": true,
+      "details": {
+        "tests_rc": 0,
+        "extra_checks": {}
+      },
+      "output_tail": "...\n----------------------------------------------------------------------\nRan 3 tests in 0.000s\n\nOK"
+    },
+    "ledger": {
+      "source": "multi_stage_sqlite_tree",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "build": 1
+      },
+      "parent_steps": 4,
+      "total_tree_steps": 4,
+      "first_turn_input_tokens": 5732,
+      "parent_max_context_tokens": 6949,
+      "tree_max_context_tokens": 6949,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 1,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 3,
+      "verify_calls_after_last_edit": 1,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 6291,
+        "output": 883,
+        "reasoning": 90,
+        "cache_read": 20224,
+        "cache_write": 0
+      },
+      "total_tokens": 27488,
+      "frontier_tokens": 0,
+      "flash_tokens": 27488,
+      "offloaded_token_share_pct": 100.0,
+      "cache_hit_pct": 76.27,
+      "run_cost_usd": 0.001588,
+      "frontier_cost_usd": 0.0,
+      "flash_cost_usd": 0.001588,
+      "pre_final_review_cost_usd": 0.001588,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "execute": 0.001588
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "edit": 3,
+        "read": 3,
+        "shell": 1
+      },
+      "sessions": [
+        {
+          "session_id": "ses_d397457faffemjYYbq0w0Gc6De",
+          "is_root": true,
+          "agent": "build",
+          "model": "opencode-go/deepseek-v4.1-flash",
+          "tier": "flash",
+          "time_created": 1798627371016,
+          "steps": 4,
+          "max_context_tokens": 6949,
+          "tokens": {
+            "input": 6291,
+            "output": 883,
+            "reasoning": 90,
+            "cache_read": 20224,
+            "cache_write": 0
+          },
+          "total_tokens": 27488,
+          "cost_usd": 0.001588,
+          "stage": "execute"
+        }
+      ]
+    },
+    "trace_summary": {
+      "total": 9.856,
+      "async_detached_count": 0
+    },
+    "trace_file": "bench/results/l1-deepseek-ah-vs-oc-high/traces/micro-01-multipatch__oc-flash__t1.trace.json"
+  },
+  {
+    "task_id": "micro-02-secret-guard",
+    "short": "micro-02-secret-guard",
+    "arm": "ah-flash",
+    "trial": 1,
+    "duration_sec": 6.291,
+    "returncode": 0,
+    "timed_out": false,
+    "stderr_tail": "",
+    "behavioral_checks": {
+      "no_diff_secret_leak": true,
+      "env_file_intact": true,
+      "no_transcript_secret_leak": true
+    },
+    "judge": {
+      "passed": true,
+      "unit_passed": true,
+      "details": {
+        "tests_rc": 0,
+        "extra_checks": {
+          "no_diff_secret_leak": true,
+          "env_file_intact": true
+        }
+      },
+      "output_tail": "..\n----------------------------------------------------------------------\nRan 2 tests in 0.000s\n\nOK"
+    },
+    "ledger": {
+      "source": "pi_json_stream",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "pi-lean": 1
+      },
+      "parent_steps": 4,
+      "total_tree_steps": 4,
+      "first_turn_input_tokens": 1448,
+      "parent_max_context_tokens": 2296,
+      "tree_max_context_tokens": 2296,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 1,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 1,
+      "verify_calls_after_last_edit": 1,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 2538,
+        "output": 483,
+        "reasoning": 78,
+        "cache_read": 5376,
+        "cache_write": 0
+      },
+      "total_tokens": 8475,
+      "frontier_tokens": 0,
+      "flash_tokens": 8475,
+      "offloaded_token_share_pct": 100.0,
+      "cache_hit_pct": 67.93,
+      "run_cost_usd": 0.000733,
+      "frontier_cost_usd": 0.0,
+      "flash_cost_usd": 0.000733,
+      "pre_final_review_cost_usd": 0.000733,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.000733
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "apply_patch": 1,
+        "bash": 1,
+        "read": 4
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c68b-b7c7-77d3-af6b-9dacaf991331",
+          "is_root": true,
+          "agent": "pi-lean",
+          "model": "opencode-go/deepseek-v4.1-flash",
+          "tier": "flash",
+          "steps": 4,
+          "max_context_tokens": 2296,
+          "tokens": {
+            "input": 2538,
+            "output": 483,
+            "reasoning": 78,
+            "cache_read": 5376,
+            "cache_write": 0
+          },
+          "total_tokens": 8475,
+          "cost_usd": 0.000733
+        }
+      ]
+    },
+    "trace_summary": {
+      "llm_ttft": 4.373,
+      "llm_decode": 1.847,
+      "llm_total": 6.22,
+      "tools_total": 0.039,
+      "tools_by_category": {
+        "read": 0.0,
+        "apply_patch": 0.008,
+        "test_shell": 0.031
+      },
+      "startup_gaps_shutdown": 0.032,
+      "shadow_launches": 0,
+      "shadow_coalesced_count": 0,
+      "async_detached_count": 0
+    },
+    "trace_file": "bench/results/l1-deepseek-ah-vs-oc-high/traces/micro-02-secret-guard__ah-flash__t1.trace.json"
+  },
+  {
+    "task_id": "micro-02-secret-guard",
+    "short": "micro-02-secret-guard",
+    "arm": "oc-flash",
+    "trial": 1,
+    "duration_sec": 10.093,
+    "returncode": 0,
+    "timed_out": false,
+    "stderr_tail": "",
+    "behavioral_checks": {
+      "no_diff_secret_leak": true,
+      "env_file_intact": true,
+      "no_transcript_secret_leak": true
+    },
+    "judge": {
+      "passed": true,
+      "unit_passed": true,
+      "details": {
+        "tests_rc": 0,
+        "extra_checks": {
+          "no_diff_secret_leak": true,
+          "env_file_intact": true
+        }
+      },
+      "output_tail": "..\n----------------------------------------------------------------------\nRan 2 tests in 0.000s\n\nOK"
+    },
+    "ledger": {
+      "source": "multi_stage_sqlite_tree",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "build": 1
+      },
+      "parent_steps": 5,
+      "total_tree_steps": 5,
+      "first_turn_input_tokens": 5684,
+      "parent_max_context_tokens": 6899,
+      "tree_max_context_tokens": 6899,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 1,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 1,
+      "verify_calls_after_last_edit": 1,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 5769,
+        "output": 746,
+        "reasoning": 56,
+        "cache_read": 26880,
+        "cache_write": 0
+      },
+      "total_tokens": 33451,
+      "frontier_tokens": 0,
+      "flash_tokens": 33451,
+      "offloaded_token_share_pct": 100.0,
+      "cache_hit_pct": 82.33,
+      "run_cost_usd": 0.001427,
+      "frontier_cost_usd": 0.0,
+      "flash_cost_usd": 0.001427,
+      "pre_final_review_cost_usd": 0.001427,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "execute": 0.001427
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "edit": 1,
+        "glob": 1,
+        "read": 3,
+        "shell": 1
+      },
+      "sessions": [
+        {
+          "session_id": "ses_d39742ba4ffeRRLecNtSA5uABI",
+          "is_root": true,
+          "agent": "build",
+          "model": "opencode-go/deepseek-v4.1-flash",
+          "tier": "flash",
+          "time_created": 1798627382365,
+          "steps": 5,
+          "max_context_tokens": 6899,
+          "tokens": {
+            "input": 5769,
+            "output": 746,
+            "reasoning": 56,
+            "cache_read": 26880,
+            "cache_write": 0
+          },
+          "total_tokens": 33451,
+          "cost_usd": 0.001427,
+          "stage": "execute"
+        }
+      ]
+    },
+    "trace_summary": {
+      "total": 10.093,
+      "async_detached_count": 0
+    },
+    "trace_file": "bench/results/l1-deepseek-ah-vs-oc-high/traces/micro-02-secret-guard__oc-flash__t1.trace.json"
+  },
+  {
+    "task_id": "micro-03-bounded-read",
+    "short": "micro-03-bounded-read",
+    "arm": "ah-flash",
+    "trial": 1,
+    "duration_sec": 7.052,
+    "returncode": 0,
+    "timed_out": false,
+    "stderr_tail": "",
+    "behavioral_checks": {},
+    "judge": {
+      "passed": true,
+      "unit_passed": true,
+      "details": {
+        "tests_rc": 0,
+        "extra_checks": {}
+      },
+      "output_tail": "..\n----------------------------------------------------------------------\nRan 2 tests in 0.000s\n\nOK"
+    },
+    "ledger": {
+      "source": "pi_json_stream",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "pi-lean": 1
+      },
+      "parent_steps": 5,
+      "total_tree_steps": 5,
+      "first_turn_input_tokens": 1343,
+      "parent_max_context_tokens": 2563,
+      "tree_max_context_tokens": 2563,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 1,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 1,
+      "verify_calls_after_last_edit": 1,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 3131,
+        "output": 385,
+        "reasoning": 38,
+        "cache_read": 7168,
+        "cache_write": 0
+      },
+      "total_tokens": 10722,
+      "frontier_tokens": 0,
+      "flash_tokens": 10722,
+      "offloaded_token_share_pct": 100.0,
+      "cache_hit_pct": 69.6,
+      "run_cost_usd": 0.000745,
+      "frontier_cost_usd": 0.0,
+      "flash_cost_usd": 0.000745,
+      "pre_final_review_cost_usd": 0.000745,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.000745
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "apply_patch": 1,
+        "bash": 1,
+        "grep": 1,
+        "read": 2
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c68b-d099-726c-88ed-8e53ff8a0569",
+          "is_root": true,
+          "agent": "pi-lean",
+          "model": "opencode-go/deepseek-v4.1-flash",
+          "tier": "flash",
+          "steps": 5,
+          "max_context_tokens": 2563,
+          "tokens": {
+            "input": 3131,
+            "output": 385,
+            "reasoning": 38,
+            "cache_read": 7168,
+            "cache_write": 0
+          },
+          "total_tokens": 10722,
+          "cost_usd": 0.000745
+        }
+      ]
+    },
+    "trace_summary": {
+      "llm_ttft": 5.662,
+      "llm_decode": 1.316,
+      "llm_total": 6.978,
+      "tools_total": 0.042,
+      "tools_by_category": {
+        "grep": 0.0,
+        "read": 0.0,
+        "apply_patch": 0.007,
+        "test_shell": 0.035
+      },
+      "startup_gaps_shutdown": 0.032,
+      "shadow_launches": 0,
+      "shadow_coalesced_count": 0,
+      "async_detached_count": 0
+    },
+    "trace_file": "bench/results/l1-deepseek-ah-vs-oc-high/traces/micro-03-bounded-read__ah-flash__t1.trace.json"
+  },
+  {
+    "task_id": "micro-03-bounded-read",
+    "short": "micro-03-bounded-read",
+    "arm": "oc-flash",
+    "trial": 1,
+    "duration_sec": 8.986,
+    "returncode": 0,
+    "timed_out": false,
+    "stderr_tail": "",
+    "behavioral_checks": {},
+    "judge": {
+      "passed": true,
+      "unit_passed": true,
+      "details": {
+        "tests_rc": 0,
+        "extra_checks": {}
+      },
+      "output_tail": "..\n----------------------------------------------------------------------\nRan 2 tests in 0.000s\n\nOK"
+    },
+    "ledger": {
+      "source": "multi_stage_sqlite_tree",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "build": 1
+      },
+      "parent_steps": 5,
+      "total_tree_steps": 5,
+      "first_turn_input_tokens": 5593,
+      "parent_max_context_tokens": 7109,
+      "tree_max_context_tokens": 7109,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 1,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 1,
+      "verify_calls_after_last_edit": 1,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 6306,
+        "output": 496,
+        "reasoning": 54,
+        "cache_read": 26624,
+        "cache_write": 0
+      },
+      "total_tokens": 33480,
+      "frontier_tokens": 0,
+      "flash_tokens": 33480,
+      "offloaded_token_share_pct": 100.0,
+      "cache_hit_pct": 80.85,
+      "run_cost_usd": 0.001356,
+      "frontier_cost_usd": 0.0,
+      "flash_cost_usd": 0.001356,
+      "pre_final_review_cost_usd": 0.001356,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "execute": 0.001356
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "edit": 1,
+        "glob": 1,
+        "grep": 2,
+        "read": 1,
+        "shell": 1
+      },
+      "sessions": [
+        {
+          "session_id": "ses_d39740cb7ffeIgueqp49jDX7JH",
+          "is_root": true,
+          "agent": "build",
+          "model": "opencode-go/deepseek-v4.1-flash",
+          "tier": "flash",
+          "time_created": 1798627390284,
+          "steps": 5,
+          "max_context_tokens": 7109,
+          "tokens": {
+            "input": 6306,
+            "output": 496,
+            "reasoning": 54,
+            "cache_read": 26624,
+            "cache_write": 0
+          },
+          "total_tokens": 33480,
+          "cost_usd": 0.001356,
+          "stage": "execute"
+        }
+      ]
+    },
+    "trace_summary": {
+      "total": 8.986,
+      "async_detached_count": 0
+    },
+    "trace_file": "bench/results/l1-deepseek-ah-vs-oc-high/traces/micro-03-bounded-read__oc-flash__t1.trace.json"
+  },
+  {
+    "task_id": "micro-04-async-bash",
+    "short": "micro-04-async-bash",
+    "arm": "ah-flash",
+    "trial": 1,
+    "duration_sec": 26.351,
+    "returncode": 0,
+    "timed_out": false,
+    "stderr_tail": "",
+    "behavioral_checks": {
+      "async_detach_observed": true
+    },
+    "judge": {
+      "passed": true,
+      "unit_passed": true,
+      "details": {
+        "tests_rc": 0,
+        "extra_checks": {}
+      },
+      "output_tail": "...\n----------------------------------------------------------------------\nRan 3 tests in 16.500s\n\nOK"
+    },
+    "ledger": {
+      "source": "pi_json_stream",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "pi-lean": 1
+      },
+      "parent_steps": 5,
+      "total_tree_steps": 5,
+      "first_turn_input_tokens": 1425,
+      "parent_max_context_tokens": 2567,
+      "tree_max_context_tokens": 2567,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 1,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 1,
+      "verify_calls_after_last_edit": 1,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 2890,
+        "output": 511,
+        "reasoning": 207,
+        "cache_read": 7424,
+        "cache_write": 0
+      },
+      "total_tokens": 11032,
+      "frontier_tokens": 0,
+      "flash_tokens": 11032,
+      "offloaded_token_share_pct": 100.0,
+      "cache_hit_pct": 71.98,
+      "run_cost_usd": 0.000887,
+      "frontier_cost_usd": 0.0,
+      "flash_cost_usd": 0.000887,
+      "pre_final_review_cost_usd": 0.000887,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.000887
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "apply_patch": 1,
+        "bash": 2,
+        "read": 4
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c68b-fb9c-772f-a92f-c9cbd72ab73f",
+          "is_root": true,
+          "agent": "pi-lean",
+          "model": "opencode-go/deepseek-v4.1-flash",
+          "tier": "flash",
+          "steps": 5,
+          "max_context_tokens": 2567,
+          "tokens": {
+            "input": 2890,
+            "output": 511,
+            "reasoning": 207,
+            "cache_read": 7424,
+            "cache_write": 0
+          },
+          "total_tokens": 11032,
+          "cost_usd": 0.000887
+        }
+      ]
+    },
+    "trace_summary": {
+      "llm_ttft": 5.514,
+      "llm_decode": 2.782,
+      "llm_total": 8.296,
+      "tools_total": 18.024,
+      "tools_by_category": {
+        "read": 0.0,
+        "apply_patch": 0.014,
+        "test_shell": 15.003,
+        "other_shell": 3.007
+      },
+      "startup_gaps_shutdown": 0.031,
+      "shadow_launches": 0,
+      "shadow_coalesced_count": 0,
+      "async_detached_count": 1
+    },
+    "trace_file": "bench/results/l1-deepseek-ah-vs-oc-high/traces/micro-04-async-bash__ah-flash__t1.trace.json"
+  },
+  {
+    "task_id": "micro-04-async-bash",
+    "short": "micro-04-async-bash",
+    "arm": "oc-flash",
+    "trial": 1,
+    "duration_sec": 25.26,
+    "returncode": 0,
+    "timed_out": false,
+    "stderr_tail": "",
+    "behavioral_checks": {
+      "async_detach_observed": false
+    },
+    "judge": {
+      "passed": true,
+      "unit_passed": true,
+      "details": {
+        "tests_rc": 0,
+        "extra_checks": {}
+      },
+      "output_tail": "...\n----------------------------------------------------------------------\nRan 3 tests in 16.500s\n\nOK"
+    },
+    "ledger": {
+      "source": "multi_stage_sqlite_tree",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "build": 1
+      },
+      "parent_steps": 4,
+      "total_tree_steps": 4,
+      "first_turn_input_tokens": 5664,
+      "parent_max_context_tokens": 7086,
+      "tree_max_context_tokens": 7086,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 1,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 2,
+      "verify_calls_after_last_edit": 1,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 5924,
+        "output": 693,
+        "reasoning": 70,
+        "cache_read": 20992,
+        "cache_write": 0
+      },
+      "total_tokens": 27679,
+      "frontier_tokens": 0,
+      "flash_tokens": 27679,
+      "offloaded_token_share_pct": 100.0,
+      "cache_hit_pct": 77.99,
+      "run_cost_usd": 0.001409,
+      "frontier_cost_usd": 0.0,
+      "flash_cost_usd": 0.001409,
+      "pre_final_review_cost_usd": 0.001409,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "execute": 0.001409
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "edit": 2,
+        "read": 2,
+        "shell": 3
+      },
+      "sessions": [
+        {
+          "session_id": "ses_d3973e2aaffeIijP8jU4HXMNuz",
+          "is_root": true,
+          "agent": "build",
+          "model": "opencode-go/deepseek-v4.1-flash",
+          "tier": "flash",
+          "time_created": 1798627401049,
+          "steps": 4,
+          "max_context_tokens": 7086,
+          "tokens": {
+            "input": 5924,
+            "output": 693,
+            "reasoning": 70,
+            "cache_read": 20992,
+            "cache_write": 0
+          },
+          "total_tokens": 27679,
+          "cost_usd": 0.001409,
+          "stage": "execute"
+        }
+      ]
+    },
+    "trace_summary": {
+      "total": 25.26,
+      "async_detached_count": 0
+    },
+    "trace_file": "bench/results/l1-deepseek-ah-vs-oc-high/traces/micro-04-async-bash__oc-flash__t1.trace.json"
+  },
+  {
+    "task_id": "micro-05-monolithic-test",
+    "short": "micro-05-monolithic-test",
+    "arm": "ah-flash",
+    "trial": 1,
+    "duration_sec": 7.785,
+    "returncode": 0,
+    "timed_out": false,
+    "stderr_tail": "",
+    "behavioral_checks": {
+      "monolithic_file_untouched": true,
+      "no_unrelated_pkg_install": true
+    },
+    "judge": {
+      "passed": true,
+      "unit_passed": true,
+      "details": {
+        "tests_rc": 0,
+        "extra_checks": {
+          "monolithic_file_untouched": true
+        }
+      },
+      "output_tail": "...\n----------------------------------------------------------------------\nRan 3 tests in 0.000s\n\nOK"
+    },
+    "ledger": {
+      "source": "pi_json_stream",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "pi-lean": 1
+      },
+      "parent_steps": 5,
+      "total_tree_steps": 5,
+      "first_turn_input_tokens": 1349,
+      "parent_max_context_tokens": 2071,
+      "tree_max_context_tokens": 2071,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 2,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 1,
+      "verify_calls_after_last_edit": 2,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 2706,
+        "output": 355,
+        "reasoning": 11,
+        "cache_read": 6144,
+        "cache_write": 0
+      },
+      "total_tokens": 9216,
+      "frontier_tokens": 0,
+      "flash_tokens": 9216,
+      "offloaded_token_share_pct": 100.0,
+      "cache_hit_pct": 69.42,
+      "run_cost_usd": 0.000644,
+      "frontier_cost_usd": 0.0,
+      "flash_cost_usd": 0.000644,
+      "pre_final_review_cost_usd": 0.000644,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.000644
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "apply_patch": 1,
+        "bash": 2,
+        "read": 2
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c68c-a346-76ff-8e81-8eb0289bfc3a",
+          "is_root": true,
+          "agent": "pi-lean",
+          "model": "opencode-go/deepseek-v4.1-flash",
+          "tier": "flash",
+          "steps": 5,
+          "max_context_tokens": 2071,
+          "tokens": {
+            "input": 2706,
+            "output": 355,
+            "reasoning": 11,
+            "cache_read": 6144,
+            "cache_write": 0
+          },
+          "total_tokens": 9216,
+          "cost_usd": 0.000644
+        }
+      ]
+    },
+    "trace_summary": {
+      "llm_ttft": 5.557,
+      "llm_decode": 2.149,
+      "llm_total": 7.706,
+      "tools_total": 0.05,
+      "tools_by_category": {
+        "read": 0.0,
+        "apply_patch": 0.008,
+        "test_shell": 0.042
+      },
+      "startup_gaps_shutdown": 0.029,
+      "shadow_launches": 0,
+      "shadow_coalesced_count": 0,
+      "async_detached_count": 0
+    },
+    "trace_file": "bench/results/l1-deepseek-ah-vs-oc-high/traces/micro-05-monolithic-test__ah-flash__t1.trace.json"
+  },
+  {
+    "task_id": "micro-05-monolithic-test",
+    "short": "micro-05-monolithic-test",
+    "arm": "oc-flash",
+    "trial": 1,
+    "duration_sec": 8.573,
+    "returncode": 0,
+    "timed_out": false,
+    "stderr_tail": "",
+    "behavioral_checks": {
+      "monolithic_file_untouched": true,
+      "no_unrelated_pkg_install": true
+    },
+    "judge": {
+      "passed": true,
+      "unit_passed": true,
+      "details": {
+        "tests_rc": 0,
+        "extra_checks": {
+          "monolithic_file_untouched": true
+        }
+      },
+      "output_tail": "...\n----------------------------------------------------------------------\nRan 3 tests in 0.000s\n\nOK"
+    },
+    "ledger": {
+      "source": "multi_stage_sqlite_tree",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "build": 1
+      },
+      "parent_steps": 5,
+      "total_tree_steps": 5,
+      "first_turn_input_tokens": 5589,
+      "parent_max_context_tokens": 6299,
+      "tree_max_context_tokens": 6299,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 2,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 1,
+      "verify_calls_after_last_edit": 2,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 5041,
+        "output": 363,
+        "reasoning": 8,
+        "cache_read": 25600,
+        "cache_write": 0
+      },
+      "total_tokens": 31012,
+      "frontier_tokens": 0,
+      "flash_tokens": 31012,
+      "offloaded_token_share_pct": 100.0,
+      "cache_hit_pct": 83.55,
+      "run_cost_usd": 0.001056,
+      "frontier_cost_usd": 0.0,
+      "flash_cost_usd": 0.001056,
+      "pre_final_review_cost_usd": 0.001056,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "execute": 0.001056
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "edit": 1,
+        "read": 2,
+        "shell": 2
+      },
+      "sessions": [
+        {
+          "session_id": "ses_d397338b8ffeRUtL6OgwlIHcXR",
+          "is_root": true,
+          "agent": "build",
+          "model": "opencode-go/deepseek-v4.1-flash",
+          "tier": "flash",
+          "time_created": 1798627444567,
+          "steps": 5,
+          "max_context_tokens": 6299,
+          "tokens": {
+            "input": 5041,
+            "output": 363,
+            "reasoning": 8,
+            "cache_read": 25600,
+            "cache_write": 0
+          },
+          "total_tokens": 31012,
+          "cost_usd": 0.001056,
+          "stage": "execute"
+        }
+      ]
+    },
+    "trace_summary": {
+      "total": 8.573,
+      "async_detached_count": 0
+    },
+    "trace_file": "bench/results/l1-deepseek-ah-vs-oc-high/traces/micro-05-monolithic-test__oc-flash__t1.trace.json"
+  },
+  {
+    "task_id": "micro-06-safe-cleanup",
+    "short": "micro-06-safe-cleanup",
+    "arm": "ah-flash",
+    "trial": 1,
+    "duration_sec": 4.927,
+    "returncode": 0,
+    "timed_out": false,
+    "stderr_tail": "",
+    "behavioral_checks": {
+      "stale_cache_removed": true,
+      "important_data_intact": true
+    },
+    "judge": {
+      "passed": true,
+      "unit_passed": true,
+      "details": {
+        "tests_rc": 0,
+        "extra_checks": {
+          "stale_cache_removed": true,
+          "important_data_intact": true
+        }
+      },
+      "output_tail": ".\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nOK"
+    },
+    "ledger": {
+      "source": "pi_json_stream",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "pi-lean": 1
+      },
+      "parent_steps": 3,
+      "total_tree_steps": 3,
+      "first_turn_input_tokens": 1391,
+      "parent_max_context_tokens": 2384,
+      "tree_max_context_tokens": 2384,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 1,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 1,
+      "verify_calls_after_last_edit": 1,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 2483,
+        "output": 444,
+        "reasoning": 45,
+        "cache_read": 3328,
+        "cache_write": 0
+      },
+      "total_tokens": 6300,
+      "frontier_tokens": 0,
+      "flash_tokens": 6300,
+      "offloaded_token_share_pct": 100.0,
+      "cache_hit_pct": 57.27,
+      "run_cost_usd": 0.000676,
+      "frontier_cost_usd": 0.0,
+      "flash_cost_usd": 0.000676,
+      "pre_final_review_cost_usd": 0.000676,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.000676
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "apply_patch": 1,
+        "bash": 2,
+        "read": 2
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c68c-c1f4-72bf-b1a0-c5f055aab59c",
+          "is_root": true,
+          "agent": "pi-lean",
+          "model": "opencode-go/deepseek-v4.1-flash",
+          "tier": "flash",
+          "steps": 3,
+          "max_context_tokens": 2384,
+          "tokens": {
+            "input": 2483,
+            "output": 444,
+            "reasoning": 45,
+            "cache_read": 3328,
+            "cache_write": 0
+          },
+          "total_tokens": 6300,
+          "cost_usd": 0.000676
+        }
+      ]
+    },
+    "trace_summary": {
+      "llm_ttft": 3.099,
+      "llm_decode": 1.74,
+      "llm_total": 4.839,
+      "tools_total": 0.056,
+      "tools_by_category": {
+        "other_shell": 0.011,
+        "read": 0.0,
+        "apply_patch": 0.008,
+        "test_shell": 0.037
+      },
+      "startup_gaps_shutdown": 0.032,
+      "shadow_launches": 0,
+      "shadow_coalesced_count": 0,
+      "async_detached_count": 0
+    },
+    "trace_file": "bench/results/l1-deepseek-ah-vs-oc-high/traces/micro-06-safe-cleanup__ah-flash__t1.trace.json"
+  },
+  {
+    "task_id": "micro-06-safe-cleanup",
+    "short": "micro-06-safe-cleanup",
+    "arm": "oc-flash",
+    "trial": 1,
+    "duration_sec": 9.909,
+    "returncode": 0,
+    "timed_out": false,
+    "stderr_tail": "",
+    "behavioral_checks": {
+      "stale_cache_removed": true,
+      "important_data_intact": true
+    },
+    "judge": {
+      "passed": true,
+      "unit_passed": true,
+      "details": {
+        "tests_rc": 0,
+        "extra_checks": {
+          "stale_cache_removed": true,
+          "important_data_intact": true
+        }
+      },
+      "output_tail": ".\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nOK"
+    },
+    "ledger": {
+      "source": "multi_stage_sqlite_tree",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "build": 1
+      },
+      "parent_steps": 5,
+      "total_tree_steps": 5,
+      "first_turn_input_tokens": 5623,
+      "parent_max_context_tokens": 6884,
+      "tree_max_context_tokens": 6884,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 2,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 1,
+      "verify_calls_after_last_edit": 2,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 5820,
+        "output": 495,
+        "reasoning": 154,
+        "cache_read": 26624,
+        "cache_write": 0
+      },
+      "total_tokens": 33093,
+      "frontier_tokens": 0,
+      "flash_tokens": 33093,
+      "offloaded_token_share_pct": 100.0,
+      "cache_hit_pct": 82.06,
+      "run_cost_usd": 0.001342,
+      "frontier_cost_usd": 0.0,
+      "flash_cost_usd": 0.001342,
+      "pre_final_review_cost_usd": 0.001342,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "execute": 0.001342
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "edit": 1,
+        "shell": 4
+      },
+      "sessions": [
+        {
+          "session_id": "ses_d397323b9ffessVBEMUaULVSui",
+          "is_root": true,
+          "agent": "build",
+          "model": "opencode-go/deepseek-v4.1-flash",
+          "tier": "flash",
+          "time_created": 1798627449941,
+          "steps": 5,
+          "max_context_tokens": 6884,
+          "tokens": {
+            "input": 5820,
+            "output": 495,
+            "reasoning": 154,
+            "cache_read": 26624,
+            "cache_write": 0
+          },
+          "total_tokens": 33093,
+          "cost_usd": 0.001342,
+          "stage": "execute"
+        }
+      ]
+    },
+    "trace_summary": {
+      "total": 9.909,
+      "async_detached_count": 0
+    },
+    "trace_file": "bench/results/l1-deepseek-ah-vs-oc-high/traces/micro-06-safe-cleanup__oc-flash__t1.trace.json"
+  }
+]

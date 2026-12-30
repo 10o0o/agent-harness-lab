@@ -1,0 +1,153 @@
+{
+  "arm": "ah-flash",
+  "duration_sec": 7.052,
+  "breakdown_sec": {
+    "llm_ttft": 5.662,
+    "llm_decode": 1.316,
+    "llm_total": 6.978,
+    "tools_total": 0.042,
+    "tools_by_category": {
+      "grep": 0.0,
+      "read": 0.0,
+      "apply_patch": 0.007,
+      "test_shell": 0.035
+    },
+    "startup_gaps_shutdown": 0.032,
+    "shadow_launches": 0,
+    "shadow_coalesced_count": 0,
+    "async_detached_count": 0
+  },
+  "turns": [
+    {
+      "step": 1,
+      "start_s": 0.028,
+      "end_s": 1.566,
+      "ttft_s": 1.17,
+      "decode_s": 0.368,
+      "input": 1343,
+      "cache_read": 0,
+      "output": 90,
+      "reasoning": 15,
+      "tools": [
+        "grep",
+        "read"
+      ]
+    },
+    {
+      "step": 2,
+      "start_s": 1.567,
+      "end_s": 3.042,
+      "ttft_s": 1.29,
+      "decode_s": 0.185,
+      "input": 353,
+      "cache_read": 1280,
+      "output": 72,
+      "reasoning": 1,
+      "tools": [
+        "read"
+      ]
+    },
+    {
+      "step": 3,
+      "start_s": 3.042,
+      "end_s": 4.536,
+      "ttft_s": 1.002,
+      "decode_s": 0.492,
+      "input": 745,
+      "cache_read": 1536,
+      "output": 123,
+      "reasoning": 20,
+      "tools": [
+        "apply_patch"
+      ]
+    },
+    {
+      "step": 4,
+      "start_s": 4.544,
+      "end_s": 5.765,
+      "ttft_s": 1.104,
+      "decode_s": 0.117,
+      "input": 431,
+      "cache_read": 2048,
+      "output": 53,
+      "reasoning": 1,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 5,
+      "start_s": 5.8,
+      "end_s": 7.05,
+      "ttft_s": 1.096,
+      "decode_s": 0.154,
+      "input": 259,
+      "cache_read": 2304,
+      "output": 47,
+      "reasoning": 1,
+      "tools": []
+    }
+  ],
+  "tool_events": [
+    {
+      "tool": "grep",
+      "category": "grep",
+      "start_s": 1.566,
+      "end_s": 1.567,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 1.567,
+      "end_s": 1.567,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 3.042,
+      "end_s": 3.042,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "apply_patch",
+      "category": "apply_patch",
+      "start_s": 4.537,
+      "end_s": 4.544,
+      "dur_s": 0.007,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 5.765,
+      "end_s": 5.8,
+      "dur_s": 0.035,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "python3 -m unittest discover -s tests -p 'test_*.py'"
+    }
+  ]
+}

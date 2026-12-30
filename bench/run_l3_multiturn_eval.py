@@ -41,6 +41,7 @@ from core.models import TaskInstance, WorkspaceHandle
 from fullstack_fixtures import FULLSTACK_TASKS, build_fullstack_v2_repo
 from fullstack_oracles import FULLSTACK_ORACLES
 from run_exp18_rust_harness_vs_pi_and_codex import DEFAULT_RUST_BIN, run_rust_with_trace
+from run_l1_micro_eval import run_opencode_vanilla_with_trace
 
 TURN1_PROMPT = next(t.prompt for t in FULLSTACK_TASKS if t.task_id == "fs-01-idempotency-outbox-checkout")
 
@@ -408,6 +409,7 @@ def score_turn(repo_dir: Path, turn_idx: int) -> dict[str, Any]:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="L3 Multi-Turn Evolving Requirements Eval (zero-Docker).")
+    parser.add_argument("--harness", choices=["rust", "opencode"], default="rust")
     parser.add_argument("--rust-bin", default=str(DEFAULT_RUST_BIN))
     parser.add_argument("--model-spec", default="openai-codex/gpt-6.2-sol#medium")
     parser.add_argument("--model-key", default="openai-codex/gpt-6.2-sol")
@@ -415,7 +417,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     rust_bin = Path(args.rust_bin).resolve()
-    if not rust_bin.is_file():
+    if args.harness == "rust" and not rust_bin.is_file():
         print(f"Rust binary not found: {rust_bin}", file=sys.stderr)
         return 2
 
@@ -425,6 +427,8 @@ def main(argv: list[str] | None = None) -> int:
     price_sheet = load_price_sheet(BENCH_DIR / "price_sheet.json")
     work_parent = BENCH_CACHE_ROOT / "t"
     work_parent.mkdir(parents=True, exist_ok=True)
+    staging_cache = BENCH_CACHE_ROOT / "staging"
+    staging_cache.mkdir(parents=True, exist_ok=True)
 
     turns_spec = [
         (1, "Turn 1: Idempotency + Outbox + CheckoutStore", TURN1_PROMPT),
@@ -433,7 +437,7 @@ def main(argv: list[str] | None = None) -> int:
     ]
 
     turn_records: list[dict[str, Any]] = []
-    with tempfile.TemporaryDirectory(prefix="l3-multiturn-", dir=str(work_parent)) as td:
+    with tempfile.TemporaryDirectory(prefix=f"l3-{args.harness}-", dir=str(work_parent)) as td:
         run_root = Path(td)
         trial_home = run_root / "home"
         trial_home.mkdir(parents=True, exist_ok=True)
@@ -446,9 +450,10 @@ def main(argv: list[str] | None = None) -> int:
             check=True,
         ).stdout.strip()
         ws = WorkspaceHandle(repo_dir=repo_dir, base_commit=base_sha)
+        oc_session_id: str | None = None
 
         for idx, title, prompt in turns_spec:
-            print(f"\n=== L3 {title} | model={args.model_spec} ===", flush=True)
+            print(f"\n=== L3 [{args.harness}] {title} | model={args.model_spec} ===", flush=True)
             task = TaskInstance(
                 task_id=f"l3-multiturn-t{idx}",
                 dataset="l3_multiturn",
@@ -460,31 +465,51 @@ def main(argv: list[str] | None = None) -> int:
                 timeout_sec=480,
                 language="python+ts",
             )
-            ex, tr = run_rust_with_trace(
-                rust_bin=rust_bin,
-                task=task,
-                run_root=run_root,
-                trial_home=trial_home,
-                workspace=ws,
-                price_sheet=price_sheet,
-                model_spec=args.model_spec,
-                model_key=args.model_key,
-                arm_name="ah-multiturn",
-                async_bash=True,
-                shadow_verify=False,
-                transport="auto",
-            )
+            if args.harness == "rust":
+                ex, tr = run_rust_with_trace(
+                    rust_bin=rust_bin,
+                    task=task,
+                    run_root=run_root,
+                    trial_home=trial_home,
+                    workspace=ws,
+                    price_sheet=price_sheet,
+                    model_spec=args.model_spec,
+                    model_key=args.model_key,
+                    arm_name="ah-multiturn",
+                    async_bash=True,
+                    shadow_verify=False,
+                    transport="auto",
+                )
+            else:
+                ex, tr = run_opencode_vanilla_with_trace(
+                    task=task,
+                    run_root=run_root,
+                    trial_home=trial_home,
+                    workspace=ws,
+                    price_sheet=price_sheet,
+                    model_spec=args.model_spec,
+                    model_key=args.model_key,
+                    staging_cache=staging_cache,
+                    prepare_home=(idx == 1),
+                    session_id=oc_session_id,
+                    incremental_ledger=True,
+                )
+                if idx == 1 and ex.get("root_session_id"):
+                    oc_session_id = str(ex["root_session_id"])
             score = score_turn(repo_dir, idx)
             (traces_dir / f"turn{idx}.trace.json").write_text(
                 json.dumps(tr, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
             )
             lg = ex["ledger"]
             rec = {
+                "harness": args.harness,
+                "model_spec": args.model_spec,
                 "turn": idx,
                 "title": title,
                 "duration_sec": ex["duration_sec"],
                 "returncode": ex["returncode"],
                 "stderr_tail": ex["stderr_tail"],
+                "root_session_id": oc_session_id if args.harness == "opencode" else None,
                 "score": score,
                 "ledger": lg,
                 "trace_summary": tr["breakdown_sec"],
@@ -492,7 +517,7 @@ def main(argv: list[str] | None = None) -> int:
             turn_records.append(rec)
             oracle_map = {k: v for k, v in score.items() if k.startswith("oracle_")}
             print(
-                f"  [Turn {idx}] {'PASS' if score['all_passed'] else 'FAIL'} "
+                f"  [Turn {idx} | {args.harness}] {'PASS' if score['all_passed'] else 'FAIL'} "
                 f"oracles={oracle_map} "
                 f"t={ex['duration_sec']:.1f}s st={lg['parent_steps']} "
                 f"peak={lg['parent_max_context_tokens']:,} cache={lg['cache_hit_pct']:.1f}% "
@@ -504,7 +529,7 @@ def main(argv: list[str] | None = None) -> int:
         json.dumps(turn_records, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
     lines = [
-        f"# L3 Multi-Turn Evolving Requirements Eval (`{args.model_spec}`)",
+        f"# L3 Multi-Turn Evolving Requirements Eval (`{args.harness}` · `{args.model_spec}`)",
         "",
         "| Turn | 요구사항 단계 | 누적 오라클 | 당락 | 시간 | 스텝 | 피크 컨텍스트 | 캐시 적중률 | 비용 |",
         "| :---: | :--- | :--- | :---: | ---: | ---: | ---: | ---: | ---: |",

@@ -1,0 +1,311 @@
+[
+  {
+    "harness": "rust",
+    "model_spec": "opencode-go/deepseek-v4.1-flash#high",
+    "turn": 1,
+    "title": "Turn 1: Idempotency + Outbox + CheckoutStore",
+    "duration_sec": 60.437,
+    "returncode": 0,
+    "stderr_tail": "",
+    "root_session_id": null,
+    "score": {
+      "oracle_t1": true,
+      "all_passed": true,
+      "tail": "T1=PASS:\n...\n----------------------------------------------------------------------\nRan 3 tests in 1.643s\n\nOK"
+    },
+    "ledger": {
+      "source": "pi_json_stream",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "pi-lean": 1
+      },
+      "parent_steps": 6,
+      "total_tree_steps": 6,
+      "first_turn_input_tokens": 2380,
+      "parent_max_context_tokens": 19187,
+      "tree_max_context_tokens": 19187,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 1,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 2,
+      "verify_calls_after_last_edit": 1,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 10484,
+        "output": 4832,
+        "reasoning": 5603,
+        "cache_read": 59904,
+        "cache_write": 0
+      },
+      "total_tokens": 80823,
+      "frontier_tokens": 0,
+      "flash_tokens": 80823,
+      "offloaded_token_share_pct": 100.0,
+      "cache_hit_pct": 85.11,
+      "run_cost_usd": 0.008013,
+      "frontier_cost_usd": 0.0,
+      "flash_cost_usd": 0.008013,
+      "pre_final_review_cost_usd": 0.008013,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.008013
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "apply_patch": 2,
+        "bash": 2,
+        "read": 6
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c68d-618f-7767-a90f-2ee9721d2b85",
+          "is_root": true,
+          "agent": "pi-lean",
+          "model": "opencode-go/deepseek-v4.1-flash",
+          "tier": "flash",
+          "steps": 6,
+          "max_context_tokens": 19187,
+          "tokens": {
+            "input": 10484,
+            "output": 4832,
+            "reasoning": 5603,
+            "cache_read": 59904,
+            "cache_write": 0
+          },
+          "total_tokens": 80823,
+          "cost_usd": 0.008013
+        }
+      ]
+    },
+    "trace_summary": {
+      "llm_ttft": 7.613,
+      "llm_decode": 52.19,
+      "llm_total": 59.803,
+      "tools_total": 0.605,
+      "tools_by_category": {
+        "other_shell": 0.043,
+        "read": 0.0,
+        "apply_patch": 0.213,
+        "test_shell": 0.349
+      },
+      "startup_gaps_shutdown": 0.029,
+      "shadow_launches": 0,
+      "shadow_coalesced_count": 0,
+      "async_detached_count": 0
+    }
+  },
+  {
+    "harness": "rust",
+    "model_spec": "opencode-go/deepseek-v4.1-flash#high",
+    "turn": 2,
+    "title": "Turn 2: Pivot (422 schema + /outbox API + lastConflictOrderId)",
+    "duration_sec": 17.12,
+    "returncode": 0,
+    "stderr_tail": "",
+    "root_session_id": null,
+    "score": {
+      "oracle_t1": true,
+      "oracle_t2": true,
+      "all_passed": true,
+      "tail": "T1=PASS:\n...\n----------------------------------------------------------------------\nRan 3 tests in 1.652s\n\nOK\nT2=PASS:\n[py rc=0]\n/usr/lib/python3.14/tempfile.py:484: ResourceWarning: Implicitly cleaning up <HTTPError 422: 'Unprocessable Content'>\n  _warnings.warn(self.warn_message, ResourceWarning)\n/usr/lib/python3.14/tempfile.py:484: ResourceWarning: Implicitly cleaning up <HTTPError 404: 'Not Found'>\n  _warnings.warn(self.warn_message, ResourceWarning)\n.\n----------------------------------------------------------------------\nRan 1 test in 0.522s\n\nOK\n[js rc=0]\nTAP version 13\n# Subtest: CheckoutStore captures lastConflictOrderId on 422 mismatch and resets on success\nok 1 - CheckoutStore captures lastConflictOrderId on 422 mismatch and resets on success\n  ---\n  duration_ms: 24.403151\n  type: 'test'\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 1\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 115.659534"
+    },
+    "ledger": {
+      "source": "pi_json_stream",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "pi-lean": 1
+      },
+      "parent_steps": 3,
+      "total_tree_steps": 3,
+      "first_turn_input_tokens": 20652,
+      "parent_max_context_tokens": 23200,
+      "tree_max_context_tokens": 23200,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 1,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 1,
+      "verify_calls_after_last_edit": 1,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 1043,
+        "output": 1889,
+        "reasoning": 791,
+        "cache_read": 65024,
+        "cache_write": 0
+      },
+      "total_tokens": 68747,
+      "frontier_tokens": 0,
+      "flash_tokens": 68747,
+      "offloaded_token_share_pct": 100.0,
+      "cache_hit_pct": 98.42,
+      "run_cost_usd": 0.00196,
+      "frontier_cost_usd": 0.0,
+      "flash_cost_usd": 0.00196,
+      "pre_final_review_cost_usd": 0.00196,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.00196
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "apply_patch": 1,
+        "bash": 1
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c68d-618f-7767-a90f-2ee9721d2b85",
+          "is_root": true,
+          "agent": "pi-lean",
+          "model": "opencode-go/deepseek-v4.1-flash",
+          "tier": "flash",
+          "steps": 3,
+          "max_context_tokens": 23200,
+          "tokens": {
+            "input": 1043,
+            "output": 1889,
+            "reasoning": 791,
+            "cache_read": 65024,
+            "cache_write": 0
+          },
+          "total_tokens": 68747,
+          "cost_usd": 0.00196
+        }
+      ]
+    },
+    "trace_summary": {
+      "llm_ttft": 5.191,
+      "llm_decode": 11.483,
+      "llm_total": 16.674,
+      "tools_total": 0.415,
+      "tools_by_category": {
+        "apply_patch": 0.067,
+        "test_shell": 0.348
+      },
+      "startup_gaps_shutdown": 0.031,
+      "shadow_launches": 0,
+      "shadow_coalesced_count": 0,
+      "async_detached_count": 0
+    }
+  },
+  {
+    "harness": "rust",
+    "model_spec": "opencode-go/deepseek-v4.1-flash#high",
+    "turn": 3,
+    "title": "Turn 3: Cross-layer X-Correlation-Id propagation",
+    "duration_sec": 22.032,
+    "returncode": 0,
+    "stderr_tail": "",
+    "root_session_id": null,
+    "score": {
+      "oracle_t1": true,
+      "oracle_t2": true,
+      "oracle_t3": true,
+      "all_passed": true,
+      "tail": "T1=PASS:\n...\n----------------------------------------------------------------------\nRan 3 tests in 1.646s\n\nOK\nT2=PASS:\n[py rc=0]\n/usr/lib/python3.14/tempfile.py:484: ResourceWarning: Implicitly cleaning up <HTTPError 422: 'Unprocessable Content'>\n  _warnings.warn(self.warn_message, ResourceWarning)\n/usr/lib/python3.14/tempfile.py:484: ResourceWarning: Implicitly cleaning up <HTTPError 404: 'Not Found'>\n  _warnings.warn(self.warn_message, ResourceWarning)\n.\n----------------------------------------------------------------------\nRan 1 test in 0.522s\n\nOK\n[js rc=0]\nTAP version 13\n# Subtest: CheckoutStore captures lastConflictOrderId on 422 mismatch and resets on success\nok 1 - CheckoutStore captures lastConflictOrderId on 422 mismatch and resets on success\n  ---\n  duration_ms: 25.788986\n  type: 'test'\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 1\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 119.711558\nT3=PASS:\n[py rc=0]\n.\n----------------------------------------------------------------------\nRan 1 test in 0.522s\n\nOK\n[js rc=0]\nTAP version 13\n# Subtest: CheckoutStore propagates explicit and auto-generated X-Correlation-Id header\nok 1 - CheckoutStore propagates explicit and auto-generated X-Correlation-Id header\n  ---\n  duration_ms: 24.952003\n  type: 'test'\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 1\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 117.100229"
+    },
+    "ledger": {
+      "source": "pi_json_stream",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "pi-lean": 1
+      },
+      "parent_steps": 3,
+      "total_tree_steps": 3,
+      "first_turn_input_tokens": 23906,
+      "parent_max_context_tokens": 27365,
+      "tree_max_context_tokens": 27365,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 1,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 1,
+      "verify_calls_after_last_edit": 1,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 987,
+        "output": 2309,
+        "reasoning": 1313,
+        "cache_read": 76544,
+        "cache_write": 0
+      },
+      "total_tokens": 81153,
+      "frontier_tokens": 0,
+      "flash_tokens": 81153,
+      "offloaded_token_share_pct": 100.0,
+      "cache_hit_pct": 98.73,
+      "run_cost_usd": 0.002551,
+      "frontier_cost_usd": 0.0,
+      "flash_cost_usd": 0.002551,
+      "pre_final_review_cost_usd": 0.002551,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.002551
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "apply_patch": 1,
+        "bash": 1
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c68d-618f-7767-a90f-2ee9721d2b85",
+          "is_root": true,
+          "agent": "pi-lean",
+          "model": "opencode-go/deepseek-v4.1-flash",
+          "tier": "flash",
+          "steps": 3,
+          "max_context_tokens": 27365,
+          "tokens": {
+            "input": 987,
+            "output": 2309,
+            "reasoning": 1313,
+            "cache_read": 76544,
+            "cache_write": 0
+          },
+          "total_tokens": 81153,
+          "cost_usd": 0.002551
+        }
+      ]
+    },
+    "trace_summary": {
+      "llm_ttft": 4.276,
+      "llm_decode": 17.246,
+      "llm_total": 21.522,
+      "tools_total": 0.476,
+      "tools_by_category": {
+        "apply_patch": 0.119,
+        "test_shell": 0.357
+      },
+      "startup_gaps_shutdown": 0.034,
+      "shadow_launches": 0,
+      "shadow_coalesced_count": 0,
+      "async_detached_count": 0
+    }
+  }
+]

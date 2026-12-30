@@ -1,0 +1,231 @@
+{
+  "arm": "ah-multiturn",
+  "duration_sec": 60.437,
+  "breakdown_sec": {
+    "llm_ttft": 7.613,
+    "llm_decode": 52.19,
+    "llm_total": 59.803,
+    "tools_total": 0.605,
+    "tools_by_category": {
+      "other_shell": 0.043,
+      "read": 0.0,
+      "apply_patch": 0.213,
+      "test_shell": 0.349
+    },
+    "startup_gaps_shutdown": 0.029,
+    "shadow_launches": 0,
+    "shadow_coalesced_count": 0,
+    "async_detached_count": 0
+  },
+  "turns": [
+    {
+      "step": 1,
+      "start_s": 0.028,
+      "end_s": 1.557,
+      "ttft_s": 1.078,
+      "decode_s": 0.451,
+      "input": 2380,
+      "cache_read": 0,
+      "output": 121,
+      "reasoning": 7,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 2,
+      "start_s": 1.6,
+      "end_s": 3.55,
+      "ttft_s": 1.145,
+      "decode_s": 0.805,
+      "input": 1883,
+      "cache_read": 2304,
+      "output": 203,
+      "reasoning": 10,
+      "tools": [
+        "read",
+        "read",
+        "read",
+        "read",
+        "read",
+        "read"
+      ]
+    },
+    {
+      "step": 3,
+      "start_s": 3.55,
+      "end_s": 39.72,
+      "ttft_s": 1.188,
+      "decode_s": 34.982,
+      "input": 5446,
+      "cache_read": 4352,
+      "output": 2736,
+      "reasoning": 4361,
+      "tools": [
+        "apply_patch"
+      ]
+    },
+    {
+      "step": 4,
+      "start_s": 39.881,
+      "end_s": 47.06,
+      "ttft_s": 1.349,
+      "decode_s": 5.83,
+      "input": 323,
+      "cache_read": 16640,
+      "output": 78,
+      "reasoning": 805,
+      "tools": [
+        "apply_patch"
+      ]
+    },
+    {
+      "step": 5,
+      "start_s": 47.112,
+      "end_s": 53.321,
+      "ttft_s": 1.286,
+      "decode_s": 4.924,
+      "input": 209,
+      "cache_read": 17664,
+      "output": 1155,
+      "reasoning": 25,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 6,
+      "start_s": 53.67,
+      "end_s": 60.434,
+      "ttft_s": 1.567,
+      "decode_s": 5.198,
+      "input": 243,
+      "cache_read": 18944,
+      "output": 539,
+      "reasoning": 395,
+      "tools": []
+    }
+  ],
+  "tool_events": [
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 1.557,
+      "end_s": 1.6,
+      "dur_s": 0.043,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cd /home/jake/.cache/agent-harness-bench/t/l3-rust-83gf6oqy/repo && find . -type f -not -path './.git/*' | sort && echo '---' && for f in $(find . -type f -not -path './.git/*' | sort); do echo \"=== $f ===\"; cat \"$f\"; done"
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 3.55,
+      "end_s": 3.55,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 3.55,
+      "end_s": 3.55,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 3.55,
+      "end_s": 3.55,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 3.55,
+      "end_s": 3.55,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 3.55,
+      "end_s": 3.55,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 3.55,
+      "end_s": 3.55,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "apply_patch",
+      "category": "apply_patch",
+      "start_s": 39.72,
+      "end_s": 39.881,
+      "dur_s": 0.161,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "apply_patch",
+      "category": "apply_patch",
+      "start_s": 47.06,
+      "end_s": 47.112,
+      "dur_s": 0.052,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 53.321,
+      "end_s": 53.67,
+      "dur_s": 0.349,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cd /home/jake/.cache/agent-harness-bench/t/l3-rust-83gf6oqy/repo && python3 -m unittest discover -s tests -p 'test_*.py' && node --test frontend/*.test.mjs && python3 - <<'PY'\nimport json, threading\nfrom backend.app import FullstackApp\nfrom backend.db import AppDatabase\nfrom backend.idempotency import compute_payload_hash\n\nassert compute_payload_hash({\"a\":{\"b\":1,\"c\":2},\"d\":[1,2]}) == compute_paylo"
+    }
+  ]
+}

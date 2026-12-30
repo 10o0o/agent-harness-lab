@@ -1,0 +1,127 @@
+{
+  "arm": "ah-flash",
+  "duration_sec": 4.927,
+  "breakdown_sec": {
+    "llm_ttft": 3.099,
+    "llm_decode": 1.74,
+    "llm_total": 4.839,
+    "tools_total": 0.056,
+    "tools_by_category": {
+      "other_shell": 0.011,
+      "read": 0.0,
+      "apply_patch": 0.008,
+      "test_shell": 0.037
+    },
+    "startup_gaps_shutdown": 0.032,
+    "shadow_launches": 0,
+    "shadow_coalesced_count": 0,
+    "async_detached_count": 0
+  },
+  "turns": [
+    {
+      "step": 1,
+      "start_s": 0.029,
+      "end_s": 1.404,
+      "ttft_s": 0.95,
+      "decode_s": 0.425,
+      "input": 1391,
+      "cache_read": 0,
+      "output": 125,
+      "reasoning": 7,
+      "tools": [
+        "bash",
+        "read",
+        "read"
+      ]
+    },
+    {
+      "step": 2,
+      "start_s": 1.415,
+      "end_s": 3.297,
+      "ttft_s": 1.037,
+      "decode_s": 0.846,
+      "input": 756,
+      "cache_read": 1280,
+      "output": 205,
+      "reasoning": 37,
+      "tools": [
+        "apply_patch",
+        "bash"
+      ]
+    },
+    {
+      "step": 3,
+      "start_s": 3.343,
+      "end_s": 4.924,
+      "ttft_s": 1.112,
+      "decode_s": 0.469,
+      "input": 336,
+      "cache_read": 2048,
+      "output": 114,
+      "reasoning": 1,
+      "tools": []
+    }
+  ],
+  "tool_events": [
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 1.404,
+      "end_s": 1.415,
+      "dur_s": 0.011,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "ls -la; find . -maxdepth 3 -not -path './.git/*' | sort; git status --porcelain"
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 1.415,
+      "end_s": 1.415,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 1.415,
+      "end_s": 1.415,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "apply_patch",
+      "category": "apply_patch",
+      "start_s": 3.297,
+      "end_s": 3.305,
+      "dur_s": 0.008,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 3.305,
+      "end_s": 3.342,
+      "dur_s": 0.037,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "rm -- .build_cache/stale.tmp && ls -la .build_cache && git status --porcelain && python3 -m unittest discover -s tests -p 'test_*.py'"
+    }
+  ]
+}
