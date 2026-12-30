@@ -53,16 +53,16 @@ ASTRA_MODEL_ID = "gpt-6.3-astra"
 ASTRA_MODEL_KEY = "openai-codex/gpt-6.3-astra"
 
 
-def write_summary(out_dir: Path, records: list[dict[str, Any]]) -> None:
+def write_summary(out_dir: Path, records: list[dict[str, Any]], effort: str = "medium") -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "results.json").write_text(
         json.dumps(records, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
     lines = [
-        "# 실험 24: `GPT-6.3 Astra` (`#medium`) 구제 검증 — `exp19` `GPT-6.2` 전원 FAIL 4과제 (`ah-astra` vs `codex-cli-astra`)",
+        f"# 실험 24: `GPT-6.3 Astra` (`#{effort}`) 구제 검증 — `exp19` `GPT-6.2` 전원 FAIL 4과제 (`ah-astra` vs `codex-cli-astra`)",
         "",
-        "| 과제 | 출처 | 비교군 | 당락 | 세부채점 | 총시간 | LLM | 도구 | 오버헤드 | 스텝 | 피크 | `tok/s` | Async | 비용 |",
-        "| :--- | :--- | :--- | :---: | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+        "| 과제 | 출처 | 비교군 | 당락 | 세부채점 | 총시간 | LLM | 도구 | 오버헤드 | 스텝 | 피크 | 추론토큰 | `tok/s` | Async | 비용 |",
+        "| :--- | :--- | :--- | :---: | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
     ]
     for r in records:
         lg = r["ledger"]
@@ -75,7 +75,8 @@ def write_summary(out_dir: Path, records: list[dict[str, Any]]) -> None:
                 round(float(tb.get("startup", 0.0)) + float(tb.get("shutdown", 0.0)), 2),
             )
         )
-        out_tot = int(tok.get("output", 0)) + int(tok.get("reasoning", 0))
+        reas_tok = int(tok.get("reasoning", 0))
+        out_tot = int(tok.get("output", 0)) + reas_tok
         tps = float(tb.get("pure_non_overlap_tps", (out_tot / llm_s) if llm_s > 0 else 0.0))
         ok = "**PASS**" if r["judge"]["passed"] else ("TO" if r.get("timed_out") else "FAIL")
         det_str = format_judge_detail(r["judge"])
@@ -83,7 +84,7 @@ def write_summary(out_dir: Path, records: list[dict[str, Any]]) -> None:
             f"| `{r['short']}` | `{r['dataset']}` | `{r['arm']}` | {ok} | `{det_str}` | "
             f"`{r['duration_sec']:.1f}s` | `{llm_s:.1f}s` | `{float(tb.get('tools_total', 0.0)):.1f}s` | "
             f"`{ovh:.2f}s` | `{lg['parent_steps']}` | `{lg['parent_max_context_tokens']:,}` | "
-            f"`{tps:.1f}` | `{tb.get('async_detached_count', 0)}` | `${lg['run_cost_usd']:.4f}` |"
+            f"`{reas_tok:,}` | `{tps:.1f}` | `{tb.get('async_detached_count', 0)}` | `${lg['run_cost_usd']:.4f}` |"
         )
     (out_dir / "summary.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
@@ -217,10 +218,11 @@ def main(argv: list[str] | None = None) -> int:
                 "trace_file": str(tpath.relative_to(REPO_ROOT)),
             }
             det_str = format_judge_detail(rec["judge"])
+            reas_tok = int((lg.get("tokens") or {}).get("reasoning", 0))
             print(
                 f"  [{short} | {arm_name}] {'PASS' if jr.passed else 'FAIL'} ({det_str}) "
                 f"t={ex['duration_sec']:.1f}s steps={lg['parent_steps']} "
-                f"peak={lg['parent_max_context_tokens']:,} async={tb.get('async_detached_count', 0)} "
+                f"peak={lg['parent_max_context_tokens']:,} reas={reas_tok:,} async={tb.get('async_detached_count', 0)} "
                 f"cost=${lg['run_cost_usd']:.4f} err={bool(ex['stderr_tail'].strip())}",
                 flush=True,
             )
@@ -233,11 +235,11 @@ def main(argv: list[str] | None = None) -> int:
                     rec = fut.result()
                     records.append(rec)
                     done_keys.add((rec["short"], rec["arm"]))
-                    write_summary(out_dir, records)
+                    write_summary(out_dir, records, effort=args.effort)
         finally:
             cleanup_task_image(ds, adapter, task)
 
-    write_summary(out_dir, records)
+    write_summary(out_dir, records, effort=args.effort)
     print(f"\nDONE: {len(records)} total records -> {out_dir / 'summary.md'}", flush=True)
     return 0
 

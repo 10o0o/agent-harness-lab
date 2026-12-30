@@ -1,0 +1,255 @@
+{
+  "arm": "codex-cli-vanilla",
+  "duration_sec": 120.675,
+  "breakdown_sec": {
+    "startup": 1.73,
+    "shutdown": 0.748,
+    "llm_est_total": 104.018,
+    "tools_total": 14.179,
+    "tools_pty_raw_total": 16.308,
+    "tools_pty_union": 16.304,
+    "tools_bg_overlap_est": 2.125,
+    "pure_non_overlap_tps": 36.65,
+    "pure_non_overlap_steps": 6,
+    "overlapped_steps": 8,
+    "tools_by_category": {
+      "other_shell": 16.308
+    },
+    "tool_counts_by_category": {
+      "other_shell": 10
+    }
+  },
+  "session_steps": [
+    {
+      "timestamp": "2026-12-30T06:58:01.242Z",
+      "input": 10428,
+      "cache_read": 8064,
+      "output": 211,
+      "reasoning": 0
+    },
+    {
+      "timestamp": "2026-12-30T06:58:07.091Z",
+      "input": 11663,
+      "cache_read": 10425,
+      "output": 104,
+      "reasoning": 0
+    },
+    {
+      "timestamp": "2026-12-30T06:58:10.179Z",
+      "input": 11844,
+      "cache_read": 11660,
+      "output": 33,
+      "reasoning": 0
+    },
+    {
+      "timestamp": "2026-12-30T06:58:14.741Z",
+      "input": 13600,
+      "cache_read": 11793,
+      "output": 56,
+      "reasoning": 0
+    },
+    {
+      "timestamp": "2026-12-30T06:58:25.774Z",
+      "input": 13701,
+      "cache_read": 13584,
+      "output": 114,
+      "reasoning": 73
+    },
+    {
+      "timestamp": "2026-12-30T06:58:32.890Z",
+      "input": 13872,
+      "cache_read": 13682,
+      "output": 239,
+      "reasoning": 138
+    },
+    {
+      "timestamp": "2026-12-30T06:58:35.104Z",
+      "input": 14346,
+      "cache_read": 13869,
+      "output": 32,
+      "reasoning": 0
+    },
+    {
+      "timestamp": "2026-12-30T06:58:45.959Z",
+      "input": 15498,
+      "cache_read": 14322,
+      "output": 394,
+      "reasoning": 228
+    },
+    {
+      "timestamp": "2026-12-30T06:58:53.660Z",
+      "input": 16444,
+      "cache_read": 15482,
+      "output": 313,
+      "reasoning": 147
+    },
+    {
+      "timestamp": "2026-12-30T06:59:11.541Z",
+      "input": 17187,
+      "cache_read": 16441,
+      "output": 764,
+      "reasoning": 139
+    },
+    {
+      "timestamp": "2026-12-30T06:59:21.611Z",
+      "input": 18129,
+      "cache_read": 17184,
+      "output": 400,
+      "reasoning": 9
+    },
+    {
+      "timestamp": "2026-12-30T06:59:33.631Z",
+      "input": 18787,
+      "cache_read": 18126,
+      "output": 445,
+      "reasoning": 43
+    },
+    {
+      "timestamp": "2026-12-30T06:59:47.200Z",
+      "input": 19571,
+      "cache_read": 18784,
+      "output": 556,
+      "reasoning": 73
+    },
+    {
+      "timestamp": "2026-12-30T06:59:52.234Z",
+      "input": 20642,
+      "cache_read": 19568,
+      "output": 151,
+      "reasoning": 6
+    }
+  ],
+  "timeline": [
+    {
+      "ts": 1.73,
+      "type": "turn.started"
+    },
+    {
+      "ts": 5.771,
+      "type": "agent_message",
+      "dt_from_prev": 4.041,
+      "text_head": "컨테이너의 Git 설정과 웹 서버 상태를 먼저 확인한 뒤, `master`에 푸시한 파일이 8080 포트에서 바로 보이도록 구성하고 실제로 테스트하겠습니다."
+    },
+    {
+      "ts": 59.912,
+      "type": "agent_message",
+      "dt_from_prev": 6.272,
+      "text_head": "컨테이너에 Git과 웹 서버가 없어 Git, Nginx, OpenSSH를 설치했습니다. `/git/server`의 기본 브랜치는 `master`로 설정했습니다. 배포 중에 일부 파일만 보이는 일이 없도록 새 버전을 "
+    },
+    {
+      "ts": 107.157,
+      "type": "agent_message",
+      "dt_from_prev": 5.844,
+      "text_head": "SSH로 `user@server:/git/server`를 복제하고 `master`에 푸시한 뒤, `curl`로 HTTP 200과 `hello world`를 확인했습니다. 다른 브랜치에 푸시해도 사이트가 그대로 유지되"
+    },
+    {
+      "ts": 119.915,
+      "type": "agent_message",
+      "dt_from_prev": 5.032,
+      "text_head": "컨테이너 내부 설정을 완료했습니다.\n\n- Git 저장소 `/git/server` 생성 및 기본 브랜치 `master` 설정\n- `master` 푸시 시 웹 서버에 자동 배포\n- Nginx 8080 포트 및 SSH 2"
+    },
+    {
+      "ts": 119.927,
+      "type": "turn.completed",
+      "usage": {
+        "input_tokens": 215712,
+        "cached_input_tokens": 202984,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 3812,
+        "reasoning_output_tokens": 856
+      }
+    }
+  ],
+  "tool_events": [
+    {
+      "tool": "command_execution",
+      "category": "other_shell",
+      "start_s": 8.917,
+      "end_s": 8.917,
+      "dur_s": 0.001,
+      "exit_code": 0,
+      "command": "/bin/bash -lc \"tbench-exec 'pwd; id; ls -la /app / /git /var/www; cat /etc/os-release; command -v git nginx apache2 python3 ss; getent passwd user; ps aux; ls -la /etc/nginx /etc/apache2; cat /app/AGENTS.md 2>/dev/null || true'\""
+    },
+    {
+      "tool": "command_execution",
+      "category": "other_shell",
+      "start_s": 12.766,
+      "end_s": 15.23,
+      "dur_s": 2.465,
+      "exit_code": 0,
+      "command": "/bin/bash -lc \"tbench-exec 'ls /var/lib/apt/lists; ls /var/cache/apt/archives | head; cat /etc/apt/sources.list.d/*; command -v curl ssh sshd runuser flock; cat /etc/hosts; apt-cache policy git nginx; ls -la /home; cat /etc/passwd | tail; apt-get -o Acquire::Retries=1 update'\""
+    },
+    {
+      "tool": "command_execution",
+      "category": "other_shell",
+      "start_s": 21.418,
+      "end_s": 33.603,
+      "dur_s": 12.185,
+      "exit_code": 0,
+      "command": "/bin/bash -lc \"tbench-exec 'DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends git nginx openssh-server'\""
+    },
+    {
+      "tool": "command_execution",
+      "category": "other_shell",
+      "start_s": 40.097,
+      "end_s": 40.566,
+      "dur_s": 0.47,
+      "exit_code": 0,
+      "command": "/bin/bash -lc \"tbench-exec 'ps -eo pid,comm,args | head -20; du -sh /var/cache/apt/archives; ls /var/cache/apt/archives/partial | head; cat /etc/apt/apt.conf.d/* | grep -i '\\\\''proxy'\\\\'' | cut -c1-30; curl -IsS --max-time 5 http://archive.ubuntu.com/ubuntu/ | head'\""
+    },
+    {
+      "tool": "command_execution",
+      "category": "other_shell",
+      "start_s": 53.635,
+      "end_s": 53.636,
+      "dur_s": 0.001,
+      "exit_code": 0,
+      "command": "/bin/bash -lc \"tbench-exec 'set -eu\nuseradd --create-home --shell /bin/bash user\ninstall -d -m 0755 /git /var/www\ninstall -d -o user -g user -m 0755 /git/server /var/www/server\nrunuser -u user -- git init --bare --initial-branch=master --shared=group /git/server\ncat /git/server/config\ngit -C /git/server status || true\nls -l /etc/nginx/sites-enabled; cat /etc/nginx/nginx.conf | head -65\ninstall -d -m 0755 /run/sshd\nsshd -t\n/usr/sbin/sshd\nss -tlnp'\""
+    },
+    {
+      "tool": "command_execution",
+      "category": "other_shell",
+      "start_s": 61.336,
+      "end_s": 61.337,
+      "dur_s": 0.001,
+      "exit_code": 0,
+      "command": "/bin/bash -lc \"tbench-exec 'set -eu\nls -la /git/server\ncat /sys/fs/cgroup/cpu.max; nproc; cat /sys/fs/cgroup/pids.max\ngit --version; git config --global --list || true\nls -la /home/user; ls -ld /var/www/server; cat /git/server/HEAD'\""
+    },
+    {
+      "tool": "command_execution",
+      "category": "other_shell",
+      "start_s": 79.219,
+      "end_s": 79.22,
+      "dur_s": 0.002,
+      "exit_code": 0,
+      "command": "/bin/bash -lc \"tbench-exec 'set -eu\nrunuser -u user -- git -C /git/server config --unset receive.denyNonFastforwards\nrunuser -u user -- git config --global --add safe.directory /git/server\nchown root:user /git/server /git/server/config /git/server/HEAD /git/server/hooks\nchmod 3775 /git/server\nchmod 0644 /git/server/config /git/server/HEAD\nchmod 0755 /git/server/hooks\ncat > /git/server/hooks/post-receive <<'\\\\''HOOK'\\\\''\n#\"'!/bin/bash\nset -euo pipefail\n\n# Local pushes by an administrator should a"
+    },
+    {
+      "tool": "command_execution",
+      "category": "other_shell",
+      "start_s": 88.98,
+      "end_s": 89.291,
+      "dur_s": 0.31,
+      "exit_code": 0,
+      "command": "/bin/bash -lc \"tbench-exec 'set -eu\ntestdir=\"'$(mktemp -d)\necho \"$testdir\" > /run/git-web-testdir\ncd \"$testdir\"\nssh-keygen -q -t ed25519 -N '\"'\\\\'''\\\\'' -f \\\"\"'$testdir/key\"\ninstall -d -o user -g user -m 0700 /home/user/.ssh\n(printf '\"'\\\\''restrict,from=\\\"127.0.0.1\\\" '\\\\''; cat key.pub) > authorized_keys\ninstall -o user -g user -m 0600 authorized_keys /home/user/.ssh/authorized_keys\nprintf '\\\\''server %s\\\\n'\\\\'' \\\"\"'$(cut -d '\"'\\\\'' '\\\\'' -f1-2 /etc/ssh/ssh_host_ed25519_key.pub)\\\" > known_hosts\n"
+    },
+    {
+      "tool": "command_execution",
+      "category": "other_shell",
+      "start_s": 100.778,
+      "end_s": 101.31,
+      "dur_s": 0.533,
+      "exit_code": 0,
+      "command": "/bin/bash -lc \"tbench-exec 'set -euo pipefail\ntestdir=\"'$(cat /run/git-web-testdir)\ncd \"$testdir/server\"\nexport GIT_SSH_COMMAND=\"ssh -F $testdir/ssh_config\"\nexport GIT_CONFIG_COUNT=2 GIT_CONFIG_KEY_0=user.name GIT_CONFIG_VALUE_0=Tester GIT_CONFIG_KEY_1=user.email GIT_CONFIG_VALUE_1=tester@example.invalid\necho \"second version\" > hello.html\nmkdir subdir\necho \"nested\" > subdir/file.html\nln -s /etc/hostname outside\ngit add .\ngit commit -m update\ngit push origin HEAD:refs/heads/preview\ncurl -fsS http"
+    },
+    {
+      "tool": "command_execution",
+      "category": "other_shell",
+      "start_s": 114.541,
+      "end_s": 114.881,
+      "dur_s": 0.34,
+      "exit_code": 0,
+      "command": "/bin/bash -lc \"tbench-exec 'set -euo pipefail\ntestdir=\"'$(cat /run/git-web-testdir)\n[[ $testdir =~ ''^/tmp/tmp'\"\\\\.[a-zA-Z0-9]{10}\"'$ ]]\ncd \"$testdir/server\"\nexport GIT_SSH_COMMAND=\"ssh -F $testdir/ssh_config\"\ngit fetch origin master\ngit merge --ff-only FETCH_HEAD\ngit rm hello.html\ngit -c user.name=Tester -c user.email=tester@example.invalid commit -m \"clear test page\"\ngit push origin master\ntest \"$(curl -s -o /dev/null -w '\"'\\\\''%{http_code}'\\\\'' http://127.0.0.1:8080/hello.html)\\\" = 404\ngit -C"
+    }
+  ]
+}

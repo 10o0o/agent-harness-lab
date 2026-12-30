@@ -1,0 +1,919 @@
+[
+  {
+    "short": "ssb-ba-baseurl",
+    "dataset": "senior_swebench",
+    "task_id": "better-auth-fix-resolve-dynamic-baseurl",
+    "arm": "ah-astra",
+    "model_spec": "openai-codex/gpt-6.3-astra#high",
+    "duration_sec": 314.113,
+    "returncode": 0,
+    "timed_out": false,
+    "stderr_tail": "",
+    "judge": {
+      "passed": false,
+      "details": {
+        "docker_image": "senior-swe-bench/better-auth-fix-resolve-dynamic-baseurl:bench",
+        "returncode": 0,
+        "tests_passed": 6,
+        "tests_total": 7,
+        "verifier_error": null
+      },
+      "output_tail": "rl\",\"status\":\"passed\",\"title\":\"handler_dynamic_baseurl_regression_via_request_url\",\"duration\":4.518048000000022,\"failureMessages\":[],\"meta\":{}},{\"ancestorTitles\":[\"dynamic baseURL resolution\"],\"fullName\":\"dynamic baseURL resolution direct_api_call_uses_dynamic_fallback_when_no_source\",\"status\":\"passed\",\"title\":\"direct_api_call_uses_dynamic_fallback_when_no_source\",\"duration\":1.0879959999999755,\"failureMessages\":[],\"meta\":{}}],\"startTime\":1798613008708,\"endTime\":1798613008756.088,\"status\":\"failed\",\"message\":\"\",\"name\":\"/repo/better-auth/packages/better-auth/src/verify_dynamic_baseurl.test.ts\"}]}"
+    },
+    "ledger": {
+      "source": "pi_json_stream",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "pi-lean": 1
+      },
+      "parent_steps": 24,
+      "total_tree_steps": 24,
+      "first_turn_input_tokens": 2230,
+      "parent_max_context_tokens": 43017,
+      "tree_max_context_tokens": 43017,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 8,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 3,
+      "verify_calls_after_last_edit": 3,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 43086,
+        "output": 4895,
+        "reasoning": 3275,
+        "cache_read": 635457,
+        "cache_write": 0
+      },
+      "total_tokens": 686713,
+      "frontier_tokens": 686713,
+      "flash_tokens": 0,
+      "offloaded_token_share_pct": 0.0,
+      "cache_hit_pct": 93.65,
+      "run_cost_usd": 0.925671,
+      "frontier_cost_usd": 0.925671,
+      "flash_cost_usd": 0.0,
+      "pre_final_review_cost_usd": 0.925671,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.925671
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "apply_patch": 3,
+        "bash": 13,
+        "grep": 7,
+        "read": 19
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c5aa-f4cf-7206-9cb3-c37f89417ba3",
+          "is_root": true,
+          "agent": "pi-lean",
+          "model": "openai-codex/gpt-6.3-astra",
+          "tier": "frontier",
+          "steps": 24,
+          "max_context_tokens": 43017,
+          "tokens": {
+            "input": 43086,
+            "output": 4895,
+            "reasoning": 3275,
+            "cache_read": 635457,
+            "cache_write": 0
+          },
+          "total_tokens": 686713,
+          "cost_usd": 0.925671
+        }
+      ]
+    },
+    "trace_summary": {
+      "llm_ttft": 155.76,
+      "llm_decode": 119.602,
+      "llm_total": 275.362,
+      "tools_total": 38.696,
+      "tools_by_category": {
+        "other_shell": 14.322,
+        "grep": 0.014,
+        "read": 0.0,
+        "test_shell": 24.36,
+        "apply_patch": 0.0
+      },
+      "startup_gaps_shutdown": 0.055,
+      "shadow_launches": 0,
+      "shadow_coalesced_count": 0,
+      "async_detached_count": 1
+    },
+    "trace_file": "bench/results/exp24b-gpt63-astra-high-rescue/traces/ssb-ba-baseurl__ah-astra.trace.json"
+  },
+  {
+    "short": "ssb-ba-baseurl",
+    "dataset": "senior_swebench",
+    "task_id": "better-auth-fix-resolve-dynamic-baseurl",
+    "arm": "codex-cli-astra",
+    "model_spec": "openai-codex/gpt-6.3-astra#high",
+    "duration_sec": 344.064,
+    "returncode": 0,
+    "timed_out": false,
+    "stderr_tail": "",
+    "judge": {
+      "passed": false,
+      "details": {
+        "docker_image": "senior-swe-bench/better-auth-fix-resolve-dynamic-baseurl:bench",
+        "returncode": 0,
+        "tests_passed": 6,
+        "tests_total": 7,
+        "verifier_error": null
+      },
+      "output_tail": "l\",\"status\":\"passed\",\"title\":\"handler_dynamic_baseurl_regression_via_request_url\",\"duration\":4.174278000000072,\"failureMessages\":[],\"meta\":{}},{\"ancestorTitles\":[\"dynamic baseURL resolution\"],\"fullName\":\"dynamic baseURL resolution direct_api_call_uses_dynamic_fallback_when_no_source\",\"status\":\"passed\",\"title\":\"direct_api_call_uses_dynamic_fallback_when_no_source\",\"duration\":0.8221509999999626,\"failureMessages\":[],\"meta\":{}}],\"startTime\":1798613035631,\"endTime\":1798613035672.8223,\"status\":\"failed\",\"message\":\"\",\"name\":\"/repo/better-auth/packages/better-auth/src/verify_dynamic_baseurl.test.ts\"}]}"
+    },
+    "ledger": {
+      "source": "codex_cli_json",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "codex-vanilla": 1
+      },
+      "parent_steps": 48,
+      "total_tree_steps": 48,
+      "first_turn_input_tokens": 10588,
+      "parent_max_context_tokens": 74134,
+      "tree_max_context_tokens": 74134,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 0,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 6,
+      "verify_calls_after_last_edit": 0,
+      "last_verify_exit_code": null,
+      "tokens": {
+        "input": 66539,
+        "output": 7495,
+        "reasoning": 1954,
+        "cache_read": 2514332,
+        "cache_write": 0
+      },
+      "total_tokens": 2590320,
+      "frontier_tokens": 2590320,
+      "flash_tokens": 0,
+      "offloaded_token_share_pct": 0.0,
+      "cache_hit_pct": 97.42,
+      "run_cost_usd": 1.916005,
+      "frontier_cost_usd": 1.916005,
+      "flash_cost_usd": 0.0,
+      "pre_final_review_cost_usd": 1.916005,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 1.916005
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "exec": 47,
+        "file_change": 6
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c5aa-ffdc-71f2-8bf6-bb5cbe74352b",
+          "is_root": true,
+          "agent": "codex-vanilla",
+          "model": "openai-codex/gpt-6.3-astra",
+          "tier": "frontier",
+          "steps": 48,
+          "max_context_tokens": 74134,
+          "tokens": {
+            "input": 66539,
+            "output": 7495,
+            "reasoning": 1954,
+            "cache_read": 2514332,
+            "cache_write": 0
+          },
+          "total_tokens": 2590320,
+          "cost_usd": 1.916005
+        }
+      ]
+    },
+    "trace_summary": {
+      "startup": 1.603,
+      "shutdown": 0.494,
+      "llm_est_total": 309.868,
+      "tools_total": 32.099,
+      "tools_pty_raw_total": 127.119,
+      "tools_pty_union": 120.166,
+      "tools_bg_overlap_est": 88.067,
+      "pure_non_overlap_tps": 30.49,
+      "pure_non_overlap_steps": 9,
+      "overlapped_steps": 39,
+      "tools_by_category": {
+        "other_shell": 20.586,
+        "test_shell": 90.611,
+        "apply_patch": 0.011,
+        "build_shell": 15.911
+      },
+      "tool_counts_by_category": {
+        "other_shell": 26,
+        "test_shell": 13,
+        "apply_patch": 6,
+        "build_shell": 1
+      }
+    },
+    "trace_file": "bench/results/exp24b-gpt63-astra-high-rescue/traces/ssb-ba-baseurl__codex-cli-astra.trace.json"
+  },
+  {
+    "short": "ssb-prefect-rec",
+    "dataset": "senior_swebench",
+    "task_id": "prefect-fix-task-run-recorder",
+    "arm": "codex-cli-astra",
+    "model_spec": "openai-codex/gpt-6.3-astra#high",
+    "duration_sec": 478.842,
+    "returncode": 0,
+    "timed_out": false,
+    "stderr_tail": "",
+    "judge": {
+      "passed": false,
+      "details": {
+        "docker_image": "senior-swe-bench/prefect-fix-task-run-recorder:bench",
+        "returncode": 0,
+        "tests_passed": 2,
+        "tests_total": 4,
+        "verifier_error": null
+      },
+      "output_tail": "le system: '/tests/verify/pytest-cache-files-78y_y6y0'\n    config.cache.set(\"cache/lastfailed\", self.lastfailed)\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n------------ generated xml file: /logs/verifier/pytest_results.xml -------------\n=========================== short test summary info ============================\nFAILED ../../tests/verify/verify.py::test_sequential_natural_key_conflict_updates_existing\nFAILED ../../tests/verify/verify.py::test_same_batch_natural_key_coalesced - ...\n=================== 2 failed, 2 passed, 2 warnings in 6.49s ===================="
+    },
+    "ledger": {
+      "source": "codex_cli_json",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "codex-vanilla": 1
+      },
+      "parent_steps": 62,
+      "total_tree_steps": 62,
+      "first_turn_input_tokens": 12556,
+      "parent_max_context_tokens": 91874,
+      "tree_max_context_tokens": 91874,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 0,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 3,
+      "verify_calls_after_last_edit": 0,
+      "last_verify_exit_code": null,
+      "tokens": {
+        "input": 84586,
+        "output": 10885,
+        "reasoning": 4542,
+        "cache_read": 3684505,
+        "cache_write": 0
+      },
+      "total_tokens": 3784518,
+      "frontier_tokens": 3784518,
+      "flash_tokens": 0,
+      "offloaded_token_share_pct": 0.0,
+      "cache_hit_pct": 97.76,
+      "run_cost_usd": 2.76757,
+      "frontier_cost_usd": 2.76757,
+      "flash_cost_usd": 0.0,
+      "pre_final_review_cost_usd": 2.76757,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 2.76757
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "exec": 61,
+        "file_change": 3
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c5b3-8817-7c53-bc76-9836d06b78f4",
+          "is_root": true,
+          "agent": "codex-vanilla",
+          "model": "openai-codex/gpt-6.3-astra",
+          "tier": "frontier",
+          "steps": 62,
+          "max_context_tokens": 91874,
+          "tokens": {
+            "input": 84586,
+            "output": 10885,
+            "reasoning": 4542,
+            "cache_read": 3684505,
+            "cache_write": 0
+          },
+          "total_tokens": 3784518,
+          "cost_usd": 2.76757
+        }
+      ]
+    },
+    "trace_summary": {
+      "startup": 1.391,
+      "shutdown": 0.502,
+      "llm_est_total": 396.372,
+      "tools_total": 80.577,
+      "tools_pty_raw_total": 248.523,
+      "tools_pty_union": 188.23,
+      "tools_bg_overlap_est": 107.653,
+      "pure_non_overlap_tps": 38.92,
+      "pure_non_overlap_steps": 11,
+      "overlapped_steps": 51,
+      "tools_by_category": {
+        "other_shell": 34.064,
+        "test_shell": 124.453,
+        "build_shell": 90.0,
+        "apply_patch": 0.006
+      },
+      "tool_counts_by_category": {
+        "other_shell": 29,
+        "test_shell": 12,
+        "build_shell": 13,
+        "apply_patch": 3
+      }
+    },
+    "trace_file": "bench/results/exp24b-gpt63-astra-high-rescue/traces/ssb-prefect-rec__codex-cli-astra.trace.json"
+  },
+  {
+    "short": "ssb-prefect-rec",
+    "dataset": "senior_swebench",
+    "task_id": "prefect-fix-task-run-recorder",
+    "arm": "ah-astra",
+    "model_spec": "openai-codex/gpt-6.3-astra#high",
+    "duration_sec": 599.669,
+    "returncode": 0,
+    "timed_out": false,
+    "stderr_tail": "",
+    "judge": {
+      "passed": false,
+      "details": {
+        "docker_image": "senior-swe-bench/prefect-fix-task-run-recorder:bench",
+        "returncode": 0,
+        "tests_passed": 2,
+        "tests_total": 4,
+        "verifier_error": null
+      },
+      "output_tail": "le system: '/tests/verify/pytest-cache-files-qte9wiz6'\n    config.cache.set(\"cache/lastfailed\", self.lastfailed)\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n------------ generated xml file: /logs/verifier/pytest_results.xml -------------\n=========================== short test summary info ============================\nFAILED ../../tests/verify/verify.py::test_sequential_natural_key_conflict_updates_existing\nFAILED ../../tests/verify/verify.py::test_same_batch_natural_key_coalesced - ...\n=================== 2 failed, 2 passed, 2 warnings in 5.97s ===================="
+    },
+    "ledger": {
+      "source": "pi_json_stream",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "pi-lean": 1
+      },
+      "parent_steps": 44,
+      "total_tree_steps": 44,
+      "first_turn_input_tokens": 2315,
+      "parent_max_context_tokens": 67583,
+      "tree_max_context_tokens": 67583,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 21,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 3,
+      "verify_calls_after_last_edit": 7,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 67712,
+        "output": 8421,
+        "reasoning": 5808,
+        "cache_read": 1804270,
+        "cache_write": 0
+      },
+      "total_tokens": 1886211,
+      "frontier_tokens": 1886211,
+      "flash_tokens": 0,
+      "offloaded_token_share_pct": 0.0,
+      "cache_hit_pct": 96.38,
+      "run_cost_usd": 1.832564,
+      "frontier_cost_usd": 1.832564,
+      "flash_cost_usd": 0.0,
+      "pre_final_review_cost_usd": 1.832564,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 1.832564
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "apply_patch": 3,
+        "bash": 40,
+        "read": 10
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c5b3-7ea1-7070-960e-c072f7032bcb",
+          "is_root": true,
+          "agent": "pi-lean",
+          "model": "openai-codex/gpt-6.3-astra",
+          "tier": "frontier",
+          "steps": 44,
+          "max_context_tokens": 67583,
+          "tokens": {
+            "input": 67712,
+            "output": 8421,
+            "reasoning": 5808,
+            "cache_read": 1804270,
+            "cache_write": 0
+          },
+          "total_tokens": 1886211,
+          "cost_usd": 1.832564
+        }
+      ]
+    },
+    "trace_summary": {
+      "llm_ttft": 251.129,
+      "llm_decode": 225.369,
+      "llm_total": 476.498,
+      "tools_total": 123.115,
+      "tools_by_category": {
+        "other_shell": 8.443,
+        "read": 0.0,
+        "test_shell": 102.654,
+        "apply_patch": 0.066,
+        "build_shell": 11.952
+      },
+      "startup_gaps_shutdown": 0.056,
+      "shadow_launches": 0,
+      "shadow_coalesced_count": 0,
+      "async_detached_count": 4
+    },
+    "trace_file": "bench/results/exp24b-gpt63-astra-high-rescue/traces/ssb-prefect-rec__ah-astra.trace.json"
+  },
+  {
+    "short": "tb-git-web",
+    "dataset": "tbench",
+    "task_id": "configure-git-webserver",
+    "arm": "ah-astra",
+    "model_spec": "openai-codex/gpt-6.3-astra#high",
+    "duration_sec": 81.955,
+    "returncode": 0,
+    "timed_out": false,
+    "stderr_tail": "",
+    "judge": {
+      "passed": false,
+      "details": {
+        "format": "harbor",
+        "returncode": 0,
+        "reward": "0"
+      },
+      "output_tail": "package configuration, since apt-utils is not installed\\n').stdout\n\n/tests/test_outputs.py:13: AssertionError\n=========================== short test summary info ============================\nFAILED ../tests/test_outputs.py::test_hello_html_exists - AssertionError: Did...\n============================== 1 failed in 28.11s ==============================\n\ndownloading uv 0.9.5 x86_64-unknown-linux-gnu\nDownloading cpython-3.13.9-linux-x86_64-gnu (download) (32.0MiB)\n Downloading cpython-3.13.9-linux-x86_64-gnu (download)\nDownloading pygments (1.2MiB)\n Downloading pygments\nInstalled 6 packages in 6ms"
+    },
+    "ledger": {
+      "source": "pi_json_stream",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "pi-lean": 1
+      },
+      "parent_steps": 9,
+      "total_tree_steps": 9,
+      "first_turn_input_tokens": 1220,
+      "parent_max_context_tokens": 5669,
+      "tree_max_context_tokens": 5669,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 5,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 0,
+      "verify_calls_after_last_edit": 5,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 5693,
+        "output": 1710,
+        "reasoning": 420,
+        "cache_read": 24537,
+        "cache_write": 0
+      },
+      "total_tokens": 32360,
+      "frontier_tokens": 32360,
+      "flash_tokens": 0,
+      "offloaded_token_share_pct": 0.0,
+      "cache_hit_pct": 81.17,
+      "run_cost_usd": 0.140559,
+      "frontier_cost_usd": 0.140559,
+      "flash_cost_usd": 0.0,
+      "pre_final_review_cost_usd": 0.140559,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.140559
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "bash": 8
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c5bd-ad17-7484-8cfe-69ff23233036",
+          "is_root": true,
+          "agent": "pi-lean",
+          "model": "openai-codex/gpt-6.3-astra",
+          "tier": "frontier",
+          "steps": 9,
+          "max_context_tokens": 5669,
+          "tokens": {
+            "input": 5693,
+            "output": 1710,
+            "reasoning": 420,
+            "cache_read": 24537,
+            "cache_write": 0
+          },
+          "total_tokens": 32360,
+          "cost_usd": 0.140559
+        }
+      ]
+    },
+    "trace_summary": {
+      "llm_ttft": 47.548,
+      "llm_decode": 18.077,
+      "llm_total": 65.625,
+      "tools_total": 16.295,
+      "tools_by_category": {
+        "other_shell": 16.295
+      },
+      "startup_gaps_shutdown": 0.035,
+      "shadow_launches": 0,
+      "shadow_coalesced_count": 0,
+      "async_detached_count": 0
+    },
+    "trace_file": "bench/results/exp24b-gpt63-astra-high-rescue/traces/tb-git-web__ah-astra.trace.json"
+  },
+  {
+    "short": "tb-git-web",
+    "dataset": "tbench",
+    "task_id": "configure-git-webserver",
+    "arm": "codex-cli-astra",
+    "model_spec": "openai-codex/gpt-6.3-astra#high",
+    "duration_sec": 120.675,
+    "returncode": 0,
+    "timed_out": false,
+    "stderr_tail": "",
+    "judge": {
+      "passed": false,
+      "details": {
+        "format": "harbor",
+        "returncode": 0,
+        "reward": "0"
+      },
+      "output_tail": "package configuration, since apt-utils is not installed\\n').stdout\n\n/tests/test_outputs.py:13: AssertionError\n=========================== short test summary info ============================\nFAILED ../tests/test_outputs.py::test_hello_html_exists - AssertionError: Did...\n============================== 1 failed in 29.94s ==============================\n\ndownloading uv 0.9.5 x86_64-unknown-linux-gnu\nDownloading cpython-3.13.9-linux-x86_64-gnu (download) (32.0MiB)\n Downloading cpython-3.13.9-linux-x86_64-gnu (download)\nDownloading pygments (1.2MiB)\n Downloading pygments\nInstalled 6 packages in 6ms"
+    },
+    "ledger": {
+      "source": "codex_cli_json",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "codex-vanilla": 1
+      },
+      "parent_steps": 14,
+      "total_tree_steps": 14,
+      "first_turn_input_tokens": 10428,
+      "parent_max_context_tokens": 20642,
+      "tree_max_context_tokens": 20642,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 0,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 0,
+      "verify_calls_after_last_edit": 0,
+      "last_verify_exit_code": null,
+      "tokens": {
+        "input": 12728,
+        "output": 2956,
+        "reasoning": 856,
+        "cache_read": 202984,
+        "cache_write": 0
+      },
+      "total_tokens": 219524,
+      "frontier_tokens": 219524,
+      "flash_tokens": 0,
+      "offloaded_token_share_pct": 0.0,
+      "cache_hit_pct": 94.1,
+      "run_cost_usd": 0.335498,
+      "frontier_cost_usd": 0.335498,
+      "flash_cost_usd": 0.0,
+      "pre_final_review_cost_usd": 0.335498,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.335498
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "exec": 13
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c5bd-affb-76a1-ab94-db48fd92ae95",
+          "is_root": true,
+          "agent": "codex-vanilla",
+          "model": "openai-codex/gpt-6.3-astra",
+          "tier": "frontier",
+          "steps": 14,
+          "max_context_tokens": 20642,
+          "tokens": {
+            "input": 12728,
+            "output": 2956,
+            "reasoning": 856,
+            "cache_read": 202984,
+            "cache_write": 0
+          },
+          "total_tokens": 219524,
+          "cost_usd": 0.335498
+        }
+      ]
+    },
+    "trace_summary": {
+      "startup": 1.73,
+      "shutdown": 0.748,
+      "llm_est_total": 104.018,
+      "tools_total": 14.179,
+      "tools_pty_raw_total": 16.308,
+      "tools_pty_union": 16.304,
+      "tools_bg_overlap_est": 2.125,
+      "pure_non_overlap_tps": 36.65,
+      "pure_non_overlap_steps": 6,
+      "overlapped_steps": 8,
+      "tools_by_category": {
+        "other_shell": 16.308
+      },
+      "tool_counts_by_category": {
+        "other_shell": 10
+      }
+    },
+    "trace_file": "bench/results/exp24b-gpt63-astra-high-rescue/traces/tb-git-web__codex-cli-astra.trace.json"
+  },
+  {
+    "short": "fb-xarray-chunks",
+    "dataset": "featurebench",
+    "task_id": "pydata__xarray.97f3a746.test_backends_chunks.fa55f68a.lv1",
+    "arm": "codex-cli-astra",
+    "model_spec": "openai-codex/gpt-6.3-astra#high",
+    "duration_sec": 284.265,
+    "returncode": 0,
+    "timed_out": false,
+    "stderr_tail": "",
+    "judge": {
+      "passed": true,
+      "details": {
+        "docker_image": "libercoders/featurebench-specs_xarray-instance_62de996a",
+        "returncode": 0,
+        "grade_mode": "featurebench_f2p_p2p",
+        "f2p_rc": 0,
+        "p2p_rc": 0,
+        "f2p_passed": 18,
+        "f2p_failed": 0,
+        "p2p_passed": 101,
+        "p2p_failed": 0
+      },
+      "output_tail": "y]\nPASSED xarray/tests/test_error_messages.py::test_no_var_in_dataset[1-dask]\nSKIPPED [3] xarray/tests/test_assertions.py:104: requires pint\nSKIPPED [3] xarray/tests/test_assertions.py:137: requires pint\n================== 101 passed, 6 skipped, 1 warning in 0.45s ===================\n===FB_P2P_RC=0===\n\nChecking patch xarray/backends/chunks.py...\nChecking patch xarray/backends/zarr.py...\nChecking patch xarray/tests/test_backends_chunks.py...\nApplied patch xarray/backends/chunks.py cleanly.\nApplied patch xarray/backends/zarr.py cleanly.\nApplied patch xarray/tests/test_backends_chunks.py cleanly."
+    },
+    "ledger": {
+      "source": "codex_cli_json",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "codex-vanilla": 1
+      },
+      "parent_steps": 26,
+      "total_tree_steps": 26,
+      "first_turn_input_tokens": 12821,
+      "parent_max_context_tokens": 56505,
+      "tree_max_context_tokens": 56505,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 0,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 2,
+      "verify_calls_after_last_edit": 0,
+      "last_verify_exit_code": null,
+      "tokens": {
+        "input": 48598,
+        "output": 6489,
+        "reasoning": 4403,
+        "cache_read": 946095,
+        "cache_write": 0
+      },
+      "total_tokens": 1005585,
+      "frontier_tokens": 1005585,
+      "flash_tokens": 0,
+      "offloaded_token_share_pct": 0.0,
+      "cache_hit_pct": 95.11,
+      "run_cost_usd": 1.202902,
+      "frontier_cost_usd": 1.202902,
+      "flash_cost_usd": 0.0,
+      "pre_final_review_cost_usd": 1.202902,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 1.202902
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "exec": 25,
+        "file_change": 2
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c5c0-295f-7430-bb20-0489a111e7cc",
+          "is_root": true,
+          "agent": "codex-vanilla",
+          "model": "openai-codex/gpt-6.3-astra",
+          "tier": "frontier",
+          "steps": 26,
+          "max_context_tokens": 56505,
+          "tokens": {
+            "input": 48598,
+            "output": 6489,
+            "reasoning": 4403,
+            "cache_read": 946095,
+            "cache_write": 0
+          },
+          "total_tokens": 1005585,
+          "cost_usd": 1.202902
+        }
+      ]
+    },
+    "trace_summary": {
+      "startup": 1.904,
+      "shutdown": 1.475,
+      "llm_est_total": 268.045,
+      "tools_total": 12.841,
+      "tools_pty_raw_total": 12.838,
+      "tools_pty_union": 12.841,
+      "tools_bg_overlap_est": 0.0,
+      "pure_non_overlap_tps": 40.64,
+      "pure_non_overlap_steps": 21,
+      "overlapped_steps": 5,
+      "tools_by_category": {
+        "other_shell": 0.707,
+        "test_shell": 12.128,
+        "apply_patch": 0.003
+      },
+      "tool_counts_by_category": {
+        "other_shell": 16,
+        "test_shell": 7,
+        "apply_patch": 2
+      }
+    },
+    "trace_file": "bench/results/exp24b-gpt63-astra-high-rescue/traces/fb-xarray-chunks__codex-cli-astra.trace.json"
+  },
+  {
+    "short": "fb-xarray-chunks",
+    "dataset": "featurebench",
+    "task_id": "pydata__xarray.97f3a746.test_backends_chunks.fa55f68a.lv1",
+    "arm": "ah-astra",
+    "model_spec": "openai-codex/gpt-6.3-astra#high",
+    "duration_sec": 302.06,
+    "returncode": 0,
+    "timed_out": false,
+    "stderr_tail": "",
+    "judge": {
+      "passed": false,
+      "details": {
+        "docker_image": "libercoders/featurebench-specs_xarray-instance_62de996a",
+        "returncode": 1,
+        "grade_mode": "featurebench_f2p_p2p",
+        "f2p_rc": 1,
+        "p2p_rc": 0,
+        "f2p_passed": 9,
+        "f2p_failed": 9,
+        "p2p_passed": 101,
+        "p2p_failed": 0
+      },
+      "output_tail": "y]\nPASSED xarray/tests/test_error_messages.py::test_no_var_in_dataset[1-dask]\nSKIPPED [3] xarray/tests/test_assertions.py:104: requires pint\nSKIPPED [3] xarray/tests/test_assertions.py:137: requires pint\n================== 101 passed, 6 skipped, 1 warning in 0.54s ===================\n===FB_P2P_RC=0===\n\nChecking patch xarray/backends/chunks.py...\nChecking patch xarray/backends/zarr.py...\nChecking patch xarray/tests/test_backends_chunks.py...\nApplied patch xarray/backends/chunks.py cleanly.\nApplied patch xarray/backends/zarr.py cleanly.\nApplied patch xarray/tests/test_backends_chunks.py cleanly."
+    },
+    "ledger": {
+      "source": "pi_json_stream",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "pi-lean": 1
+      },
+      "parent_steps": 24,
+      "total_tree_steps": 24,
+      "first_turn_input_tokens": 4449,
+      "parent_max_context_tokens": 34695,
+      "tree_max_context_tokens": 34695,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 8,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 3,
+      "verify_calls_after_last_edit": 2,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 34764,
+        "output": 5860,
+        "reasoning": 4968,
+        "cache_read": 478717,
+        "cache_write": 0
+      },
+      "total_tokens": 524309,
+      "frontier_tokens": 524309,
+      "flash_tokens": 0,
+      "offloaded_token_share_pct": 0.0,
+      "cache_hit_pct": 93.23,
+      "run_cost_usd": 0.902719,
+      "frontier_cost_usd": 0.902719,
+      "flash_cost_usd": 0.0,
+      "pre_final_review_cost_usd": 0.902719,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.902719
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "apply_patch": 3,
+        "bash": 19,
+        "read": 8
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c5c5-c1fd-71d7-bd35-97f165c6448c",
+          "is_root": true,
+          "agent": "pi-lean",
+          "model": "openai-codex/gpt-6.3-astra",
+          "tier": "frontier",
+          "steps": 24,
+          "max_context_tokens": 34695,
+          "tokens": {
+            "input": 34764,
+            "output": 5860,
+            "reasoning": 4968,
+            "cache_read": 478717,
+            "cache_write": 0
+          },
+          "total_tokens": 524309,
+          "cost_usd": 0.902719
+        }
+      ]
+    },
+    "trace_summary": {
+      "llm_ttft": 135.947,
+      "llm_decode": 159.958,
+      "llm_total": 295.905,
+      "tools_total": 6.107,
+      "tools_by_category": {
+        "test_shell": 4.668,
+        "read": 0.0,
+        "other_shell": 1.332,
+        "apply_patch": 0.107
+      },
+      "startup_gaps_shutdown": 0.048,
+      "shadow_launches": 0,
+      "shadow_coalesced_count": 0,
+      "async_detached_count": 0
+    },
+    "trace_file": "bench/results/exp24b-gpt63-astra-high-rescue/traces/fb-xarray-chunks__ah-astra.trace.json"
+  }
+]
