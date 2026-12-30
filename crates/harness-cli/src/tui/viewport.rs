@@ -227,6 +227,7 @@ pub struct ScreenState<'a> {
     pub completion: Option<&'a CompletionPopup>,
     pub suggestions: Option<&'a SuggestionPicker>,
     pub pending_approval: Option<(&'a str, &'a str)>,
+    pub pending_images: &'a [(String, f64)],
 }
 
 pub fn draw_screen<B: ratatui::backend::Backend>(
@@ -273,6 +274,11 @@ pub fn draw_screen<B: ratatui::backend::Backend>(
         } else {
             0u16
         };
+        let attach_height = if !state.busy && !state.pending_images.is_empty() {
+            1u16
+        } else {
+            0u16
+        };
 
         let mut constraints = vec![
             Constraint::Min(3), // full-height scrollable transcript + scrollbar
@@ -285,6 +291,9 @@ pub fn draw_screen<B: ratatui::backend::Backend>(
         }
         if pop_height > 0 {
             constraints.push(Constraint::Length(pop_height));
+        }
+        if attach_height > 0 {
+            constraints.push(Constraint::Length(attach_height));
         }
         constraints.push(Constraint::Length(input_box_height)); // rounded prompt input w/ unified model/thinking header
         constraints.push(Constraint::Length(1)); // clean bottom meta bar
@@ -327,6 +336,11 @@ pub fn draw_screen<B: ratatui::backend::Backend>(
             } else if let Some(sug) = state.suggestions {
                 render_suggestion_picker(frame, inset_h(chunks[idx], 1), sug);
             }
+            idx += 1;
+        }
+
+        if attach_height > 0 {
+            render_attachment_bar(frame, inset_h(chunks[idx], 1), state.pending_images);
             idx += 1;
         }
 
@@ -444,6 +458,31 @@ fn wrap_styled_line(line: &Line<'_>, max_width: usize, out: &mut Vec<Line<'stati
         }
     }
     out.push(Line::from(cur_spans));
+}
+
+fn render_attachment_bar(
+    frame: &mut ratatui::Frame<'_>,
+    area: Rect,
+    pending_images: &[(String, f64)],
+) {
+    let mut spans = vec![Span::styled("  ", Style::default())];
+    for (idx, (label, kb)) in pending_images.iter().enumerate() {
+        if idx > 0 {
+            spans.push(Span::raw(" "));
+        }
+        spans.push(Span::styled(
+            format!(" {label} · {kb:.0}KB "),
+            Style::default()
+                .fg(theme::purple())
+                .bg(theme::sel_bg())
+                .add_modifier(Modifier::BOLD),
+        ));
+    }
+    spans.push(Span::styled(
+        "  (Backspace on empty input to remove)",
+        Style::default().fg(theme::dim()),
+    ));
+    frame.render_widget(Paragraph::new(Line::from(spans)), area);
 }
 
 fn render_activity_bar(

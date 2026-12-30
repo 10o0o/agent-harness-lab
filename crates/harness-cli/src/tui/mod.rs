@@ -135,6 +135,7 @@ pub async fn run_inline_tui(kernel: &mut AgentKernel, auth_store: &AuthStore) ->
 struct PendingImage {
     label: String,
     path: std::path::PathBuf,
+    size_kb: f64,
 }
 
 struct LastToolCard {
@@ -265,6 +266,10 @@ async fn tui_loop<B: ratatui::backend::Backend>(
 
         if dirty {
             let hdr = build_header_parts(kernel, &catalog, &repo_loc);
+            let pending_image_chips: Vec<(String, f64)> = pending_images
+                .iter()
+                .map(|p| (p.label.clone(), p.size_kb))
+                .collect();
             let screen = build_idle_screen(
                 kernel,
                 &transcript,
@@ -272,6 +277,7 @@ async fn tui_loop<B: ratatui::backend::Backend>(
                 secret_prompt_provider.as_deref(),
                 popup.as_ref(),
                 suggestions.as_ref(),
+                &pending_image_chips,
                 &hdr,
                 show_trace,
                 expand_tools,
@@ -407,7 +413,7 @@ async fn tui_loop<B: ratatui::backend::Backend>(
             Event::Paste(pasted) => {
                 suggestions = None;
                 if pasted.is_empty() {
-                    status_note = attach_clipboard_image_to_input(&mut input, &mut pending_images);
+                    status_note = attach_clipboard_image(&mut pending_images);
                 } else {
                     input.insert_str(&pasted);
                     popup = compute_completion(&input, kernel, auth_store, &catalog, &file_index);
@@ -587,8 +593,13 @@ async fn tui_loop<B: ratatui::backend::Backend>(
                     }
                     IdleAction::PasteClipboardImage => {
                         last_empty_esc = None;
-                        status_note =
-                            attach_clipboard_image_to_input(&mut input, &mut pending_images);
+                        status_note = attach_clipboard_image(&mut pending_images);
+                    }
+                    IdleAction::RemoveLastImage => {
+                        last_empty_esc = None;
+                        if let Some(removed) = pending_images.pop() {
+                            status_note = format!("Removed {}", removed.label);
+                        }
                     }
                     IdleAction::ClearScreen => {
                         last_empty_esc = None;
@@ -788,11 +799,13 @@ async fn process_submitted_input<B: ratatui::backend::Backend>(
     text: &str,
 ) -> Result<bool> {
     let trimmed = text.trim();
-    if trimmed.is_empty() {
+    if trimmed.is_empty() && pending_images.is_empty() {
         return Ok(false);
     }
     *suggestions = None;
-    history.push(trimmed.to_string());
+    if !trimmed.is_empty() {
+        history.push(trimmed.to_string());
+    }
 
     if let Some(shell_cmd) = trimmed.strip_prefix('!') {
         run_user_shell_escape(transcript, kernel.cwd(), shell_cmd.trim())?;
@@ -863,7 +876,7 @@ async fn process_submitted_input<B: ratatui::backend::Backend>(
                         .await?;
             }
             SlashOutcome::PasteClipboardImage => {
-                *status_note = attach_clipboard_image_to_input(input, pending_images);
+                *status_note = attach_clipboard_image(pending_images);
             }
             SlashOutcome::ClearScreen => {
                 transcript.clear();
@@ -931,7 +944,7 @@ async fn process_submitted_input<B: ratatui::backend::Backend>(
         return Ok(false);
     }
 
-    let wire_prompt = expand_pending_image_tokens(trimmed, pending_images);
+    let (display_text, wire_prompt) = compose_prompt_with_pending_images(trimmed, pending_images);
     let (note, final_text) = run_agent_turn(
         terminal,
         transcript,
@@ -943,7 +956,7 @@ async fn process_submitted_input<B: ratatui::backend::Backend>(
         show_trace,
         expand_tools,
         last_tool_card,
-        trimmed,
+        &display_text,
         &wire_prompt,
     )
     .await?;
@@ -1045,6 +1058,7 @@ async fn run_agent_turn<B: ratatui::backend::Backend>(
                 pending_approval: pending_approval
                     .as_ref()
                     .map(|r| (r.tool_name.as_str(), r.summary.as_str())),
+                pending_images: &[],
             };
             draw_screen(terminal, transcript, &screen)?;
 
@@ -1440,6 +1454,7 @@ fn build_idle_screen<'a>(
     secret_prompt_provider: Option<&'a str>,
     popup: Option<&'a CompletionPopup>,
     suggestions: Option<&'a SuggestionPicker>,
+    pending_images: &'a [(String, f64)],
     hdr: &HeaderParts,
     show_trace: bool,
     expand_tools: bool,
@@ -1493,6 +1508,7 @@ fn build_idle_screen<'a>(
         completion: popup,
         suggestions,
         pending_approval: None,
+        pending_images,
     }
 }
 
@@ -1702,37 +1718,46 @@ async fn perform_rewind(
     }
 }
 
-fn expand_pending_image_tokens(
-    display_text: &str,
+fn compose_prompt_with_pending_images(
+    user_text: &str,
     pending_images: &mut Vec<PendingImage>,
-) -> String {
+) -> (String, String) {
     if pending_images.is_empty() {
-        return display_text.to_string();
+        return (user_text.to_string(), user_text.to_string());
     }
     let drained = std::mem::take(pending_images);
-    let mut out = display_text.to_string();
-    for img in drained {
-        if out.contains(&img.label) {
-            out = out.replace(&img.label, &format!("@{}", img.path.display()));
-        }
+    let labels = drained
+        .iter()
+        .map(|i| i.label.as_str())
+        .collect::<Vec<_>>()
+        .join(" ");
+    let wire_refs = drained
+        .iter()
+        .map(|i| format!("@{}", i.path.display()))
+        .collect::<Vec<_>>()
+        .join(" ");
+
+    if user_text.is_empty() {
+        (labels, wire_refs)
+    } else {
+        (
+            format!("{labels} {user_text}"),
+            format!("{wire_refs} {user_text}"),
+        )
     }
-    out
 }
 
-fn attach_clipboard_image_to_input(
-    input: &mut InputBuffer,
-    pending_images: &mut Vec<PendingImage>,
-) -> String {
+fn attach_clipboard_image(pending_images: &mut Vec<PendingImage>) -> String {
     match capture_clipboard_png() {
         Ok(Some((path, bytes))) => {
             let idx = pending_images.len() + 1;
             let label = format!("[Image #{idx}]");
+            let kb = (bytes as f64) / 1024.0;
             pending_images.push(PendingImage {
                 label: label.clone(),
                 path,
+                size_kb: kb,
             });
-            input.insert_str(&format!("{label} "));
-            let kb = (bytes as f64) / 1024.0;
             format!("Attached {label} ({kb:.1} KB)")
         }
         Ok(None) => "No image in clipboard".into(),
@@ -1840,6 +1865,7 @@ enum IdleAction {
     ToggleTrace,
     ToggleToolExpand,
     PasteClipboardImage,
+    RemoveLastImage,
     ClearScreen,
     Quit,
     Submit(String),
@@ -1944,8 +1970,12 @@ fn handle_idle_key(
             IdleAction::Continue
         }
         KeyCode::Backspace => {
-            input.backspace();
-            IdleAction::Continue
+            if input.is_empty() {
+                IdleAction::RemoveLastImage
+            } else {
+                input.backspace();
+                IdleAction::Continue
+            }
         }
         KeyCode::Delete => {
             input.delete();
@@ -2080,6 +2110,7 @@ mod tests {
             completion: None,
             suggestions: None,
             pending_approval: None,
+            pending_images: &[],
         };
         draw_screen(&mut terminal, &mut transcript, &screen).unwrap();
         let buf = terminal.backend().buffer();
@@ -2132,6 +2163,7 @@ mod tests {
             completion: None,
             suggestions: None,
             pending_approval: None,
+            pending_images: &[],
         };
         draw_screen(&mut terminal, &mut transcript, &screen).unwrap();
         let rendered: String = terminal
@@ -2175,6 +2207,7 @@ mod tests {
             completion: None,
             suggestions: Some(&picker),
             pending_approval: None,
+            pending_images: &[],
         };
         draw_screen(&mut terminal, &mut transcript, &screen).unwrap();
         let rendered: String = terminal
@@ -2214,6 +2247,7 @@ mod tests {
             completion: None,
             suggestions: None,
             pending_approval: Some(("bash", "cargo test --workspace")),
+            pending_images: &[],
         };
         draw_screen(&mut terminal, &mut transcript, &screen).unwrap();
         let rendered: String = terminal
@@ -2229,19 +2263,52 @@ mod tests {
     }
 
     #[test]
-    fn expands_pending_image_tokens_and_drops_removed_pills() {
-        let mut pending = vec![
-            PendingImage {
-                label: "[Image #1]".into(),
-                path: std::path::PathBuf::from("/tmp/a.png"),
-            },
-            PendingImage {
-                label: "[Image #2]".into(),
-                path: std::path::PathBuf::from("/tmp/b.png"),
-            },
-        ];
-        let wire = expand_pending_image_tokens("[Image #1] check this screenshot", &mut pending);
+    fn composes_pending_images_separately_and_renders_attachment_bar() {
+        let mut pending = vec![PendingImage {
+            label: "[Image #1]".into(),
+            path: std::path::PathBuf::from("/tmp/a.png"),
+            size_kb: 42.0,
+        }];
+        let (display, wire) =
+            compose_prompt_with_pending_images("check this screenshot", &mut pending);
         assert!(pending.is_empty());
+        assert_eq!(display, "[Image #1] check this screenshot");
         assert_eq!(wire, "@/tmp/a.png check this screenshot");
+
+        let backend = TestBackend::new(90, 20);
+        let mut terminal = Terminal::new(backend).unwrap();
+        let mut transcript = Transcript::default();
+        let input = InputBuffer::default();
+        let chips = vec![("[Image #1]".to_string(), 42.0)];
+        let screen = ScreenState {
+            header_model: "openai-codex/gpt-6.2-sol".into(),
+            header_thinking: "thinking: medium".into(),
+            header_thinking_supported: true,
+            header_right: "repo".into(),
+            status_left: "Attached [Image #1]".into(),
+            status_right: "/help".into(),
+            status_warn: false,
+            busy: false,
+            queued_count: 0,
+            spinner_tick: 0,
+            live_headline: String::new(),
+            live_preview: &[],
+            live_tail: String::new(),
+            input: &input,
+            secret_prompt_provider: None,
+            completion: None,
+            suggestions: None,
+            pending_approval: None,
+            pending_images: &chips,
+        };
+        draw_screen(&mut terminal, &mut transcript, &screen).unwrap();
+        let rendered: String = terminal
+            .backend()
+            .buffer()
+            .content
+            .iter()
+            .map(|c| c.symbol())
+            .collect();
+        assert!(rendered.contains("[Image #1] · 42KB"));
     }
 }
