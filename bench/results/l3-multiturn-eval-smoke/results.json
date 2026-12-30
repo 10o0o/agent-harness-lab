@@ -1,0 +1,304 @@
+[
+  {
+    "turn": 1,
+    "title": "Turn 1: Idempotency + Outbox + CheckoutStore",
+    "duration_sec": 203.766,
+    "returncode": 0,
+    "stderr_tail": "",
+    "score": {
+      "oracle_t1": true,
+      "all_passed": true,
+      "tail": "T1=PASS:\n...\n----------------------------------------------------------------------\nRan 3 tests in 1.720s\n\nOK"
+    },
+    "ledger": {
+      "source": "pi_json_stream",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "pi-lean": 1
+      },
+      "parent_steps": 10,
+      "total_tree_steps": 10,
+      "first_turn_input_tokens": 2036,
+      "parent_max_context_tokens": 17221,
+      "tree_max_context_tokens": 17221,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 2,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 3,
+      "verify_calls_after_last_edit": 2,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 17248,
+        "output": 5721,
+        "reasoning": 2553,
+        "cache_read": 99427,
+        "cache_write": 0
+      },
+      "total_tokens": 124949,
+      "frontier_tokens": 124949,
+      "flash_tokens": 0,
+      "offloaded_token_share_pct": 0.0,
+      "cache_hit_pct": 85.22,
+      "run_cost_usd": 0.127179,
+      "frontier_cost_usd": 0.127179,
+      "flash_cost_usd": 0.0,
+      "pre_final_review_cost_usd": 0.127179,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.127179
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "apply_patch": 3,
+        "bash": 5,
+        "read": 5
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c680-dea3-7355-af11-776b3a5a6df6",
+          "is_root": true,
+          "agent": "pi-lean",
+          "model": "openai-codex/gpt-6.2-sol",
+          "tier": "frontier",
+          "steps": 10,
+          "max_context_tokens": 17221,
+          "tokens": {
+            "input": 17248,
+            "output": 5721,
+            "reasoning": 2553,
+            "cache_read": 99427,
+            "cache_write": 0
+          },
+          "total_tokens": 124949,
+          "cost_usd": 0.127179
+        }
+      ]
+    },
+    "trace_summary": {
+      "llm_ttft": 56.424,
+      "llm_decode": 146.199,
+      "llm_total": 202.623,
+      "tools_total": 1.093,
+      "tools_by_category": {
+        "other_shell": 0.045,
+        "read": 0.0,
+        "apply_patch": 0.351,
+        "test_shell": 0.697
+      },
+      "startup_gaps_shutdown": 0.05,
+      "shadow_launches": 0,
+      "shadow_coalesced_count": 0,
+      "async_detached_count": 0
+    }
+  },
+  {
+    "turn": 2,
+    "title": "Turn 2: Pivot (422 schema + /outbox API + lastConflictOrderId)",
+    "duration_sec": 46.334,
+    "returncode": 0,
+    "stderr_tail": "",
+    "score": {
+      "oracle_t1": true,
+      "oracle_t2": true,
+      "all_passed": true,
+      "tail": "T1=PASS:\n...\n----------------------------------------------------------------------\nRan 3 tests in 1.649s\n\nOK\nT2=PASS:\n[py rc=0]\n/usr/lib/python3.14/tempfile.py:484: ResourceWarning: Implicitly cleaning up <HTTPError 422: 'Unprocessable Content'>\n  _warnings.warn(self.warn_message, ResourceWarning)\n/usr/lib/python3.14/tempfile.py:484: ResourceWarning: Implicitly cleaning up <HTTPError 404: 'Not Found'>\n  _warnings.warn(self.warn_message, ResourceWarning)\n.\n----------------------------------------------------------------------\nRan 1 test in 0.524s\n\nOK\n[js rc=0]\nTAP version 13\n# Subtest: CheckoutStore captures lastConflictOrderId on 422 mismatch and resets on success\nok 1 - CheckoutStore captures lastConflictOrderId on 422 mismatch and resets on success\n  ---\n  duration_ms: 23.772034\n  type: 'test'\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 1\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 113.763477"
+    },
+    "ledger": {
+      "source": "pi_json_stream",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "pi-lean": 1
+      },
+      "parent_steps": 5,
+      "total_tree_steps": 5,
+      "first_turn_input_tokens": 15349,
+      "parent_max_context_tokens": 19420,
+      "tree_max_context_tokens": 19420,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 1,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 1,
+      "verify_calls_after_last_edit": 1,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 15593,
+        "output": 1874,
+        "reasoning": 78,
+        "cache_read": 75002,
+        "cache_write": 0
+      },
+      "total_tokens": 92547,
+      "frontier_tokens": 92547,
+      "flash_tokens": 0,
+      "offloaded_token_share_pct": 0.0,
+      "cache_hit_pct": 82.79,
+      "run_cost_usd": 0.058206,
+      "frontier_cost_usd": 0.058206,
+      "flash_cost_usd": 0.0,
+      "pre_final_review_cost_usd": 0.058206,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.058206
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "apply_patch": 1,
+        "bash": 3
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c680-dea3-7355-af11-776b3a5a6df6",
+          "is_root": true,
+          "agent": "pi-lean",
+          "model": "openai-codex/gpt-6.2-sol",
+          "tier": "frontier",
+          "steps": 5,
+          "max_context_tokens": 19420,
+          "tokens": {
+            "input": 15593,
+            "output": 1874,
+            "reasoning": 78,
+            "cache_read": 75002,
+            "cache_write": 0
+          },
+          "total_tokens": 92547,
+          "cost_usd": 0.058206
+        }
+      ]
+    },
+    "trace_summary": {
+      "llm_ttft": 25.882,
+      "llm_decode": 19.977,
+      "llm_total": 45.859,
+      "tools_total": 0.416,
+      "tools_by_category": {
+        "other_shell": 0.019,
+        "apply_patch": 0.136,
+        "test_shell": 0.261
+      },
+      "startup_gaps_shutdown": 0.059,
+      "shadow_launches": 0,
+      "shadow_coalesced_count": 0,
+      "async_detached_count": 0
+    }
+  },
+  {
+    "turn": 3,
+    "title": "Turn 3: Cross-layer X-Correlation-Id propagation",
+    "duration_sec": 56.157,
+    "returncode": 0,
+    "stderr_tail": "",
+    "score": {
+      "oracle_t1": true,
+      "oracle_t2": true,
+      "oracle_t3": true,
+      "all_passed": true,
+      "tail": "T1=PASS:\n...\n----------------------------------------------------------------------\nRan 3 tests in 1.648s\n\nOK\nT2=PASS:\n[py rc=0]\n/usr/lib/python3.14/tempfile.py:484: ResourceWarning: Implicitly cleaning up <HTTPError 422: 'Unprocessable Content'>\n  _warnings.warn(self.warn_message, ResourceWarning)\n/usr/lib/python3.14/tempfile.py:484: ResourceWarning: Implicitly cleaning up <HTTPError 404: 'Not Found'>\n  _warnings.warn(self.warn_message, ResourceWarning)\n.\n----------------------------------------------------------------------\nRan 1 test in 0.523s\n\nOK\n[js rc=0]\nTAP version 13\n# Subtest: CheckoutStore captures lastConflictOrderId on 422 mismatch and resets on success\nok 1 - CheckoutStore captures lastConflictOrderId on 422 mismatch and resets on success\n  ---\n  duration_ms: 23.965957\n  type: 'test'\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 1\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 116.133548\nT3=PASS:\n[py rc=0]\n.\n----------------------------------------------------------------------\nRan 1 test in 0.523s\n\nOK\n[js rc=0]\nTAP version 13\n# Subtest: CheckoutStore propagates explicit and auto-generated X-Correlation-Id header\nok 1 - CheckoutStore propagates explicit and auto-generated X-Correlation-Id header\n  ---\n  duration_ms: 26.130382\n  type: 'test'\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 1\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 121.610373"
+    },
+    "ledger": {
+      "source": "pi_json_stream",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "pi-lean": 1
+      },
+      "parent_steps": 6,
+      "total_tree_steps": 6,
+      "first_turn_input_tokens": 19941,
+      "parent_max_context_tokens": 24231,
+      "tree_max_context_tokens": 24231,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 1,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 2,
+      "verify_calls_after_last_edit": 1,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 4829,
+        "output": 2201,
+        "reasoning": 48,
+        "cache_read": 132134,
+        "cache_write": 0
+      },
+      "total_tokens": 139212,
+      "frontier_tokens": 139212,
+      "flash_tokens": 0,
+      "offloaded_token_share_pct": 0.0,
+      "cache_hit_pct": 96.47,
+      "run_cost_usd": 0.045361,
+      "frontier_cost_usd": 0.045361,
+      "flash_cost_usd": 0.0,
+      "pre_final_review_cost_usd": 0.045361,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.045361
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "apply_patch": 2,
+        "bash": 3
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c680-dea3-7355-af11-776b3a5a6df6",
+          "is_root": true,
+          "agent": "pi-lean",
+          "model": "openai-codex/gpt-6.2-sol",
+          "tier": "frontier",
+          "steps": 6,
+          "max_context_tokens": 24231,
+          "tokens": {
+            "input": 4829,
+            "output": 2201,
+            "reasoning": 48,
+            "cache_read": 132134,
+            "cache_write": 0
+          },
+          "total_tokens": 139212,
+          "cost_usd": 0.045361
+        }
+      ]
+    },
+    "trace_summary": {
+      "llm_ttft": 15.865,
+      "llm_decode": 39.808,
+      "llm_total": 55.673,
+      "tools_total": 0.447,
+      "tools_by_category": {
+        "other_shell": 0.014,
+        "apply_patch": 0.178,
+        "test_shell": 0.255
+      },
+      "startup_gaps_shutdown": 0.037,
+      "shadow_launches": 0,
+      "shadow_coalesced_count": 0,
+      "async_detached_count": 0
+    }
+  }
+]

@@ -439,6 +439,7 @@ class AdaptersAndCliTests(unittest.TestCase):
                 "featurebench",
                 "fullstack_v2",
                 "git_history",
+                "harness_micro",
                 "polyglot",
                 "swebench",
                 "swebench_live",

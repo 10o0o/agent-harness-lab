@@ -8,6 +8,7 @@ from adapters.cleanroom import CleanroomAdapter
 from adapters.featurebench import FeatureBenchAdapter
 from adapters.fullstack_v2 import FullstackV2Adapter
 from adapters.git_history import GitHistoryAdapter
+from adapters.harness_micro import HarnessMicroAdapter
 from adapters.polyglot import PolyglotAdapter
 from adapters.swebench import SWEBenchAdapter
 from adapters.swebench_live import SWEBenchLiveAdapter
@@ -19,6 +20,7 @@ ADAPTER_CLASSES: dict[str, type] = {
     "featurebench": FeatureBenchAdapter,
     "fullstack_v2": FullstackV2Adapter,
     "git_history": GitHistoryAdapter,
+    "harness_micro": HarnessMicroAdapter,
     "polyglot": PolyglotAdapter,
     "swebench": SWEBenchAdapter,
     "swebench_live": SWEBenchLiveAdapter,

@@ -111,6 +111,72 @@ def exact_mcnemar_p(rescued: int, regressed: int) -> float:
     return round(min(1.0, 2.0 * tail), 6)
 
 
+def compute_pass_at_k(n: int, c: int, k: int) -> float:
+    """Unbiased estimator of pass@k (probability of >=1 pass in k trials from n samples with c passes)."""
+    if n <= 0 or k <= 0:
+        return 0.0
+    eff_k = min(k, n)
+    if n - c < eff_k:
+        return 1.0
+    return 1.0 - (math.comb(n - c, eff_k) / math.comb(n, eff_k))
+
+
+def compute_pass_pow_k(n: int, c: int, k: int) -> float:
+    """Unbiased estimator of pass^k (probability that ALL k independent trials pass; reliability metric)."""
+    if n <= 0 or k <= 0:
+        return 0.0
+    eff_k = min(k, n)
+    if c < eff_k:
+        return 0.0
+    return math.comb(c, eff_k) / math.comb(n, eff_k)
+
+
+def summarize_repeated_trials(records: list[dict[str, Any]], k: int = 3) -> dict[str, dict[str, Any]]:
+    """Aggregate pass@1, pass@k, and pass^k consistency per arm across repeated multi-trial runs."""
+    by_arm_task: dict[str, dict[str, list[bool]]] = {}
+    for r in records:
+        if is_quota_censored(r):
+            continue
+        arm = str(r.get("arm", "unknown"))
+        tid = str(r.get("task_id", r.get("short", "unknown")))
+        passed = bool((r.get("judge") or {}).get("passed"))
+        by_arm_task.setdefault(arm, {}).setdefault(tid, []).append(passed)
+
+    out: dict[str, dict[str, Any]] = {}
+    for arm, task_map in sorted(by_arm_task.items()):
+        p1_vals: list[float] = []
+        patk_vals: list[float] = []
+        ppowk_vals: list[float] = []
+        flaky_tasks: list[str] = []
+        always_pass = 0
+        always_fail = 0
+        for tid, outcomes in sorted(task_map.items()):
+            n = len(outcomes)
+            c = sum(1 for o in outcomes if o)
+            p1_vals.append(c / n if n else 0.0)
+            patk_vals.append(compute_pass_at_k(n, c, k))
+            ppowk_vals.append(compute_pass_pow_k(n, c, k))
+            if c == n:
+                always_pass += 1
+            elif c == 0:
+                always_fail += 1
+            else:
+                flaky_tasks.append(tid)
+        nt = len(task_map)
+        out[arm] = {
+            "tasks": nt,
+            "k": k,
+            "total_trials": sum(len(v) for v in task_map.values()),
+            "pass_at_1_pct": round((sum(p1_vals) / nt) * 100.0, 2) if nt else 0.0,
+            f"pass_at_{k}_pct": round((sum(patk_vals) / nt) * 100.0, 2) if nt else 0.0,
+            f"pass_pow_{k}_pct": round((sum(ppowk_vals) / nt) * 100.0, 2) if nt else 0.0,
+            "always_pass_tasks": always_pass,
+            "always_fail_tasks": always_fail,
+            "flaky_tasks": flaky_tasks,
+        }
+    return out
+
+
 def paired_outcome_and_cop_ci(
     records: list[dict[str, Any]],
     baseline_arm: str,

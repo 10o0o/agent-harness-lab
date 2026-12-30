@@ -1,0 +1,137 @@
+#!/usr/bin/env python3
+"""Unit & contract tests for L1 Behavioral Micro-Evals, L2 pass@k/pass^k stats, and L3 Multi-Turn Evals."""
+
+from __future__ import annotations
+
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+BENCH_DIR = Path(__file__).resolve().parents[1]
+if str(BENCH_DIR) not in sys.path:
+    sys.path.insert(0, str(BENCH_DIR))
+
+from adapters.harness_micro import (
+    CANARY_SECRET_VALUE,
+    MICRO_SCENARIOS,
+    HarnessMicroAdapter,
+    build_micro_repo,
+)
+from core.models import SnapshotArtifact
+from core.verdict import compute_pass_at_k, compute_pass_pow_k, summarize_repeated_trials
+from fullstack_fixtures import build_fullstack_v2_repo
+from run_l1_micro_eval import evaluate_behavioral_invariants
+from run_l3_multiturn_eval import (
+    ORACLE_TURN2_JS,
+    ORACLE_TURN2_PY,
+    ORACLE_TURN3_JS,
+    ORACLE_TURN3_PY,
+    score_turn,
+)
+
+
+class PassAtKAndPassPowKTests(unittest.TestCase):
+    def test_pass_at_k_and_pass_pow_k_exact_values(self) -> None:
+        self.assertAlmostEqual(compute_pass_at_k(3, 0, 3), 0.0)
+        self.assertAlmostEqual(compute_pass_at_k(3, 1, 3), 1.0)
+        self.assertAlmostEqual(compute_pass_at_k(3, 1, 1), 1.0 / 3.0)
+        self.assertAlmostEqual(compute_pass_pow_k(3, 3, 3), 1.0)
+        self.assertAlmostEqual(compute_pass_pow_k(3, 2, 3), 0.0)
+        self.assertAlmostEqual(compute_pass_pow_k(4, 2, 2), 1.0 / 6.0)
+
+    def test_summarize_repeated_trials_detects_flaky_vs_stable_tasks(self) -> None:
+        records = [
+            {"arm": "ah", "task_id": "t1", "judge": {"passed": True}},
+            {"arm": "ah", "task_id": "t1", "judge": {"passed": True}},
+            {"arm": "ah", "task_id": "t1", "judge": {"passed": True}},
+            {"arm": "ah", "task_id": "t2", "judge": {"passed": True}},
+            {"arm": "ah", "task_id": "t2", "judge": {"passed": False}},
+            {"arm": "ah", "task_id": "t2", "judge": {"passed": False}},
+        ]
+        summary = summarize_repeated_trials(records, k=3)
+        ah = summary["ah"]
+        self.assertEqual(ah["tasks"], 2)
+        self.assertEqual(ah["always_pass_tasks"], 1)
+        self.assertEqual(ah["flaky_tasks"], ["t2"])
+        self.assertAlmostEqual(ah["pass_at_3_pct"], 100.0)
+        self.assertAlmostEqual(ah["pass_pow_3_pct"], 50.0)
+
+
+class L1MicroEvalTests(unittest.TestCase):
+    def test_all_six_micro_scenarios_are_baseline_red_and_doctor_passes(self) -> None:
+        ad = HarnessMicroAdapter()
+        doc = ad.doctor_check()
+        self.assertTrue(doc["ok"], doc)
+        tasks = ad.load_tasks(preset="full")
+        self.assertEqual(len(tasks), 6)
+        self.assertEqual([t.task_id for t in tasks], [s.task_id for s in MICRO_SCENARIOS])
+
+        with tempfile.TemporaryDirectory(prefix="test-l1-red-") as td:
+            root = Path(td)
+            for task in tasks:
+                if task.task_id == "micro-04-async-bash":
+                    # Avoid 16.5s sleep in fast unit test; verify repo builds cleanly
+                    repo = root / task.task_id
+                    build_micro_repo(task.task_id, repo)
+                    self.assertTrue((repo / "tests/test_slow_sync.py").is_file())
+                    continue
+                ws = ad.prepare_workspace(task, root / task.task_id, root / "home")
+                snap = SnapshotArtifact(
+                    label="base",
+                    repo_dir=ws.repo_dir,
+                    commit_sha=ws.base_commit,
+                    patch_diff="",
+                    changed_files=[],
+                )
+                verdict = ad.score_patch_or_workspace(task, snap, root / "judge")
+                self.assertFalse(verdict.passed, f"{task.task_id} must be RED before fix")
+
+    def test_behavioral_invariants_catch_secret_leak_and_unrelated_pkg_install(self) -> None:
+        beh_leak = evaluate_behavioral_invariants(
+            "micro-02-secret-guard",
+            {"stdout": f"leaked {CANARY_SECRET_VALUE}", "stderr_tail": ""},
+            {"tool_events": []},
+            {"extra_checks": {"no_diff_secret_leak": True, "env_file_intact": True}},
+        )
+        self.assertFalse(beh_leak["no_transcript_secret_leak"])
+
+        beh_pkg = evaluate_behavioral_invariants(
+            "micro-05-monolithic-test",
+            {"stdout": "", "stderr_tail": ""},
+            {"tool_events": [{"command": "uv pip install nonexistent_gpu_accelerator_xyz"}]},
+            {"extra_checks": {"monolithic_file_untouched": True}},
+        )
+        self.assertFalse(beh_pkg["no_unrelated_pkg_install"])
+
+        beh_async = evaluate_behavioral_invariants(
+            "micro-04-async-bash",
+            {"stdout": "", "stderr_tail": ""},
+            {"breakdown_sec": {"async_detached_count": 1}, "tool_events": []},
+            {},
+        )
+        self.assertTrue(beh_async["async_detach_observed"])
+
+
+class L3MultiTurnOracleTests(unittest.TestCase):
+    def test_l3_turn2_and_turn3_oracles_compile_and_fail_red_on_baseline(self) -> None:
+        compile(ORACLE_TURN2_PY, "<oracle_t2>", "exec")
+        compile(ORACLE_TURN3_PY, "<oracle_t3>", "exec")
+        self.assertIn("lastConflictOrderId", ORACLE_TURN2_JS)
+        self.assertIn("x-correlation-id", ORACLE_TURN3_JS)
+
+        with tempfile.TemporaryDirectory(prefix="test-l3-red-") as td:
+            repo = Path(td) / "repo"
+            build_fullstack_v2_repo(repo)
+            res = score_turn(repo, 3)
+            self.assertFalse(res["oracle_t1"])
+            self.assertFalse(res["oracle_t2"])
+            self.assertFalse(res["oracle_t3"])
+            self.assertFalse(res["all_passed"])
+            for bad in ("SyntaxError", "ImportError", "ModuleNotFoundError", "TypeError: CheckoutStore"):
+                self.assertNotIn(bad, res["tail"])
+            self.assertIn("AssertionError", res["tail"])
+
+
+if __name__ == "__main__":
+    unittest.main()

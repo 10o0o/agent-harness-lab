@@ -1,0 +1,139 @@
+{
+  "arm": "ah-multiturn",
+  "duration_sec": 46.334,
+  "breakdown_sec": {
+    "llm_ttft": 25.882,
+    "llm_decode": 19.977,
+    "llm_total": 45.859,
+    "tools_total": 0.416,
+    "tools_by_category": {
+      "other_shell": 0.019,
+      "apply_patch": 0.136,
+      "test_shell": 0.261
+    },
+    "startup_gaps_shutdown": 0.059,
+    "shadow_launches": 0,
+    "shadow_coalesced_count": 0,
+    "async_detached_count": 0
+  },
+  "turns": [
+    {
+      "step": 1,
+      "start_s": 0.054,
+      "end_s": 3.037,
+      "ttft_s": 1.655,
+      "decode_s": 1.328,
+      "input": 11510,
+      "cache_read": 3839,
+      "output": 82,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 2,
+      "start_s": 3.053,
+      "end_s": 36.425,
+      "ttft_s": 19.562,
+      "decode_s": 13.809,
+      "input": 2065,
+      "cache_read": 15346,
+      "output": 1520,
+      "reasoning": 78,
+      "tools": [
+        "apply_patch"
+      ]
+    },
+    {
+      "step": 3,
+      "start_s": 36.561,
+      "end_s": 39.15,
+      "ttft_s": 1.751,
+      "decode_s": 0.837,
+      "input": 1673,
+      "cache_read": 17408,
+      "output": 57,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 4,
+      "start_s": 39.411,
+      "end_s": 41.397,
+      "ttft_s": 1.286,
+      "decode_s": 0.7,
+      "input": 256,
+      "cache_read": 19078,
+      "output": 49,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 5,
+      "start_s": 41.4,
+      "end_s": 46.331,
+      "ttft_s": 1.628,
+      "decode_s": 3.303,
+      "input": 89,
+      "cache_read": 19331,
+      "output": 166,
+      "reasoning": 0,
+      "tools": []
+    }
+  ],
+  "tool_events": [
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 3.038,
+      "end_s": 3.053,
+      "dur_s": 0.016,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "git status --short; sed -n '20,110p' backend/app.py; sed -n '115,236p' backend/db.py; cat backend/idempotency.py frontend/checkout_store.mjs; rg -n '422|outbox|keys\\[4\\]' tests frontend/*.test.mjs"
+    },
+    {
+      "tool": "apply_patch",
+      "category": "apply_patch",
+      "start_s": 36.425,
+      "end_s": 36.561,
+      "dur_s": 0.136,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 39.15,
+      "end_s": 39.411,
+      "dur_s": 0.261,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p 'test_*.py' && node --test frontend/*.test.mjs && git diff --check"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 41.397,
+      "end_s": 41.4,
+      "dur_s": 0.003,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "head -n 6 /tmp/baekji-logs/bash-d40720bf52e6490e821bd54dabf31a33.log"
+    }
+  ]
+}

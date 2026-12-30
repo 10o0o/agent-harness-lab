@@ -1,0 +1,152 @@
+{
+  "arm": "ah-flash",
+  "duration_sec": 6.661,
+  "breakdown_sec": {
+    "llm_ttft": 5.415,
+    "llm_decode": 1.17,
+    "llm_total": 6.585,
+    "tools_total": 0.045,
+    "tools_by_category": {
+      "read": 0.0,
+      "apply_patch": 0.007,
+      "test_shell": 0.038
+    },
+    "startup_gaps_shutdown": 0.031,
+    "shadow_launches": 0,
+    "shadow_coalesced_count": 0,
+    "async_detached_count": 0
+  },
+  "turns": [
+    {
+      "step": 1,
+      "start_s": 0.028,
+      "end_s": 1.43,
+      "ttft_s": 1.242,
+      "decode_s": 0.16,
+      "input": 1348,
+      "cache_read": 0,
+      "output": 71,
+      "reasoning": 1,
+      "tools": [
+        "read",
+        "read"
+      ]
+    },
+    {
+      "step": 2,
+      "start_s": 1.431,
+      "end_s": 2.768,
+      "ttft_s": 1.022,
+      "decode_s": 0.316,
+      "input": 411,
+      "cache_read": 1280,
+      "output": 121,
+      "reasoning": 1,
+      "tools": [
+        "apply_patch"
+      ]
+    },
+    {
+      "step": 3,
+      "start_s": 2.775,
+      "end_s": 4.275,
+      "ttft_s": 1.169,
+      "decode_s": 0.33,
+      "input": 300,
+      "cache_read": 1536,
+      "output": 47,
+      "reasoning": 1,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 4,
+      "start_s": 4.277,
+      "end_s": 5.294,
+      "ttft_s": 0.868,
+      "decode_s": 0.148,
+      "input": 374,
+      "cache_read": 1536,
+      "output": 65,
+      "reasoning": 1,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 5,
+      "start_s": 5.33,
+      "end_s": 6.659,
+      "ttft_s": 1.114,
+      "decode_s": 0.216,
+      "input": 279,
+      "cache_read": 1792,
+      "output": 66,
+      "reasoning": 1,
+      "tools": []
+    }
+  ],
+  "tool_events": [
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 1.431,
+      "end_s": 1.431,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 1.431,
+      "end_s": 1.431,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "apply_patch",
+      "category": "apply_patch",
+      "start_s": 2.768,
+      "end_s": 2.775,
+      "dur_s": 0.007,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 4.275,
+      "end_s": 4.277,
+      "dur_s": 0.002,
+      "is_error": false,
+      "exit_code": 127,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "python -m pytest tests/test_pricing.py -q"
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 5.294,
+      "end_s": 5.33,
+      "dur_s": 0.036,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "python3 -m pytest tests/test_pricing.py -q 2>/dev/null || python3 -m unittest tests.test_pricing -v"
+    }
+  ]
+}
