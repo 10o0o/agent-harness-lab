@@ -121,7 +121,8 @@ impl Drop for TerminalGuard {
 /// - Self-updating model catalog (`~/.cache/agent-harness/models_cache.json`, 24h background refresh + `/model refresh`).
 /// - Cleanly separated Model vs Thinking UI (only model-supported thinking levels shown in `/thinking`).
 pub async fn run_inline_tui(kernel: &mut AgentKernel, auth_store: &AuthStore) -> Result<()> {
-    let mut guard = TerminalGuard::enter(true)?;
+    // Keep terminal-native mouse drag selection/copy enabled by default; users can toggle `/mouse` for wheel capture.
+    let mut guard = TerminalGuard::enter(false)?;
     let backend = CrosstermBackend::new(io::stdout());
     let mut terminal = Terminal::new(backend)?;
     terminal.clear()?;
@@ -193,7 +194,7 @@ async fn tui_loop<B: ratatui::backend::Backend>(
     let mut last_tool_card: Option<LastToolCard> = None;
     let mut pending_images: Vec<PendingImage> = Vec::new();
     let mut last_empty_esc: Option<Instant> = None;
-    let mut mouse_enabled = true;
+    let mut mouse_enabled = false;
     let mut last_assistant_text = String::new();
     let mut status_note = if kernel.is_provider_configured() {
         "Ready".to_string()
@@ -799,7 +800,7 @@ async fn process_submitted_input<B: ratatui::backend::Backend>(
         return Ok(false);
     }
     if trimmed.starts_with('/') && !trimmed.starts_with("/skill:") {
-        let (clean_cmd, preserved_images) = split_slash_command_preserving_images(trimmed);
+        let (clean_cmd, preserved_trailing) = split_slash_command_and_trailing(trimmed);
         let outcome = handle_slash_command(
             terminal,
             transcript,
@@ -816,7 +817,7 @@ async fn process_submitted_input<B: ratatui::backend::Backend>(
             &clean_cmd,
         )
         .await?;
-        let restore_images = !preserved_images.is_empty()
+        let restore_trailing = !preserved_trailing.is_empty()
             && !matches!(
                 outcome,
                 SlashOutcome::Quit
@@ -935,12 +936,12 @@ async fn process_submitted_input<B: ratatui::backend::Backend>(
             }
             SlashOutcome::Note(n) => *status_note = n,
         }
-        if restore_images {
+        if restore_trailing {
             let cur = input.text();
             if cur.is_empty() {
-                input.set_text(&preserved_images);
+                input.set_text(&preserved_trailing);
             } else {
-                input.set_text(&format!("{preserved_images}{cur}"));
+                input.set_text(&format!("{preserved_trailing}{cur}"));
             }
         }
         return Ok(false);
@@ -1628,7 +1629,15 @@ fn handle_popup_key(
                 input.replace_char_range(s, e, &item.replacement);
                 *popup = None;
                 if item.auto_submit_on_enter {
-                    return PopupKeyOutcome::SubmitNow(input.take_text());
+                    let split_at = input.cursor();
+                    let all = input.take_text();
+                    let cmd: String = all.chars().take(split_at).collect();
+                    let trailing: String = all.chars().skip(split_at).collect();
+                    let trailing_clean = trailing.trim_start();
+                    if !trailing_clean.is_empty() {
+                        input.set_text(trailing_clean);
+                    }
+                    return PopupKeyOutcome::SubmitNow(cmd);
                 }
                 return PopupKeyOutcome::Applied;
             }
@@ -1636,14 +1645,16 @@ fn handle_popup_key(
             PopupKeyOutcome::Dismissed
         }
         KeyCode::Backspace => {
-            // 1-key back from `/model <provider>/` directly to `/model ` (Step 1 provider picker)!
+            // 1-key back from `/model <provider>/` directly to `/model ` (Step 1 provider picker),
+            // preserving any trailing draft text after the cursor!
             let txt = input.text();
-            if let Some(rest) = txt.strip_prefix("/model ")
+            let cur = input.cursor();
+            let before: String = txt.chars().take(cur).collect();
+            if let Some(rest) = before.strip_prefix("/model ")
                 && rest.ends_with('/')
                 && rest.matches('/').count() == 1
-                && input.cursor() == txt.chars().count()
             {
-                input.set_text("/model ");
+                input.replace_char_range(0, cur, "/model ");
                 *popup = None;
                 return PopupKeyOutcome::Applied;
             }
@@ -1717,34 +1728,72 @@ async fn perform_rewind(
     }
 }
 
-/// Separates any inline `[Image #N]` pills from a slash command so switching models or
-/// settings (`/model ... [Image #1]`) runs cleanly while keeping attached images in the input.
-fn split_slash_command_preserving_images(raw: &str) -> (String, String) {
-    let mut clean = String::new();
-    let mut preserved = Vec::new();
+/// Separates a leading slash command from any trailing draft text or inline `[Image #N]`
+/// pills so running `/model`, `/thinking`, `/theme`, etc. while composing a message never
+/// corrupts the command argument or discards the user's draft.
+fn split_slash_command_and_trailing(raw: &str) -> (String, String) {
+    let mut no_imgs = String::new();
+    let mut preserved_imgs = Vec::new();
     let mut rest = raw;
     while let Some(start) = rest.find("[Image #") {
-        clean.push_str(&rest[..start]);
+        no_imgs.push_str(&rest[..start]);
         let after = &rest[start..];
         if let Some(close) = after.find(']') {
             let digits = &after["[Image #".len()..close];
             if !digits.is_empty() && digits.chars().all(|c| c.is_ascii_digit()) {
-                preserved.push(after[..=close].to_string());
+                preserved_imgs.push(after[..=close].to_string());
                 rest = &after[close + 1..];
                 continue;
             }
         }
-        clean.push_str("[Image #");
+        no_imgs.push_str("[Image #");
         rest = &rest[start + "[Image #".len()..];
     }
-    clean.push_str(rest);
-    let normalized_cmd = clean.split_whitespace().collect::<Vec<_>>().join(" ");
-    let preserved_str = if preserved.is_empty() {
-        String::new()
-    } else {
-        format!("{} ", preserved.join(" "))
+    no_imgs.push_str(rest);
+
+    let trimmed = no_imgs.trim();
+    let mut parts = trimmed.splitn(2, char::is_whitespace);
+    let head = parts.next().unwrap_or("");
+    let after_head = parts.next().unwrap_or("").trim();
+
+    let (clean_cmd, extra_trailing) = match head {
+        // Commands taking zero arguments: keep everything after `head` as draft text.
+        "/undo" | "/rewind" | "/trace" | "/mouse" | "/clear" | "/help" | "/hooks" | "/skills"
+        | "/copy" | "/tree" | "/compact" | "/paste-image" | "/image" | "/quit" | "/exit" => {
+            (head.to_string(), after_head.to_string())
+        }
+        // Commands taking a single identifier argument: keep anything after the first arg as draft text.
+        "/model" | "/thinking" | "/effort" | "/mode" | "/theme" | "/disconnect" | "/fork"
+        | "/resume" => {
+            if after_head.is_empty() {
+                (head.to_string(), String::new())
+            } else {
+                let mut arg_parts = after_head.splitn(2, char::is_whitespace);
+                let first_arg = arg_parts.next().unwrap_or("");
+                let rest_draft = arg_parts.next().unwrap_or("").trim();
+                (format!("{head} {first_arg}"), rest_draft.to_string())
+            }
+        }
+        // Multi-word commands (`/review`, `/eval`, `/diff`, `/connect openai-codex device`): keep full args.
+        _ => (trimmed.to_string(), String::new()),
     };
-    (normalized_cmd, preserved_str)
+
+    let has_extra = !extra_trailing.is_empty();
+    let mut restored_parts = Vec::new();
+    if !preserved_imgs.is_empty() {
+        restored_parts.push(preserved_imgs.join(" "));
+    }
+    if has_extra {
+        restored_parts.push(extra_trailing);
+    }
+    let preserved = if restored_parts.is_empty() {
+        String::new()
+    } else if !has_extra {
+        format!("{} ", restored_parts.join(" "))
+    } else {
+        restored_parts.join(" ")
+    };
+    (clean_cmd, preserved)
 }
 
 fn expand_pending_image_tokens(
@@ -2276,14 +2325,49 @@ mod tests {
     #[test]
     fn separates_slash_command_and_preserves_inline_image_pills() {
         let (cmd, preserved) =
-            split_slash_command_preserving_images("/model openai-codex/gpt-6.2-sol[Image #1] ");
+            split_slash_command_and_trailing("/model openai-codex/gpt-6.2-sol[Image #1] ");
         assert_eq!(cmd, "/model openai-codex/gpt-6.2-sol");
         assert_eq!(preserved, "[Image #1] ");
 
         let (cmd2, preserved2) =
-            split_slash_command_preserving_images("/thinking high [Image #1] [Image #2]");
+            split_slash_command_and_trailing("/thinking high [Image #1] [Image #2]");
         assert_eq!(cmd2, "/thinking high");
         assert_eq!(preserved2, "[Image #1] [Image #2] ");
+
+        let (cmd3, preserved3) = split_slash_command_and_trailing(
+            "/model vercel/deepseek/deepseek-v4.1-flash-1214 안녕하세요",
+        );
+        assert_eq!(cmd3, "/model vercel/deepseek/deepseek-v4.1-flash-1214");
+        assert_eq!(preserved3, "안녕하세요");
+
+        // Popup auto-submit with cursor before trailing Korean draft text keeps draft intact!
+        let mut input = InputBuffer::default();
+        input.insert_str("/model vercel/안녕하세요");
+        // Move cursor right after `/model vercel/` (14 chars)
+        for _ in 0..5 {
+            input.move_left();
+        }
+        let mut popup = Some(CompletionPopup {
+            title: "vercel".into(),
+            items: vec![completion::CompletionItem {
+                label: "deepseek/deepseek-v4.1-flash-1214".into(),
+                description: "fast".into(),
+                replacement: "vercel/deepseek/deepseek-v4.1-flash-1214".into(),
+                auto_submit_on_enter: true,
+                is_active: false,
+            }],
+            selected: 0,
+            replace_start: 7,
+            replace_end: 14,
+        });
+        let enter = KeyEvent::new(KeyCode::Enter, KeyModifiers::NONE);
+        match handle_popup_key(&mut popup, &mut input, enter) {
+            PopupKeyOutcome::SubmitNow(c) => {
+                assert_eq!(c, "/model vercel/deepseek/deepseek-v4.1-flash-1214");
+            }
+            _ => panic!("expected SubmitNow"),
+        }
+        assert_eq!(input.text(), "안녕하세요");
 
         let mut pending = vec![
             PendingImage {
