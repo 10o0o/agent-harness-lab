@@ -249,6 +249,8 @@ def run_rust_with_trace(
     llm_t0: float | None = None
     first_delta_t: float | None = None
     tool_start_by_id: dict[str, tuple[float, str, dict[str, Any]]] = {}
+    shadow_launches = 0
+    shadow_coalesce_hits_reported = 0
 
     assert proc.stdout is not None
     try:
@@ -323,6 +325,9 @@ def run_rust_with_trace(
                     "status": details.get("status"),
                     "command": cmd_str[:400] if cmd_str else None,
                 })
+            elif et == "agent_end":
+                shadow_launches = int(ev.get("shadow_launches") or 0)
+                shadow_coalesce_hits_reported = int(ev.get("shadow_coalesce_hits") or 0)
         stderr = proc.stderr.read() if proc.stderr else ""
         rc = proc.wait(timeout=15)
     finally:
@@ -351,7 +356,11 @@ def run_rust_with_trace(
             "tools_total": tot_tool,
             "tools_by_category": by_cat,
             "startup_gaps_shutdown": round(duration_sec - (tot_ttft + tot_dec + tot_tool), 3),
-            "shadow_coalesced_count": sum(1 for te in tool_events if te.get("shadow_coalesced")),
+            "shadow_launches": shadow_launches,
+            "shadow_coalesced_count": max(
+                shadow_coalesce_hits_reported,
+                sum(1 for te in tool_events if te.get("shadow_coalesced")),
+            ),
             "async_detached_count": sum(1 for te in tool_events if te.get("status") == "backgrounded"),
         },
         "turns": turns,

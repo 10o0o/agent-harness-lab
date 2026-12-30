@@ -1,0 +1,452 @@
+{
+  "arm": "shadow-off",
+  "duration_sec": 50.492,
+  "breakdown_sec": {
+    "llm_ttft": 19.19,
+    "llm_decode": 26.3,
+    "llm_total": 45.49,
+    "tools_total": 4.974,
+    "tools_by_category": {
+      "other_shell": 0.324,
+      "read": 0.0,
+      "apply_patch": 0.02,
+      "test_shell": 4.63
+    },
+    "startup_gaps_shutdown": 0.028,
+    "shadow_launches": 0,
+    "shadow_coalesced_count": 0,
+    "async_detached_count": 0
+  },
+  "turns": [
+    {
+      "step": 1,
+      "start_s": 0.024,
+      "end_s": 2.091,
+      "ttft_s": 1.297,
+      "decode_s": 0.77,
+      "input": 2732,
+      "cache_read": 0,
+      "output": 211,
+      "reasoning": 13,
+      "tools": [
+        "bash",
+        "bash"
+      ]
+    },
+    {
+      "step": 2,
+      "start_s": 2.107,
+      "end_s": 4.623,
+      "ttft_s": 1.268,
+      "decode_s": 1.248,
+      "input": 5315,
+      "cache_read": 2816,
+      "output": 333,
+      "reasoning": 13,
+      "tools": [
+        "bash",
+        "bash",
+        "bash"
+      ]
+    },
+    {
+      "step": 3,
+      "start_s": 4.638,
+      "end_s": 6.77,
+      "ttft_s": 1.166,
+      "decode_s": 0.966,
+      "input": 5542,
+      "cache_read": 8448,
+      "output": 256,
+      "reasoning": 23,
+      "tools": [
+        "read",
+        "bash",
+        "bash"
+      ]
+    },
+    {
+      "step": 4,
+      "start_s": 6.801,
+      "end_s": 10.28,
+      "ttft_s": 1.643,
+      "decode_s": 1.835,
+      "input": 7570,
+      "cache_read": 14080,
+      "output": 202,
+      "reasoning": 266,
+      "tools": [
+        "read",
+        "bash"
+      ]
+    },
+    {
+      "step": 5,
+      "start_s": 10.29,
+      "end_s": 13.258,
+      "ttft_s": 1.971,
+      "decode_s": 0.997,
+      "input": 8283,
+      "cache_read": 22016,
+      "output": 255,
+      "reasoning": 23,
+      "tools": [
+        "bash",
+        "bash"
+      ]
+    },
+    {
+      "step": 6,
+      "start_s": 13.267,
+      "end_s": 18.697,
+      "ttft_s": 1.594,
+      "decode_s": 3.836,
+      "input": 6148,
+      "cache_read": 30208,
+      "output": 294,
+      "reasoning": 542,
+      "tools": [
+        "bash",
+        "bash"
+      ]
+    },
+    {
+      "step": 7,
+      "start_s": 18.71,
+      "end_s": 23.005,
+      "ttft_s": 1.64,
+      "decode_s": 2.655,
+      "input": 1791,
+      "cache_read": 37120,
+      "output": 341,
+      "reasoning": 357,
+      "tools": [
+        "bash",
+        "bash"
+      ]
+    },
+    {
+      "step": 8,
+      "start_s": 23.017,
+      "end_s": 26.914,
+      "ttft_s": 1.629,
+      "decode_s": 2.268,
+      "input": 2518,
+      "cache_read": 38656,
+      "output": 293,
+      "reasoning": 291,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 9,
+      "start_s": 26.922,
+      "end_s": 35.264,
+      "ttft_s": 1.783,
+      "decode_s": 6.559,
+      "input": 350,
+      "cache_read": 41472,
+      "output": 2202,
+      "reasoning": 1,
+      "tools": [
+        "apply_patch"
+      ]
+    },
+    {
+      "step": 10,
+      "start_s": 35.284,
+      "end_s": 38.219,
+      "ttft_s": 1.709,
+      "decode_s": 1.226,
+      "input": 386,
+      "cache_read": 43776,
+      "output": 316,
+      "reasoning": 17,
+      "tools": [
+        "bash",
+        "bash"
+      ]
+    },
+    {
+      "step": 11,
+      "start_s": 38.498,
+      "end_s": 40.708,
+      "ttft_s": 1.671,
+      "decode_s": 0.54,
+      "input": 734,
+      "cache_read": 44288,
+      "output": 110,
+      "reasoning": 40,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 12,
+      "start_s": 45.27,
+      "end_s": 50.489,
+      "ttft_s": 1.819,
+      "decode_s": 3.4,
+      "input": 890,
+      "cache_read": 45056,
+      "output": 268,
+      "reasoning": 402,
+      "tools": []
+    }
+  ],
+  "tool_events": [
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 2.091,
+      "end_s": 2.1,
+      "dur_s": 0.009,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cd /home/jake/.cache/agent-harness-bench/t/exp21-gh-plugi-flash-shadow-o-yvxm_mv5/repo && find . -path ./.git -prune -o -type f -print | grep -iE 'antigravity|opencode|\\.tests/' | sort"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 2.1,
+      "end_s": 2.107,
+      "dur_s": 0.008,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cd /home/jake/.cache/agent-harness-bench/t/exp21-gh-plugi-flash-shadow-o-yvxm_mv5/repo && grep -rn --exclude-dir=.git -E 'antigravity-bridge|antigravity-status|opencode\\.json\\.tmpl|cli\\.json\\.tmpl' . | head -100"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 4.623,
+      "end_s": 4.629,
+      "dur_s": 0.006,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cd /home/jake/.cache/agent-harness-bench/t/exp21-gh-plugi-flash-shadow-o-yvxm_mv5/repo && cat .tests/test_opencode_bridge.py && echo '=====TUI=====' && cat .tests/test_opencode_tui_widget.py"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 4.629,
+      "end_s": 4.632,
+      "dur_s": 0.002,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cd /home/jake/.cache/agent-harness-bench/t/exp21-gh-plugi-flash-shadow-o-yvxm_mv5/repo && cat .tests/test_opencode_wsl2.py"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 4.632,
+      "end_s": 4.638,
+      "dur_s": 0.007,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cd /home/jake/.cache/agent-harness-bench/t/exp21-gh-plugi-flash-shadow-o-yvxm_mv5/repo && cat .templates/wsl2/opencode/cli.json.tmpl && echo '=====' && sed -n '220,260p' .templates/wsl2/opencode/opencode.json.tmpl && echo '=====PROFILE=====' && cat .bootstrap/lib/profile_registry.py && echo '=====PROFILES=====' && cat .profiles/wsl2.assets .profiles/wsl2.renders 2>/dev/null"
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 6.77,
+      "end_s": 6.77,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 6.77,
+      "end_s": 6.797,
+      "dur_s": 0.026,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cd /home/jake/.cache/agent-harness-bench/t/exp21-gh-plugi-flash-shadow-o-yvxm_mv5/repo && sed -n '1,120p' .bootstrap/lib/profile_registry.py && echo ===== && find .profiles -type f -maxdepth 1 -print -exec cat {} \\;"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 6.797,
+      "end_s": 6.801,
+      "dur_s": 0.005,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cd /home/jake/.cache/agent-harness-bench/t/exp21-gh-plugi-flash-shadow-o-yvxm_mv5/repo && cat .bootstrap/WSL2_SETUP.ko.md && echo ===== && cat .assets/wsl2/README.md 2>/dev/null; find .assets/wsl2 -type f -maxdepth 4 -print"
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 10.28,
+      "end_s": 10.28,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 10.28,
+      "end_s": 10.29,
+      "dur_s": 0.01,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cd /home/jake/.cache/agent-harness-bench/t/exp21-gh-plugi-flash-shadow-o-yvxm_mv5/repo && grep -rn --exclude-dir=.git -E 'package\\.json|service\\.json|node_modules|opencode/plugins|antigravity-bridge\\.mjs|antigravity-status-(tui\\.tsx|probe\\.mjs)' .bootstrap .assets .templates .tests docs tasks .operations README.md AGENTS.md 2>/dev/null"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 13.258,
+      "end_s": 13.263,
+      "dur_s": 0.005,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cd /home/jake/.cache/agent-harness-bench/t/exp21-gh-plugi-flash-shadow-o-yvxm_mv5/repo && cat docs/solutions/2026-12-09-opencode-harness-ux.md && echo ==== && sed -n '45,75p' .assets/windows/README.md && echo ==== && sed -n '55,80p' .bootstrap/MAINTENANCE.ko.md"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 13.263,
+      "end_s": 13.267,
+      "dur_s": 0.004,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cd /home/jake/.cache/agent-harness-bench/t/exp21-gh-plugi-flash-shadow-o-yvxm_mv5/repo && grep -rn --exclude-dir=.git -E 'plugins/|\\.assets/wsl2/opencode' .bootstrap .assets .templates .tests docs tasks README.md AGENTS.md | grep -v upstream-evidence | grep -v 'reviews/'"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 18.697,
+      "end_s": 18.707,
+      "dur_s": 0.01,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cd /home/jake/.cache/agent-harness-bench/t/exp21-gh-plugi-flash-shadow-o-yvxm_mv5/repo && grep -nE '^(import|export|//|/\\*)' .assets/wsl2/opencode/plugins/antigravity-bridge.mjs | head -30 && echo ==== && grep -nE '^(import|export|//|/\\*)' .assets/wsl2/opencode/plugins/antigravity-status-tui.tsx | head -30 && echo ==== && cat .assets/wsl2/opencode/plugins/antigravity-status-probe.mjs | head -25"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 18.707,
+      "end_s": 18.71,
+      "dur_s": 0.003,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cd /home/jake/.cache/agent-harness-bench/t/exp21-gh-plugi-flash-shadow-o-yvxm_mv5/repo && sed -n '1,120p' .bootstrap/lib/deployment.py && grep -n \"opencode\" .bootstrap/lib/*.py .tests/test_verify_repo.py .bootstrap/lib/verify_repo.py 2>/dev/null"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 23.005,
+      "end_s": 23.008,
+      "dur_s": 0.002,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cd /home/jake/.cache/agent-harness-bench/t/exp21-gh-plugi-flash-shadow-o-yvxm_mv5/repo && sed -n '1,140p' .tests/test_opencode_agents.py"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 23.008,
+      "end_s": 23.017,
+      "dur_s": 0.009,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cd /home/jake/.cache/agent-harness-bench/t/exp21-gh-plugi-flash-shadow-o-yvxm_mv5/repo && mkdir -p .assets/wsl2/opencode/plugins/antigravity-bridge .assets/wsl2/opencode/plugins/antigravity-status-tui && mv .assets/wsl2/opencode/plugins/antigravity-bridge.mjs .assets/wsl2/opencode/plugins/antigravity-bridge/antigravity-bridge.mjs && mv .assets/wsl2/opencode/plugins/antigravity-status-probe.mjs .as"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 26.914,
+      "end_s": 26.922,
+      "dur_s": 0.008,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cd /home/jake/.cache/agent-harness-bench/t/exp21-gh-plugi-flash-shadow-o-yvxm_mv5/repo && cat > .assets/wsl2/opencode/plugins/antigravity-bridge/package.json <<'EOF'\n{\n  \"name\": \"antigravity-bridge\",\n  \"version\": \"1.0.0\",\n  \"private\": true,\n  \"type\": \"module\",\n  \"exports\": {\n    \".\": \"./antigravity-bridge.mjs\",\n    \"./server\": \"./antigravity-bridge.mjs\"\n  }\n}\nEOF\ncat > .assets/wsl2/opencode/plugin"
+    },
+    {
+      "tool": "apply_patch",
+      "category": "apply_patch",
+      "start_s": 35.264,
+      "end_s": 35.284,
+      "dur_s": 0.02,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 38.219,
+      "end_s": 38.287,
+      "dur_s": 0.068,
+      "is_error": false,
+      "exit_code": 1,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cd /home/jake/.cache/agent-harness-bench/t/exp21-gh-plugi-flash-shadow-o-yvxm_mv5/repo && python3 -m unittest .tests/test_opencode_bridge.py .tests/test_opencode_tui_widget.py .tests/test_opencode_wsl2.py .tests/test_opencode_agents.py -v"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 38.287,
+      "end_s": 38.497,
+      "dur_s": 0.21,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cd /home/jake/.cache/agent-harness-bench/t/exp21-gh-plugi-flash-shadow-o-yvxm_mv5/repo && python3 -m json.tool .assets/wsl2/opencode/plugins/antigravity-bridge/package.json >/dev/null && python3 -m json.tool .assets/wsl2/opencode/plugins/antigravity-status-tui/package.json >/dev/null && node --check .assets/wsl2/opencode/plugins/antigravity-bridge/antigravity-bridge.mjs && node --check .assets/wsl"
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 40.708,
+      "end_s": 45.27,
+      "dur_s": 4.562,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cd /home/jake/.cache/agent-harness-bench/t/exp21-gh-plugi-flash-shadow-o-yvxm_mv5/repo && python3 -m unittest discover -s .tests -p 'test_opencode_*.py' -v"
+    }
+  ]
+}

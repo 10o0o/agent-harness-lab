@@ -426,10 +426,13 @@ impl AgentKernel {
         self.shadow_verifier.cancel_current().await;
 
         if let Some(ref jtx) = json_tx {
+            let (shadow_launches, shadow_coalesce_hits) = self.shadow_verifier.stats();
             let _ = jtx.send(JsonStreamEvent::AgentEnd {
                 steps: self.telemetry.steps,
                 stop_reason: last_stop,
                 usage: run_usage.clone(),
+                shadow_launches,
+                shadow_coalesce_hits,
             });
         }
 

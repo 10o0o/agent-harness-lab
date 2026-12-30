@@ -1,0 +1,776 @@
+{
+  "arm": "shadow-on",
+  "duration_sec": 183.614,
+  "breakdown_sec": {
+    "llm_ttft": 34.733,
+    "llm_decode": 34.634,
+    "llm_total": 69.367,
+    "tools_total": 22.45,
+    "tools_by_category": {
+      "other_shell": 15.158,
+      "read": 0.0,
+      "apply_patch": 0.019,
+      "test_shell": 7.273
+    },
+    "startup_gaps_shutdown": 91.797,
+    "shadow_launches": 0,
+    "shadow_coalesced_count": 0,
+    "async_detached_count": 1
+  },
+  "turns": [
+    {
+      "step": 1,
+      "start_s": 0.025,
+      "end_s": 1.809,
+      "ttft_s": 1.093,
+      "decode_s": 0.691,
+      "input": 2565,
+      "cache_read": 0,
+      "output": 181,
+      "reasoning": 25,
+      "tools": [
+        "bash",
+        "bash"
+      ]
+    },
+    {
+      "step": 2,
+      "start_s": 1.82,
+      "end_s": 3.675,
+      "ttft_s": 1.088,
+      "decode_s": 0.767,
+      "input": 2930,
+      "cache_read": 2560,
+      "output": 282,
+      "reasoning": 1,
+      "tools": [
+        "read",
+        "read",
+        "read",
+        "read"
+      ]
+    },
+    {
+      "step": 3,
+      "start_s": 3.676,
+      "end_s": 5.832,
+      "ttft_s": 1.164,
+      "decode_s": 0.992,
+      "input": 5345,
+      "cache_read": 5632,
+      "output": 243,
+      "reasoning": 51,
+      "tools": [
+        "read",
+        "bash",
+        "bash"
+      ]
+    },
+    {
+      "step": 4,
+      "start_s": 5.842,
+      "end_s": 8.544,
+      "ttft_s": 1.42,
+      "decode_s": 1.283,
+      "input": 6511,
+      "cache_read": 11264,
+      "output": 344,
+      "reasoning": 28,
+      "tools": [
+        "read",
+        "read",
+        "read",
+        "bash"
+      ]
+    },
+    {
+      "step": 5,
+      "start_s": 8.556,
+      "end_s": 11.743,
+      "ttft_s": 1.508,
+      "decode_s": 1.679,
+      "input": 7805,
+      "cache_read": 17920,
+      "output": 333,
+      "reasoning": 147,
+      "tools": [
+        "bash",
+        "bash",
+        "bash"
+      ]
+    },
+    {
+      "step": 6,
+      "start_s": 11.752,
+      "end_s": 15.262,
+      "ttft_s": 1.801,
+      "decode_s": 1.709,
+      "input": 4455,
+      "cache_read": 26112,
+      "output": 307,
+      "reasoning": 145,
+      "tools": [
+        "bash",
+        "bash",
+        "bash"
+      ]
+    },
+    {
+      "step": 7,
+      "start_s": 15.273,
+      "end_s": 17.926,
+      "ttft_s": 1.72,
+      "decode_s": 0.932,
+      "input": 3759,
+      "cache_read": 30464,
+      "output": 293,
+      "reasoning": 13,
+      "tools": [
+        "read",
+        "bash",
+        "bash"
+      ]
+    },
+    {
+      "step": 8,
+      "start_s": 17.933,
+      "end_s": 20.643,
+      "ttft_s": 1.539,
+      "decode_s": 1.171,
+      "input": 4852,
+      "cache_read": 34304,
+      "output": 295,
+      "reasoning": 54,
+      "tools": [
+        "bash",
+        "bash",
+        "bash"
+      ]
+    },
+    {
+      "step": 9,
+      "start_s": 20.655,
+      "end_s": 25.149,
+      "ttft_s": 1.795,
+      "decode_s": 2.699,
+      "input": 4550,
+      "cache_read": 39424,
+      "output": 88,
+      "reasoning": 484,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 10,
+      "start_s": 25.152,
+      "end_s": 27.682,
+      "ttft_s": 2.071,
+      "decode_s": 0.459,
+      "input": 1622,
+      "cache_read": 44544,
+      "output": 148,
+      "reasoning": 21,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 11,
+      "start_s": 27.687,
+      "end_s": 29.87,
+      "ttft_s": 1.644,
+      "decode_s": 0.54,
+      "input": 758,
+      "cache_read": 46080,
+      "output": 140,
+      "reasoning": 9,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 12,
+      "start_s": 29.878,
+      "end_s": 33.941,
+      "ttft_s": 1.692,
+      "decode_s": 2.371,
+      "input": 1318,
+      "cache_read": 46848,
+      "output": 310,
+      "reasoning": 257,
+      "tools": [
+        "bash",
+        "bash",
+        "bash"
+      ]
+    },
+    {
+      "step": 13,
+      "start_s": 33.952,
+      "end_s": 45.478,
+      "ttft_s": 1.963,
+      "decode_s": 9.562,
+      "input": 4609,
+      "cache_read": 48640,
+      "output": 541,
+      "reasoning": 1598,
+      "tools": [
+        "apply_patch"
+      ]
+    },
+    {
+      "step": 14,
+      "start_s": 45.497,
+      "end_s": 48.151,
+      "ttft_s": 1.838,
+      "decode_s": 0.815,
+      "input": 246,
+      "cache_read": 55296,
+      "output": 137,
+      "reasoning": 64,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 15,
+      "start_s": 49.309,
+      "end_s": 52.894,
+      "ttft_s": 1.787,
+      "decode_s": 1.799,
+      "input": 220,
+      "cache_read": 55552,
+      "output": 149,
+      "reasoning": 207,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 16,
+      "start_s": 52.896,
+      "end_s": 55.822,
+      "ttft_s": 2.296,
+      "decode_s": 0.63,
+      "input": 346,
+      "cache_read": 55808,
+      "output": 152,
+      "reasoning": 11,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 17,
+      "start_s": 55.88,
+      "end_s": 60.503,
+      "ttft_s": 2.089,
+      "decode_s": 2.534,
+      "input": 382,
+      "cache_read": 56064,
+      "output": 124,
+      "reasoning": 331,
+      "tools": [
+        "bash",
+        "bash"
+      ]
+    },
+    {
+      "step": 18,
+      "start_s": 75.508,
+      "end_s": 79.528,
+      "ttft_s": 1.881,
+      "decode_s": 2.14,
+      "input": 1367,
+      "cache_read": 56320,
+      "output": 101,
+      "reasoning": 343,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 19,
+      "start_s": 85.644,
+      "end_s": 88.951,
+      "ttft_s": 2.048,
+      "decode_s": 1.26,
+      "input": 339,
+      "cache_read": 57856,
+      "output": 257,
+      "reasoning": 20,
+      "tools": []
+    },
+    {
+      "step": 20,
+      "start_s": 180.713,
+      "end_s": 183.61,
+      "ttft_s": 2.296,
+      "decode_s": 0.601,
+      "input": 174,
+      "cache_read": 58368,
+      "output": 64,
+      "reasoning": 40,
+      "tools": []
+    }
+  ],
+  "tool_events": [
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 1.809,
+      "end_s": 1.815,
+      "dur_s": 0.006,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cd /home/jake/.cache/agent-harness-bench/t/exp21-live-aut-flash-shadow-o-onusekbj/repo && grep -rn \"id_token_signed_response_alg\\|generate_id_token\\|sign.*id_token\\|id_token\" authlib/oidc authlib/integrations | head -80"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 1.815,
+      "end_s": 1.82,
+      "dur_s": 0.004,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cd /home/jake/.cache/agent-harness-bench/t/exp21-live-aut-flash-shadow-o-onusekbj/repo && find authlib/oidc -type f -name \"*.py\" | sort"
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 3.676,
+      "end_s": 3.676,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 3.676,
+      "end_s": 3.676,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 3.676,
+      "end_s": 3.676,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 3.676,
+      "end_s": 3.676,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 5.832,
+      "end_s": 5.832,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 5.832,
+      "end_s": 5.838,
+      "dur_s": 0.006,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cd /home/jake/.cache/agent-harness-bench/t/exp21-live-aut-flash-shadow-o-onusekbj/repo && grep -rn \"get_jwt_config\\|id_token_signed_response_alg\\|get_client_metadata\\|client_metadata\" tests authlib --include=\"*.py\" | head -100"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 5.838,
+      "end_s": 5.842,
+      "dur_s": 0.004,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cd /home/jake/.cache/agent-harness-bench/t/exp21-live-aut-flash-shadow-o-onusekbj/repo && git log --oneline -8 && git status --short"
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 8.544,
+      "end_s": 8.544,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 8.544,
+      "end_s": 8.544,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 8.544,
+      "end_s": 8.545,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 8.545,
+      "end_s": 8.555,
+      "dur_s": 0.011,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cd /home/jake/.cache/agent-harness-bench/t/exp21-live-aut-flash-shadow-o-onusekbj/repo && find authlib/oauth2/rfc6749 authlib/oauth2/rfc7591 authlib/oauth2/rfc7592 -name \"*.py\" | sort | xargs grep -ln \"class ClientMixin\\|def get_client_metadata\\|class .*Client\" "
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 11.743,
+      "end_s": 11.746,
+      "dur_s": 0.003,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cd /home/jake/.cache/agent-harness-bench/t/exp21-live-aut-flash-shadow-o-onusekbj/repo && sed -n '1,220p' authlib/oauth2/rfc6749/models.py && echo ===== && sed -n '1,220p' tests/flask/test_oauth2/models.py"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 11.746,
+      "end_s": 11.748,
+      "dur_s": 0.002,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cd /home/jake/.cache/agent-harness-bench/t/exp21-live-aut-flash-shadow-o-onusekbj/repo && sed -n '1,180p' authlib/oauth2/rfc7591/claims.py && echo ==== && sed -n '1,160p' authlib/oauth2/rfc7591/endpoint.py"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 11.748,
+      "end_s": 11.752,
+      "dur_s": 0.004,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cd /home/jake/.cache/agent-harness-bench/t/exp21-live-aut-flash-shadow-o-onusekbj/repo && grep -rn \"none\" tests/flask/test_oauth2/test_client_registration_endpoint.py tests/core/test_oidc/test_registration.py | head -30 && sed -n '320,395p' tests/flask/test_oauth2/test_client_registration_endpoint.py"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 15.262,
+      "end_s": 15.266,
+      "dur_s": 0.004,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cd /home/jake/.cache/agent-harness-bench/t/exp21-live-aut-flash-shadow-o-onusekbj/repo && grep -rn '\"none\"\\|none' authlib/jose --include=\"*.py\" | head -80"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 15.266,
+      "end_s": 15.27,
+      "dur_s": 0.004,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cd /home/jake/.cache/agent-harness-bench/t/exp21-live-aut-flash-shadow-o-onusekbj/repo && sed -n '1,240p' authlib/jose/rfc7519/jwt.py && sed -n '1,200p' authlib/jose/rfc7518/jws.py 2>/dev/null || find authlib/jose -name \"*jws*\" -o -name \"*jwt*\""
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 15.27,
+      "end_s": 15.273,
+      "dur_s": 0.003,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cd /home/jake/.cache/agent-harness-bench/t/exp21-live-aut-flash-shadow-o-onusekbj/repo && grep -rn \"client_metadata\\|get_client_metadata\\|OAuth2ClientMixin\" authlib --include=\"*.py\" | head -80"
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 17.926,
+      "end_s": 17.926,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 17.926,
+      "end_s": 17.929,
+      "dur_s": 0.003,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cd /home/jake/.cache/agent-harness-bench/t/exp21-live-aut-flash-shadow-o-onusekbj/repo && sed -n '1,260p' authlib/jose/rfc7515/jws.py && sed -n '1,110p' authlib/jose/rfc7518/jws_algs.py"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 17.929,
+      "end_s": 17.933,
+      "dur_s": 0.004,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cd /home/jake/.cache/agent-harness-bench/t/exp21-live-aut-flash-shadow-o-onusekbj/repo && sed -n '1,140p' authlib/integrations/sqla_oauth2/client_mixin.py && grep -rn \"get_client_metadata\\|client_metadata\" docs authlib/oauth2 --include=\"*.py\" --include=\"*.rst\" | head -40"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 20.644,
+      "end_s": 20.646,
+      "dur_s": 0.003,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cd /home/jake/.cache/agent-harness-bench/t/exp21-live-aut-flash-shadow-o-onusekbj/repo && grep -n \"metadata\\|def get_\" authlib/oauth2/rfc6749/models.py && sed -n '60,240p' authlib/oauth2/rfc6749/models.py"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 20.647,
+      "end_s": 20.652,
+      "dur_s": 0.005,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cd /home/jake/.cache/agent-harness-bench/t/exp21-live-aut-flash-shadow-o-onusekbj/repo && grep -rn \"client_metadata\" tests --include=\"*.py\" | head -40 && grep -rn \"class .*Client\" tests --include=\"*.py\" | head -30"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 20.652,
+      "end_s": 20.655,
+      "dur_s": 0.003,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cd /home/jake/.cache/agent-harness-bench/t/exp21-live-aut-flash-shadow-o-onusekbj/repo && grep -rn \"OPENID\\|OpenIDCode\\|OpenIDImplicit\\|id_token\" docs --include=\"*.rst\" | head -60"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 25.149,
+      "end_s": 25.152,
+      "dur_s": 0.002,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cd /home/jake/.cache/agent-harness-bench/t/exp21-live-aut-flash-shadow-o-onusekbj/repo && sed -n '45,220p' authlib/jose/rfc7515/jws.py"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 27.682,
+      "end_s": 27.687,
+      "dur_s": 0.005,
+      "is_error": false,
+      "exit_code": 1,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cd /home/jake/.cache/agent-harness-bench/t/exp21-live-aut-flash-shadow-o-onusekbj/repo && cat authlib/oidc/core/util.py && grep -rn \"def _prepare_algorithm_key\" -A30 authlib/jose/rfc7515/jws.py && grep -rn \"NoneAlgorithm\\|none\" authlib/jose/__init__.py authlib/jose/rfc7515/__init__.py authlib/jose/rfc7518/__init__.py"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 29.87,
+      "end_s": 29.878,
+      "dur_s": 0.007,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cd /home/jake/.cache/agent-harness-bench/t/exp21-live-aut-flash-shadow-o-onusekbj/repo && cat authlib/jose/__init__.py && sed -n '1,130p' authlib/jose/rfc7515/jws.py | tail -20 && grep -n \"class JWSHeader\\|class JWSObject\\|def __init__\" -A35 authlib/jose/rfc7515/models.py | head -100"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 33.941,
+      "end_s": 33.948,
+      "dur_s": 0.007,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cd /home/jake/.cache/agent-harness-bench/t/exp21-live-aut-flash-shadow-o-onusekbj/repo && find authlib/integrations -path \"*oauth2*\" -name \"*.py\" | sort && grep -rn \"client_metadata\\|get_client_metadata\\|metadata\" authlib/integrations/django_oauth2 authlib/integrations/sqla_oauth2 --include=\"*.py\" | head -80"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 33.948,
+      "end_s": 33.95,
+      "dur_s": 0.002,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cd /home/jake/.cache/agent-harness-bench/t/exp21-live-aut-flash-shadow-o-onusekbj/repo && sed -n '1,150p' tests/django/test_oauth2/models.py && sed -n '1,180p' tests/flask/test_oauth2/test_userinfo.py"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 33.95,
+      "end_s": 33.952,
+      "dur_s": 0.002,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cd /home/jake/.cache/agent-harness-bench/t/exp21-live-aut-flash-shadow-o-onusekbj/repo && sed -n '1,260p' docs/flask/2/openid-connect.rst"
+    },
+    {
+      "tool": "apply_patch",
+      "category": "apply_patch",
+      "start_s": 45.478,
+      "end_s": 45.497,
+      "dur_s": 0.019,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 48.151,
+      "end_s": 49.309,
+      "dur_s": 1.158,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cd /home/jake/.cache/agent-harness-bench/t/exp21-live-aut-flash-shadow-o-onusekbj/repo && live-test-exec \"pytest -q --tb=short tests/flask/test_oauth2/test_openid_code_grant.py tests/flask/test_oauth2/test_openid_implict_grant.py tests/flask/test_oauth2/test_openid_hybrid_grant.py tests/core/test_oidc/test_registration.py\""
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 52.894,
+      "end_s": 52.896,
+      "dur_s": 0.001,
+      "is_error": false,
+      "exit_code": 127,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cd /home/jake/.cache/agent-harness-bench/t/exp21-live-aut-flash-shadow-o-onusekbj/repo && python - <<'PY'\nfrom authlib.jose import jwt\nfrom authlib.common.encoding import urlsafe_b64decode\ns = jwt.encode({\"alg\":\"none\"}, {\"iss\":\"x\",\"sub\":\"1\"}, \"secret\")\nprint(s)\nparts = s.split(b\".\")\nprint(parts)\nprint(urlsafe_b64decode(parts[0]))\nprint(parts[2])\nPY"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 55.822,
+      "end_s": 55.88,
+      "dur_s": 0.058,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cd /home/jake/.cache/agent-harness-bench/t/exp21-live-aut-flash-shadow-o-onusekbj/repo && python3 - <<'PY'\nfrom authlib.jose import jwt\nfrom authlib.common.encoding import urlsafe_b64decode\ns = jwt.encode({\"alg\":\"none\"}, {\"iss\":\"x\",\"sub\":\"1\"}, \"secret\")\nprint(s)\nparts = s.split(b\".\")\nprint(parts)\nprint(urlsafe_b64decode(parts[0]))\nprint(repr(parts[2]))\nPY"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 60.503,
+      "end_s": 75.504,
+      "dur_s": 15.002,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": "backgrounded",
+      "command": "find / -path '*/authlib/oidc/core/grants/code.py' 2>/dev/null | head -20"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 75.504,
+      "end_s": 75.507,
+      "dur_s": 0.003,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cd /home/jake/.cache/agent-harness-bench/t/exp21-live-aut-flash-shadow-o-onusekbj/repo && git diff"
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 79.528,
+      "end_s": 85.644,
+      "dur_s": 6.115,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cd /home/jake/.cache/agent-harness-bench/t/exp21-live-aut-flash-shadow-o-onusekbj/repo && live-test-exec \"pytest -q --tb=short tests/core/test_oidc tests/flask/test_oauth2 tests/django/test_oauth2\""
+    }
+  ]
+}

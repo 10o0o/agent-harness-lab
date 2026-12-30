@@ -69,6 +69,10 @@ pub enum JsonStreamEvent {
         steps: usize,
         stop_reason: StopReason,
         usage: TokenUsage,
+        #[serde(default)]
+        shadow_launches: usize,
+        #[serde(default)]
+        shadow_coalesce_hits: usize,
     },
 }
 

@@ -1,0 +1,660 @@
+{
+  "arm": "shadow-on",
+  "duration_sec": 159.686,
+  "breakdown_sec": {
+    "llm_ttft": 66.899,
+    "llm_decode": 62.485,
+    "llm_total": 129.384,
+    "tools_total": 30.27,
+    "tools_by_category": {
+      "other_shell": 0.075,
+      "read": 0.0,
+      "apply_patch": 0.071,
+      "test_shell": 30.124
+    },
+    "startup_gaps_shutdown": 0.032,
+    "shadow_launches": 1,
+    "shadow_coalesced_count": 0,
+    "async_detached_count": 0
+  },
+  "turns": [
+    {
+      "step": 1,
+      "start_s": 0.026,
+      "end_s": 2.749,
+      "ttft_s": 1.464,
+      "decode_s": 1.259,
+      "input": 2234,
+      "cache_read": 0,
+      "output": 79,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 2,
+      "start_s": 2.762,
+      "end_s": 5.148,
+      "ttft_s": 1.013,
+      "decode_s": 1.373,
+      "input": 263,
+      "cache_read": 2231,
+      "output": 84,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 3,
+      "start_s": 5.158,
+      "end_s": 9.489,
+      "ttft_s": 4.309,
+      "decode_s": 0.022,
+      "input": 2004,
+      "cache_read": 2491,
+      "output": 179,
+      "reasoning": 0,
+      "tools": [
+        "read",
+        "read",
+        "read",
+        "bash"
+      ]
+    },
+    {
+      "step": 4,
+      "start_s": 9.497,
+      "end_s": 14.396,
+      "ttft_s": 1.262,
+      "decode_s": 3.638,
+      "input": 5054,
+      "cache_read": 4492,
+      "output": 197,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 5,
+      "start_s": 14.412,
+      "end_s": 18.852,
+      "ttft_s": 4.415,
+      "decode_s": 0.024,
+      "input": 2002,
+      "cache_read": 9543,
+      "output": 189,
+      "reasoning": 0,
+      "tools": [
+        "read",
+        "read",
+        "read",
+        "read",
+        "read",
+        "read"
+      ]
+    },
+    {
+      "step": 6,
+      "start_s": 18.852,
+      "end_s": 26.117,
+      "ttft_s": 4.806,
+      "decode_s": 2.458,
+      "input": 7600,
+      "cache_read": 11542,
+      "output": 236,
+      "reasoning": 84,
+      "tools": [
+        "read",
+        "read",
+        "read",
+        "read",
+        "bash"
+      ]
+    },
+    {
+      "step": 7,
+      "start_s": 26.13,
+      "end_s": 30.762,
+      "ttft_s": 4.572,
+      "decode_s": 0.061,
+      "input": 4164,
+      "cache_read": 19139,
+      "output": 166,
+      "reasoning": 23,
+      "tools": [
+        "read",
+        "read",
+        "read",
+        "read",
+        "read"
+      ]
+    },
+    {
+      "step": 8,
+      "start_s": 30.763,
+      "end_s": 44.587,
+      "ttft_s": 7.704,
+      "decode_s": 6.12,
+      "input": 4357,
+      "cache_read": 23300,
+      "output": 30,
+      "reasoning": 403,
+      "tools": [
+        "read"
+      ]
+    },
+    {
+      "step": 9,
+      "start_s": 44.587,
+      "end_s": 63.126,
+      "ttft_s": 7.464,
+      "decode_s": 11.075,
+      "input": 616,
+      "cache_read": 27654,
+      "output": 725,
+      "reasoning": 160,
+      "tools": [
+        "apply_patch"
+      ]
+    },
+    {
+      "step": 10,
+      "start_s": 63.159,
+      "end_s": 94.453,
+      "ttft_s": 6.56,
+      "decode_s": 24.734,
+      "input": 977,
+      "cache_read": 28267,
+      "output": 1374,
+      "reasoning": 146,
+      "tools": [
+        "apply_patch"
+      ]
+    },
+    {
+      "step": 11,
+      "start_s": 94.48,
+      "end_s": 97.497,
+      "ttft_s": 1.592,
+      "decode_s": 1.426,
+      "input": 1607,
+      "cache_read": 29241,
+      "output": 90,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 12,
+      "start_s": 98.386,
+      "end_s": 107.098,
+      "ttft_s": 6.207,
+      "decode_s": 2.505,
+      "input": 128,
+      "cache_read": 30845,
+      "output": 56,
+      "reasoning": 284,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 13,
+      "start_s": 114.674,
+      "end_s": 117.82,
+      "ttft_s": 2.991,
+      "decode_s": 0.155,
+      "input": 416,
+      "cache_read": 30970,
+      "output": 55,
+      "reasoning": 12,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 14,
+      "start_s": 117.835,
+      "end_s": 127.332,
+      "ttft_s": 5.673,
+      "decode_s": 3.824,
+      "input": 1754,
+      "cache_read": 31383,
+      "output": 72,
+      "reasoning": 284,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 15,
+      "start_s": 140.008,
+      "end_s": 144.448,
+      "ttft_s": 4.387,
+      "decode_s": 0.053,
+      "input": 593,
+      "cache_read": 33134,
+      "output": 150,
+      "reasoning": 18,
+      "tools": [
+        "apply_patch"
+      ]
+    },
+    {
+      "step": 16,
+      "start_s": 144.461,
+      "end_s": 146.573,
+      "ttft_s": 1.167,
+      "decode_s": 0.945,
+      "input": 222,
+      "cache_read": 33724,
+      "output": 63,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 17,
+      "start_s": 155.558,
+      "end_s": 159.683,
+      "ttft_s": 1.313,
+      "decode_s": 2.813,
+      "input": 184,
+      "cache_read": 33943,
+      "output": 142,
+      "reasoning": 0,
+      "tools": []
+    }
+  ],
+  "tool_events": [
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 2.749,
+      "end_s": 2.762,
+      "dur_s": 0.014,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "git status --short; rg -n 'id_token_signed_response_alg|def (encode_id_token|generate_id_token|get_jwt_config|resolve_client_private_key)|class OpenID' authlib tests/flask tests/django; ls -a | head -35; command -v live-test-exec"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 5.148,
+      "end_s": 5.158,
+      "dur_s": 0.01,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "rg -n 'id_token_signed_response_alg|def (encode_id_token|generate_id_token|get_jwt_config|resolve_client_private_key)' authlib tests; ls authlib/oidc/core/grants; cat authlib/oidc/core/grants/{code,implicit,hybrid,util}.py"
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 9.489,
+      "end_s": 9.489,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 9.489,
+      "end_s": 9.489,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 9.489,
+      "end_s": 9.489,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 9.489,
+      "end_s": 9.497,
+      "dur_s": 0.008,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "rg -n 'class .*ClientMixin|client_metadata|get_jwt_config|class NoneAlgorithm' authlib/oauth2/rfc6749 authlib/integrations/sqla_oauth2 authlib/integrations/django_oauth2 authlib/jose docs | head -115; sed -n '148,172p' authlib/oidc/registration/claims.py"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 14.396,
+      "end_s": 14.412,
+      "dur_s": 0.016,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "sed -n '1,155p' tests/flask/test_oauth2/test_openid_code_grant.py; rg -n 'def test|jwt.decode|get_jwt_config' tests/flask/test_oauth2/test_openid_{code,implict,hybrid}_grant.py; sed -n '1,110p' authlib/oidc/registration/claims.py; sed -n '1,105p' authlib/jose/rfc7519/jwt.py; sed -n '190,216p' docs/changelog.rst; rg -n 'class .*Client|def get_client_metadata' tests/flask/test_oauth2/models.py authl"
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 18.852,
+      "end_s": 18.852,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 18.852,
+      "end_s": 18.852,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 18.852,
+      "end_s": 18.852,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 18.852,
+      "end_s": 18.852,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 18.852,
+      "end_s": 18.852,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 18.852,
+      "end_s": 18.852,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 26.117,
+      "end_s": 26.117,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 26.117,
+      "end_s": 26.117,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 26.117,
+      "end_s": 26.117,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 26.117,
+      "end_s": 26.117,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 26.117,
+      "end_s": 26.13,
+      "dur_s": 0.013,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "rg -n 'register_claims|ClientMetadataClaims|response_types' tests/flask/test_oauth2/test_client_registration_endpoint.py authlib/oauth2/rfc7591; rg -n 'def create_half_hash|class CodeIDToken|def validate_at_hash' authlib/oidc; rg -n 'getattr\\(client, \"client_metadata\"|client\\.client_metadata' authlib"
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 30.762,
+      "end_s": 30.762,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 30.763,
+      "end_s": 30.763,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 30.763,
+      "end_s": 30.763,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 30.763,
+      "end_s": 30.763,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 30.763,
+      "end_s": 30.763,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 44.587,
+      "end_s": 44.587,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "apply_patch",
+      "category": "apply_patch",
+      "start_s": 63.126,
+      "end_s": 63.158,
+      "dur_s": 0.032,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "apply_patch",
+      "category": "apply_patch",
+      "start_s": 94.454,
+      "end_s": 94.48,
+      "dur_s": 0.026,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 97.498,
+      "end_s": 98.386,
+      "dur_s": 0.889,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "live-test-exec 'pytest -q --tb=short tests/flask/test_oauth2/test_openid_code_grant.py tests/flask/test_oauth2/test_openid_implict_grant.py tests/flask/test_oauth2/test_client_registration_endpoint.py -k \"registered or unsigned or id_token_signing_alg_values_none\"'"
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 107.098,
+      "end_s": 114.674,
+      "dur_s": 7.575,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "git diff --check && live-test-exec 'pytest -q --tb=short tests/flask/test_oauth2 tests/core/test_oidc tests/jose'"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 117.82,
+      "end_s": 117.834,
+      "dur_s": 0.014,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "git diff --stat; git diff -- authlib; cat pyproject.toml | head -150; cat .pre-commit-config.yaml | head -85"
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 127.332,
+      "end_s": 140.008,
+      "dur_s": 12.676,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "if command -v ruff >/dev/null; then ruff check $(git diff --name-only) && ruff format --check $(git diff --name-only); fi; live-test-exec 'pytest -q --tb=short'"
+    },
+    {
+      "tool": "apply_patch",
+      "category": "apply_patch",
+      "start_s": 144.448,
+      "end_s": 144.461,
+      "dur_s": 0.013,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 146.574,
+      "end_s": 155.557,
+      "dur_s": 8.984,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "git diff --check && ruff check $(git diff --name-only) && ruff format --check $(git diff --name-only) && live-test-exec 'pytest -q --tb=short'"
+    }
+  ]
+}

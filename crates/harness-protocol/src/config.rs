@@ -124,17 +124,11 @@ impl Default for AsyncBashConfig {
     }
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct ShadowVerifyConfig {
-    #[serde(default = "default_true")]
+    #[serde(default)]
     pub enabled: bool,
-}
-
-impl Default for ShadowVerifyConfig {
-    fn default() -> Self {
-        Self { enabled: true }
-    }
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
