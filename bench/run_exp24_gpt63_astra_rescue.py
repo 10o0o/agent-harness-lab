@@ -53,13 +53,18 @@ ASTRA_MODEL_ID = "gpt-6.3-astra"
 ASTRA_MODEL_KEY = "openai-codex/gpt-6.3-astra"
 
 
-def write_summary(out_dir: Path, records: list[dict[str, Any]], effort: str = "medium") -> None:
+def write_summary(
+    out_dir: Path,
+    records: list[dict[str, Any]],
+    effort: str = "medium",
+    model_id: str = ASTRA_MODEL_ID,
+) -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "results.json").write_text(
         json.dumps(records, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
     lines = [
-        f"# 실험 24: `GPT-6.3 Astra` (`#{effort}`) 구제 검증 — `exp19` `GPT-6.2` 전원 FAIL 4과제 (`ah-astra` vs `codex-cli-astra`)",
+        f"# 실험 24: `{model_id}` (`#{effort}`) 구제 검증 — `exp19` `GPT-6.2` 전원 FAIL 4과제",
         "",
         "| 과제 | 출처 | 비교군 | 당락 | 세부채점 | 총시간 | LLM | 도구 | 오버헤드 | 스텝 | 피크 | 추론토큰 | `tok/s` | Async | 비용 |",
         "| :--- | :--- | :--- | :---: | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
@@ -92,6 +97,7 @@ def write_summary(out_dir: Path, records: list[dict[str, Any]], effort: str = "m
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Exp 24: GPT-6.3 Astra rescue A/B on exp19 4 unanimous failures.")
     parser.add_argument("--rust-bin", default=str(DEFAULT_RUST_BIN))
+    parser.add_argument("--model-id", default=ASTRA_MODEL_ID)
     parser.add_argument("--effort", default="medium")
     parser.add_argument("--arms", default=",".join(DEFAULT_ARMS))
     parser.add_argument("--tasks", default="")
@@ -136,7 +142,10 @@ def main(argv: list[str] | None = None) -> int:
     records: list[dict[str, Any]] = json.loads(results_path.read_text(encoding="utf-8")) if results_path.is_file() else []
     done_keys = {(str(r["short"]), str(r["arm"])) for r in records}
     prepare_lock = threading.Lock()
-    model_spec = f"{ASTRA_MODEL_KEY}#{args.effort}"
+    model_id = str(args.model_id).strip()
+    model_key = model_id if "/" in model_id else f"openai-codex/{model_id}"
+    bare_model_id = model_id.split("/", 1)[-1]
+    model_spec = f"{model_key}#{args.effort}"
 
     for short, ds, tid in specs:
         pending = [a for a in arms if (short, a) not in done_keys]
@@ -160,7 +169,7 @@ def main(argv: list[str] | None = None) -> int:
                 with prepare_lock:
                     ws = adapter.prepare_workspace(task, run_root, trial_home)
                 try:
-                    if arm_name == "ah-astra":
+                    if arm_name.startswith("ah-"):
                         ex, tr = run_rust_with_trace(
                             rust_bin=rust_bin,
                             task=task,
@@ -169,21 +178,21 @@ def main(argv: list[str] | None = None) -> int:
                             workspace=ws,
                             price_sheet=price_sheet,
                             model_spec=model_spec,
-                            model_key=ASTRA_MODEL_KEY,
+                            model_key=model_key,
                             arm_name=arm_name,
                             async_bash=True,
                             shadow_verify=False,
                             transport="auto",
                         )
-                    elif arm_name == "codex-cli-astra":
+                    elif arm_name.startswith("codex-cli"):
                         ex, tr = run_codex_with_trace(
                             task=task,
                             run_root=run_root,
                             trial_home=trial_home,
                             workspace=ws,
                             price_sheet=price_sheet,
-                            model_id=ASTRA_MODEL_ID,
-                            model_key=ASTRA_MODEL_KEY,
+                            model_id=bare_model_id,
+                            model_key=model_key,
                             effort=args.effort,
                         )
                     else:
@@ -235,11 +244,11 @@ def main(argv: list[str] | None = None) -> int:
                     rec = fut.result()
                     records.append(rec)
                     done_keys.add((rec["short"], rec["arm"]))
-                    write_summary(out_dir, records, effort=args.effort)
+                    write_summary(out_dir, records, effort=args.effort, model_id=bare_model_id)
         finally:
             cleanup_task_image(ds, adapter, task)
 
-    write_summary(out_dir, records, effort=args.effort)
+    write_summary(out_dir, records, effort=args.effort, model_id=bare_model_id)
     print(f"\nDONE: {len(records)} total records -> {out_dir / 'summary.md'}", flush=True)
     return 0
 

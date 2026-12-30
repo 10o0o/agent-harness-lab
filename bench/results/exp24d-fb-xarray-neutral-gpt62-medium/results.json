@@ -1,0 +1,235 @@
+[
+  {
+    "short": "fb-xarray-chunks",
+    "dataset": "featurebench",
+    "task_id": "pydata__xarray.97f3a746.test_backends_chunks.fa55f68a.lv1",
+    "arm": "codex-cli-gpt62",
+    "model_spec": "openai-codex/gpt-6.2-sol#medium",
+    "duration_sec": 250.301,
+    "returncode": 0,
+    "timed_out": false,
+    "stderr_tail": "",
+    "judge": {
+      "passed": true,
+      "details": {
+        "docker_image": "libercoders/featurebench-specs_xarray-instance_62de996a",
+        "returncode": 0,
+        "grade_mode": "featurebench_f2p_p2p",
+        "f2p_rc": 0,
+        "p2p_rc": 0,
+        "f2p_passed": 18,
+        "f2p_failed": 0,
+        "p2p_passed": 101,
+        "p2p_failed": 0
+      },
+      "output_tail": "ASSED xarray/tests/test_assertions.py::test_assert_duckarray_equal[first scalar-numpy]\nPASSED xarray/tests/test_assertions.py::test_assert_duckarray_equal[first scalar-dask]\nPASSED xarray/tests/test_assertions.py::test_ensure_warnings_not_elevated[assert_equal]\nPASSED xarray/tests/test_assertions.py::test_ensure_warnings_not_elevated[assert_identical]\nPASSED xarray/tests/test_assertions.py::test_ensure_warnings_not_elevated[assert_allclose]\nPASSED xarray/tests/test_assertions.py::test_ensure_warnings_not_elevated[assert_duckarray_equal]\nPASSED xarray/tests/test_assertions.py::test_ensure_warnings_not_elevated[assert_duckarray_allclose]\nPASSED xarray/tests/test_error_messages.py::test_no_var_in_dataset[1-numpy]\nPASSED xarray/tests/test_error_messages.py::test_no_var_in_dataset[1-dask]\nSKIPPED [3] xarray/tests/test_assertions.py:104: requires pint\nSKIPPED [3] xarray/tests/test_assertions.py:137: requires pint\n================== 101 passed, 6 skipped, 1 warning in 0.53s ===================\n===FB_P2P_RC=0===\n\nChecking patch xarray/backends/chunks.py...\nChecking patch xarray/backends/zarr.py...\nChecking patch xarray/core/common.py...\nChecking patch xarray/namedarray/parallelcompat.py...\nApplied patch xarray/backends/chunks.py cleanly.\nApplied patch xarray/backends/zarr.py cleanly.\nApplied patch xarray/core/common.py cleanly.\nApplied patch xarray/namedarray/parallelcompat.py cleanly."
+    },
+    "ledger": {
+      "source": "codex_cli_json",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "codex-vanilla": 1
+      },
+      "parent_steps": 35,
+      "total_tree_steps": 35,
+      "first_turn_input_tokens": 14672,
+      "parent_max_context_tokens": 54088,
+      "tree_max_context_tokens": 54088,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 0,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 0,
+      "verify_calls_after_last_edit": 0,
+      "last_verify_exit_code": null,
+      "tokens": {
+        "input": 44517,
+        "output": 5890,
+        "reasoning": 4046,
+        "cache_read": 1324286,
+        "cache_write": 0
+      },
+      "total_tokens": 1378739,
+      "frontier_tokens": 1378739,
+      "flash_tokens": 0,
+      "offloaded_token_share_pct": 0.0,
+      "cache_hit_pct": 96.75,
+      "run_cost_usd": 0.320823,
+      "frontier_cost_usd": 0.320823,
+      "flash_cost_usd": 0.0,
+      "pre_final_review_cost_usd": 0.320823,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.320823
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "exec": 34
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c5eb-02f3-7183-998c-e896b200cf46",
+          "is_root": true,
+          "agent": "codex-vanilla",
+          "model": "openai-codex/gpt-6.2-sol",
+          "tier": "frontier",
+          "steps": 35,
+          "max_context_tokens": 54088,
+          "tokens": {
+            "input": 44517,
+            "output": 5890,
+            "reasoning": 4046,
+            "cache_read": 1324286,
+            "cache_write": 0
+          },
+          "total_tokens": 1378739,
+          "cost_usd": 0.320823
+        }
+      ]
+    },
+    "trace_summary": {
+      "startup": 1.398,
+      "shutdown": 0.806,
+      "llm_est_total": 248.097,
+      "tools_total": 0.0,
+      "tools_pty_raw_total": 40.305,
+      "tools_pty_union": 40.303,
+      "tools_bg_overlap_est": 40.303,
+      "pure_non_overlap_tps": 39.42,
+      "pure_non_overlap_steps": 16,
+      "overlapped_steps": 19,
+      "tools_by_category": {
+        "other_shell": 0.372,
+        "test_shell": 39.933
+      },
+      "tool_counts_by_category": {
+        "other_shell": 11,
+        "test_shell": 15
+      }
+    },
+    "trace_file": "bench/results/exp24d-fb-xarray-neutral-gpt62-medium/traces/fb-xarray-chunks__codex-cli-gpt62.trace.json"
+  },
+  {
+    "short": "fb-xarray-chunks",
+    "dataset": "featurebench",
+    "task_id": "pydata__xarray.97f3a746.test_backends_chunks.fa55f68a.lv1",
+    "arm": "ah-gpt62",
+    "model_spec": "openai-codex/gpt-6.2-sol#medium",
+    "duration_sec": 419.348,
+    "returncode": 0,
+    "timed_out": false,
+    "stderr_tail": "",
+    "judge": {
+      "passed": false,
+      "details": {
+        "docker_image": "libercoders/featurebench-specs_xarray-instance_62de996a",
+        "returncode": 1,
+        "grade_mode": "featurebench_f2p_p2p",
+        "f2p_rc": 1,
+        "p2p_rc": 0,
+        "f2p_passed": 14,
+        "f2p_failed": 4,
+        "p2p_passed": 101,
+        "p2p_failed": 0,
+        "f2p_tail": "ray/tests/test_backends_chunks.py::test_grid_rechunk[enc_chunks2-region2-nd_v_chunks2-expected_chunks2]\nPASSED xarray/tests/test_backends_chunks.py::test_grid_rechunk[enc_chunks5-region5-nd_v_chunks5-expected_chunks5]\nPASSED xarray/tests/test_backends_chunks.py::test_grid_rechunk[enc_chunks6-region6-nd_v_chunks6-expected_chunks6]\nPASSED xarray/tests/test_backends_chunks.py::test_grid_rechunk[enc_chunks7-region7-nd_v_chunks7-expected_chunks7]\nFAILED xarray/tests/test_backends_chunks.py::test_grid_rechunk[enc_chunks0-region0-nd_v_chunks0-expected_chunks0]\nFAILED xarray/tests/test_backends_chunks.py::test_grid_rechunk[enc_chunks3-region3-nd_v_chunks3-expected_chunks3]\nFAILED xarray/tests/test_backends_chunks.py::test_grid_rechunk[enc_chunks4-region4-nd_v_chunks4-expected_chunks4]\nFAILED xarray/tests/test_backends_chunks.py::test_grid_rechunk[enc_chunks8-region8-nd_v_chunks8-expected_chunks8]\n========================= 4 failed, 14 passed in 0.55s =========================\n===FB_F2P_RC=1==="
+      },
+      "output_tail": "=== F2P TAIL ===\nray/tests/test_backends_chunks.py::test_grid_rechunk[enc_chunks2-region2-nd_v_chunks2-expected_chunks2]\nPASSED xarray/tests/test_backends_chunks.py::test_grid_rechunk[enc_chunks5-region5-nd_v_chunks5-expected_chunks5]\nPASSED xarray/tests/test_backends_chunks.py::test_grid_rechunk[enc_chunks6-region6-nd_v_chunks6-expected_chunks6]\nPASSED xarray/tests/test_backends_chunks.py::test_grid_rechunk[enc_chunks7-region7-nd_v_chunks7-expected_chunks7]\nFAILED xarray/tests/test_backends_chunks.py::test_grid_rechunk[enc_chunks0-region0-nd_v_chunks0-expected_chunks0]\nFAILED xarray/tests/test_backends_chunks.py::test_grid_rechunk[enc_chunks3-region3-nd_v_chunks3-expected_chunks3]\nFAILED xarray/tests/test_backends_chunks.py::test_grid_rechunk[enc_chunks4-region4-nd_v_chunks4-expected_chunks4]\nFAILED xarray/tests/test_backends_chunks.py::test_grid_rechunk[enc_chunks8-region8-nd_v_chunks8-expected_chunks8]\n========================= 4 failed, 14 passed in 0.55s =========================\n===FB_F2P_RC=1===\n=== P2P TAIL ===\nerror_messages.py::test_no_var_in_dataset[1-numpy]\nPASSED xarray/tests/test_error_messages.py::test_no_var_in_dataset[1-dask]\nSKIPPED [3] xarray/tests/test_assertions.py:104: requires pint\nSKIPPED [3] xarray/tests/test_assertions.py:137: requires pint\n================== 101 passed, 6 skipped, 1 warning in 0.44s ===================\n===FB_P2P_RC=0==="
+    },
+    "ledger": {
+      "source": "pi_json_stream",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "pi-lean": 1
+      },
+      "parent_steps": 34,
+      "total_tree_steps": 34,
+      "first_turn_input_tokens": 4363,
+      "parent_max_context_tokens": 48712,
+      "tree_max_context_tokens": 48712,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 12,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 4,
+      "verify_calls_after_last_edit": 3,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 48811,
+        "output": 6439,
+        "reasoning": 3396,
+        "cache_read": 941359,
+        "cache_write": 0
+      },
+      "total_tokens": 1000005,
+      "frontier_tokens": 1000005,
+      "flash_tokens": 0,
+      "offloaded_token_share_pct": 0.0,
+      "cache_hit_pct": 95.07,
+      "run_cost_usd": 0.290108,
+      "frontier_cost_usd": 0.290108,
+      "flash_cost_usd": 0.0,
+      "pre_final_review_cost_usd": 0.290108,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.290108
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "apply_patch": 4,
+        "bash": 29
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c5eb-044c-7559-8289-7d7ec640df8a",
+          "is_root": true,
+          "agent": "pi-lean",
+          "model": "openai-codex/gpt-6.2-sol",
+          "tier": "frontier",
+          "steps": 34,
+          "max_context_tokens": 48712,
+          "tokens": {
+            "input": 48811,
+            "output": 6439,
+            "reasoning": 3396,
+            "cache_read": 941359,
+            "cache_write": 0
+          },
+          "total_tokens": 1000005,
+          "cost_usd": 0.290108
+        }
+      ]
+    },
+    "trace_summary": {
+      "llm_ttft": 220.981,
+      "llm_decode": 126.536,
+      "llm_total": 347.517,
+      "tools_total": 71.728,
+      "tools_by_category": {
+        "other_shell": 1.861,
+        "test_shell": 69.788,
+        "apply_patch": 0.079
+      },
+      "startup_gaps_shutdown": 0.103,
+      "shadow_launches": 0,
+      "shadow_coalesced_count": 0,
+      "async_detached_count": 4
+    },
+    "trace_file": "bench/results/exp24d-fb-xarray-neutral-gpt62-medium/traces/fb-xarray-chunks__ah-gpt62.trace.json"
+  }
+]
