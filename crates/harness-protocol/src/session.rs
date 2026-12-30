@@ -159,6 +159,31 @@ impl SessionTree {
         Ok(())
     }
 
+    /// Rewinds the active branch to the entry immediately before the most recent `User` message,
+    /// returning that user prompt text (stripped of auto-attached `<attached_file>` blocks).
+    pub fn rewind_last_user_turn(&mut self) -> Option<String> {
+        let mut cursor = self.leaf_id.as_deref();
+        while let Some(id) = cursor {
+            let &idx = self.index.get(id)?;
+            let entry = &self.entries[idx];
+            if let SessionEntryKind::Message { message } = &entry.kind
+                && message.role == crate::messages::Role::User
+            {
+                let raw = message.plain_text();
+                let clean = raw
+                    .split("\n\n<attached_file ")
+                    .next()
+                    .unwrap_or(&raw)
+                    .trim()
+                    .to_string();
+                self.leaf_id = entry.parent_id.clone();
+                return Some(clean);
+            }
+            cursor = entry.parent_id.as_deref();
+        }
+        None
+    }
+
     /// Reconstructs the linear conversation history from root (or latest CompactionEntry) to current leaf.
     pub fn active_messages(&self) -> Vec<Message> {
         let mut chain = Vec::new();
@@ -257,6 +282,10 @@ mod tests {
         assert_eq!(msgs2.len(), 2);
         assert!(msgs2[0].plain_text().contains("summary of earlier turns"));
         assert_eq!(msgs2[1].plain_text(), "after-compact");
+
+        let rewound = tree2.rewind_last_user_turn().unwrap();
+        assert_eq!(rewound, "after-compact");
+        assert_eq!(tree2.active_messages().len(), 1);
         let _ = fs::remove_dir_all(dir);
     }
 }

@@ -334,6 +334,23 @@ impl AgentKernel {
         Ok(res)
     }
 
+    /// Rewinds the active session branch to right before the last user turn AND reverts
+    /// the last file-mutating checkpoint (if any), returning `(user_prompt, reverted_files)`.
+    pub async fn rewind_last_turn(&mut self) -> Result<Option<(String, Vec<String>)>> {
+        let Some(prompt_text) = self.session.rewind_last_user_turn() else {
+            return Ok(None);
+        };
+        let reverted = self
+            .checkpoints
+            .undo_last(&self.cwd)?
+            .map(|(_, files)| files)
+            .unwrap_or_default();
+        if !reverted.is_empty() {
+            self.read_cache.lock().await.clear();
+        }
+        Ok(Some((prompt_text, reverted)))
+    }
+
     pub fn is_provider_configured(&self) -> bool {
         self.provider_configured
     }

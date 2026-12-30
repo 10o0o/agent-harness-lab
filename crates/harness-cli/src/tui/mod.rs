@@ -24,7 +24,7 @@ use crossterm::terminal::{
 };
 use futures::StreamExt;
 use harness_core::{AgentKernel, ApprovalDecision, ApprovalRequest};
-use harness_protocol::{ApprovalMode, StreamDelta};
+use harness_protocol::{ApprovalMode, StreamDelta, UserPreferences};
 use harness_providers::{AuthStore, OpenAiPkceClient};
 use input::{InputBuffer, PromptHistory};
 use ratatui::Terminal;
@@ -131,12 +131,28 @@ pub async fn run_inline_tui(kernel: &mut AgentKernel, auth_store: &AuthStore) ->
     res
 }
 
+struct LastToolCard {
+    name: String,
+    arg_summary: String,
+    is_error: bool,
+    duration_ms: u64,
+    summary: String,
+    preview: Vec<String>,
+}
+
 async fn tui_loop<B: ratatui::backend::Backend>(
     terminal: &mut Terminal<B>,
     kernel: &mut AgentKernel,
     auth_store: &AuthStore,
     guard: &mut TerminalGuard,
 ) -> Result<()> {
+    let prefs = UserPreferences::load(UserPreferences::default_path());
+    if let Some(theme_name) = prefs.theme.as_deref()
+        && let Ok(mode) = theme::ThemeMode::parse(theme_name)
+    {
+        theme::set_mode(mode);
+    }
+
     let mut transcript = Transcript::default();
     let mut input = InputBuffer::default();
     let mut history = PromptHistory::load(history_file_path());
@@ -167,6 +183,9 @@ async fn tui_loop<B: ratatui::backend::Backend>(
     let mut suggestions: Option<SuggestionPicker> = None;
     let mut secret_prompt_provider: Option<String> = None;
     let mut show_trace = false;
+    let mut expand_tools = false;
+    let mut last_tool_card: Option<LastToolCard> = None;
+    let mut last_empty_esc: Option<Instant> = None;
     let mut mouse_enabled = true;
     let mut last_assistant_text = String::new();
     let mut status_note = if kernel.is_provider_configured() {
@@ -220,6 +239,8 @@ async fn tui_loop<B: ratatui::backend::Backend>(
                 &repo_loc,
                 &hdr,
                 &mut show_trace,
+                &mut expand_tools,
+                &mut last_tool_card,
                 &mut mouse_enabled,
                 &mut last_assistant_text,
                 &mut status_note,
@@ -245,6 +266,7 @@ async fn tui_loop<B: ratatui::backend::Backend>(
                 suggestions.as_ref(),
                 &hdr,
                 show_trace,
+                expand_tools,
                 mouse_enabled,
                 queued_prompts.len(),
                 &status_note,
@@ -423,6 +445,8 @@ async fn tui_loop<B: ratatui::backend::Backend>(
                                 &repo_loc,
                                 &hdr,
                                 &mut show_trace,
+                                &mut expand_tools,
+                                &mut last_tool_card,
                                 &mut mouse_enabled,
                                 &mut last_assistant_text,
                                 &mut status_note,
@@ -469,6 +493,8 @@ async fn tui_loop<B: ratatui::backend::Backend>(
                             &repo_loc,
                             &hdr,
                             &mut show_trace,
+                            &mut expand_tools,
+                            &mut last_tool_card,
                             &mut mouse_enabled,
                             &mut last_assistant_text,
                             &mut status_note,
@@ -484,14 +510,36 @@ async fn tui_loop<B: ratatui::backend::Backend>(
                 }
                 match handle_idle_key(&mut input, &mut history, key) {
                     IdleAction::Continue => {
+                        last_empty_esc = None;
                         popup =
                             compute_completion(&input, kernel, auth_store, &catalog, &file_index);
                     }
+                    IdleAction::EscEmpty => {
+                        let is_double = last_empty_esc
+                            .is_some_and(|t| t.elapsed() <= Duration::from_millis(700));
+                        if is_double {
+                            last_empty_esc = None;
+                            status_note = perform_rewind(
+                                kernel,
+                                &mut transcript,
+                                &mut input,
+                                auth_store,
+                                &catalog,
+                                &repo_loc,
+                            )
+                            .await?;
+                        } else {
+                            last_empty_esc = Some(Instant::now());
+                            status_note = "Press Esc again to rewind last turn".into();
+                        }
+                    }
                     IdleAction::CycleThinking => {
+                        last_empty_esc = None;
                         popup = None;
                         status_note = cycle_thinking_level(kernel, &catalog);
                     }
                     IdleAction::ToggleTrace => {
+                        last_empty_esc = None;
                         show_trace = !show_trace;
                         status_note = if show_trace {
                             "Thinking trace: ON".into()
@@ -499,7 +547,32 @@ async fn tui_loop<B: ratatui::backend::Backend>(
                             "Thinking trace: OFF".into()
                         };
                     }
+                    IdleAction::ToggleToolExpand => {
+                        last_empty_esc = None;
+                        expand_tools = !expand_tools;
+                        if expand_tools
+                            && let Some(card) = &last_tool_card
+                            && !card.preview.is_empty()
+                        {
+                            transcript.push_lines(format_tool_end_lines(
+                                &card.name,
+                                &card.arg_summary,
+                                card.is_error,
+                                card.duration_ms,
+                                &card.summary,
+                                &card.preview,
+                                true,
+                            ));
+                            transcript.scroll_to_bottom();
+                        }
+                        status_note = if expand_tools {
+                            "Tool output expand: ON (Ctrl+O)".into()
+                        } else {
+                            "Tool output expand: OFF (compact)".into()
+                        };
+                    }
                     IdleAction::ClearScreen => {
+                        last_empty_esc = None;
                         transcript.clear();
                         push_welcome_card(&mut transcript, kernel, auth_store, &catalog, &repo_loc);
                         terminal.clear()?;
@@ -507,6 +580,7 @@ async fn tui_loop<B: ratatui::backend::Backend>(
                     }
                     IdleAction::Quit => break,
                     IdleAction::Submit(text) => {
+                        last_empty_esc = None;
                         popup = None;
                         if process_submitted_input(
                             terminal,
@@ -527,6 +601,8 @@ async fn tui_loop<B: ratatui::backend::Backend>(
                             &repo_loc,
                             &hdr,
                             &mut show_trace,
+                            &mut expand_tools,
+                            &mut last_tool_card,
                             &mut mouse_enabled,
                             &mut last_assistant_text,
                             &mut status_note,
@@ -682,6 +758,8 @@ async fn process_submitted_input<B: ratatui::backend::Backend>(
     repo_loc: &str,
     hdr: &HeaderParts,
     show_trace: &mut bool,
+    expand_tools: &mut bool,
+    last_tool_card: &mut Option<LastToolCard>,
     mouse_enabled: &mut bool,
     last_assistant_text: &mut String,
     status_note: &mut String,
@@ -745,6 +823,23 @@ async fn process_submitted_input<B: ratatui::backend::Backend>(
                     Style::default().fg(Color::DarkGray),
                 )));
                 transcript.scroll_to_bottom();
+            }
+            SlashOutcome::SetTheme(mode) => {
+                theme::set_mode(mode);
+                save_kernel_preferences(kernel);
+                rebuild_transcript_from_session(transcript, kernel, auth_store, catalog, repo_loc);
+                transcript.push_line(Line::from(Span::styled(
+                    format!("  ✓ color theme -> {}", mode.as_str()),
+                    Style::default().fg(theme::green()),
+                )));
+                transcript.scroll_to_bottom();
+                terminal.clear()?;
+                *status_note = format!("Theme: {}", mode.as_str());
+            }
+            SlashOutcome::RewindLastTurn => {
+                *status_note =
+                    perform_rewind(kernel, transcript, input, auth_store, catalog, repo_loc)
+                        .await?;
             }
             SlashOutcome::ClearScreen => {
                 transcript.clear();
@@ -821,6 +916,8 @@ async fn process_submitted_input<B: ratatui::backend::Backend>(
         queued_prompts,
         hdr,
         show_trace,
+        expand_tools,
+        last_tool_card,
         trimmed,
     )
     .await?;
@@ -845,6 +942,8 @@ async fn run_agent_turn<B: ratatui::backend::Backend>(
     queued_prompts: &mut VecDeque<String>,
     hdr: &HeaderParts,
     show_trace: &mut bool,
+    expand_tools: &mut bool,
+    last_tool_card: &mut Option<LastToolCard>,
     prompt_text: &str,
 ) -> Result<(String, String)> {
     transcript.push_lines(format_user_message_lines(prompt_text));
@@ -983,7 +1082,16 @@ async fn run_agent_turn<B: ratatui::backend::Backend>(
                                 duration_ms,
                                 &summary,
                                 &preview,
+                                *expand_tools,
                             );
+                            *last_tool_card = Some(LastToolCard {
+                                name,
+                                arg_summary,
+                                is_error,
+                                duration_ms,
+                                summary,
+                                preview,
+                            });
                             transcript.push_lines(card);
                             if let Some((_, (n, s))) = active_tools.iter().next() {
                                 live_headline = format!("Running {n}: {s}");
@@ -1053,12 +1161,12 @@ async fn run_agent_turn<B: ratatui::backend::Backend>(
                                 {
                                     let (sym, label, color) = match dec {
                                         ApprovalDecision::AllowOnce => {
-                                            ("✓", "approved once", theme::GREEN)
+                                            ("✓", "approved once", theme::green())
                                         }
                                         ApprovalDecision::AllowAlways => {
-                                            ("✓", "allowed for session", theme::ACCENT)
+                                            ("✓", "allowed for session", theme::accent())
                                         }
-                                        ApprovalDecision::Deny => ("✗", "denied", theme::RED),
+                                        ApprovalDecision::Deny => ("✗", "denied", theme::red()),
                                     };
                                     transcript.push_line(Line::from(Span::styled(
                                         format!("  {sym} {label}: {} ({})", req.tool_name, req.summary),
@@ -1077,6 +1185,8 @@ async fn run_agent_turn<B: ratatui::backend::Backend>(
                             }
                             if k.code == KeyCode::Char('t') && k.modifiers.contains(KeyModifiers::CONTROL) {
                                 *show_trace = !*show_trace;
+                            } else if k.code == KeyCode::Char('o') && k.modifiers.contains(KeyModifiers::CONTROL) {
+                                *expand_tools = !*expand_tools;
                             } else if k.code == KeyCode::Esc
                                 || (k.code == KeyCode::Char('c') && k.modifiers.contains(KeyModifiers::CONTROL))
                             {
@@ -1139,7 +1249,9 @@ async fn run_agent_turn<B: ratatui::backend::Backend>(
         Err(e) => {
             transcript.push_line(Line::from(Span::styled(
                 format!("[error] {e}"),
-                Style::default().fg(theme::RED).add_modifier(Modifier::BOLD),
+                Style::default()
+                    .fg(theme::red())
+                    .add_modifier(Modifier::BOLD),
             )));
             Ok((format!("Error: {e}"), String::new()))
         }
@@ -1191,9 +1303,9 @@ fn push_welcome_card(
     };
 
     const CARD_W: usize = 70;
-    let border = Style::default().fg(theme::BORDER);
-    let label_st = Style::default().fg(theme::DIM);
-    let text_st = Style::default().fg(theme::TEXT);
+    let border = Style::default().fg(theme::border());
+    let label_st = Style::default().fg(theme::dim());
+    let text_st = Style::default().fg(theme::text());
 
     let title_text = format!("─ ah · {repo_loc} ");
     let top_fill = "─".repeat(CARD_W.saturating_sub(title_text.chars().count() + 2));
@@ -1223,16 +1335,16 @@ fn push_welcome_card(
             Span::styled(
                 truncate_to_width(&format!("{} / {}", m.provider, m.model_id), 42),
                 Style::default()
-                    .fg(theme::TEXT)
+                    .fg(theme::text())
                     .add_modifier(Modifier::BOLD),
             ),
-            Span::styled("  ● connected", Style::default().fg(theme::GREEN)),
+            Span::styled("  ● connected", Style::default().fg(theme::green())),
         ]
     } else {
         vec![Span::styled(
             "No provider is connected yet — run /connect",
             Style::default()
-                .fg(theme::AMBER)
+                .fg(theme::amber())
                 .add_modifier(Modifier::BOLD),
         )]
     };
@@ -1244,7 +1356,7 @@ fn push_welcome_card(
             Span::styled(
                 title_text,
                 Style::default()
-                    .fg(theme::ACCENT)
+                    .fg(theme::accent())
                     .add_modifier(Modifier::BOLD),
             ),
             Span::styled(format!("{top_fill}╮"), border),
@@ -1255,9 +1367,9 @@ fn push_welcome_card(
             vec![Span::styled(
                 truncate_to_width(&thinking_desc, 55),
                 if levels.is_empty() {
-                    Style::default().fg(theme::DIM)
+                    Style::default().fg(theme::dim())
                 } else {
-                    Style::default().fg(theme::AMBER)
+                    Style::default().fg(theme::amber())
                 },
             )],
         ),
@@ -1276,7 +1388,7 @@ fn push_welcome_card(
     if !connected {
         lines.push(Line::from(Span::styled(
             "  Welcome! Run `/connect` to sign in (OpenAI OAuth) or save an API key.",
-            Style::default().fg(theme::AMBER),
+            Style::default().fg(theme::amber()),
         )));
     }
     transcript.push_lines(lines);
@@ -1303,6 +1415,7 @@ fn build_idle_screen<'a>(
     suggestions: Option<&'a SuggestionPicker>,
     hdr: &HeaderParts,
     show_trace: bool,
+    expand_tools: bool,
     mouse_enabled: bool,
     queued_count: usize,
     status_note: &str,
@@ -1329,8 +1442,9 @@ fn build_idle_screen<'a>(
         kernel.cache_meter().format_badge()
     );
     let status_right = format!(
-        "Shift+Tab thinking{} · /help",
-        if show_trace { " · trace" } else { "" }
+        "Shift+Tab thinking{}{} · /help",
+        if show_trace { " · trace" } else { "" },
+        if expand_tools { " · expand" } else { "" }
     );
     let _ = mouse_enabled;
     ScreenState {
@@ -1501,10 +1615,72 @@ fn handle_popup_key(
     }
 }
 
+fn rebuild_transcript_from_session(
+    transcript: &mut Transcript,
+    kernel: &AgentKernel,
+    auth: &AuthStore,
+    catalog: &ModelCatalog,
+    repo_loc: &str,
+) {
+    transcript.clear();
+    push_welcome_card(transcript, kernel, auth, catalog, repo_loc);
+    let msgs = kernel.session().active_messages();
+    if !msgs.is_empty() {
+        transcript.push_lines(render_restored_messages(&msgs));
+    }
+    transcript.scroll_to_bottom();
+}
+
+async fn perform_rewind(
+    kernel: &mut AgentKernel,
+    transcript: &mut Transcript,
+    input: &mut InputBuffer,
+    auth: &AuthStore,
+    catalog: &ModelCatalog,
+    repo_loc: &str,
+) -> Result<String> {
+    match kernel.rewind_last_turn().await? {
+        Some((prompt, files)) => {
+            rebuild_transcript_from_session(transcript, kernel, auth, catalog, repo_loc);
+            input.set_text(&prompt);
+            let file_note = if files.is_empty() {
+                "conversation rewound".to_string()
+            } else {
+                format!("conversation + {} file(s) reverted", files.len())
+            };
+            transcript.push_line(Line::from(Span::styled(
+                format!("  ↺ Rewound last turn ({file_note}) — prompt restored to input"),
+                Style::default()
+                    .fg(theme::green())
+                    .add_modifier(Modifier::BOLD),
+            )));
+            for f in &files {
+                transcript.push_line(Line::from(Span::styled(
+                    format!("    - {f}"),
+                    Style::default().fg(theme::dim()),
+                )));
+            }
+            transcript.scroll_to_bottom();
+            Ok(format!("Rewound ({file_note})"))
+        }
+        None => {
+            let msg = "Nothing to rewind (no prior user turns in session)";
+            transcript.push_line(Line::from(Span::styled(
+                format!("  ℹ {msg}"),
+                Style::default().fg(theme::dim()),
+            )));
+            transcript.scroll_to_bottom();
+            Ok("Nothing to rewind".into())
+        }
+    }
+}
+
 enum IdleAction {
     Continue,
+    EscEmpty,
     CycleThinking,
     ToggleTrace,
+    ToggleToolExpand,
     ClearScreen,
     Quit,
     Submit(String),
@@ -1520,6 +1696,7 @@ fn handle_idle_key(
             KeyCode::Char('c') => return IdleAction::Quit,
             KeyCode::Char('d') if input.is_empty() => return IdleAction::Quit,
             KeyCode::Char('t') => return IdleAction::ToggleTrace,
+            KeyCode::Char('o') => return IdleAction::ToggleToolExpand,
             KeyCode::Char('l') => return IdleAction::ClearScreen,
             KeyCode::Char('j') => {
                 input.insert_char('\n');
@@ -1577,6 +1754,7 @@ fn handle_idle_key(
     }
 
     match key.code {
+        KeyCode::Esc if input.is_empty() => IdleAction::EscEmpty,
         KeyCode::BackTab => IdleAction::CycleThinking,
         KeyCode::Enter => {
             if key.modifiers.contains(KeyModifiers::SHIFT) {

@@ -2,7 +2,7 @@ use crate::tui::catalog::{ModelCatalog, connectable_providers};
 use crate::tui::input::InputBuffer;
 use crate::tui::render::format_git_diff_lines;
 use crate::tui::sessions::{discover_recent_sessions, render_restored_messages, sessions_root_dir};
-use crate::tui::viewport::{ScreenState, Transcript, draw_screen};
+use crate::tui::viewport::{ScreenState, Transcript, draw_screen, theme};
 use anyhow::Result;
 use base64::Engine as _;
 use crossterm::event::{Event, EventStream, KeyCode, KeyEventKind, KeyModifiers, MouseEventKind};
@@ -23,6 +23,8 @@ pub enum SlashOutcome {
     Note(String),
     ToggleTrace,
     ToggleMouse,
+    SetTheme(theme::ThemeMode),
+    RewindLastTurn,
     ClearScreen,
     RefreshCatalog,
     ConnectOAuth { device_code: bool },
@@ -184,7 +186,10 @@ pub async fn handle_slash_command<B: ratatui::backend::Backend>(
                     "  /mode [level]       Set approval mode (full-auto / auto-edit / suggest)",
                 ),
                 Line::from("  /undo               Revert workspace files changed in the last turn"),
+                Line::from("  /rewind             Rewind last turn (conversation + files; or Esc×2)"),
+                Line::from("  /theme [name]       Switch color theme (dark / light / ansi)"),
                 Line::from("  /trace              Toggle thinking trace display (Ctrl+T)"),
+                Line::from("                      Toggle expanded tool outputs (Ctrl+O)"),
                 Line::from("  /resume [id|idx]    List or resume a recent workspace session"),
                 Line::from("  /diff [git-args]    Show colored git diff for current workspace"),
                 Line::from("  /tree               Show append-only session branch tree"),
@@ -499,6 +504,53 @@ pub async fn handle_slash_command<B: ratatui::backend::Backend>(
                 Ok(SlashOutcome::Note(msg))
             }
         },
+        "/rewind" => Ok(SlashOutcome::RewindLastTurn),
+        "/theme" => {
+            if arg.is_empty() {
+                let cur = theme::mode();
+                let mut lines = vec![
+                    Line::from(""),
+                    Line::from(Span::styled(
+                        format!("Color theme: {}", cur.as_str()),
+                        Style::default()
+                            .fg(Color::Cyan)
+                            .add_modifier(Modifier::BOLD),
+                    )),
+                ];
+                for (m, desc) in [
+                    (
+                        theme::ThemeMode::Dark,
+                        "TrueColor muted dark palette (default)",
+                    ),
+                    (
+                        theme::ThemeMode::Light,
+                        "High-contrast TrueColor palette for light terminals",
+                    ),
+                    (
+                        theme::ThemeMode::Ansi,
+                        "16-color ANSI palette inheriting terminal colors",
+                    ),
+                ] {
+                    let mark = if m == cur { "●" } else { " " };
+                    lines.push(Line::from(format!("  {mark} {:<8} {desc}", m.as_str())));
+                }
+                transcript.push_lines(lines);
+                transcript.scroll_to_bottom();
+                Ok(SlashOutcome::Note(format!("Theme: {}", cur.as_str())))
+            } else {
+                match theme::ThemeMode::parse(arg) {
+                    Ok(m) => Ok(SlashOutcome::SetTheme(m)),
+                    Err(e) => {
+                        transcript.push_line(Line::from(Span::styled(
+                            format!("  ✗ {e}"),
+                            Style::default().fg(Color::Red),
+                        )));
+                        transcript.scroll_to_bottom();
+                        Ok(SlashOutcome::Note(e))
+                    }
+                }
+            }
+        }
         "/resume" => {
             let sessions = discover_recent_sessions(&sessions_root_dir(), kernel.cwd(), 10);
             if sessions.is_empty() {
@@ -796,6 +848,7 @@ pub fn save_kernel_preferences(kernel: &AgentKernel) {
         },
         last_thinking: m.thinking,
         approval_mode: Some(kernel.approval_mode()),
+        theme: Some(theme::mode().as_str().to_string()),
     };
     let _ = prefs.save(UserPreferences::default_path());
 }

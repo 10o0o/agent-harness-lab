@@ -553,13 +553,26 @@ fn summarize_tool_end(tc: &ToolCall, tr: &ToolResultData) -> (String, Vec<String
             .lines()
             .find(|l| !l.trim().is_empty())
             .unwrap_or("error");
-        return (truncate_single_line(first, 96), Vec::new());
+        let lines: Vec<String> = tr
+            .content
+            .lines()
+            .filter(|l| !l.trim().is_empty())
+            .take(40)
+            .map(|l| truncate_single_line(l, 120))
+            .collect();
+        return (truncate_single_line(first, 96), lines);
     }
     match tc.name.as_str() {
         "read" => {
             let lines = tr.content.lines().count();
             let bytes = tr.content.len();
-            (format!("{lines} lines ({bytes} B)"), Vec::new())
+            let preview: Vec<String> = tr
+                .content
+                .lines()
+                .take(40)
+                .map(|l| truncate_single_line(l, 120))
+                .collect();
+            (format!("{lines} lines ({bytes} B)"), preview)
         }
         "grep" => {
             let matches = tr
@@ -567,7 +580,14 @@ fn summarize_tool_end(tc: &ToolCall, tr: &ToolResultData) -> (String, Vec<String
                 .lines()
                 .filter(|l| !l.trim().is_empty() && !l.starts_with('['))
                 .count();
-            (format!("{matches} matches"), Vec::new())
+            let preview: Vec<String> = tr
+                .content
+                .lines()
+                .filter(|l| !l.trim().is_empty())
+                .take(40)
+                .map(|l| truncate_single_line(l, 120))
+                .collect();
+            (format!("{matches} matches"), preview)
         }
         "apply_patch" => {
             let touched = tr
@@ -591,7 +611,7 @@ fn summarize_tool_end(tc: &ToolCall, tr: &ToolResultData) -> (String, Vec<String
                 .unwrap_or("");
             let preview = patch_text
                 .lines()
-                .take(40)
+                .take(80)
                 .map(ToString::to_string)
                 .collect();
             (format!("patched {touched}"), preview)
@@ -615,8 +635,8 @@ fn summarize_tool_end(tc: &ToolCall, tr: &ToolResultData) -> (String, Vec<String
                 .content
                 .lines()
                 .filter(|l| !l.trim().is_empty())
-                .take(if exit == 0 { 3 } else { 8 })
-                .map(|l| truncate_single_line(l, 110))
+                .take(40)
+                .map(|l| truncate_single_line(l, 120))
                 .collect();
             (format!("exit={exit}"), lines)
         }

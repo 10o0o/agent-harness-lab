@@ -57,6 +57,11 @@ const SLASH_COMMANDS: &[(&str, &str)] = &[
         "Set approval mode (full-auto / auto-edit / suggest)",
     ),
     ("/undo", "Revert workspace files edited in the last turn"),
+    (
+        "/rewind",
+        "Rewind last turn (conversation + files, or Esc×2)",
+    ),
+    ("/theme", "Switch color theme (dark / light / ansi)"),
     ("/trace", "Toggle thinking trace output (Ctrl+T)"),
     ("/resume", "Resume a recent workspace session"),
     ("/diff", "Show colored git diff for workspace"),
@@ -464,6 +469,56 @@ pub fn compute_completion_with_state(
         return None;
     }
 
+    // 0e. `/theme <dark|light|ansi>` color theme picker
+    if let Some(rest) = before_cursor.strip_prefix("/theme ") {
+        let query = rest.trim().to_ascii_lowercase();
+        let replace_start = "/theme ".chars().count();
+        let cur = crate::tui::viewport::theme::mode();
+        let themes = [
+            (
+                crate::tui::viewport::theme::ThemeMode::Dark,
+                "TrueColor muted dark palette (default)",
+            ),
+            (
+                crate::tui::viewport::theme::ThemeMode::Light,
+                "High-contrast TrueColor palette for light/white terminals",
+            ),
+            (
+                crate::tui::viewport::theme::ThemeMode::Ansi,
+                "16-color ANSI palette inheriting your terminal theme",
+            ),
+        ];
+        let items: Vec<CompletionItem> = themes
+            .into_iter()
+            .filter(|(m, _)| query.is_empty() || m.as_str().starts_with(&query))
+            .map(|(m, desc)| {
+                let is_cur = m == cur;
+                CompletionItem {
+                    label: m.as_str().to_string(),
+                    description: if is_cur {
+                        format!("{desc} (current)")
+                    } else {
+                        desc.to_string()
+                    },
+                    replacement: m.as_str().to_string(),
+                    auto_submit_on_enter: true,
+                    is_active: is_cur,
+                }
+            })
+            .collect();
+        if !items.is_empty() {
+            let selected = items.iter().position(|i| i.is_active).unwrap_or(0);
+            return Some(CompletionPopup {
+                title: "Color Theme".into(),
+                items,
+                selected,
+                replace_start,
+                replace_end: cursor,
+            });
+        }
+        return None;
+    }
+
     // 1. `/model <provider>/<model>` — pure model selection
     if let Some(rest) = before_cursor.strip_prefix("/model ") {
         let query = rest.trim();
@@ -689,6 +744,7 @@ pub fn compute_completion_with_state(
                         | "/model"
                         | "/thinking"
                         | "/mode"
+                        | "/theme"
                         | "/resume"
                         | "/fork"
                         | "/review"

@@ -528,6 +528,8 @@ pub struct UserPreferences {
     pub last_thinking: Option<ThinkingLevel>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub approval_mode: Option<ApprovalMode>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub theme: Option<String>,
 }
 
 impl UserPreferences {
@@ -714,6 +716,7 @@ mod tests {
             last_model: Some("openrouter/deepseek/deepseek-v3.2".into()),
             last_thinking: Some(ThinkingLevel::High),
             approval_mode: Some(ApprovalMode::AutoEdit),
+            theme: Some("light".into()),
         };
         prefs.save(&pref_path).unwrap();
         assert_eq!(UserPreferences::load(&pref_path), prefs);

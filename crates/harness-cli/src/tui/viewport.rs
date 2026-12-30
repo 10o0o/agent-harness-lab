@@ -13,20 +13,132 @@ use ratatui::widgets::{
 use std::io;
 use unicode_width::{UnicodeWidthChar, UnicodeWidthStr};
 
-/// Modern muted TrueColor palette (transparent terminal background preserved).
+/// Runtime-switchable color palette supporting Dark (default), Light (white terminal),
+/// and ANSI 16-color (inherits terminal native palette).
 pub mod theme {
     use ratatui::style::Color;
+    use std::sync::atomic::{AtomicU8, Ordering};
 
-    pub const ACCENT: Color = Color::Rgb(56, 189, 248); // Sky 400
-    pub const AMBER: Color = Color::Rgb(251, 191, 36); // Amber 400
-    pub const GREEN: Color = Color::Rgb(74, 222, 128); // Green 400
-    pub const RED: Color = Color::Rgb(248, 113, 113); // Red 400
-    pub const PURPLE: Color = Color::Rgb(192, 132, 252); // Purple 400
-    pub const TEXT: Color = Color::Rgb(226, 232, 240); // Slate 200
-    pub const MUTED: Color = Color::Rgb(148, 163, 184); // Slate 400
-    pub const DIM: Color = Color::Rgb(100, 116, 139); // Slate 500
-    pub const BORDER: Color = Color::Rgb(71, 85, 105); // Slate 600
-    pub const SEL_BG: Color = Color::Rgb(30, 41, 59); // Slate 800
+    #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+    #[repr(u8)]
+    pub enum ThemeMode {
+        Dark = 0,
+        Light = 1,
+        Ansi = 2,
+    }
+
+    impl ThemeMode {
+        pub fn as_str(self) -> &'static str {
+            match self {
+                Self::Dark => "dark",
+                Self::Light => "light",
+                Self::Ansi => "ansi",
+            }
+        }
+
+        pub fn parse(raw: &str) -> Result<Self, String> {
+            match raw.trim().to_ascii_lowercase().as_str() {
+                "dark" => Ok(Self::Dark),
+                "light" => Ok(Self::Light),
+                "ansi" | "native" | "16" => Ok(Self::Ansi),
+                other => Err(format!("invalid theme '{other}' (use dark|light|ansi)")),
+            }
+        }
+    }
+
+    static ACTIVE_THEME: AtomicU8 = AtomicU8::new(ThemeMode::Dark as u8);
+
+    pub fn set_mode(mode: ThemeMode) {
+        ACTIVE_THEME.store(mode as u8, Ordering::Relaxed);
+    }
+
+    pub fn mode() -> ThemeMode {
+        match ACTIVE_THEME.load(Ordering::Relaxed) {
+            1 => ThemeMode::Light,
+            2 => ThemeMode::Ansi,
+            _ => ThemeMode::Dark,
+        }
+    }
+
+    pub fn accent() -> Color {
+        match mode() {
+            ThemeMode::Dark => Color::Rgb(56, 189, 248), // Sky 400
+            ThemeMode::Light => Color::Rgb(3, 105, 161), // Sky 700
+            ThemeMode::Ansi => Color::Cyan,
+        }
+    }
+
+    pub fn amber() -> Color {
+        match mode() {
+            ThemeMode::Dark => Color::Rgb(251, 191, 36), // Amber 400
+            ThemeMode::Light => Color::Rgb(180, 83, 9),  // Amber 700
+            ThemeMode::Ansi => Color::Yellow,
+        }
+    }
+
+    pub fn green() -> Color {
+        match mode() {
+            ThemeMode::Dark => Color::Rgb(74, 222, 128), // Green 400
+            ThemeMode::Light => Color::Rgb(21, 128, 61), // Green 700
+            ThemeMode::Ansi => Color::Green,
+        }
+    }
+
+    pub fn red() -> Color {
+        match mode() {
+            ThemeMode::Dark => Color::Rgb(248, 113, 113), // Red 400
+            ThemeMode::Light => Color::Rgb(185, 28, 28),  // Red 700
+            ThemeMode::Ansi => Color::Red,
+        }
+    }
+
+    pub fn purple() -> Color {
+        match mode() {
+            ThemeMode::Dark => Color::Rgb(192, 132, 252), // Purple 400
+            ThemeMode::Light => Color::Rgb(126, 34, 206), // Purple 700
+            ThemeMode::Ansi => Color::Magenta,
+        }
+    }
+
+    pub fn text() -> Color {
+        match mode() {
+            ThemeMode::Dark => Color::Rgb(226, 232, 240), // Slate 200
+            ThemeMode::Light => Color::Rgb(15, 23, 42),   // Slate 900
+            ThemeMode::Ansi => Color::Reset,
+        }
+    }
+
+    pub fn muted() -> Color {
+        match mode() {
+            ThemeMode::Dark => Color::Rgb(148, 163, 184), // Slate 400
+            ThemeMode::Light => Color::Rgb(71, 85, 105),  // Slate 600
+            ThemeMode::Ansi => Color::Gray,
+        }
+    }
+
+    pub fn dim() -> Color {
+        match mode() {
+            ThemeMode::Dark => Color::Rgb(100, 116, 139), // Slate 500
+            ThemeMode::Light => Color::Rgb(100, 116, 139), // Slate 500
+            ThemeMode::Ansi => Color::DarkGray,
+        }
+    }
+
+    pub fn border() -> Color {
+        match mode() {
+            ThemeMode::Dark => Color::Rgb(71, 85, 105), // Slate 600
+            ThemeMode::Light => Color::Rgb(203, 213, 225), // Slate 300
+            ThemeMode::Ansi => Color::DarkGray,
+        }
+    }
+
+    pub fn sel_bg() -> Color {
+        match mode() {
+            ThemeMode::Dark => Color::Rgb(30, 41, 59),     // Slate 800
+            ThemeMode::Light => Color::Rgb(241, 245, 249), // Slate 100
+            ThemeMode::Ansi => Color::DarkGray,
+        }
+    }
 }
 
 const SPINNER_FRAMES: &[&str] = &["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"];
@@ -127,7 +239,7 @@ pub fn draw_screen<B: ratatui::backend::Backend>(
         let area = frame.area();
         if area.height < 7 || area.width < 24 {
             let msg = Paragraph::new("Terminal too small (min 24x7)")
-                .style(Style::default().fg(theme::MUTED));
+                .style(Style::default().fg(theme::muted()));
             frame.render_widget(msg, area);
             return;
         }
@@ -273,8 +385,8 @@ fn render_transcript(
         }
         if !live_tail.is_empty() {
             let live = Line::from(vec![
-                Span::styled(live_tail.to_string(), Style::default().fg(theme::TEXT)),
-                Span::styled("▍", Style::default().fg(theme::ACCENT)),
+                Span::styled(live_tail.to_string(), Style::default().fg(theme::text())),
+                Span::styled("▍", Style::default().fg(theme::accent())),
             ]);
             wrap_styled_line(&live, width, &mut wrapped);
         }
@@ -298,8 +410,8 @@ fn render_transcript(
             .end_symbol(None)
             .track_symbol(Some("│"))
             .thumb_symbol("┃")
-            .track_style(Style::default().fg(theme::BORDER))
-            .thumb_style(Style::default().fg(theme::MUTED));
+            .track_style(Style::default().fg(theme::border()))
+            .thumb_style(Style::default().fg(theme::muted()));
         frame.render_stateful_widget(scrollbar, area, &mut sb_state);
     }
 }
@@ -346,18 +458,18 @@ fn render_activity_bar(
         Span::styled(
             format!("{spinner} "),
             Style::default()
-                .fg(theme::AMBER)
+                .fg(theme::amber())
                 .add_modifier(Modifier::BOLD),
         ),
         Span::styled(
             truncate_to_width(headline, area.width.saturating_sub(18) as usize),
-            Style::default().fg(theme::ACCENT),
+            Style::default().fg(theme::accent()),
         ),
     ];
     if queued_count > 0 {
         spans.push(Span::styled(
             format!("  · queued: {queued_count}"),
-            Style::default().fg(theme::AMBER),
+            Style::default().fg(theme::amber()),
         ));
     }
     frame.render_widget(Paragraph::new(Line::from(spans)), area);
@@ -373,9 +485,9 @@ fn render_footer_bar(
 ) {
     let total_w = area.width as usize;
     let left_color = if busy || warn {
-        theme::AMBER
+        theme::amber()
     } else {
-        theme::MUTED
+        theme::muted()
     };
 
     let right_w = right.width();
@@ -396,7 +508,7 @@ fn render_footer_bar(
         spans.push(Span::raw(" ".repeat(pad)));
         spans.push(Span::styled(
             right.to_string(),
-            Style::default().fg(theme::DIM),
+            Style::default().fg(theme::dim()),
         ));
     }
     frame.render_widget(Paragraph::new(Line::from(spans)), area);
@@ -416,7 +528,7 @@ fn render_approval_card(
             Span::styled(
                 truncate_to_width(&clean_summary, inner_w),
                 Style::default()
-                    .fg(theme::TEXT)
+                    .fg(theme::text())
                     .add_modifier(Modifier::BOLD),
             ),
         ]),
@@ -426,25 +538,27 @@ fn render_approval_card(
             Span::styled(
                 "[y / Enter]",
                 Style::default()
-                    .fg(theme::GREEN)
+                    .fg(theme::green())
                     .add_modifier(Modifier::BOLD),
             ),
-            Span::styled(" Allow once   ", Style::default().fg(theme::MUTED)),
+            Span::styled(" Allow once   ", Style::default().fg(theme::muted())),
             Span::styled(
                 "[a]",
                 Style::default()
-                    .fg(theme::ACCENT)
+                    .fg(theme::accent())
                     .add_modifier(Modifier::BOLD),
             ),
             Span::styled(
                 " Allow always (session)   ",
-                Style::default().fg(theme::MUTED),
+                Style::default().fg(theme::muted()),
             ),
             Span::styled(
                 "[n / Esc]",
-                Style::default().fg(theme::RED).add_modifier(Modifier::BOLD),
+                Style::default()
+                    .fg(theme::red())
+                    .add_modifier(Modifier::BOLD),
             ),
-            Span::styled(" Deny", Style::default().fg(theme::MUTED)),
+            Span::styled(" Deny", Style::default().fg(theme::muted())),
         ]),
     ];
 
@@ -453,11 +567,11 @@ fn render_approval_card(
         Block::default()
             .borders(Borders::ALL)
             .border_type(BorderType::Rounded)
-            .border_style(Style::default().fg(theme::AMBER))
+            .border_style(Style::default().fg(theme::amber()))
             .title(Span::styled(
                 title,
                 Style::default()
-                    .fg(theme::AMBER)
+                    .fg(theme::amber())
                     .add_modifier(Modifier::BOLD),
             )),
     );
@@ -489,7 +603,7 @@ fn render_completion_popup(frame: &mut ratatui::Frame<'_>, area: Rect, pop: &Com
             let idx = start + offset;
             let selected = idx == pop.selected;
             let row_bg = if selected {
-                theme::SEL_BG
+                theme::sel_bg()
             } else {
                 Color::Reset
             };
@@ -498,7 +612,7 @@ fn render_completion_popup(frame: &mut ratatui::Frame<'_>, area: Rect, pop: &Com
                 Span::styled(
                     "▎",
                     Style::default()
-                        .fg(theme::ACCENT)
+                        .fg(theme::accent())
                         .bg(row_bg)
                         .add_modifier(Modifier::BOLD),
                 )
@@ -510,7 +624,7 @@ fn render_completion_popup(frame: &mut ratatui::Frame<'_>, area: Rect, pop: &Com
                 Span::styled(
                     "● ",
                     Style::default()
-                        .fg(theme::GREEN)
+                        .fg(theme::green())
                         .bg(row_bg)
                         .add_modifier(Modifier::BOLD),
                 )
@@ -521,16 +635,16 @@ fn render_completion_popup(frame: &mut ratatui::Frame<'_>, area: Rect, pop: &Com
             let label_fit = pad_or_truncate(&item.label, max_label_w);
             let label_style = if selected {
                 Style::default()
-                    .fg(theme::TEXT)
+                    .fg(theme::text())
                     .bg(row_bg)
                     .add_modifier(Modifier::BOLD)
             } else if item.is_active {
                 Style::default()
-                    .fg(theme::ACCENT)
+                    .fg(theme::accent())
                     .bg(row_bg)
                     .add_modifier(Modifier::BOLD)
             } else {
-                Style::default().fg(theme::ACCENT).bg(row_bg)
+                Style::default().fg(theme::accent()).bg(row_bg)
             };
 
             let prefix_used = 1 + 2 + max_label_w + 2; // bar + active + label + gap
@@ -538,7 +652,11 @@ fn render_completion_popup(frame: &mut ratatui::Frame<'_>, area: Rect, pop: &Com
             let desc_fit = truncate_to_width(&item.description, desc_budget);
             let desc_pad = desc_budget.saturating_sub(desc_fit.width());
             let desc_style = Style::default()
-                .fg(if selected { theme::TEXT } else { theme::DIM })
+                .fg(if selected {
+                    theme::text()
+                } else {
+                    theme::dim()
+                })
                 .bg(row_bg);
 
             Line::from(vec![
@@ -563,8 +681,8 @@ fn render_completion_popup(frame: &mut ratatui::Frame<'_>, area: Rect, pop: &Com
         Block::default()
             .borders(Borders::ALL)
             .border_type(BorderType::Rounded)
-            .border_style(Style::default().fg(theme::BORDER))
-            .title(Span::styled(title, Style::default().fg(theme::MUTED))),
+            .border_style(Style::default().fg(theme::border()))
+            .title(Span::styled(title, Style::default().fg(theme::muted()))),
     );
     frame.render_widget(widget, area);
 }
@@ -593,7 +711,7 @@ fn render_suggestion_picker(frame: &mut ratatui::Frame<'_>, area: Rect, sug: &Su
             let idx = start + offset;
             let selected = idx == sug.selected;
             let row_bg = if selected {
-                theme::SEL_BG
+                theme::sel_bg()
             } else {
                 Color::Reset
             };
@@ -602,7 +720,7 @@ fn render_suggestion_picker(frame: &mut ratatui::Frame<'_>, area: Rect, sug: &Su
                 Span::styled(
                     "▎ ",
                     Style::default()
-                        .fg(theme::AMBER)
+                        .fg(theme::amber())
                         .bg(row_bg)
                         .add_modifier(Modifier::BOLD),
                 )
@@ -613,11 +731,11 @@ fn render_suggestion_picker(frame: &mut ratatui::Frame<'_>, area: Rect, sug: &Su
             let label_fit = pad_or_truncate(&opt.label, max_label_w);
             let label_style = if selected {
                 Style::default()
-                    .fg(theme::TEXT)
+                    .fg(theme::text())
                     .bg(row_bg)
                     .add_modifier(Modifier::BOLD)
             } else {
-                Style::default().fg(theme::AMBER).bg(row_bg)
+                Style::default().fg(theme::amber()).bg(row_bg)
             };
 
             let prefix_used = 2 + max_label_w + 2;
@@ -625,7 +743,11 @@ fn render_suggestion_picker(frame: &mut ratatui::Frame<'_>, area: Rect, sug: &Su
             let detail_fit = truncate_to_width(&opt.detail, detail_budget);
             let detail_pad = detail_budget.saturating_sub(detail_fit.width());
             let detail_style = Style::default()
-                .fg(if selected { theme::TEXT } else { theme::DIM })
+                .fg(if selected {
+                    theme::text()
+                } else {
+                    theme::dim()
+                })
                 .bg(row_bg);
 
             Line::from(vec![
@@ -646,10 +768,10 @@ fn render_suggestion_picker(frame: &mut ratatui::Frame<'_>, area: Rect, sug: &Su
         Block::default()
             .borders(Borders::ALL)
             .border_type(BorderType::Rounded)
-            .border_style(Style::default().fg(theme::AMBER))
+            .border_style(Style::default().fg(theme::amber()))
             .title(Span::styled(
                 truncate_to_width(&title, inner_w),
-                Style::default().fg(theme::AMBER),
+                Style::default().fg(theme::amber()),
             )),
     );
     frame.render_widget(widget, area);
@@ -672,12 +794,12 @@ fn render_prompt_box(frame: &mut ratatui::Frame<'_>, area: Rect, state: &ScreenS
                 Span::styled(
                     "❯ ",
                     Style::default()
-                        .fg(theme::PURPLE)
+                        .fg(theme::purple())
                         .add_modifier(Modifier::BOLD),
                 ),
                 Span::styled(
                     "Paste secret key (masked)…",
-                    Style::default().fg(theme::DIM),
+                    Style::default().fg(theme::dim()),
                 ),
             ])
         } else {
@@ -685,18 +807,18 @@ fn render_prompt_box(frame: &mut ratatui::Frame<'_>, area: Rect, state: &ScreenS
                 Span::styled(
                     "❯ ",
                     Style::default()
-                        .fg(theme::PURPLE)
+                        .fg(theme::purple())
                         .add_modifier(Modifier::BOLD),
                 ),
-                Span::styled(masked, Style::default().fg(theme::TEXT)),
+                Span::styled(masked, Style::default().fg(theme::text())),
             ])
         };
         let prompt_widget = Paragraph::new(body).block(
             Block::default()
                 .borders(Borders::ALL)
                 .border_type(BorderType::Rounded)
-                .border_style(Style::default().fg(theme::PURPLE))
-                .title(Span::styled(title, Style::default().fg(theme::PURPLE))),
+                .border_style(Style::default().fg(theme::purple()))
+                .title(Span::styled(title, Style::default().fg(theme::purple()))),
         );
         frame.render_widget(prompt_widget, area);
         let col = (masked_len as u16).min(inner_width.saturating_sub(3));
@@ -708,8 +830,16 @@ fn render_prompt_box(frame: &mut ratatui::Frame<'_>, area: Rect, state: &ScreenS
     let (cursor_row, cursor_col, _total_rows) = input.visual_cursor_and_rows(text_width);
     let scroll_y = cursor_row.saturating_sub(inner_height.saturating_sub(1));
 
-    let border_color = if busy { theme::AMBER } else { theme::BORDER };
-    let prompt_color = if busy { theme::AMBER } else { theme::ACCENT };
+    let border_color = if busy {
+        theme::amber()
+    } else {
+        theme::border()
+    };
+    let prompt_color = if busy {
+        theme::amber()
+    } else {
+        theme::accent()
+    };
 
     // Bottom-unified prompt header: model + thinking on left border, repo/branch on right border.
     let title_budget = inner_width.saturating_sub(2) as usize;
@@ -717,10 +847,10 @@ fn render_prompt_box(frame: &mut ratatui::Frame<'_>, area: Rect, state: &ScreenS
     let th_str = state.header_thinking.trim();
     let th_style = if state.header_thinking_supported {
         Style::default()
-            .fg(theme::AMBER)
+            .fg(theme::amber())
             .add_modifier(Modifier::BOLD)
     } else {
-        Style::default().fg(theme::DIM)
+        Style::default().fg(theme::dim())
     };
     let queue_tag = if busy && queued_count > 0 {
         format!(" · queued: {queued_count}")
@@ -736,16 +866,16 @@ fn render_prompt_box(frame: &mut ratatui::Frame<'_>, area: Rect, state: &ScreenS
         Span::styled(
             model_fit.clone(),
             Style::default()
-                .fg(theme::TEXT)
+                .fg(theme::text())
                 .add_modifier(Modifier::BOLD),
         ),
-        Span::styled(sep, Style::default().fg(theme::DIM)),
+        Span::styled(sep, Style::default().fg(theme::dim())),
         Span::styled(th_str.to_string(), th_style),
     ];
     if !queue_tag.is_empty() {
         left_spans.push(Span::styled(
             queue_tag.clone(),
-            Style::default().fg(theme::AMBER),
+            Style::default().fg(theme::amber()),
         ));
     }
     left_spans.push(Span::raw(" "));
@@ -763,7 +893,7 @@ fn render_prompt_box(frame: &mut ratatui::Frame<'_>, area: Rect, state: &ScreenS
         block = block.title_top(
             Line::from(Span::styled(
                 format!(" {right_fit} "),
-                Style::default().fg(theme::DIM),
+                Style::default().fg(theme::dim()),
             ))
             .right_aligned(),
         );
@@ -784,7 +914,7 @@ fn render_prompt_box(frame: &mut ratatui::Frame<'_>, area: Rect, state: &ScreenS
             ),
             Span::styled(
                 truncate_to_width(placeholder, text_width as usize),
-                Style::default().fg(theme::DIM),
+                Style::default().fg(theme::dim()),
             ),
         ])]
     } else {
@@ -796,7 +926,7 @@ fn render_prompt_box(frame: &mut ratatui::Frame<'_>, area: Rect, state: &ScreenS
             wrap_styled_line(
                 &Line::from(Span::styled(
                     logical.to_string(),
-                    Style::default().fg(theme::TEXT),
+                    Style::default().fg(theme::text()),
                 )),
                 text_width as usize,
                 &mut wrapped,
