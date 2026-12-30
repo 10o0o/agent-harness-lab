@@ -1,0 +1,181 @@
+{
+  "arm": "codex-cli-vanilla",
+  "duration_sec": 73.374,
+  "breakdown_sec": {
+    "startup": 1.309,
+    "shutdown": 0.486,
+    "llm_est_total": 71.579,
+    "tools_total": 0.0,
+    "tools_pty_raw_total": 1.517,
+    "tools_pty_union": 1.517,
+    "tools_bg_overlap_est": 1.517,
+    "pure_non_overlap_tps": 33.88,
+    "pure_non_overlap_steps": 6,
+    "overlapped_steps": 3,
+    "tools_by_category": {
+      "other_shell": 1.517
+    },
+    "tool_counts_by_category": {
+      "other_shell": 7
+    }
+  },
+  "session_steps": [
+    {
+      "timestamp": "2026-12-30T05:37:21.238Z",
+      "input": 12938,
+      "cache_read": 9984,
+      "output": 114,
+      "reasoning": 0
+    },
+    {
+      "timestamp": "2026-12-30T05:37:23.966Z",
+      "input": 16446,
+      "cache_read": 12935,
+      "output": 69,
+      "reasoning": 0
+    },
+    {
+      "timestamp": "2026-12-30T05:37:30.192Z",
+      "input": 18297,
+      "cache_read": 16443,
+      "output": 248,
+      "reasoning": 198
+    },
+    {
+      "timestamp": "2026-12-30T05:38:13.415Z",
+      "input": 18879,
+      "cache_read": 18294,
+      "output": 2063,
+      "reasoning": 0
+    },
+    {
+      "timestamp": "2026-12-30T05:38:15.763Z",
+      "input": 21794,
+      "cache_read": 18839,
+      "output": 75,
+      "reasoning": 32
+    },
+    {
+      "timestamp": "2026-12-30T05:38:21.439Z",
+      "input": 22081,
+      "cache_read": 21791,
+      "output": 182,
+      "reasoning": 38
+    },
+    {
+      "timestamp": "2026-12-30T05:38:23.601Z",
+      "input": 23117,
+      "cache_read": 22078,
+      "output": 37,
+      "reasoning": 0
+    },
+    {
+      "timestamp": "2026-12-30T05:38:26.141Z",
+      "input": 23238,
+      "cache_read": 23114,
+      "output": 78,
+      "reasoning": 0
+    },
+    {
+      "timestamp": "2026-12-30T05:38:29.453Z",
+      "input": 23383,
+      "cache_read": 23235,
+      "output": 124,
+      "reasoning": 0
+    }
+  ],
+  "timeline": [
+    {
+      "ts": 1.309,
+      "type": "turn.started"
+    },
+    {
+      "ts": 3.486,
+      "type": "agent_message",
+      "dt_from_prev": 2.177,
+      "text_head": "저장소의 API와 테스트를 확인한 뒤, `unsafe` 불변식과 커서 기반 변경 연산을 구현하고 `polyglot-test`로 검증하겠습니다."
+    },
+    {
+      "ts": 72.876,
+      "type": "agent_message",
+      "dt_from_prev": 3.31,
+      "text_head": "구현을 완료했습니다.\n\n- `src/lib.rs`에 이중 연결 리스트, 커서, 반복자, `Drop`, `Send` 및 `Sync`를 구현했습니다.\n- `unsafe` 블록의 안전성 근거를 주석으로 명시했습니다.\n- "
+    },
+    {
+      "ts": 72.888,
+      "type": "turn.completed",
+      "usage": {
+        "input_tokens": 180173,
+        "cached_input_tokens": 166713,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 2990,
+        "reasoning_output_tokens": 268
+      }
+    }
+  ],
+  "tool_events": [
+    {
+      "tool": "command_execution",
+      "category": "other_shell",
+      "start_s": 4.655,
+      "end_s": 4.655,
+      "dur_s": 0.001,
+      "exit_code": 0,
+      "command": "/bin/bash -lc \"pwd; git status --short; rg --files -g 'AGENTS.md' -g 'Cargo.toml' -g '*.rs'; cat Cargo.toml; cat src/lib.rs; cat tests/doubly-linked-list.rs\""
+    },
+    {
+      "tool": "command_execution",
+      "category": "other_shell",
+      "start_s": 7.263,
+      "end_s": 7.265,
+      "dur_s": 0.001,
+      "exit_code": 1,
+      "command": "/bin/bash -lc 'cat src/pre_implemented.rs; cat tests/step_4_leak_test_1.rs; cat tests/step_4_leak_test_2.rs; ls -la; command -v polyglot-test; command -v cargo'"
+    },
+    {
+      "tool": "command_execution",
+      "category": "other_shell",
+      "start_s": 13.586,
+      "end_s": 13.587,
+      "dur_s": 0.001,
+      "exit_code": 0,
+      "command": "/bin/bash -lc \"ls -la .docs; rg -n 'cursor|position|insert' .docs; find .. -name AGENTS.md -print\""
+    },
+    {
+      "tool": "command_execution",
+      "category": "other_shell",
+      "start_s": 56.066,
+      "end_s": 56.836,
+      "dur_s": 0.77,
+      "exit_code": 0,
+      "command": "/bin/bash -lc \"cat > src/lib.rs <<'EOF'\n// Provides push/pop methods and other convenience implementations.\nmod pre_implemented;\n\nuse std::marker::PhantomData;\nuse std::ptr::NonNull;\n\ntype Link<T> = Option<NonNull<Node<T>>>;\n\nstruct Node<T> {\n    element: T,\n    prev: Link<T>,\n    next: Link<T>,\n}\n\n// Safety invariants: the list exclusively owns all nodes, allocated by Box.\n// The forward and backward links agree and form a single acyclic chain of\n// len nodes. The head has no predecessor and th"
+    },
+    {
+      "tool": "command_execution",
+      "category": "other_shell",
+      "start_s": 59.183,
+      "end_s": 59.185,
+      "dur_s": 0.001,
+      "exit_code": 0,
+      "command": "/bin/bash -lc 'git diff --check; git status --short; git diff --stat; git diff -- Cargo.toml'"
+    },
+    {
+      "tool": "command_execution",
+      "category": "other_shell",
+      "start_s": 64.118,
+      "end_s": 64.859,
+      "dur_s": 0.742,
+      "exit_code": 0,
+      "command": "/bin/bash -lc \"python3 - <<'PY'\nfrom pathlib import Path\np = Path('src/lib.rs')\ns = p.read_text().replace('Cursor { list: self, current }','Cursor {\\\\n            list: self,\\\\n            current,\\\\n        }').replace('let node = Box::new(Node { element, prev, next });','let node = Box::new(Node {\\\\n            element,\\\\n            prev,\\\\n            next,\\\\n        });')\np.write_text(s)\nPY\npolyglot-test\""
+    },
+    {
+      "tool": "command_execution",
+      "category": "other_shell",
+      "start_s": 69.561,
+      "end_s": 69.562,
+      "dur_s": 0.001,
+      "exit_code": 0,
+      "command": "/bin/bash -lc \"python3 - <<'PY'\nfrom pathlib import Path\nimport shutil\nPath('Cargo.lock').unlink(missing_ok=True)\nif Path('target').is_dir():\n    shutil.rmtree('target')\nPY\n git diff --check\n git status --short\""
+    }
+  ]
+}

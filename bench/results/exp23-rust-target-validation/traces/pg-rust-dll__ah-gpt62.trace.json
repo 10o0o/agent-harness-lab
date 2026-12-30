@@ -1,0 +1,282 @@
+{
+  "arm": "ah-gpt62",
+  "duration_sec": 78.721,
+  "breakdown_sec": {
+    "llm_ttft": 34.652,
+    "llm_decode": 42.041,
+    "llm_total": 76.693,
+    "tools_total": 1.996,
+    "tools_by_category": {
+      "other_shell": 1.996,
+      "read": 0.0,
+      "apply_patch": 0.0
+    },
+    "startup_gaps_shutdown": 0.032,
+    "shadow_launches": 0,
+    "shadow_coalesced_count": 0,
+    "async_detached_count": 0
+  },
+  "turns": [
+    {
+      "step": 1,
+      "start_s": 0.027,
+      "end_s": 2.521,
+      "ttft_s": 1.72,
+      "decode_s": 0.774,
+      "input": 1848,
+      "cache_read": 0,
+      "output": 54,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 2,
+      "start_s": 2.534,
+      "end_s": 4.636,
+      "ttft_s": 1.19,
+      "decode_s": 0.912,
+      "input": 1636,
+      "cache_read": 1845,
+      "output": 61,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 3,
+      "start_s": 4.641,
+      "end_s": 7.495,
+      "ttft_s": 2.834,
+      "decode_s": 0.019,
+      "input": 1555,
+      "cache_read": 3478,
+      "output": 92,
+      "reasoning": 0,
+      "tools": [
+        "read",
+        "read",
+        "read",
+        "read"
+      ]
+    },
+    {
+      "step": 4,
+      "start_s": 7.495,
+      "end_s": 15.04,
+      "ttft_s": 7.494,
+      "decode_s": 0.051,
+      "input": 3616,
+      "cache_read": 5030,
+      "output": 46,
+      "reasoning": 111,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 5,
+      "start_s": 15.051,
+      "end_s": 62.229,
+      "ttft_s": 9.829,
+      "decode_s": 37.349,
+      "input": 1125,
+      "cache_read": 8643,
+      "output": 2037,
+      "reasoning": 275,
+      "tools": [
+        "apply_patch"
+      ]
+    },
+    {
+      "step": 6,
+      "start_s": 62.229,
+      "end_s": 64.373,
+      "ttft_s": 1.634,
+      "decode_s": 0.51,
+      "input": 2346,
+      "cache_read": 9765,
+      "output": 33,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 7,
+      "start_s": 65.318,
+      "end_s": 72.582,
+      "ttft_s": 7.205,
+      "decode_s": 0.059,
+      "input": 792,
+      "cache_read": 12108,
+      "output": 180,
+      "reasoning": 141,
+      "tools": [
+        "apply_patch"
+      ]
+    },
+    {
+      "step": 8,
+      "start_s": 72.583,
+      "end_s": 74.349,
+      "ttft_s": 1.512,
+      "decode_s": 0.254,
+      "input": 347,
+      "cache_read": 12897,
+      "output": 26,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 9,
+      "start_s": 75.372,
+      "end_s": 78.718,
+      "ttft_s": 1.234,
+      "decode_s": 2.113,
+      "input": 785,
+      "cache_read": 13241,
+      "output": 110,
+      "reasoning": 0,
+      "tools": []
+    }
+  ],
+  "tool_events": [
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 2.521,
+      "end_s": 2.534,
+      "dur_s": 0.013,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "git status --short; cat Cargo.toml src/lib.rs src/pre_implemented.rs; cat .docs/hints.md; ls tests; cat tests/*.rs"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 4.636,
+      "end_s": 4.641,
+      "dur_s": 0.005,
+      "is_error": false,
+      "exit_code": 1,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cat src/lib.rs src/pre_implemented.rs .docs/hints.md; sed -n '1,340p' tests/doubly-linked-list.rs; command -v polyglot-test; command -v cargo"
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 7.495,
+      "end_s": 7.495,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 7.495,
+      "end_s": 7.495,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 7.495,
+      "end_s": 7.495,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 7.495,
+      "end_s": 7.495,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 15.04,
+      "end_s": 15.051,
+      "dur_s": 0.011,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "head -100 \"$(command -v polyglot-test)\"; tail -55 .docs/instructions.md; ls -a"
+    },
+    {
+      "tool": "apply_patch",
+      "category": "apply_patch",
+      "start_s": 62.229,
+      "end_s": 62.229,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 64.373,
+      "end_s": 65.318,
+      "dur_s": 0.944,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "polyglot-test --test doubly-linked-list -- --include-ignored cursor"
+    },
+    {
+      "tool": "apply_patch",
+      "category": "apply_patch",
+      "start_s": 72.582,
+      "end_s": 72.582,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 74.349,
+      "end_s": 75.372,
+      "dur_s": 1.023,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "git diff --check && polyglot-test"
+    }
+  ]
+}

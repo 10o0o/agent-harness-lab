@@ -1,0 +1,111 @@
+{
+  "arm": "ah-flash",
+  "duration_sec": 73.112,
+  "breakdown_sec": {
+    "llm_ttft": 4.459,
+    "llm_decode": 67.638,
+    "llm_total": 72.097,
+    "tools_total": 0.965,
+    "tools_by_category": {
+      "other_shell": 0.965
+    },
+    "startup_gaps_shutdown": 0.05,
+    "shadow_launches": 0,
+    "shadow_coalesced_count": 0,
+    "async_detached_count": 0
+  },
+  "turns": [
+    {
+      "step": 1,
+      "start_s": 0.047,
+      "end_s": 1.865,
+      "ttft_s": 1.318,
+      "decode_s": 0.5,
+      "input": 1513,
+      "cache_read": 0,
+      "output": 87,
+      "reasoning": 67,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 2,
+      "start_s": 1.96,
+      "end_s": 66.483,
+      "ttft_s": 0.825,
+      "decode_s": 63.697,
+      "input": 619,
+      "cache_read": 1280,
+      "output": 849,
+      "reasoning": 11163,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 3,
+      "start_s": 66.952,
+      "end_s": 70.562,
+      "ttft_s": 1.132,
+      "decode_s": 2.478,
+      "input": 233,
+      "cache_read": 13824,
+      "output": 131,
+      "reasoning": 390,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 4,
+      "start_s": 70.963,
+      "end_s": 73.111,
+      "ttft_s": 1.184,
+      "decode_s": 0.963,
+      "input": 329,
+      "cache_read": 14336,
+      "output": 184,
+      "reasoning": 17,
+      "tools": []
+    }
+  ],
+  "tool_events": [
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 1.865,
+      "end_s": 1.96,
+      "dur_s": 0.095,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cat .tbench-readme.txt; echo ---; which tbench-exec; tbench-exec \"ls -la /app; ls -la /app/polyglot 2>/dev/null; rustc --version; g++ --version\""
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 66.483,
+      "end_s": 66.952,
+      "dur_s": 0.469,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cat > /tmp/main.rs <<'EOF'\n/*/*/\n#include <iostream>\n#include <string>\n#include <cstdlib>\n#include <algorithm>\nusing namespace std;\nstring add(const string& a, const string& b) {\n    int i = (int)a.size() - 1;\n    int j = (int)b.size() - 1;\n    int carry = 0;\n    string res;\n    while (i >= 0 || j >= 0 || carry) {\n        int sum = carry;\n        if (i >= 0) sum += a[i--] - '0';\n        if (j >= 0"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 70.562,
+      "end_s": 70.963,
+      "dur_s": 0.401,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec \"cd /app/polyglot && rm -f rmain cmain main && rustc /app/polyglot/main.rs && /app/polyglot/main 10 && g++ -x c++ /app/polyglot/main.rs -o /app/polyglot/cmain && /app/polyglot/cmain 10 && rm -f main cmain && ls -la /app/polyglot\""
+    }
+  ]
+}

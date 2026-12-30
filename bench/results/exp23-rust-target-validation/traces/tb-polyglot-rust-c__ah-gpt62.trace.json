@@ -1,0 +1,137 @@
+{
+  "arm": "ah-gpt62",
+  "duration_sec": 39.515,
+  "breakdown_sec": {
+    "llm_ttft": 21.842,
+    "llm_decode": 16.64,
+    "llm_total": 38.482,
+    "tools_total": 1.003,
+    "tools_by_category": {
+      "other_shell": 1.003
+    },
+    "startup_gaps_shutdown": 0.03,
+    "shadow_launches": 0,
+    "shadow_coalesced_count": 0,
+    "async_detached_count": 0
+  },
+  "turns": [
+    {
+      "step": 1,
+      "start_s": 0.024,
+      "end_s": 2.592,
+      "ttft_s": 1.779,
+      "decode_s": 0.788,
+      "input": 1246,
+      "cache_read": 0,
+      "output": 53,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 2,
+      "start_s": 2.674,
+      "end_s": 21.606,
+      "ttft_s": 10.299,
+      "decode_s": 8.632,
+      "input": 194,
+      "cache_read": 1243,
+      "output": 591,
+      "reasoning": 316,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 3,
+      "start_s": 22.031,
+      "end_s": 30.113,
+      "ttft_s": 7.654,
+      "decode_s": 0.429,
+      "input": 941,
+      "cache_read": 1434,
+      "output": 202,
+      "reasoning": 45,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 4,
+      "start_s": 30.176,
+      "end_s": 34.695,
+      "ttft_s": 1.124,
+      "decode_s": 3.394,
+      "input": 278,
+      "cache_read": 2372,
+      "output": 184,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 5,
+      "start_s": 35.128,
+      "end_s": 39.512,
+      "ttft_s": 0.986,
+      "decode_s": 3.397,
+      "input": 212,
+      "cache_read": 2647,
+      "output": 131,
+      "reasoning": 0,
+      "tools": []
+    }
+  ],
+  "tool_events": [
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 2.592,
+      "end_s": 2.674,
+      "dur_s": 0.083,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec 'pwd; ls -la /app; ls -la /app/polyglot; rustc --version; g++ --version | head -1'"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 21.606,
+      "end_s": 22.03,
+      "dur_s": 0.424,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec \"mkdir -p /app/polyglot && cat > /app/polyglot/main.rs <<'EOF'\n// The line splice hides the following Rust comment opener from C++. \\\\\n/*\n#include <iostream>\n#include <string>\n#include <vector>\n\nint main(int argc, char **argv) {\n    if (argc != 2) return 1;\n    auto n = std::stoull(argv[1]);\n    std::vector<unsigned> a{1}, b{1};\n    for (decltype(n) i = 0; i < n; ++i) {\n        a.resiz"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 30.113,
+      "end_s": 30.176,
+      "dur_s": 0.063,
+      "is_error": false,
+      "exit_code": 127,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec 'cd /app/polyglot && python3 - <<\"PY\"\nimport subprocess\n\nvalues = {0, 1, 2, 10, 93, 94, 100, 500, 1000, 10000}\na, b = 1, 1\nfor n in range(max(values) + 1):\n    if n in values:\n        for exe in (\"./main\", \"./cmain\"):\n            actual = subprocess.check_output([exe, str(n)], text=True)\n            assert actual == f\"{a}\\n\", (exe, n, actual)\n    a, b = b, a + b\nprint(f\"Passed all {2 *"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 34.695,
+      "end_s": 35.128,
+      "dur_s": 0.433,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec 'set -eu; cd /app/polyglot; trap \"rm -f main cmain\" EXIT; rustc /app/polyglot/main.rs; g++ -x c++ /app/polyglot/main.rs -o /app/polyglot/cmain; for exe in ./main ./cmain; do for pair in 0:1 1:1 2:2 3:3 10:89 20:10946 92:12200160415121876738 93:19740274219868223167 100:573147844013817084101; do test \"$($exe \"${pair%:*}\")\" = \"${pair#*:}\"; done; done; echo \"Passed 18 checks across Rust an"
+    }
+  ]
+}

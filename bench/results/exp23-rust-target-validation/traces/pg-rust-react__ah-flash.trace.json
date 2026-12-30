@@ -1,0 +1,309 @@
+{
+  "arm": "ah-flash",
+  "duration_sec": 41.243,
+  "breakdown_sec": {
+    "llm_ttft": 12.902,
+    "llm_decode": 26.158,
+    "llm_total": 39.06,
+    "tools_total": 2.148,
+    "tools_by_category": {
+      "read": 0.0,
+      "apply_patch": 0.0,
+      "test_shell": 0.003,
+      "other_shell": 2.145
+    },
+    "startup_gaps_shutdown": 0.035,
+    "shadow_launches": 0,
+    "shadow_coalesced_count": 0,
+    "async_detached_count": 0
+  },
+  "turns": [
+    {
+      "step": 1,
+      "start_s": 0.029,
+      "end_s": 1.57,
+      "ttft_s": 1.216,
+      "decode_s": 0.324,
+      "input": 1490,
+      "cache_read": 0,
+      "output": 130,
+      "reasoning": 1,
+      "tools": [
+        "read",
+        "read",
+        "read",
+        "read"
+      ]
+    },
+    {
+      "step": 2,
+      "start_s": 1.57,
+      "end_s": 3.353,
+      "ttft_s": 1.455,
+      "decode_s": 0.327,
+      "input": 4867,
+      "cache_read": 1536,
+      "output": 55,
+      "reasoning": 26,
+      "tools": [
+        "read"
+      ]
+    },
+    {
+      "step": 3,
+      "start_s": 3.353,
+      "end_s": 24.515,
+      "ttft_s": 1.102,
+      "decode_s": 20.059,
+      "input": 1799,
+      "cache_read": 6400,
+      "output": 1405,
+      "reasoning": 2864,
+      "tools": [
+        "apply_patch"
+      ]
+    },
+    {
+      "step": 4,
+      "start_s": 24.515,
+      "end_s": 26.104,
+      "ttft_s": 1.276,
+      "decode_s": 0.314,
+      "input": 202,
+      "cache_read": 12288,
+      "output": 45,
+      "reasoning": 30,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 5,
+      "start_s": 26.107,
+      "end_s": 27.476,
+      "ttft_s": 1.207,
+      "decode_s": 0.162,
+      "input": 303,
+      "cache_read": 12288,
+      "output": 64,
+      "reasoning": 1,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 6,
+      "start_s": 27.484,
+      "end_s": 28.965,
+      "ttft_s": 1.326,
+      "decode_s": 0.155,
+      "input": 181,
+      "cache_read": 12544,
+      "output": 65,
+      "reasoning": 1,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 7,
+      "start_s": 29.544,
+      "end_s": 34.502,
+      "ttft_s": 1.195,
+      "decode_s": 3.763,
+      "input": 608,
+      "cache_read": 12544,
+      "output": 417,
+      "reasoning": 467,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 8,
+      "start_s": 35.31,
+      "end_s": 36.836,
+      "ttft_s": 1.185,
+      "decode_s": 0.341,
+      "input": 910,
+      "cache_read": 13824,
+      "output": 74,
+      "reasoning": 25,
+      "tools": [
+        "apply_patch"
+      ]
+    },
+    {
+      "step": 9,
+      "start_s": 36.836,
+      "end_s": 38.652,
+      "ttft_s": 1.675,
+      "decode_s": 0.141,
+      "input": 263,
+      "cache_read": 14592,
+      "output": 65,
+      "reasoning": 1,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 10,
+      "start_s": 39.403,
+      "end_s": 41.241,
+      "ttft_s": 1.265,
+      "decode_s": 0.572,
+      "input": 617,
+      "cache_read": 14848,
+      "output": 120,
+      "reasoning": 1,
+      "tools": []
+    }
+  ],
+  "tool_events": [
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 1.57,
+      "end_s": 1.57,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 1.57,
+      "end_s": 1.57,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 1.57,
+      "end_s": 1.57,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 1.57,
+      "end_s": 1.57,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 3.353,
+      "end_s": 3.353,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "apply_patch",
+      "category": "apply_patch",
+      "start_s": 24.515,
+      "end_s": 24.515,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 26.104,
+      "end_s": 26.107,
+      "dur_s": 0.003,
+      "is_error": false,
+      "exit_code": 127,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cargo test -- --include-ignored"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 27.476,
+      "end_s": 27.484,
+      "dur_s": 0.008,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "which polyglot-test cargo rustc; ls ~/.cargo/bin 2>/dev/null; ls /usr/local/bin | head"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 28.965,
+      "end_s": 29.544,
+      "dur_s": 0.579,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "polyglot-test 2>&1 | tail -80"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 34.503,
+      "end_s": 35.31,
+      "dur_s": 0.807,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "python3 - <<'EOF'\nimport re\np='src/lib.rs'\ns=open(p).read()\ns=s.replace(\"pub struct Reactor<T> {\", \"pub struct Reactor<'a, T> {\")\ns=s.replace(\"struct ComputeCell<T> {\\n    dependencies: Vec<CellId>,\\n    compute_func: Box<dyn Fn(&[T]) -> T>,\\n    value: T,\\n    callbacks: Vec<(CallbackId, Box<dyn FnMut(T)>)>,\\n}\",\n\"struct ComputeCell<'a, T> {\\n    dependencies: Vec<CellId>,\\n    compute_func: Box<"
+    },
+    {
+      "tool": "apply_patch",
+      "category": "apply_patch",
+      "start_s": 36.836,
+      "end_s": 36.836,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 38.652,
+      "end_s": 39.403,
+      "dur_s": 0.751,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "polyglot-test 2>&1 | tail -40"
+    }
+  ]
+}

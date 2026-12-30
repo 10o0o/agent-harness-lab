@@ -1,0 +1,963 @@
+[
+  {
+    "short": "tb-polyglot-rust-c",
+    "dataset": "tbench",
+    "task_id": "polyglot-rust-c",
+    "arm": "ah-gpt62",
+    "duration_sec": 39.515,
+    "returncode": 0,
+    "timed_out": false,
+    "stderr_tail": "",
+    "judge": {
+      "passed": true,
+      "details": {
+        "format": "harbor",
+        "returncode": 0,
+        "reward": "1"
+      },
+      "output_tail": "tured stdout call -----------------------------\n['main.rs']\n=========================== short test summary info ============================\nPASSED ../tests/test_outputs.py::test_fibonacci_polyglot\n============================== 1 passed in 0.41s ===============================\n\ndebconf: delaying package configuration, since apt-utils is not installed\ndownloading uv 0.9.5 x86_64-unknown-linux-gnu\nDownloading cpython-3.13.9-linux-x86_64-gnu (download) (32.0MiB)\n Downloading cpython-3.13.9-linux-x86_64-gnu (download)\nDownloading pygments (1.2MiB)\n Downloading pygments\nInstalled 6 packages in 5ms"
+    },
+    "ledger": {
+      "source": "pi_json_stream",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "pi-lean": 1
+      },
+      "parent_steps": 5,
+      "total_tree_steps": 5,
+      "first_turn_input_tokens": 1246,
+      "parent_max_context_tokens": 2859,
+      "tree_max_context_tokens": 2859,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 3,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 0,
+      "verify_calls_after_last_edit": 3,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 2871,
+        "output": 1161,
+        "reasoning": 361,
+        "cache_read": 7696,
+        "cache_write": 0
+      },
+      "total_tokens": 12089,
+      "frontier_tokens": 12089,
+      "flash_tokens": 0,
+      "offloaded_token_share_pct": 0.0,
+      "cache_hit_pct": 72.83,
+      "run_cost_usd": 0.021732,
+      "frontier_cost_usd": 0.021732,
+      "flash_cost_usd": 0.0,
+      "pre_final_review_cost_usd": 0.021732,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.021732
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "bash": 4
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c571-8fe2-702c-b2d2-2eaaade93e99",
+          "is_root": true,
+          "agent": "pi-lean",
+          "model": "openai-codex/gpt-6.2-sol",
+          "tier": "frontier",
+          "steps": 5,
+          "max_context_tokens": 2859,
+          "tokens": {
+            "input": 2871,
+            "output": 1161,
+            "reasoning": 361,
+            "cache_read": 7696,
+            "cache_write": 0
+          },
+          "total_tokens": 12089,
+          "cost_usd": 0.021732
+        }
+      ]
+    },
+    "trace_summary": {
+      "llm_ttft": 21.842,
+      "llm_decode": 16.64,
+      "llm_total": 38.482,
+      "tools_total": 1.003,
+      "tools_by_category": {
+        "other_shell": 1.003
+      },
+      "startup_gaps_shutdown": 0.03,
+      "shadow_launches": 0,
+      "shadow_coalesced_count": 0,
+      "async_detached_count": 0
+    },
+    "trace_file": "bench/results/exp23-rust-target-validation/traces/tb-polyglot-rust-c__ah-gpt62.trace.json"
+  },
+  {
+    "short": "tb-polyglot-rust-c",
+    "dataset": "tbench",
+    "task_id": "polyglot-rust-c",
+    "arm": "codex-cli-vanilla",
+    "duration_sec": 42.889,
+    "returncode": 0,
+    "timed_out": false,
+    "stderr_tail": "",
+    "judge": {
+      "passed": true,
+      "details": {
+        "format": "harbor",
+        "returncode": 0,
+        "reward": "1"
+      },
+      "output_tail": "tured stdout call -----------------------------\n['main.rs']\n=========================== short test summary info ============================\nPASSED ../tests/test_outputs.py::test_fibonacci_polyglot\n============================== 1 passed in 0.39s ===============================\n\ndebconf: delaying package configuration, since apt-utils is not installed\ndownloading uv 0.9.5 x86_64-unknown-linux-gnu\nDownloading cpython-3.13.9-linux-x86_64-gnu (download) (32.0MiB)\n Downloading cpython-3.13.9-linux-x86_64-gnu (download)\nDownloading pygments (1.2MiB)\n Downloading pygments\nInstalled 6 packages in 6ms"
+    },
+    "ledger": {
+      "source": "codex_cli_json",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "codex-vanilla": 1
+      },
+      "parent_steps": 6,
+      "total_tree_steps": 6,
+      "first_turn_input_tokens": 12395,
+      "parent_max_context_tokens": 14735,
+      "tree_max_context_tokens": 14735,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 0,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 0,
+      "verify_calls_after_last_edit": 0,
+      "last_verify_exit_code": null,
+      "tokens": {
+        "input": 4803,
+        "output": 1215,
+        "reasoning": 505,
+        "cache_read": 77555,
+        "cache_write": 0
+      },
+      "total_tokens": 84078,
+      "frontier_tokens": 84078,
+      "flash_tokens": 0,
+      "offloaded_token_share_pct": 0.0,
+      "cache_hit_pct": 94.17,
+      "run_cost_usd": 0.034562,
+      "frontier_cost_usd": 0.034562,
+      "flash_cost_usd": 0.0,
+      "pre_final_review_cost_usd": 0.034562,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.034562
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "exec": 5
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c571-935f-7cb1-ba98-24eae67308da",
+          "is_root": true,
+          "agent": "codex-vanilla",
+          "model": "openai-codex/gpt-6.2-sol",
+          "tier": "frontier",
+          "steps": 6,
+          "max_context_tokens": 14735,
+          "tokens": {
+            "input": 4803,
+            "output": 1215,
+            "reasoning": 505,
+            "cache_read": 77555,
+            "cache_write": 0
+          },
+          "total_tokens": 84078,
+          "cost_usd": 0.034562
+        }
+      ]
+    },
+    "trace_summary": {
+      "startup": 1.468,
+      "shutdown": 0.497,
+      "llm_est_total": 40.663,
+      "tools_total": 0.261,
+      "tools_pty_raw_total": 0.261,
+      "tools_pty_union": 0.261,
+      "tools_bg_overlap_est": 0.0,
+      "pure_non_overlap_tps": 43.05,
+      "pure_non_overlap_steps": 5,
+      "overlapped_steps": 1,
+      "tools_by_category": {
+        "other_shell": 0.261
+      },
+      "tool_counts_by_category": {
+        "other_shell": 5
+      }
+    },
+    "trace_file": "bench/results/exp23-rust-target-validation/traces/tb-polyglot-rust-c__codex-cli-vanilla.trace.json"
+  },
+  {
+    "short": "tb-polyglot-rust-c",
+    "dataset": "tbench",
+    "task_id": "polyglot-rust-c",
+    "arm": "ah-flash",
+    "duration_sec": 73.112,
+    "returncode": 0,
+    "timed_out": false,
+    "stderr_tail": "",
+    "judge": {
+      "passed": true,
+      "details": {
+        "format": "harbor",
+        "returncode": 0,
+        "reward": "1"
+      },
+      "output_tail": "tured stdout call -----------------------------\n['main.rs']\n=========================== short test summary info ============================\nPASSED ../tests/test_outputs.py::test_fibonacci_polyglot\n============================== 1 passed in 0.35s ===============================\n\ndebconf: delaying package configuration, since apt-utils is not installed\ndownloading uv 0.9.5 x86_64-unknown-linux-gnu\nDownloading cpython-3.13.9-linux-x86_64-gnu (download) (32.0MiB)\n Downloading cpython-3.13.9-linux-x86_64-gnu (download)\nDownloading pygments (1.2MiB)\n Downloading pygments\nInstalled 6 packages in 5ms"
+    },
+    "ledger": {
+      "source": "pi_json_stream",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "pi-lean": 1
+      },
+      "parent_steps": 4,
+      "total_tree_steps": 4,
+      "first_turn_input_tokens": 1513,
+      "parent_max_context_tokens": 14665,
+      "tree_max_context_tokens": 14665,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 3,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 0,
+      "verify_calls_after_last_edit": 3,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 2694,
+        "output": 1251,
+        "reasoning": 11637,
+        "cache_read": 29440,
+        "cache_write": 0
+      },
+      "total_tokens": 45022,
+      "frontier_tokens": 0,
+      "flash_tokens": 45022,
+      "offloaded_token_share_pct": 100.0,
+      "cache_hit_pct": 91.62,
+      "run_cost_usd": 0.008225,
+      "frontier_cost_usd": 0.0,
+      "flash_cost_usd": 0.008225,
+      "pre_final_review_cost_usd": 0.008225,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.008225
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "bash": 3
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c571-8e3d-76d0-9390-0587a4883cce",
+          "is_root": true,
+          "agent": "pi-lean",
+          "model": "opencode-go/deepseek-v4.1-flash",
+          "tier": "flash",
+          "steps": 4,
+          "max_context_tokens": 14665,
+          "tokens": {
+            "input": 2694,
+            "output": 1251,
+            "reasoning": 11637,
+            "cache_read": 29440,
+            "cache_write": 0
+          },
+          "total_tokens": 45022,
+          "cost_usd": 0.008225
+        }
+      ]
+    },
+    "trace_summary": {
+      "llm_ttft": 4.459,
+      "llm_decode": 67.638,
+      "llm_total": 72.097,
+      "tools_total": 0.965,
+      "tools_by_category": {
+        "other_shell": 0.965
+      },
+      "startup_gaps_shutdown": 0.05,
+      "shadow_launches": 0,
+      "shadow_coalesced_count": 0,
+      "async_detached_count": 0
+    },
+    "trace_file": "bench/results/exp23-rust-target-validation/traces/tb-polyglot-rust-c__ah-flash.trace.json"
+  },
+  {
+    "short": "pg-rust-dll",
+    "dataset": "polyglot",
+    "task_id": "rust__doubly-linked-list",
+    "arm": "codex-cli-vanilla",
+    "duration_sec": 73.374,
+    "returncode": 0,
+    "timed_out": false,
+    "stderr_tail": "2026-12-30T05:38:23.592027Z ERROR codex_core::tools::router: error=exec_command failed: CreateProcess { message: \"Rejected(\\\"`/bin/bash -lc 'rm -rf -- target Cargo.lock\\\\n git diff --check\\\\n git status --short'` rejected: rm -f style commands are not permitted. Use a safer approach\\\")\" }\n",
+    "judge": {
+      "passed": true,
+      "details": {
+        "language": "rust",
+        "returncode": 0
+      },
+      "output_tail": "Sync {}\n    |           ^^^^^^^^^^\n\nwarning: `doubly-linked-list` (test \"doubly-linked-list\") generated 2 warnings\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.28s\n     Running unittests src/lib.rs (target/debug/deps/doubly_linked_list-06f7ca826c4a8f40)\n     Running tests/doubly-linked-list.rs (target/debug/deps/doubly_linked_list-61627795004a4c87)\n     Running tests/step_4_leak_test_1.rs (target/debug/deps/step_4_leak_test_1-f0acb1f490c25f1a)\n     Running tests/step_4_leak_test_2.rs (target/debug/deps/step_4_leak_test_2-fb33dbbafc3f92ed)\n   Doc-tests doubly_linked_list"
+    },
+    "ledger": {
+      "source": "codex_cli_json",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "codex-vanilla": 1
+      },
+      "parent_steps": 9,
+      "total_tree_steps": 9,
+      "first_turn_input_tokens": 12938,
+      "parent_max_context_tokens": 23383,
+      "tree_max_context_tokens": 23383,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 0,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 0,
+      "verify_calls_after_last_edit": 0,
+      "last_verify_exit_code": null,
+      "tokens": {
+        "input": 13460,
+        "output": 2722,
+        "reasoning": 268,
+        "cache_read": 166713,
+        "cache_write": 0
+      },
+      "total_tokens": 183163,
+      "frontier_tokens": 183163,
+      "flash_tokens": 0,
+      "offloaded_token_share_pct": 0.0,
+      "cache_hit_pct": 92.53,
+      "run_cost_usd": 0.073491,
+      "frontier_cost_usd": 0.073491,
+      "flash_cost_usd": 0.0,
+      "pre_final_review_cost_usd": 0.073491,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.073491
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "exec": 8
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c573-e650-76e0-91f9-eae1c5e54f22",
+          "is_root": true,
+          "agent": "codex-vanilla",
+          "model": "openai-codex/gpt-6.2-sol",
+          "tier": "frontier",
+          "steps": 9,
+          "max_context_tokens": 23383,
+          "tokens": {
+            "input": 13460,
+            "output": 2722,
+            "reasoning": 268,
+            "cache_read": 166713,
+            "cache_write": 0
+          },
+          "total_tokens": 183163,
+          "cost_usd": 0.073491
+        }
+      ]
+    },
+    "trace_summary": {
+      "startup": 1.309,
+      "shutdown": 0.486,
+      "llm_est_total": 71.579,
+      "tools_total": 0.0,
+      "tools_pty_raw_total": 1.517,
+      "tools_pty_union": 1.517,
+      "tools_bg_overlap_est": 1.517,
+      "pure_non_overlap_tps": 33.88,
+      "pure_non_overlap_steps": 6,
+      "overlapped_steps": 3,
+      "tools_by_category": {
+        "other_shell": 1.517
+      },
+      "tool_counts_by_category": {
+        "other_shell": 7
+      }
+    },
+    "trace_file": "bench/results/exp23-rust-target-validation/traces/pg-rust-dll__codex-cli-vanilla.trace.json"
+  },
+  {
+    "short": "pg-rust-dll",
+    "dataset": "polyglot",
+    "task_id": "rust__doubly-linked-list",
+    "arm": "ah-gpt62",
+    "duration_sec": 78.721,
+    "returncode": 0,
+    "timed_out": false,
+    "stderr_tail": "",
+    "judge": {
+      "passed": true,
+      "details": {
+        "language": "rust",
+        "returncode": 0
+      },
+      "output_tail": "Sync {}\n    |           ^^^^^^^^^^\n\nwarning: `doubly-linked-list` (test \"doubly-linked-list\") generated 2 warnings\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.00s\n     Running unittests src/lib.rs (target/debug/deps/doubly_linked_list-06f7ca826c4a8f40)\n     Running tests/doubly-linked-list.rs (target/debug/deps/doubly_linked_list-61627795004a4c87)\n     Running tests/step_4_leak_test_1.rs (target/debug/deps/step_4_leak_test_1-f0acb1f490c25f1a)\n     Running tests/step_4_leak_test_2.rs (target/debug/deps/step_4_leak_test_2-fb33dbbafc3f92ed)\n   Doc-tests doubly_linked_list"
+    },
+    "ledger": {
+      "source": "pi_json_stream",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "pi-lean": 1
+      },
+      "parent_steps": 9,
+      "total_tree_steps": 9,
+      "first_turn_input_tokens": 1848,
+      "parent_max_context_tokens": 14026,
+      "tree_max_context_tokens": 14026,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 0,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 2,
+      "verify_calls_after_last_edit": 1,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 14050,
+        "output": 2639,
+        "reasoning": 527,
+        "cache_read": 67007,
+        "cache_write": 0
+      },
+      "total_tokens": 84223,
+      "frontier_tokens": 84223,
+      "flash_tokens": 0,
+      "offloaded_token_share_pct": 0.0,
+      "cache_hit_pct": 82.67,
+      "run_cost_usd": 0.066461,
+      "frontier_cost_usd": 0.066461,
+      "flash_cost_usd": 0.0,
+      "pre_final_review_cost_usd": 0.066461,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.066461
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "apply_patch": 2,
+        "bash": 5,
+        "read": 4
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c573-e530-77b7-adad-935cf01bf2a7",
+          "is_root": true,
+          "agent": "pi-lean",
+          "model": "openai-codex/gpt-6.2-sol",
+          "tier": "frontier",
+          "steps": 9,
+          "max_context_tokens": 14026,
+          "tokens": {
+            "input": 14050,
+            "output": 2639,
+            "reasoning": 527,
+            "cache_read": 67007,
+            "cache_write": 0
+          },
+          "total_tokens": 84223,
+          "cost_usd": 0.066461
+        }
+      ]
+    },
+    "trace_summary": {
+      "llm_ttft": 34.652,
+      "llm_decode": 42.041,
+      "llm_total": 76.693,
+      "tools_total": 1.996,
+      "tools_by_category": {
+        "other_shell": 1.996,
+        "read": 0.0,
+        "apply_patch": 0.0
+      },
+      "startup_gaps_shutdown": 0.032,
+      "shadow_launches": 0,
+      "shadow_coalesced_count": 0,
+      "async_detached_count": 0
+    },
+    "trace_file": "bench/results/exp23-rust-target-validation/traces/pg-rust-dll__ah-gpt62.trace.json"
+  },
+  {
+    "short": "pg-rust-dll",
+    "dataset": "polyglot",
+    "task_id": "rust__doubly-linked-list",
+    "arm": "ah-flash",
+    "duration_sec": 154.407,
+    "returncode": 0,
+    "timed_out": false,
+    "stderr_tail": "",
+    "judge": {
+      "passed": true,
+      "details": {
+        "language": "rust",
+        "returncode": 0
+      },
+      "output_tail": "Sync {}\n    |           ^^^^^^^^^^\n\nwarning: `doubly-linked-list` (test \"doubly-linked-list\") generated 2 warnings\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.00s\n     Running unittests src/lib.rs (target/debug/deps/doubly_linked_list-06f7ca826c4a8f40)\n     Running tests/doubly-linked-list.rs (target/debug/deps/doubly_linked_list-61627795004a4c87)\n     Running tests/step_4_leak_test_1.rs (target/debug/deps/step_4_leak_test_1-f0acb1f490c25f1a)\n     Running tests/step_4_leak_test_2.rs (target/debug/deps/step_4_leak_test_2-fb33dbbafc3f92ed)\n   Doc-tests doubly_linked_list"
+    },
+    "ledger": {
+      "source": "pi_json_stream",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "pi-lean": 1
+      },
+      "parent_steps": 10,
+      "total_tree_steps": 10,
+      "first_turn_input_tokens": 2125,
+      "parent_max_context_tokens": 22697,
+      "tree_max_context_tokens": 22697,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 1,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 0,
+      "verify_calls_after_last_edit": 1,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 14683,
+        "output": 5570,
+        "reasoning": 4147,
+        "cache_read": 131840,
+        "cache_write": 0
+      },
+      "total_tokens": 156240,
+      "frontier_tokens": 0,
+      "flash_tokens": 156240,
+      "offloaded_token_share_pct": 100.0,
+      "cache_hit_pct": 89.98,
+      "run_cost_usd": 0.008428,
+      "frontier_cost_usd": 0.0,
+      "flash_cost_usd": 0.008428,
+      "pre_final_review_cost_usd": 0.008428,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.008428
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "bash": 9,
+        "read": 2
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c573-e520-74bd-b465-00ef996bdcf8",
+          "is_root": true,
+          "agent": "pi-lean",
+          "model": "opencode-go/deepseek-v4.1-flash",
+          "tier": "flash",
+          "steps": 10,
+          "max_context_tokens": 22697,
+          "tokens": {
+            "input": 14683,
+            "output": 5570,
+            "reasoning": 4147,
+            "cache_read": 131840,
+            "cache_write": 0
+          },
+          "total_tokens": 156240,
+          "cost_usd": 0.008428
+        }
+      ]
+    },
+    "trace_summary": {
+      "llm_ttft": 13.598,
+      "llm_decode": 40.559,
+      "llm_total": 54.157,
+      "tools_total": 17.098,
+      "tools_by_category": {
+        "other_shell": 17.084,
+        "read": 0.0,
+        "test_shell": 0.014
+      },
+      "startup_gaps_shutdown": 83.152,
+      "shadow_launches": 0,
+      "shadow_coalesced_count": 0,
+      "async_detached_count": 1
+    },
+    "trace_file": "bench/results/exp23-rust-target-validation/traces/pg-rust-dll__ah-flash.trace.json"
+  },
+  {
+    "short": "pg-rust-react",
+    "dataset": "polyglot",
+    "task_id": "rust__react",
+    "arm": "ah-flash",
+    "duration_sec": 41.243,
+    "returncode": 0,
+    "timed_out": false,
+    "stderr_tail": "",
+    "judge": {
+      "passed": true,
+      "details": {
+        "language": "rust",
+        "returncode": 0
+      },
+      "output_tail": "other_callbacks ... ok\n\ntest result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\nrunning 2 tests\ntest src/lib.rs - ComputeCellId (line 13) - compile fail ... ok\ntest src/lib.rs - ComputeCellId (line 8) - compile fail ... ok\n\ntest result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s\n\n\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.00s\n     Running unittests src/lib.rs (target/debug/deps/react-9bec4d0135eb25dc)\n     Running tests/react.rs (target/debug/deps/react-cf19d999114b6ce1)\n   Doc-tests react"
+    },
+    "ledger": {
+      "source": "pi_json_stream",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "pi-lean": 1
+      },
+      "parent_steps": 10,
+      "total_tree_steps": 10,
+      "first_turn_input_tokens": 1490,
+      "parent_max_context_tokens": 15465,
+      "tree_max_context_tokens": 15465,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 1,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 2,
+      "verify_calls_after_last_edit": 0,
+      "last_verify_exit_code": null,
+      "tokens": {
+        "input": 11240,
+        "output": 2440,
+        "reasoning": 3417,
+        "cache_read": 100864,
+        "cache_write": 0
+      },
+      "total_tokens": 117961,
+      "frontier_tokens": 0,
+      "flash_tokens": 117961,
+      "offloaded_token_share_pct": 100.0,
+      "cache_hit_pct": 89.97,
+      "run_cost_usd": 0.005503,
+      "frontier_cost_usd": 0.0,
+      "flash_cost_usd": 0.005503,
+      "pre_final_review_cost_usd": 0.005503,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.005503
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "apply_patch": 2,
+        "bash": 5,
+        "read": 5
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c576-4524-74c2-98b6-4e7f066e8c55",
+          "is_root": true,
+          "agent": "pi-lean",
+          "model": "opencode-go/deepseek-v4.1-flash",
+          "tier": "flash",
+          "steps": 10,
+          "max_context_tokens": 15465,
+          "tokens": {
+            "input": 11240,
+            "output": 2440,
+            "reasoning": 3417,
+            "cache_read": 100864,
+            "cache_write": 0
+          },
+          "total_tokens": 117961,
+          "cost_usd": 0.005503
+        }
+      ]
+    },
+    "trace_summary": {
+      "llm_ttft": 12.902,
+      "llm_decode": 26.158,
+      "llm_total": 39.06,
+      "tools_total": 2.148,
+      "tools_by_category": {
+        "read": 0.0,
+        "apply_patch": 0.0,
+        "test_shell": 0.003,
+        "other_shell": 2.145
+      },
+      "startup_gaps_shutdown": 0.035,
+      "shadow_launches": 0,
+      "shadow_coalesced_count": 0,
+      "async_detached_count": 0
+    },
+    "trace_file": "bench/results/exp23-rust-target-validation/traces/pg-rust-react__ah-flash.trace.json"
+  },
+  {
+    "short": "pg-rust-react",
+    "dataset": "polyglot",
+    "task_id": "rust__react",
+    "arm": "codex-cli-vanilla",
+    "duration_sec": 72.984,
+    "returncode": 0,
+    "timed_out": false,
+    "stderr_tail": "2026-12-30T05:40:58.307493Z ERROR codex_core::tools::router: error=exec_command failed: CreateProcess { message: \"Rejected(\\\"`/bin/bash -lc 'rm -rf -- target Cargo.lock; git status --short; git diff --check; git diff --stat'` rejected: rm -f style commands are not permitted. Use a safer approach\\\")\" }\n",
+    "judge": {
+      "passed": true,
+      "details": {
+        "language": "rust",
+        "returncode": 0
+      },
+      "output_tail": "20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\nrunning 2 tests\ntest src/lib.rs - ComputeCellId (line 16) - compile fail ... ok\ntest src/lib.rs - ComputeCellId (line 21) - compile fail ... ok\n\ntest result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s\n\n\n   Compiling react v2.0.0 (/work/react)\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.34s\n     Running unittests src/lib.rs (target/debug/deps/react-9bec4d0135eb25dc)\n     Running tests/react.rs (target/debug/deps/react-cf19d999114b6ce1)\n   Doc-tests react"
+    },
+    "ledger": {
+      "source": "codex_cli_json",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "codex-vanilla": 1
+      },
+      "parent_steps": 8,
+      "total_tree_steps": 8,
+      "first_turn_input_tokens": 12325,
+      "parent_max_context_tokens": 25065,
+      "tree_max_context_tokens": 25065,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 0,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 0,
+      "verify_calls_after_last_edit": 0,
+      "last_verify_exit_code": null,
+      "tokens": {
+        "input": 15139,
+        "output": 2509,
+        "reasoning": 517,
+        "cache_read": 153972,
+        "cache_write": 0
+      },
+      "total_tokens": 172137,
+      "frontier_tokens": 172137,
+      "flash_tokens": 0,
+      "offloaded_token_share_pct": 0.0,
+      "cache_hit_pct": 91.05,
+      "run_cost_usd": 0.075935,
+      "frontier_cost_usd": 0.075935,
+      "flash_cost_usd": 0.0,
+      "pre_final_review_cost_usd": 0.075935,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.075935
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "exec": 7
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c576-4646-7bb2-a04a-6daa2bacefe8",
+          "is_root": true,
+          "agent": "codex-vanilla",
+          "model": "openai-codex/gpt-6.2-sol",
+          "tier": "frontier",
+          "steps": 8,
+          "max_context_tokens": 25065,
+          "tokens": {
+            "input": 15139,
+            "output": 2509,
+            "reasoning": 517,
+            "cache_read": 153972,
+            "cache_write": 0
+          },
+          "total_tokens": 172137,
+          "cost_usd": 0.075935
+        }
+      ]
+    },
+    "trace_summary": {
+      "startup": 1.311,
+      "shutdown": 0.49,
+      "llm_est_total": 71.183,
+      "tools_total": 0.0,
+      "tools_pty_raw_total": 1.415,
+      "tools_pty_union": 1.416,
+      "tools_bg_overlap_est": 1.416,
+      "pure_non_overlap_tps": 35.3,
+      "pure_non_overlap_steps": 6,
+      "overlapped_steps": 2,
+      "tools_by_category": {
+        "other_shell": 1.415
+      },
+      "tool_counts_by_category": {
+        "other_shell": 6
+      }
+    },
+    "trace_file": "bench/results/exp23-rust-target-validation/traces/pg-rust-react__codex-cli-vanilla.trace.json"
+  },
+  {
+    "short": "pg-rust-react",
+    "dataset": "polyglot",
+    "task_id": "rust__react",
+    "arm": "ah-gpt62",
+    "duration_sec": 87.632,
+    "returncode": 0,
+    "timed_out": false,
+    "stderr_tail": "",
+    "judge": {
+      "passed": true,
+      "details": {
+        "language": "rust",
+        "returncode": 0
+      },
+      "output_tail": "20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\nrunning 2 tests\ntest src/lib.rs - ComputeCellId (line 16) - compile fail ... ok\ntest src/lib.rs - ComputeCellId (line 21) - compile fail ... ok\n\ntest result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s\n\n\n   Compiling react v2.0.0 (/work/react)\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.39s\n     Running unittests src/lib.rs (target/debug/deps/react-9bec4d0135eb25dc)\n     Running tests/react.rs (target/debug/deps/react-cf19d999114b6ce1)\n   Doc-tests react"
+    },
+    "ledger": {
+      "source": "pi_json_stream",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "pi-lean": 1
+      },
+      "parent_steps": 11,
+      "total_tree_steps": 11,
+      "first_turn_input_tokens": 1225,
+      "parent_max_context_tokens": 10738,
+      "tree_max_context_tokens": 10738,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 0,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 2,
+      "verify_calls_after_last_edit": 1,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 10768,
+        "output": 2080,
+        "reasoning": 427,
+        "cache_read": 68255,
+        "cache_write": 0
+      },
+      "total_tokens": 81530,
+      "frontier_tokens": 81530,
+      "flash_tokens": 0,
+      "offloaded_token_share_pct": 0.0,
+      "cache_hit_pct": 86.37,
+      "run_cost_usd": 0.053431,
+      "frontier_cost_usd": 0.053431,
+      "flash_cost_usd": 0.0,
+      "pre_final_review_cost_usd": 0.053431,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.053431
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "apply_patch": 2,
+        "bash": 6,
+        "read": 2
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c576-4531-70af-8225-9326fa17d813",
+          "is_root": true,
+          "agent": "pi-lean",
+          "model": "openai-codex/gpt-6.2-sol",
+          "tier": "frontier",
+          "steps": 11,
+          "max_context_tokens": 10738,
+          "tokens": {
+            "input": 10768,
+            "output": 2080,
+            "reasoning": 427,
+            "cache_read": 68255,
+            "cache_write": 0
+          },
+          "total_tokens": 81530,
+          "cost_usd": 0.053431
+        }
+      ]
+    },
+    "trace_summary": {
+      "llm_ttft": 50.759,
+      "llm_decode": 35.141,
+      "llm_total": 85.9,
+      "tools_total": 1.699,
+      "tools_by_category": {
+        "other_shell": 1.699,
+        "read": 0.0,
+        "apply_patch": 0.0
+      },
+      "startup_gaps_shutdown": 0.033,
+      "shadow_launches": 0,
+      "shadow_coalesced_count": 0,
+      "async_detached_count": 0
+    },
+    "trace_file": "bench/results/exp23-rust-target-validation/traces/pg-rust-react__ah-gpt62.trace.json"
+  }
+]

@@ -1,0 +1,295 @@
+{
+  "arm": "ah-gpt62",
+  "duration_sec": 87.632,
+  "breakdown_sec": {
+    "llm_ttft": 50.759,
+    "llm_decode": 35.141,
+    "llm_total": 85.9,
+    "tools_total": 1.699,
+    "tools_by_category": {
+      "other_shell": 1.699,
+      "read": 0.0,
+      "apply_patch": 0.0
+    },
+    "startup_gaps_shutdown": 0.033,
+    "shadow_launches": 0,
+    "shadow_coalesced_count": 0,
+    "async_detached_count": 0
+  },
+  "turns": [
+    {
+      "step": 1,
+      "start_s": 0.03,
+      "end_s": 2.221,
+      "ttft_s": 1.537,
+      "decode_s": 0.655,
+      "input": 1225,
+      "cache_read": 0,
+      "output": 43,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 2,
+      "start_s": 2.233,
+      "end_s": 4.168,
+      "ttft_s": 1.894,
+      "decode_s": 0.041,
+      "input": 1837,
+      "cache_read": 1222,
+      "output": 19,
+      "reasoning": 0,
+      "tools": [
+        "read"
+      ]
+    },
+    {
+      "step": 3,
+      "start_s": 4.168,
+      "end_s": 6.843,
+      "ttft_s": 1.249,
+      "decode_s": 1.425,
+      "input": 1399,
+      "cache_read": 3056,
+      "output": 86,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 4,
+      "start_s": 6.848,
+      "end_s": 8.734,
+      "ttft_s": 1.648,
+      "decode_s": 0.237,
+      "input": 549,
+      "cache_read": 4452,
+      "output": 27,
+      "reasoning": 0,
+      "tools": [
+        "read"
+      ]
+    },
+    {
+      "step": 5,
+      "start_s": 8.734,
+      "end_s": 32.907,
+      "ttft_s": 24.017,
+      "decode_s": 0.156,
+      "input": 2141,
+      "cache_read": 4998,
+      "output": 35,
+      "reasoning": 90,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 6,
+      "start_s": 32.912,
+      "end_s": 67.576,
+      "ttft_s": 8.492,
+      "decode_s": 26.172,
+      "input": 417,
+      "cache_read": 7136,
+      "output": 1523,
+      "reasoning": 151,
+      "tools": [
+        "apply_patch"
+      ]
+    },
+    {
+      "step": 7,
+      "start_s": 67.576,
+      "end_s": 68.937,
+      "ttft_s": 1.318,
+      "decode_s": 0.043,
+      "input": 1700,
+      "cache_read": 7550,
+      "output": 21,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 8,
+      "start_s": 69.877,
+      "end_s": 80.409,
+      "ttft_s": 7.015,
+      "decode_s": 3.516,
+      "input": 528,
+      "cache_read": 9247,
+      "output": 156,
+      "reasoning": 186,
+      "tools": [
+        "apply_patch"
+      ]
+    },
+    {
+      "step": 9,
+      "start_s": 80.409,
+      "end_s": 82.304,
+      "ttft_s": 1.463,
+      "decode_s": 0.432,
+      "input": 368,
+      "cache_read": 9772,
+      "output": 31,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 10,
+      "start_s": 83.031,
+      "end_s": 84.373,
+      "ttft_s": 1.029,
+      "decode_s": 0.313,
+      "input": 551,
+      "cache_read": 10137,
+      "output": 30,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 11,
+      "start_s": 84.382,
+      "end_s": 87.63,
+      "ttft_s": 1.097,
+      "decode_s": 2.151,
+      "input": 53,
+      "cache_read": 10685,
+      "output": 109,
+      "reasoning": 0,
+      "tools": []
+    }
+  ],
+  "tool_events": [
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 2.221,
+      "end_s": 2.233,
+      "dur_s": 0.012,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "git status --short; cat Cargo.toml; cat src/lib.rs; cat .docs/instructions.md; cat tests/react.rs"
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 4.168,
+      "end_s": 4.168,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 6.843,
+      "end_s": 6.848,
+      "dur_s": 0.006,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "rg -n 'reactor|^(fn|struct)' tests/react.rs | grep -E '^([0-9]+:(fn|struct)|.*(other|another|invalid|nonexistent|Reactor<))'; command -v polyglot-test; command -v cargo; cat .docs/instructions.md"
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 8.734,
+      "end_s": 8.734,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 32.907,
+      "end_s": 32.912,
+      "dur_s": 0.005,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cat \"$(command -v polyglot-test)\" | head -120"
+    },
+    {
+      "tool": "apply_patch",
+      "category": "apply_patch",
+      "start_s": 67.576,
+      "end_s": 67.576,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 68.937,
+      "end_s": 69.877,
+      "dur_s": 0.94,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "polyglot-test"
+    },
+    {
+      "tool": "apply_patch",
+      "category": "apply_patch",
+      "start_s": 80.409,
+      "end_s": 80.409,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 82.304,
+      "end_s": 83.031,
+      "dur_s": 0.727,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "git diff --check && polyglot-test && git status --short"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 84.373,
+      "end_s": 84.382,
+      "dur_s": 0.009,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "rm -rf -- Cargo.lock target/; git status --short"
+    }
+  ]
+}

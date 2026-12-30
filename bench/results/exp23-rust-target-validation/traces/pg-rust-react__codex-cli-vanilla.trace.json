@@ -1,0 +1,165 @@
+{
+  "arm": "codex-cli-vanilla",
+  "duration_sec": 72.984,
+  "breakdown_sec": {
+    "startup": 1.311,
+    "shutdown": 0.49,
+    "llm_est_total": 71.183,
+    "tools_total": 0.0,
+    "tools_pty_raw_total": 1.415,
+    "tools_pty_union": 1.416,
+    "tools_bg_overlap_est": 1.416,
+    "pure_non_overlap_tps": 35.3,
+    "pure_non_overlap_steps": 6,
+    "overlapped_steps": 2,
+    "tools_by_category": {
+      "other_shell": 1.415
+    },
+    "tool_counts_by_category": {
+      "other_shell": 6
+    }
+  },
+  "session_steps": [
+    {
+      "timestamp": "2026-12-30T05:39:57.426Z",
+      "input": 12325,
+      "cache_read": 9984,
+      "output": 114,
+      "reasoning": 0
+    },
+    {
+      "timestamp": "2026-12-30T05:40:06.160Z",
+      "input": 18227,
+      "cache_read": 12322,
+      "output": 383,
+      "reasoning": 308
+    },
+    {
+      "timestamp": "2026-12-30T05:40:42.253Z",
+      "input": 18911,
+      "cache_read": 18224,
+      "output": 1693,
+      "reasoning": 108
+    },
+    {
+      "timestamp": "2026-12-30T05:40:44.534Z",
+      "input": 21303,
+      "cache_read": 18871,
+      "output": 74,
+      "reasoning": 30
+    },
+    {
+      "timestamp": "2026-12-30T05:40:56.283Z",
+      "input": 23657,
+      "cache_read": 21300,
+      "output": 509,
+      "reasoning": 71
+    },
+    {
+      "timestamp": "2026-12-30T05:40:58.309Z",
+      "input": 24747,
+      "cache_read": 23654,
+      "output": 42,
+      "reasoning": 0
+    },
+    {
+      "timestamp": "2026-12-30T05:41:01.344Z",
+      "input": 24876,
+      "cache_read": 24744,
+      "output": 96,
+      "reasoning": 0
+    },
+    {
+      "timestamp": "2026-12-30T05:41:04.709Z",
+      "input": 25065,
+      "cache_read": 24873,
+      "output": 115,
+      "reasoning": 0
+    }
+  ],
+  "timeline": [
+    {
+      "ts": 1.311,
+      "type": "turn.started"
+    },
+    {
+      "ts": 3.851,
+      "type": "agent_message",
+      "dt_from_prev": 2.54,
+      "text_head": "저장소의 공개 API와 기존 테스트를 확인한 뒤 반응형 셀과 콜백을 구현하고 공식 검증 명령을 실행하겠습니다."
+    },
+    {
+      "ts": 72.485,
+      "type": "agent_message",
+      "dt_from_prev": 3.364,
+      "text_head": "`src/lib.rs`에 Rust `react` 과제 구현을 완료했습니다.\n\n- 입력 셀과 계산 셀 생성 및 조회\n- 의존성에 따른 값 변경 전파\n- 최종 값 변경 시 콜백 1회 호출\n- 콜백 등록·삭제 및 오류 처"
+    },
+    {
+      "ts": 72.494,
+      "type": "turn.completed",
+      "usage": {
+        "input_tokens": 169111,
+        "cached_input_tokens": 153972,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 3026,
+        "reasoning_output_tokens": 517
+      }
+    }
+  ],
+  "tool_events": [
+    {
+      "tool": "command_execution",
+      "category": "other_shell",
+      "start_s": 5.194,
+      "end_s": 5.195,
+      "dur_s": 0.001,
+      "exit_code": 0,
+      "command": "/bin/bash -lc \"pwd; git status --short; rg --files -g 'AGENTS.md' -g 'Cargo.toml' -g 'src/lib.rs' -g 'tests/react.rs'; cat Cargo.toml; cat src/lib.rs; cat tests/react.rs\""
+    },
+    {
+      "tool": "command_execution",
+      "category": "other_shell",
+      "start_s": 13.93,
+      "end_s": 13.931,
+      "dur_s": 0.001,
+      "exit_code": 1,
+      "command": "/bin/bash -lc 'ls -la; for dir in . .. ../.. ../../..; do if test -f \"$dir/AGENTS.md\"; then cat \"$dir/AGENTS.md\"; fi; done; command -v polyglot-test; command -v cargo'"
+    },
+    {
+      "tool": "command_execution",
+      "category": "other_shell",
+      "start_s": 49.336,
+      "end_s": 50.026,
+      "dur_s": 0.691,
+      "exit_code": 0,
+      "command": "/bin/bash -lc \"python3 - <<'PY'\nfrom pathlib import Path\np = Path('src/lib.rs')\ns = p.read_text()\ns = '''use std::sync::atomic::{AtomicUsize, Ordering};\n\nstatic NEXT_ID: AtomicUsize = AtomicUsize::new(0);\n\nfn next_id() -> usize {\n    NEXT_ID.fetch_add(1, Ordering::Relaxed)\n}\n\n''' + s\ns = s.replace('pub struct InputCellId();', 'pub struct InputCellId(usize, usize);').replace('pub struct ComputeCellId();', 'pub struct ComputeCellId(usize, usize);').replace('pub struct CallbackId();', 'pub struct C"
+    },
+    {
+      "tool": "command_execution",
+      "category": "other_shell",
+      "start_s": 52.284,
+      "end_s": 52.286,
+      "dur_s": 0.001,
+      "exit_code": 0,
+      "command": "/bin/bash -lc \"sed -n '1,250p' src/lib.rs; git status --short; git diff --check\""
+    },
+    {
+      "tool": "command_execution",
+      "category": "other_shell",
+      "start_s": 63.336,
+      "end_s": 64.056,
+      "dur_s": 0.72,
+      "exit_code": 0,
+      "command": "/bin/bash -lc \"python3 - <<'PY'\nfrom pathlib import Path\np = Path('src/lib.rs')\ns = p.read_text().replace('''            let dependency_changed = cell.dependencies.iter().any(|dependency| match dependency {\n                CellId::Input(input) => *input == id,\n                CellId::Compute(compute) => changed[compute.1],\n            });''','''            let dependency_changed = cell\n                .dependencies\n                .iter()\n                .any(|dependency| match dependency {\n    "
+    },
+    {
+      "tool": "command_execution",
+      "category": "other_shell",
+      "start_s": 69.116,
+      "end_s": 69.118,
+      "dur_s": 0.001,
+      "exit_code": 0,
+      "command": "/bin/bash -lc \"python3 - <<'PY'\nfrom pathlib import Path\nimport shutil\nfor path in [Path('target'), Path('Cargo.lock')]:\n    if path.is_dir():\n        shutil.rmtree(path)\n    elif path.is_file():\n        path.unlink()\nPY\n git status --short; git diff --check; git diff --stat\""
+    }
+  ]
+}
