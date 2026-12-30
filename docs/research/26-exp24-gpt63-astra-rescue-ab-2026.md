@@ -53,6 +53,14 @@
 | `tb-git-web` | FAIL `0` · **`82.0s`** · **`9`st** · 피크 **`5,669`** · 추론 `420` · **`$0.1406`** | FAIL `0` · `120.7s` · `14`st · 피크 `20,642` · 추론 `856` · `$0.3355` | `ah` 시간 `-32.1%`·피크 `-72.5%`·비용 **`-58.1%`** |
 | `fb-xarray-chunks` | FAIL `F2P 9/18` · `302.1s` · **`24`st** · 피크 **`34,695`** · 추론 `4,968` · **`$0.9027`** | **PASS `F2P 18/18`** · **`284.3s`** · `26`st · 피크 `56,505` · 추론 `4,403` · `$1.2029` | **`#high`에서 사상 최초 구제(PASS)!** 추론 `17–38배↑`, `P2P 101/101` |
 
+### 3.3. `fb-xarray-chunks` (`9/18` vs `18/18`) 교차 검증 포렌식 주석
+
+- **근본 원인 (`FeatureBench` `mask_patch` 지뢰 — `ah` 코어 결함 `0%`):** `pydata__xarray.97f3a746.test_backends_chunks.fa55f68a.lv1`의 `mask_patch`가 프롬프트에 단 한 번도 언급되지 않은 `xarray/core/common.py`의 `_contains_cftime_datetimes()` 정의와 `xarray/namedarray/parallelcompat.py:349`의 `import` 줄을 삭제하면서, `352`줄의 `if _contains_cftime_datetimes(data):` 호출부를 그대로 남겨두었다. 이로 인해 **업스트림 `pydata/xarray` 실제 원본 정답 코드 자체**(`v.chunk(dict(zip(v.dims, nd_aligned_chunks, strict=True)))`)조차 이미 청크된 Dask 배열 재청크 시 `ChunkManagerEntrypoint.rechunk()` → `NameError`로 `test_grid_rechunk` `9`문항 전부가 실패한다(`test_build_grid_chunks` `7` + `test_align_nd_chunks` `2` = 정확히 `9/18`; `output_tail`은 P2P 끝 `600`자만 저장되므로 `mask_patch` 코드 경로·`git apply -v` 3파일 목록·트레이스에서 연역 확인).
+- **양쪽 `#high` 탐색 분기 (`12–15줄` 차이) + 어댑터 구조 한계:**
+  - `codex-cli-astra #high`는 스텝 `[08]`에서 `sed -n '313,370p' xarray/namedarray/parallelcompat.py`로 `352`줄 지뢰를 직접 목격한 뒤, 스텝 `[19]`–`[22]`에서 `v.chunk(...)` 대신 `v.copy(data=v._data.rechunk(...))`로 `ChunkManagerEntrypoint.rechunk()` 자체를 우회해 `18/18`을 통과했다.
+  - `ah-astra #high`는 스텝 `[21]`에서 `rg -A24 'def rechunk\(' xarray/namedarray/parallelcompat.py`를 실행해 `313–337`줄(docstring 중간)에서 멈추면서 지뢰(`349`/`352`줄)까지 `12–15`줄이 모자랐고, `xarray` 표준 관례(`v.chunk(...)`)를 그대로 따랐다(`ah`의 `read` 300줄 제한이나 출력 슬라이서 절단이 아닌 모델 자체 `rg -A24` 선택).
+  - 근본적으로는 `tbench`·`polyglot`·`senior_swebench`와 달리 [`bench/adapters/featurebench.py`](../../bench/adapters/featurebench.py)가 컨테이너 실행 브리지 없이 호스트 `bwrap`(의존성 없음)에서만 에이전트를 실행하기 때문에, 실제 컨테이너 `pytest` 1회면 즉시 잡혔을 `NameError`가 정적 탐색 창 크기의 `n=1` 분기로 증폭된 구조적 한계다.
+
 ---
 
 ## 4. 누적 캠페인 결산 (`1,254`트라이얼)
