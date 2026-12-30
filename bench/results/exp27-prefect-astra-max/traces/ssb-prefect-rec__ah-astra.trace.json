@@ -1,0 +1,2664 @@
+{
+  "arm": "ah-astra",
+  "duration_sec": 1544.327,
+  "breakdown_sec": {
+    "llm_ttft": 499.956,
+    "llm_decode": 865.598,
+    "llm_total": 1365.554,
+    "tools_total": 178.689,
+    "tools_by_category": {
+      "other_shell": 0.838,
+      "read": 0.0,
+      "grep": 0.167,
+      "test_shell": 160.468,
+      "build_shell": 17.081,
+      "apply_patch": 0.135
+    },
+    "startup_gaps_shutdown": 0.084,
+    "shadow_launches": 0,
+    "shadow_coalesced_count": 0,
+    "async_detached_count": 6
+  },
+  "turns": [
+    {
+      "step": 1,
+      "start_s": 0.034,
+      "end_s": 4.84,
+      "ttft_s": 3.315,
+      "decode_s": 1.491,
+      "input": 3239,
+      "cache_read": 0,
+      "output": 89,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 2,
+      "start_s": 4.868,
+      "end_s": 9.749,
+      "ttft_s": 4.85,
+      "decode_s": 0.031,
+      "input": 748,
+      "cache_read": 3236,
+      "output": 141,
+      "reasoning": 0,
+      "tools": [
+        "read",
+        "read",
+        "read",
+        "grep"
+      ]
+    },
+    {
+      "step": 3,
+      "start_s": 9.756,
+      "end_s": 16.179,
+      "ttft_s": 6.378,
+      "decode_s": 0.045,
+      "input": 11314,
+      "cache_read": 3981,
+      "output": 239,
+      "reasoning": 0,
+      "tools": [
+        "read",
+        "read",
+        "read",
+        "read",
+        "read",
+        "bash"
+      ]
+    },
+    {
+      "step": 4,
+      "start_s": 16.765,
+      "end_s": 27.527,
+      "ttft_s": 5.712,
+      "decode_s": 5.05,
+      "input": 12917,
+      "cache_read": 15292,
+      "output": 365,
+      "reasoning": 56,
+      "tools": [
+        "bash",
+        "read",
+        "read",
+        "grep",
+        "grep",
+        "bash"
+      ]
+    },
+    {
+      "step": 5,
+      "start_s": 27.955,
+      "end_s": 37.359,
+      "ttft_s": 9.17,
+      "decode_s": 0.235,
+      "input": 7960,
+      "cache_read": 28206,
+      "output": 214,
+      "reasoning": 11,
+      "tools": [
+        "read",
+        "read",
+        "bash",
+        "grep",
+        "grep",
+        "read"
+      ]
+    },
+    {
+      "step": 6,
+      "start_s": 52.381,
+      "end_s": 63.386,
+      "ttft_s": 7.452,
+      "decode_s": 3.553,
+      "input": 8371,
+      "cache_read": 36163,
+      "output": 288,
+      "reasoning": 9,
+      "tools": [
+        "read",
+        "read",
+        "read",
+        "grep",
+        "grep",
+        "read",
+        "grep"
+      ]
+    },
+    {
+      "step": 7,
+      "start_s": 63.411,
+      "end_s": 76.177,
+      "ttft_s": 8.237,
+      "decode_s": 4.529,
+      "input": 8101,
+      "cache_read": 44531,
+      "output": 283,
+      "reasoning": 162,
+      "tools": [
+        "read",
+        "read",
+        "read",
+        "grep",
+        "grep",
+        "bash"
+      ]
+    },
+    {
+      "step": 8,
+      "start_s": 76.206,
+      "end_s": 82.079,
+      "ttft_s": 5.802,
+      "decode_s": 0.071,
+      "input": 5544,
+      "cache_read": 52629,
+      "output": 50,
+      "reasoning": 12,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 9,
+      "start_s": 97.081,
+      "end_s": 113.897,
+      "ttft_s": 9.455,
+      "decode_s": 7.361,
+      "input": 145,
+      "cache_read": 58170,
+      "output": 222,
+      "reasoning": 512,
+      "tools": [
+        "grep",
+        "grep",
+        "grep",
+        "grep",
+        "read"
+      ]
+    },
+    {
+      "step": 10,
+      "start_s": 113.906,
+      "end_s": 121.537,
+      "ttft_s": 7.071,
+      "decode_s": 0.56,
+      "input": 4825,
+      "cache_read": 58312,
+      "output": 224,
+      "reasoning": 37,
+      "tools": [
+        "read",
+        "read",
+        "grep",
+        "grep",
+        "grep"
+      ]
+    },
+    {
+      "step": 11,
+      "start_s": 121.551,
+      "end_s": 138.019,
+      "ttft_s": 9.941,
+      "decode_s": 6.526,
+      "input": 4640,
+      "cache_read": 63134,
+      "output": 189,
+      "reasoning": 123,
+      "tools": [
+        "grep",
+        "read",
+        "read",
+        "read",
+        "grep"
+      ]
+    },
+    {
+      "step": 12,
+      "start_s": 138.02,
+      "end_s": 210.25,
+      "ttft_s": 8.668,
+      "decode_s": 63.562,
+      "input": 5386,
+      "cache_read": 67771,
+      "output": 182,
+      "reasoning": 1902,
+      "tools": [
+        "read",
+        "read",
+        "read",
+        "read",
+        "read"
+      ]
+    },
+    {
+      "step": 13,
+      "start_s": 210.251,
+      "end_s": 232.464,
+      "ttft_s": 7.773,
+      "decode_s": 14.44,
+      "input": 9241,
+      "cache_read": 73154,
+      "output": 272,
+      "reasoning": 537,
+      "tools": [
+        "grep",
+        "grep",
+        "read",
+        "grep",
+        "bash"
+      ]
+    },
+    {
+      "step": 14,
+      "start_s": 232.638,
+      "end_s": 235.56,
+      "ttft_s": 1.716,
+      "decode_s": 1.205,
+      "input": 467,
+      "cache_read": 2560,
+      "output": 75,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 15,
+      "start_s": 235.579,
+      "end_s": 239.891,
+      "ttft_s": 4.277,
+      "decode_s": 0.034,
+      "input": 354,
+      "cache_read": 3024,
+      "output": 146,
+      "reasoning": 0,
+      "tools": [
+        "read",
+        "read",
+        "read",
+        "read",
+        "read"
+      ]
+    },
+    {
+      "step": 16,
+      "start_s": 239.892,
+      "end_s": 248.741,
+      "ttft_s": 6.461,
+      "decode_s": 2.389,
+      "input": 11609,
+      "cache_read": 3375,
+      "output": 254,
+      "reasoning": 69,
+      "tools": [
+        "read",
+        "read",
+        "read",
+        "read",
+        "grep",
+        "bash"
+      ]
+    },
+    {
+      "step": 17,
+      "start_s": 248.941,
+      "end_s": 258.385,
+      "ttft_s": 7.501,
+      "decode_s": 1.944,
+      "input": 13568,
+      "cache_read": 14981,
+      "output": 114,
+      "reasoning": 26,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 18,
+      "start_s": 259.215,
+      "end_s": 264.254,
+      "ttft_s": 5.013,
+      "decode_s": 0.026,
+      "input": 498,
+      "cache_read": 28546,
+      "output": 169,
+      "reasoning": 0,
+      "tools": [
+        "read",
+        "read",
+        "read",
+        "read",
+        "read"
+      ]
+    },
+    {
+      "step": 19,
+      "start_s": 264.254,
+      "end_s": 288.371,
+      "ttft_s": 23.987,
+      "decode_s": 0.13,
+      "input": 5828,
+      "cache_read": 29041,
+      "output": 107,
+      "reasoning": 95,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 20,
+      "start_s": 303.374,
+      "end_s": 310.159,
+      "ttft_s": 6.378,
+      "decode_s": 0.408,
+      "input": 449,
+      "cache_read": 34866,
+      "output": 125,
+      "reasoning": 37,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 21,
+      "start_s": 310.172,
+      "end_s": 319.047,
+      "ttft_s": 8.619,
+      "decode_s": 0.256,
+      "input": 2307,
+      "cache_read": 35312,
+      "output": 275,
+      "reasoning": 55,
+      "tools": [
+        "read",
+        "read",
+        "grep",
+        "grep",
+        "grep"
+      ]
+    },
+    {
+      "step": 22,
+      "start_s": 319.063,
+      "end_s": 366.187,
+      "ttft_s": 19.922,
+      "decode_s": 27.201,
+      "input": 1745,
+      "cache_read": 37616,
+      "output": 253,
+      "reasoning": 390,
+      "tools": [
+        "read",
+        "read",
+        "read",
+        "grep",
+        "grep",
+        "bash"
+      ]
+    },
+    {
+      "step": 23,
+      "start_s": 366.201,
+      "end_s": 404.57,
+      "ttft_s": 9.544,
+      "decode_s": 28.824,
+      "input": 6016,
+      "cache_read": 39358,
+      "output": 229,
+      "reasoning": 1376,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 24,
+      "start_s": 404.58,
+      "end_s": 412.044,
+      "ttft_s": 7.352,
+      "decode_s": 0.112,
+      "input": 1984,
+      "cache_read": 45371,
+      "output": 75,
+      "reasoning": 58,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 25,
+      "start_s": 412.049,
+      "end_s": 453.713,
+      "ttft_s": 8.751,
+      "decode_s": 32.913,
+      "input": 730,
+      "cache_read": 47352,
+      "output": 147,
+      "reasoning": 1576,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 26,
+      "start_s": 453.728,
+      "end_s": 464.731,
+      "ttft_s": 8.448,
+      "decode_s": 2.555,
+      "input": 1917,
+      "cache_read": 48079,
+      "output": 93,
+      "reasoning": 182,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 27,
+      "start_s": 464.738,
+      "end_s": 570.683,
+      "ttft_s": 8.121,
+      "decode_s": 97.823,
+      "input": 529,
+      "cache_read": 49993,
+      "output": 1060,
+      "reasoning": 4133,
+      "tools": [
+        "apply_patch"
+      ]
+    },
+    {
+      "step": 28,
+      "start_s": 570.718,
+      "end_s": 575.975,
+      "ttft_s": 5.179,
+      "decode_s": 0.077,
+      "input": 5226,
+      "cache_read": 50519,
+      "output": 71,
+      "reasoning": 32,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 29,
+      "start_s": 575.975,
+      "end_s": 579.925,
+      "ttft_s": 3.846,
+      "decode_s": 0.104,
+      "input": 135,
+      "cache_read": 55742,
+      "output": 75,
+      "reasoning": 11,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 30,
+      "start_s": 592.756,
+      "end_s": 657.191,
+      "ttft_s": 10.399,
+      "decode_s": 54.036,
+      "input": 447,
+      "cache_read": 55874,
+      "output": 1800,
+      "reasoning": 1330,
+      "tools": [
+        "apply_patch"
+      ]
+    },
+    {
+      "step": 31,
+      "start_s": 657.201,
+      "end_s": 661.569,
+      "ttft_s": 4.263,
+      "decode_s": 0.106,
+      "input": 3164,
+      "cache_read": 56318,
+      "output": 82,
+      "reasoning": 28,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 32,
+      "start_s": 675.044,
+      "end_s": 679.723,
+      "ttft_s": 3.572,
+      "decode_s": 1.107,
+      "input": 148,
+      "cache_read": 59479,
+      "output": 121,
+      "reasoning": 37,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 33,
+      "start_s": 679.799,
+      "end_s": 684.894,
+      "ttft_s": 4.976,
+      "decode_s": 0.118,
+      "input": 345,
+      "cache_read": 59624,
+      "output": 93,
+      "reasoning": 13,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 34,
+      "start_s": 684.93,
+      "end_s": 690.837,
+      "ttft_s": 5.766,
+      "decode_s": 0.142,
+      "input": 608,
+      "cache_read": 59966,
+      "output": 89,
+      "reasoning": 13,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 35,
+      "start_s": 691.088,
+      "end_s": 714.631,
+      "ttft_s": 8.047,
+      "decode_s": 15.496,
+      "input": 182,
+      "cache_read": 60571,
+      "output": 166,
+      "reasoning": 814,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 36,
+      "start_s": 714.64,
+      "end_s": 746.228,
+      "ttft_s": 10.734,
+      "decode_s": 20.854,
+      "input": 1484,
+      "cache_read": 60750,
+      "output": 120,
+      "reasoning": 1331,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 37,
+      "start_s": 746.234,
+      "end_s": 795.301,
+      "ttft_s": 8.583,
+      "decode_s": 40.483,
+      "input": 1863,
+      "cache_read": 62231,
+      "output": 906,
+      "reasoning": 1429,
+      "tools": [
+        "apply_patch"
+      ]
+    },
+    {
+      "step": 38,
+      "start_s": 795.312,
+      "end_s": 800.803,
+      "ttft_s": 5.397,
+      "decode_s": 0.094,
+      "input": 2368,
+      "cache_read": 64091,
+      "output": 65,
+      "reasoning": 15,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 39,
+      "start_s": 811.728,
+      "end_s": 843.164,
+      "ttft_s": 9.401,
+      "decode_s": 22.036,
+      "input": 416,
+      "cache_read": 66456,
+      "output": 1262,
+      "reasoning": 198,
+      "tools": [
+        "apply_patch"
+      ]
+    },
+    {
+      "step": 40,
+      "start_s": 843.175,
+      "end_s": 848.086,
+      "ttft_s": 4.787,
+      "decode_s": 0.124,
+      "input": 1494,
+      "cache_read": 66869,
+      "output": 78,
+      "reasoning": 8,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 41,
+      "start_s": 860.311,
+      "end_s": 867.512,
+      "ttft_s": 7.072,
+      "decode_s": 0.128,
+      "input": 125,
+      "cache_read": 68360,
+      "output": 94,
+      "reasoning": 21,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 42,
+      "start_s": 867.763,
+      "end_s": 905.052,
+      "ttft_s": 8.31,
+      "decode_s": 28.98,
+      "input": 442,
+      "cache_read": 68482,
+      "output": 107,
+      "reasoning": 912,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 43,
+      "start_s": 905.06,
+      "end_s": 944.323,
+      "ttft_s": 15.859,
+      "decode_s": 23.404,
+      "input": 1271,
+      "cache_read": 68921,
+      "output": 623,
+      "reasoning": 842,
+      "tools": [
+        "apply_patch"
+      ]
+    },
+    {
+      "step": 44,
+      "start_s": 944.341,
+      "end_s": 952.719,
+      "ttft_s": 8.039,
+      "decode_s": 0.339,
+      "input": 1514,
+      "cache_read": 70189,
+      "output": 136,
+      "reasoning": 28,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 45,
+      "start_s": 952.943,
+      "end_s": 959.318,
+      "ttft_s": 5.444,
+      "decode_s": 0.931,
+      "input": 607,
+      "cache_read": 71700,
+      "output": 73,
+      "reasoning": 8,
+      "tools": [
+        "apply_patch"
+      ]
+    },
+    {
+      "step": 46,
+      "start_s": 959.328,
+      "end_s": 963.901,
+      "ttft_s": 2.123,
+      "decode_s": 2.45,
+      "input": 115,
+      "cache_read": 72304,
+      "output": 134,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 47,
+      "start_s": 978.903,
+      "end_s": 984.675,
+      "ttft_s": 5.63,
+      "decode_s": 0.142,
+      "input": 223,
+      "cache_read": 72416,
+      "output": 86,
+      "reasoning": 38,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 48,
+      "start_s": 984.699,
+      "end_s": 1027.444,
+      "ttft_s": 11.051,
+      "decode_s": 31.694,
+      "input": 387,
+      "cache_read": 72636,
+      "output": 98,
+      "reasoning": 814,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 49,
+      "start_s": 1027.451,
+      "end_s": 1106.292,
+      "ttft_s": 13.269,
+      "decode_s": 65.572,
+      "input": 1305,
+      "cache_read": 73020,
+      "output": 92,
+      "reasoning": 3535,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 50,
+      "start_s": 1107.871,
+      "end_s": 1111.125,
+      "ttft_s": 2.892,
+      "decode_s": 0.363,
+      "input": 3842,
+      "cache_read": 74322,
+      "output": 52,
+      "reasoning": 10,
+      "tools": [
+        "read"
+      ]
+    },
+    {
+      "step": 51,
+      "start_s": 1111.126,
+      "end_s": 1135.082,
+      "ttft_s": 10.329,
+      "decode_s": 13.627,
+      "input": 176,
+      "cache_read": 78161,
+      "output": 315,
+      "reasoning": 789,
+      "tools": [
+        "apply_patch"
+      ]
+    },
+    {
+      "step": 52,
+      "start_s": 1135.091,
+      "end_s": 1185.093,
+      "ttft_s": 9.488,
+      "decode_s": 40.513,
+      "input": 1137,
+      "cache_read": 78334,
+      "output": 130,
+      "reasoning": 1102,
+      "tools": [
+        "apply_patch"
+      ]
+    },
+    {
+      "step": 53,
+      "start_s": 1185.102,
+      "end_s": 1189.618,
+      "ttft_s": 3.96,
+      "decode_s": 0.556,
+      "input": 1265,
+      "cache_read": 79468,
+      "output": 148,
+      "reasoning": 9,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 54,
+      "start_s": 1204.621,
+      "end_s": 1233.283,
+      "ttft_s": 11.847,
+      "decode_s": 16.815,
+      "input": 248,
+      "cache_read": 80730,
+      "output": 68,
+      "reasoning": 437,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 55,
+      "start_s": 1233.298,
+      "end_s": 1261.891,
+      "ttft_s": 12.187,
+      "decode_s": 16.406,
+      "input": 56424,
+      "cache_read": 3456,
+      "output": 164,
+      "reasoning": 694,
+      "tools": [
+        "read",
+        "read",
+        "grep",
+        "grep"
+      ]
+    },
+    {
+      "step": 56,
+      "start_s": 1261.903,
+      "end_s": 1378.024,
+      "ttft_s": 12.163,
+      "decode_s": 103.958,
+      "input": 3849,
+      "cache_read": 59877,
+      "output": 493,
+      "reasoning": 5136,
+      "tools": [
+        "apply_patch"
+      ]
+    },
+    {
+      "step": 57,
+      "start_s": 1378.034,
+      "end_s": 1387.279,
+      "ttft_s": 9.136,
+      "decode_s": 0.109,
+      "input": 5662,
+      "cache_read": 63723,
+      "output": 77,
+      "reasoning": 71,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 58,
+      "start_s": 1395.994,
+      "end_s": 1403.067,
+      "ttft_s": 6.85,
+      "decode_s": 0.223,
+      "input": 1060,
+      "cache_read": 69382,
+      "output": 84,
+      "reasoning": 45,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 59,
+      "start_s": 1416.859,
+      "end_s": 1423.216,
+      "ttft_s": 5.19,
+      "decode_s": 1.166,
+      "input": 374,
+      "cache_read": 70439,
+      "output": 213,
+      "reasoning": 16,
+      "tools": [
+        "apply_patch"
+      ]
+    },
+    {
+      "step": 60,
+      "start_s": 1423.225,
+      "end_s": 1427.966,
+      "ttft_s": 4.566,
+      "decode_s": 0.176,
+      "input": 263,
+      "cache_read": 70810,
+      "output": 106,
+      "reasoning": 30,
+      "tools": [
+        "apply_patch"
+      ]
+    },
+    {
+      "step": 61,
+      "start_s": 1427.976,
+      "end_s": 1432.318,
+      "ttft_s": 3.574,
+      "decode_s": 0.768,
+      "input": 170,
+      "cache_read": 71070,
+      "output": 123,
+      "reasoning": 8,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 62,
+      "start_s": 1443.958,
+      "end_s": 1452.344,
+      "ttft_s": 7.309,
+      "decode_s": 1.077,
+      "input": 178,
+      "cache_read": 71237,
+      "output": 229,
+      "reasoning": 94,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 63,
+      "start_s": 1467.346,
+      "end_s": 1471.836,
+      "ttft_s": 4.417,
+      "decode_s": 0.073,
+      "input": 414,
+      "cache_read": 71412,
+      "output": 57,
+      "reasoning": 47,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 64,
+      "start_s": 1471.855,
+      "end_s": 1538.66,
+      "ttft_s": 11.178,
+      "decode_s": 55.627,
+      "input": 384,
+      "cache_read": 71823,
+      "output": 48,
+      "reasoning": 764,
+      "tools": [
+        "grep"
+      ]
+    },
+    {
+      "step": 65,
+      "start_s": 1538.662,
+      "end_s": 1544.321,
+      "ttft_s": 3.209,
+      "decode_s": 2.45,
+      "input": 1021,
+      "cache_read": 72204,
+      "output": 147,
+      "reasoning": 7,
+      "tools": []
+    }
+  ],
+  "tool_events": [
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 4.84,
+      "end_s": 4.868,
+      "dur_s": 0.028,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "pwd; git status --short; command -v live-test-exec; cat AGENTS.md src/prefect/AGENTS.md tests/AGENTS.md; rg --files -g 'AGENTS.md' -g '*task_run*record*'; rg -n 'task_run_recorder|TaskRunRecorder|task-run-recorder' src tests"
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 9.749,
+      "end_s": 9.749,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 9.749,
+      "end_s": 9.749,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 9.749,
+      "end_s": 9.749,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "grep",
+      "category": "grep",
+      "start_s": 9.749,
+      "end_s": 9.755,
+      "dur_s": 0.006,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 16.179,
+      "end_s": 16.179,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 16.179,
+      "end_s": 16.179,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 16.18,
+      "end_s": 16.18,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 16.18,
+      "end_s": 16.18,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 16.18,
+      "end_s": 16.18,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 16.18,
+      "end_s": 16.765,
+      "dur_s": 0.585,
+      "is_error": false,
+      "exit_code": 1,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "live-test-exec 'pwd; ls -a | head -30; which python pytest uv ruff; python --version; ls -l .venv/bin/pytest; which psql; printenv | cut -d= -f1 | grep -E \"^PREFECT|^UV|^POSTGRES|^PG\"' "
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 27.527,
+      "end_s": 27.945,
+      "dur_s": 0.418,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "live-test-exec 'ls -al /opt; ls -al ~; which python3; python3 -V; uv --version; uv python list --only-installed; du -sh ~/.cache/uv; cat /etc/os-release; ls /usr/local/bin | head -100; df -h /repo/prefect'"
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 27.945,
+      "end_s": 27.946,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 27.946,
+      "end_s": 27.946,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "grep",
+      "category": "grep",
+      "start_s": 27.946,
+      "end_s": 27.946,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "grep",
+      "category": "grep",
+      "start_s": 27.946,
+      "end_s": 27.947,
+      "dur_s": 0.001,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 27.947,
+      "end_s": 27.954,
+      "dur_s": 0.006,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "git log -8 --oneline -- src/prefect/server/services/task_run_recorder.py; rg -n 'record_task_run_event\\(|record_bulk_task_run_events\\(|max_persist_retries|task.run.recorder' --glob '!**/test_task_run_recorder.py' --glob '!*.lock' --glob '!*.json' --glob '!*.mdx' --glob '!**/services/task_run_recorder.py' | head -100"
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 37.359,
+      "end_s": 37.359,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 37.359,
+      "end_s": 37.359,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "build_shell",
+      "start_s": 37.359,
+      "end_s": 52.362,
+      "dur_s": 15.002,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": "backgrounded",
+      "command": "live-test-exec 'uv sync --frozen'"
+    },
+    {
+      "tool": "grep",
+      "category": "grep",
+      "start_s": 52.362,
+      "end_s": 52.368,
+      "dur_s": 0.006,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "grep",
+      "category": "grep",
+      "start_s": 52.368,
+      "end_s": 52.381,
+      "dur_s": 0.013,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 52.381,
+      "end_s": 52.381,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 63.386,
+      "end_s": 63.386,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 63.386,
+      "end_s": 63.387,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 63.387,
+      "end_s": 63.387,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "grep",
+      "category": "grep",
+      "start_s": 63.387,
+      "end_s": 63.4,
+      "dur_s": 0.013,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "grep",
+      "category": "grep",
+      "start_s": 63.4,
+      "end_s": 63.409,
+      "dur_s": 0.009,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 63.409,
+      "end_s": 63.409,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "grep",
+      "category": "grep",
+      "start_s": 63.409,
+      "end_s": 63.411,
+      "dur_s": 0.002,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 76.178,
+      "end_s": 76.178,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 76.178,
+      "end_s": 76.178,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 76.178,
+      "end_s": 76.178,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "grep",
+      "category": "grep",
+      "start_s": 76.178,
+      "end_s": 76.187,
+      "dur_s": 0.009,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "grep",
+      "category": "grep",
+      "start_s": 76.187,
+      "end_s": 76.197,
+      "dur_s": 0.01,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 76.197,
+      "end_s": 76.205,
+      "dur_s": 0.009,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "rg --files tests | grep -E 'pipeline|messag|persister|task_run_recorder'; ls -l src/prefect/server/utilities/messaging"
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 82.079,
+      "end_s": 97.081,
+      "dur_s": 15.002,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": "backgrounded",
+      "command": "live-test-exec 'uv run --frozen pytest tests/server/services/test_task_run_recorder.py -q --tb=short'"
+    },
+    {
+      "tool": "grep",
+      "category": "grep",
+      "start_s": 113.897,
+      "end_s": 113.897,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "grep",
+      "category": "grep",
+      "start_s": 113.897,
+      "end_s": 113.898,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "grep",
+      "category": "grep",
+      "start_s": 113.898,
+      "end_s": 113.899,
+      "dur_s": 0.001,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "grep",
+      "category": "grep",
+      "start_s": 113.899,
+      "end_s": 113.906,
+      "dur_s": 0.007,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 113.906,
+      "end_s": 113.906,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 121.537,
+      "end_s": 121.538,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 121.538,
+      "end_s": 121.538,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "grep",
+      "category": "grep",
+      "start_s": 121.538,
+      "end_s": 121.539,
+      "dur_s": 0.002,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "grep",
+      "category": "grep",
+      "start_s": 121.539,
+      "end_s": 121.548,
+      "dur_s": 0.009,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "grep",
+      "category": "grep",
+      "start_s": 121.548,
+      "end_s": 121.551,
+      "dur_s": 0.003,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "grep",
+      "category": "grep",
+      "start_s": 138.019,
+      "end_s": 138.02,
+      "dur_s": 0.001,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 138.02,
+      "end_s": 138.02,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 138.02,
+      "end_s": 138.02,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 138.02,
+      "end_s": 138.02,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "grep",
+      "category": "grep",
+      "start_s": 138.02,
+      "end_s": 138.02,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 210.25,
+      "end_s": 210.25,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 210.25,
+      "end_s": 210.25,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 210.25,
+      "end_s": 210.25,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 210.25,
+      "end_s": 210.25,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 210.25,
+      "end_s": 210.25,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "grep",
+      "category": "grep",
+      "start_s": 232.464,
+      "end_s": 232.465,
+      "dur_s": 0.001,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "grep",
+      "category": "grep",
+      "start_s": 232.465,
+      "end_s": 232.466,
+      "dur_s": 0.001,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 232.466,
+      "end_s": 232.466,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "grep",
+      "category": "grep",
+      "start_s": 232.466,
+      "end_s": 232.467,
+      "dur_s": 0.001,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 232.467,
+      "end_s": 232.638,
+      "dur_s": 0.171,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "ls -1 plans; git status -sb; git show -s --format='%s' HEAD; live-test-exec 'command -v apt-get; dpkg -s postgresql || true; grep -E -n \"PREFECT.*(CONNECTION_URL|POSTGRES)\" tests/conftest.py tests/fixtures/database.py 2>/dev/null' "
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 235.56,
+      "end_s": 235.579,
+      "dur_s": 0.019,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "pwd; git status --short --branch; git log -4 --oneline; ls -la | head -60; which uv python python3 pytest ruff live-test-exec; find src/prefect tests -name AGENTS.md; cat AGENTS.md | tail -95"
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 239.891,
+      "end_s": 239.891,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 239.891,
+      "end_s": 239.891,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 239.891,
+      "end_s": 239.891,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 239.891,
+      "end_s": 239.891,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 239.891,
+      "end_s": 239.891,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 248.741,
+      "end_s": 248.741,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 248.741,
+      "end_s": 248.741,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 248.742,
+      "end_s": 248.742,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 248.742,
+      "end_s": 248.742,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "grep",
+      "category": "grep",
+      "start_s": 248.742,
+      "end_s": 248.784,
+      "dur_s": 0.042,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 248.784,
+      "end_s": 248.941,
+      "dur_s": 0.157,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "ls plans; ls /tmp/agent-harness-logs | wc -l; live-test-exec 'pwd; ls -a | grep venv; which uv pytest python; uv --version; python -V; ls /opt' "
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 258.386,
+      "end_s": 259.215,
+      "dur_s": 0.83,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "for f in /tmp/agent-harness-logs/*; do echo $f; wc -l $f; head -c 160 $f; echo; tail -c 330 $f; echo; done; live-test-exec 'ls -l .venv/bin/{python*,pytest}; .venv/bin/python -V; .venv/bin/python -c \"import prefect;print(prefect.__file__,prefect.__version__)\"'"
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 264.254,
+      "end_s": 264.254,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 264.254,
+      "end_s": 264.254,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 264.254,
+      "end_s": 264.254,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 264.254,
+      "end_s": 264.254,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 264.254,
+      "end_s": 264.254,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 288.371,
+      "end_s": 303.373,
+      "dur_s": 15.002,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": "backgrounded",
+      "command": "grep -nE '^[a-zA-Z/.]|^#' /tmp/agent-harness-logs/bash-577246c27ff64039a2b4851f4b8c2537.log | head -50 | cut -c1-140; live-test-exec 'uv run --frozen pytest tests/server/services/test_task_run_recorder.py -q --tb=short'"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 310.159,
+      "end_s": 310.172,
+      "dur_s": 0.012,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "sed -n '335,390p' /tmp/agent-harness-logs/bash-577246c27ff64039a2b4851f4b8c2537.log | cut -c1-200 | paste - - -; git ls-files | grep -E '(^|/)(TASK|problem_statement|ISSUE|SWE|BENCHMARK|task\\.md|AGENT|PROBLEM)' | head -35 | paste - - -; ls src/prefect/server/services"
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 319.047,
+      "end_s": 319.047,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 319.047,
+      "end_s": 319.047,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "grep",
+      "category": "grep",
+      "start_s": 319.047,
+      "end_s": 319.06,
+      "dur_s": 0.013,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "grep",
+      "category": "grep",
+      "start_s": 319.06,
+      "end_s": 319.062,
+      "dur_s": 0.002,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "grep",
+      "category": "grep",
+      "start_s": 319.062,
+      "end_s": 319.063,
+      "dur_s": 0.001,
+      "is_error": true,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 366.187,
+      "end_s": 366.187,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 366.187,
+      "end_s": 366.187,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 366.188,
+      "end_s": 366.188,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "grep",
+      "category": "grep",
+      "start_s": 366.188,
+      "end_s": 366.189,
+      "dur_s": 0.001,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "grep",
+      "category": "grep",
+      "start_s": 366.189,
+      "end_s": 366.189,
+      "dur_s": 0.001,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 366.189,
+      "end_s": 366.201,
+      "dur_s": 0.011,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "rg --files tests | grep -E '(pipeline|messag|persister|task_run_recorder)' | paste - -; ls -lh tests/server/services | tail -8"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 404.57,
+      "end_s": 404.579,
+      "dur_s": 0.009,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "sed -n '884,944p' src/prefect/utilities/engine/__init__.py | grep -E 'task_run|model_dump|exclude|None|timestamp|state_id|flow_run|labels'; sed -n '136,187p' src/prefect/server/utilities/messaging/__init__.py | grep -E '(class|async def|cleanup)'; rg -n 'def test_.*(error|concurrent|flush|queue|retry|stop|cancel)' tests/events/server/storage/test_event_persister.py; rg -n 'state_timestamp' src/pre"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 412.044,
+      "end_s": 412.049,
+      "dur_s": 0.005,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "sed -n '893,922p' src/prefect/utilities/engine/__init__.py; rg 'event|task run' docs/v3/release-notes/oss/version-3-6.mdx | head -12 | cut -c1-120"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 453.713,
+      "end_s": 453.728,
+      "dur_s": 0.015,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "rg -n 'def (session_context|begin_transaction)|session_context' src/prefect/server/database/interface.py; rg -n '(task_run_recorder|def task_run\\(|def task_run_no_states)' tests/{fixtures,server} --glob '*conftest*' --glob 'database.py' | head -12; rg -n 'async def (start|stop|cleanup)|started_event|class ' src/prefect/server/events/services/{triggers,actions}.py | head -13; rg -n 'class TaskRun\\b"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 464.731,
+      "end_s": 464.738,
+      "dur_s": 0.007,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "sed -n '328,344p' tests/fixtures/database.py; sed -n '27,90p' src/prefect/server/events/services/triggers.py | grep -E 'cancel|await|cleanup|finally|return'; rg -n 'def log_metrics_periodically' src/prefect/server/utilities/messaging/memory.py -A6"
+    },
+    {
+      "tool": "apply_patch",
+      "category": "apply_patch",
+      "start_s": 570.683,
+      "end_s": 570.718,
+      "dur_s": 0.035,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 575.975,
+      "end_s": 575.975,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": 126,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "live-test-exec 'uv run --frozen pytest tests/server/services/test_task_run_recorder.py -q --tb=line --disable-warnings -k \"bad_event or exhausted_retry or periodic_flush or shutdown or start_and_stop\"'"
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 579.925,
+      "end_s": 592.755,
+      "dur_s": 12.83,
+      "is_error": false,
+      "exit_code": 1,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "live-test-exec 'uv run --frozen pytest tests/server/services/test_task_run_recorder.py -q --tb=line --disable-warnings -k \"bad_event or exhausted_retry or periodic_flush or cancelled_flush or partial_batch or start_and_stop\"'"
+    },
+    {
+      "tool": "apply_patch",
+      "category": "apply_patch",
+      "start_s": 657.191,
+      "end_s": 657.2,
+      "dur_s": 0.01,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 661.569,
+      "end_s": 675.043,
+      "dur_s": 13.474,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "live-test-exec 'uv run --frozen pytest tests/server/services/test_task_run_recorder.py -q --tb=short -k \"bad_event or exhausted_retry or periodic_flush or cancelled_flush or partial_batch or start_and_stop or dead_letter or persist_failure or max_retries\"'"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 679.723,
+      "end_s": 679.799,
+      "dur_s": 0.076,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "ruff check src/prefect/server/services/task_run_recorder.py tests/server/services/test_task_run_recorder.py; ruff format --check src/prefect/server/services/task_run_recorder.py tests/server/services/test_task_run_recorder.py; git diff --stat; git status --short; rg -n 'TaskRunRecorder|TaskRun\\(' tests/server/services/test_service_subsets.py; sed -n '137,163p' src/prefect/server/utilities/messagin"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 684.894,
+      "end_s": 684.929,
+      "dur_s": 0.035,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "git status --short; git diff --stat; ruff --version; ruff check --output-format=concise src/prefect/server/services/task_run_recorder.py tests/server/services/test_task_run_recorder.py | head -18; ruff format --check src/prefect/server/services/task_run_recorder.py tests/server/services/test_task_run_recorder.py"
+    },
+    {
+      "tool": "bash",
+      "category": "build_shell",
+      "start_s": 690.837,
+      "end_s": 691.087,
+      "dur_s": 0.25,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "rg -n 'ruff|ignore\\s*=' pyproject.toml | head -20; live-test-exec 'uv run --frozen ruff --version && uv run --frozen ruff check --output-format=concise src/prefect/server/services/task_run_recorder.py tests/server/services/test_task_run_recorder.py'"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 714.631,
+      "end_s": 714.64,
+      "dur_s": 0.009,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "rg '(_subscriptions|cleanup\\.|test_start_and_stop_service)' tests/events/server/storage/test_event_persister.py tests/server/utilities/test_messaging.py tests/events/server/test_messaging.py | head -18; rg 'def (create_task_run|_create_task_run)|state_timestamp|def read_task_run\\(' src/prefect/server/models/task_runs.py | head -14; sed -n '305,344p;376,403p' tests/server/services/test_task_run_rec"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 746.229,
+      "end_s": 746.234,
+      "dur_s": 0.006,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "sed -n '30,139p' src/prefect/server/models/task_runs.py | grep -nE 'task_run\\.|state|return |setdefault|on_conflict|def ' | paste - -; sed -n '442,500p' src/prefect/server/schemas/core.py | grep -nE 'name:|task_key:|dynamic_key:|flow_run_id:|task_inputs:|state:|optional|default=' | paste - -"
+    },
+    {
+      "tool": "apply_patch",
+      "category": "apply_patch",
+      "start_s": 795.301,
+      "end_s": 795.311,
+      "dur_s": 0.01,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 800.803,
+      "end_s": 811.727,
+      "dur_s": 10.924,
+      "is_error": false,
+      "exit_code": 1,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "live-test-exec 'uv run --frozen pytest tests/server/services/test_task_run_recorder.py -q --tb=line -k \"first_state or sorted_by or stale_fields or batch_recording\"'"
+    },
+    {
+      "tool": "apply_patch",
+      "category": "apply_patch",
+      "start_s": 843.164,
+      "end_s": 843.174,
+      "dur_s": 0.01,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 848.086,
+      "end_s": 860.31,
+      "dur_s": 12.225,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "live-test-exec 'uv run --frozen pytest tests/server/services/test_task_run_recorder.py -q --tb=short -k \"first_state or sorted_by or stale_fields or batch_recording or natural_key or coalescing or different_column or shuffled\"'"
+    },
+    {
+      "tool": "bash",
+      "category": "build_shell",
+      "start_s": 867.512,
+      "end_s": 867.762,
+      "dur_s": 0.251,
+      "is_error": false,
+      "exit_code": 1,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "git diff --stat; git diff --check; live-test-exec 'uv run --frozen ruff check src/prefect/server/services/task_run_recorder.py tests/server/services/test_task_run_recorder.py; uv run --frozen ruff format --diff src/prefect/server/services/task_run_recorder.py tests/server/services/test_task_run_recorder.py'"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 905.052,
+      "end_s": 905.059,
+      "dur_s": 0.007,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "rg -n 'def (start|_run|stop|service_settings|run)|class (Service|RunInEphemeralServers|LoopService)' src/prefect/server/services/base.py; rg -n 'def test_.*(service|stop)' tests/events/server/storage/test_event_persister.py -A12; rg -n 'class ServicesBaseSetting' src/prefect/settings/models/server/services.py -A5"
+    },
+    {
+      "tool": "apply_patch",
+      "category": "apply_patch",
+      "start_s": 944.323,
+      "end_s": 944.341,
+      "dur_s": 0.018,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 952.719,
+      "end_s": 952.942,
+      "dur_s": 0.223,
+      "is_error": false,
+      "exit_code": 1,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "live-test-exec 'uv run --frozen ruff check src/prefect/server/services/task_run_recorder.py tests/server/services/test_task_run_recorder.py && uv run --frozen ruff format --check src/prefect/server/services/task_run_recorder.py tests/server/services/test_task_run_recorder.py && uv run --frozen pytest -q --tb=short tests/server/services/test_task_run_recorder.py tests/server/services/test_service_s"
+    },
+    {
+      "tool": "apply_patch",
+      "category": "apply_patch",
+      "start_s": 959.318,
+      "end_s": 959.327,
+      "dur_s": 0.009,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 963.901,
+      "end_s": 978.903,
+      "dur_s": 15.002,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": "backgrounded",
+      "command": "live-test-exec 'uv run --frozen ruff check src/prefect/server/services/task_run_recorder.py tests/server/services/test_task_run_recorder.py && uv run --frozen ruff format --check src/prefect/server/services/task_run_recorder.py tests/server/services/test_task_run_recorder.py && uv run --frozen pytest -q --tb=short tests/server/services/test_task_run_recorder.py tests/server/services/test_service_s"
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 984.675,
+      "end_s": 984.698,
+      "dur_s": 0.023,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "git diff --check && git diff --stat && git status --short; rg -n '^async def test|pytest.mark' tests/server/utilities/test_messaging.py | head -9; rg -n 'class .*:|\\.consumer\\.cleanup\\(' src/prefect/server/events/services/triggers.py | head -5"
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 1027.444,
+      "end_s": 1027.451,
+      "dur_s": 0.007,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "rg -n '(pytest.mark|redis|pytest.importorskip|pytest.skip|parametrize|^async def test_)' tests/server/utilities/test_messaging.py | tail -12; rg -n '(pytest.mark|redis|pytest.importorskip|pytest.skip|parametrize|^async def test_)' tests/events/server/storage/test_event_persister.py | tail -8"
+    },
+    {
+      "tool": "bash",
+      "category": "build_shell",
+      "start_s": 1106.292,
+      "end_s": 1107.87,
+      "dur_s": 1.578,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "live-test-exec 'command -v postgres || command -v pg_ctl || test ! -d /usr/lib/postgresql; uv run --frozen python -c \"from prefect.server.database import provide_database_interface; print(provide_database_interface().dialect.name)\"'; sed -n '88,112p' src/prefect/server/services/base.py"
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 1111.125,
+      "end_s": 1111.125,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "apply_patch",
+      "category": "apply_patch",
+      "start_s": 1135.082,
+      "end_s": 1135.091,
+      "dur_s": 0.009,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "apply_patch",
+      "category": "apply_patch",
+      "start_s": 1185.093,
+      "end_s": 1185.102,
+      "dur_s": 0.009,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 1189.618,
+      "end_s": 1204.62,
+      "dur_s": 15.002,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": "backgrounded",
+      "command": "git diff --check && live-test-exec 'uv run --frozen ruff check src/prefect/server/services/task_run_recorder.py tests/server/services/test_task_run_recorder.py && uv run --frozen ruff format --check src/prefect/server/services/task_run_recorder.py tests/server/services/test_task_run_recorder.py && uv run --frozen pytest -q --tb=short tests/server/services/test_task_run_recorder.py tests/server/ser"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 1233.283,
+      "end_s": 1233.298,
+      "dur_s": 0.014,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "git status --short; git diff --numstat; rg -n '^async def (record_bulk_task_run_events|_persist_batch|consumer)\\(|^class TaskRunRecorder' src/prefect/server/services/task_run_recorder.py"
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 1261.892,
+      "end_s": 1261.892,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 1261.892,
+      "end_s": 1261.892,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "grep",
+      "category": "grep",
+      "start_s": 1261.892,
+      "end_s": 1261.899,
+      "dur_s": 0.007,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "grep",
+      "category": "grep",
+      "start_s": 1261.899,
+      "end_s": 1261.903,
+      "dur_s": 0.004,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "apply_patch",
+      "category": "apply_patch",
+      "start_s": 1378.024,
+      "end_s": 1378.033,
+      "dur_s": 0.009,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 1387.279,
+      "end_s": 1395.993,
+      "dur_s": 8.714,
+      "is_error": false,
+      "exit_code": 1,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "rg -n 'timeout|asyncio_mode' pyproject.toml; live-test-exec 'uv run --frozen pytest tests/server/services/test_task_run_recorder.py -q --tb=line --timeout=4 -k \"bad_event or cancelled_flush\"'"
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 1403.067,
+      "end_s": 1416.859,
+      "dur_s": 13.792,
+      "is_error": false,
+      "exit_code": 1,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "live-test-exec 'uv run --frozen pytest tests/server/services/test_task_run_recorder.py -q --tb=line --timeout=3 -o timeout_func_only=true -k \"bad_event or cancelled_flush\"' 2>&1 | tail -15; exit ${PIPESTATUS[0]}"
+    },
+    {
+      "tool": "apply_patch",
+      "category": "apply_patch",
+      "start_s": 1423.216,
+      "end_s": 1423.224,
+      "dur_s": 0.008,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "apply_patch",
+      "category": "apply_patch",
+      "start_s": 1427.967,
+      "end_s": 1427.975,
+      "dur_s": 0.008,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 1432.318,
+      "end_s": 1443.956,
+      "dur_s": 11.638,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "live-test-exec 'uv run --frozen ruff check src/prefect/server/services/task_run_recorder.py tests/server/services/test_task_run_recorder.py && uv run --frozen ruff format --diff src/prefect/server/services/task_run_recorder.py tests/server/services/test_task_run_recorder.py && uv run --frozen pytest tests/server/services/test_task_run_recorder.py -q --tb=short -k \"bad_event or cancelled_flush or s"
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 1452.344,
+      "end_s": 1467.345,
+      "dur_s": 15.001,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": "backgrounded",
+      "command": "git diff --check && live-test-exec 'uv run --frozen ruff check src/prefect/server/services/task_run_recorder.py tests/server/services/test_task_run_recorder.py && uv run --frozen ruff format --check src/prefect/server/services/task_run_recorder.py tests/server/services/test_task_run_recorder.py && uv run --frozen pytest -q --tb=short tests/server/services/test_task_run_recorder.py tests/server/ser"
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 1471.836,
+      "end_s": 1471.854,
+      "dur_s": 0.018,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "git status --short; git diff --stat; git diff -U0 -- tests/server/services/test_task_run_recorder.py | grep -E '^\\+(@pytest|async def)'"
+    },
+    {
+      "tool": "grep",
+      "category": "grep",
+      "start_s": 1538.66,
+      "end_s": 1538.661,
+      "dur_s": 0.001,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    }
+  ]
+}

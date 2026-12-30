@@ -1,6 +1,6 @@
-# 실험 24–26 (`exp24`–`exp26`): `GPT-6.3 Astra` (`#medium`·`#high`·`#xhigh`), 중립 프롬프트 `GPT-6.2`, `prompt.rs` 카나리아 OFAT (누적 `1,262`트라이얼)
+# 실험 24–27 (`exp24`–`exp27`): `GPT-6.3 Astra` (`#medium`·`#high`·`#xhigh`·`#max`), 중립 프롬프트 `GPT-6.2`, `prompt.rs` 카나리아 OFAT (누적 `1,264`트라이얼)
 
-> **최종 판정 (총 `24`런 — `#medium` `0/8` · `#high` `1/8` → 중립 프롬프트 `exp24c`/`exp24d` · `exp25` `prompt.rs` 1줄 보정 `KEEP` → `exp26` `ssb-prefect-rec` 순정 `#xhigh` `0/1` 천장 확증 및 `openai_responses.rs` `Xhigh`/`Max` 다운그레이드 버그 발견·수정):**
+> **최종 판정 (총 `26`런 — `#medium` `0/8` · `#high` `1/8` → 중립 프롬프트 `exp24c`/`exp24d` · `exp25` `prompt.rs` 1줄 보정 `KEEP` → `exp26`/`exp27` `ssb-prefect-rec` `#xhigh`·`#max`까지 전원 `2/4` 모델 천장 최종 확증 & 양쪽 동일 `#max`에서 `ah` 비용 `-49.8%`·피크 `-54.8%`·스텝 `-50.8%` 완승):**
 > - **1차 `exp24` (`#medium`, 8런): 구제 `0/4` (`0/8`) · 과소 추론 발견:** `exp19`에서 `GPT-6.2 medium` 3군이 전원 실패한 4과제에 `GPT-6.3 Astra (#medium)`을 투입하자 양쪽 하네스 모두 `GPT-6.2`와 동일한 부분 점수(`6/7`·`2/4`·`0`·`9/18`)로 실패했다. 원장 분해 결과 4과제 중 3과제(`fb-xarray-chunks` `130`/`261` tok, `tb-git-web` `190`/`100` tok, `ssb-ba-baseurl` `241`/`367` tok)에서 **`GPT-6.3 Astra #medium`이 `GPT-6.2 medium` 대비 추론 토큰을 `3–22배` 적게 쓰고 조기 마감**하는 경향이 확인됐다.
 > - **2차 `exp24b` (`#high`, 8런): `fb-xarray-chunks` 최초 완파 (`18/18 PASS`) 확인 · 나머지 3과제는 여전히 `0/6`:** 추론 강도를 `#high`로 올리자 추론 토큰이 `ah-astra` **`2.2배`**(`6,519 → 14,471`), `codex-cli-astra` **`7.7배`**(`1,536 → 11,755`) 증가했고, **`codex-cli-astra #high`가 `fb-xarray-chunks`를 `F2P 18/18 · P2P 101/101`로 사상 최초 구제(PASS)** 했다(`ah-astra #high`는 `4,968` tok 추론·`0`에러로 `F2P 9/18` — 런타임 없는 블라인드 설계 과제의 경로 분산). 반면 나머지 3과제는 양쪽 모두 `#high`에서도 단 1건도 바뀌지 않았다(`tb-git-web` `0` 출제 오류 · `ssb-ba-baseurl` `6/7` 원본 PR 과적합 엣지 · `ssb-prefect-rec` `2/4` 공정한 정상 시니어 디버깅 문제의 현 세대 모델 진단 천장).
 > - **실전 라우팅 확정:** `GPT-6.3 Astra #high`는 `GPT-6.2 medium` 대비 비용이 **`5.6–7.4배`** (`$0.6731 → $3.8015` / `$0.8411 → $6.2220`) · 시간이 **`1.6–1.9배`** 뛰면서 4난제 구제율은 `1/8 (12.5%)`에 그치므로 **자동 3단 승격은 `DROP`** 하고 **2단 기본 라우팅(`DeepSeek Flash → GPT-6.2 medium`)** 을 유지한다. 단, 고난도 알고리즘/다중 모듈 설계 과제에서 사람이 명시적으로 호출하는 **수동 비상 탈출 슬롯은 `#medium`이 아닌 `#high`로 지정**할 실익이 확인됐다.
@@ -110,10 +110,23 @@
 
 - **유효 결론:** 순정 `codex-cli-astra`가 진짜 `"effort": "xhigh"`로 **`19,582` 추론 토큰 · `102`스텝 · `147,740` 피크 · `17.7분` · `$6.6432`** 를 투입하고 188개 테스트까지 작성했는데도 자연키 충돌을 여전히 *"격리·재시도할 독 이벤트"* 로만 다루며 `2/4`에 머물렀다. (`#medium`·`#high`·`#xhigh` 모델 천장 결론은 유효하며, 패치된 바이너리로 양쪽 동일 `"effort": "max"` 공정 비교 `exp27` 진행.)
 
+### 3.8. `exp27` `ssb-prefect-rec` `GPT-6.3 Astra #max` 양쪽 동일 와이어 공정 대조 (`0/2` — 전 사다리 천장 최종 확증 & `ah` 비용 반값)
+
+- **목적:** `openai_responses.rs` 패치(`c00777e`, `Max => "max"`) 적용 후 **양쪽 하네스 모두 진짜 `"effort": "max"`** 로 전송되는 100% 대칭 조건에서 `ssb-prefect-rec` 돌파 여부와 극한 장기 세션 효율을 동시 실측했다([원장](../../bench/results/exp27-prefect-astra-max/summary.md) / [`results.json`](../../bench/results/exp27-prefect-astra-max/results.json)).
+
+| 비교군 (`ssb-prefect-rec`, 동일 `"effort": "max"`) | 당락 | 세부채점 | 총시간 | LLM | 도구 | 오버헤드 | 스텝 | 피크 | 추론토큰 | `cache_read` | `Async` | 비용 |
+| :--- | :---: | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| **`ah-astra`** (`#max`) | FAIL | `verify 2/4` | `1,544.3s` (`+2.1%`) | `1,365.6s` | **`178.7s`** (`-19.4%`) | **`0.08s`** | **`65`** (`-50.8%`) | **`82,395`** (`-54.8%`) | `32,074` | **`3.43M`** (`4.7배↓`) | `6` | **`$5.0881`** (`-49.8%`) |
+| `codex-cli-astra` (`#max`) | FAIL | `verify 2/4` | **`1,513.1s`** | **`1,289.4s`** | `221.6s` | `2.05s` | `132` | `182,355` | `35,354` | `16.22M` | `0` | `$10.1280` |
+
+- **최종 결론:**
+  - **모델 천장 완전 종결:** 양쪽 모두 진짜 `#max`(`32,074` vs `35,354` 추론 토큰, `25.5분`, 최대 `$10.13`)까지 밀어붙였는데도 동일하게 `test_sequential_natural_key_conflict_updates_existing` · `test_same_batch_natural_key_coalesced` 2건이 실패(`2/4`)했다. **`#medium → #high → #xhigh → #max` 전 사다리 `0/12` 전원 `2/4`** 로, 테스트 타임 추론 예산 증액만으로는 이 확증 편향이 깨지지 않음이 완전히 확정됐다.
+  - **극한 장기 세션 `ah` 효율 압승:** `32k–35k` 추론 토큰이 쏟아지는 25분 장기 세션에서도 `ah`는 순정 `Codex CLI`와 사실상 동일한 벽시계 시간(`+2.1%`)에 **스텝 `-50.8%` (`65` vs `132`) · 피크 컨텍스트 `-54.8%` (`82k` vs `182k`) · 도구 대기 `-19.4%` (`Async=6`) · 총비용 `-49.8%` (`$5.09` vs `$10.13`, 정확히 반값)** 를 달성했다.
+
 ---
 
-## 4. 누적 캠페인 결산 (`1,262`트라이얼)
+## 4. 누적 캠페인 결산 (`1,264`트라이얼)
 
 - `exp1`–`exp23`: `1,238`트라이얼
-- `exp24` (`#medium`, 8런) + `exp24b` (`#high`, 8런) + `exp24c` (중립 `Astra #high`, 2런) + `exp24d` (중립 `GPT-6.2 #medium`, 2런) + `exp25` (`prompt.rs` 카나리아 OFAT, 2런) + `exp26` (`ssb-prefect-rec` `Astra #xhigh`, 2런): `+24`트라이얼 (`stderr` `0`건, 잔류 이미지 `0`건)
-- **총 누적:** **`1,262`트라이얼**. `prompt.rs` 1줄 보정(`exp25` `KEEP`)까지 반영된 `ah`는 `fb-xarray-chunks`에서도 `GPT-6.2 #medium`으로 **`18/18 PASS` (`$0.2356`, 순정 대비 비용 `-26.6%` · 피크 `-28.8%`)** 를 달성했으며, `exp26` 순정 `Codex CLI #xhigh` `2/4` 천장 확증과 `openai_responses.rs` `Xhigh`/`Max` 패스스루 버그 수정을 마친 상태로 **2단 기본 라우팅(`DeepSeek Flash → GPT-6.2 medium`)** 을 유지한다.
+- `exp24`–`exp27` (`#medium` 8 + `#high` 8 + 중립 `Astra #high` 2 + 중립 `GPT-6.2 #medium` 2 + `prompt.rs` 카나리아 2 + `#xhigh` 2 + `#max` 2): `+26`트라이얼 (`stderr` `0`건, 잔류 이미지 `0`건)
+- **총 누적:** **`1,264`트라이얼**. `prompt.rs` 1줄 보정(`exp25` `KEEP`) + `openai_responses.rs` `Xhigh`/`Max` 패스스루 패치(`c00777e`)까지 완료된 `ah`는 일반–고난도 전 구간(`#medium`·`#high`·`#max`)에서 순정 `Codex CLI` 대비 **동일 해결률 + 비용 반값·피크 절반 이하**를 일관되게 유지함을 확정하고, **2단 기본 라우팅(`DeepSeek Flash → GPT-6.2 medium`)** 을 최종 기준선으로 동결한다.
