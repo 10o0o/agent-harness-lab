@@ -4,7 +4,8 @@ use anyhow::{Context, Result};
 use clap::{Parser, Subcommand, ValueEnum};
 use harness_core::AgentKernel;
 use harness_protocol::{
-    EvalStreamEvent, HarnessConfig, JsonStreamEvent, ProfilesConfig, StreamDelta, TransportMode,
+    ApprovalMode, EvalStreamEvent, HarnessConfig, JsonStreamEvent, ProfilesConfig, StreamDelta,
+    TransportMode,
 };
 use harness_providers::{AuthStore, OpenAiPkceClient, SubscriptionRouter, is_in_peak_window};
 use std::io::{self, Write};
@@ -33,6 +34,23 @@ impl From<CliTransport> for TransportMode {
             CliTransport::Auto => TransportMode::Auto,
             CliTransport::Sse => TransportMode::Sse,
             CliTransport::Websocket => TransportMode::Websocket,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, ValueEnum)]
+enum CliApprovalMode {
+    Suggest,
+    AutoEdit,
+    FullAuto,
+}
+
+impl From<CliApprovalMode> for ApprovalMode {
+    fn from(v: CliApprovalMode) -> Self {
+        match v {
+            CliApprovalMode::Suggest => ApprovalMode::Suggest,
+            CliApprovalMode::AutoEdit => ApprovalMode::AutoEdit,
+            CliApprovalMode::FullAuto => ApprovalMode::FullAuto,
         }
     }
 }
@@ -67,6 +85,10 @@ struct Cli {
     /// Override transport mode (`auto`, `sse`, `websocket`).
     #[arg(long = "transport", value_enum)]
     transport: Option<CliTransport>,
+
+    /// Tool execution approval mode (`suggest`, `auto-edit`, `full-auto`).
+    #[arg(long = "approval", value_enum)]
+    approval: Option<CliApprovalMode>,
 
     /// Disable zero-poll async bash auto-detach (for OFAT A/B benchmarking).
     #[arg(long = "no-async-bash")]
@@ -157,6 +179,9 @@ fn load_configs(cli: &Cli) -> Result<(HarnessConfig, ProfilesConfig)> {
     };
     if let Some(tr) = cli.transport {
         h.transport = tr.into();
+    }
+    if let Some(app) = cli.approval {
+        h.sandbox.approval_mode = app.into();
     }
     if cli.no_async_bash {
         h.async_bash.enabled = false;

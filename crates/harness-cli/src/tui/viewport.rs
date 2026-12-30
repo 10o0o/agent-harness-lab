@@ -113,6 +113,7 @@ pub struct ScreenState<'a> {
     pub secret_prompt_provider: Option<&'a str>,
     pub completion: Option<&'a CompletionPopup>,
     pub suggestions: Option<&'a SuggestionPicker>,
+    pub pending_approval: Option<(&'a str, &'a str)>,
 }
 
 pub fn draw_screen<B: ratatui::backend::Backend>(
@@ -149,7 +150,16 @@ pub fn draw_screen<B: ratatui::backend::Backend>(
             0
         };
 
-        let activity_height = if state.busy { 1u16 } else { 0u16 };
+        let approval_height = if state.pending_approval.is_some() {
+            5u16
+        } else {
+            0u16
+        };
+        let activity_height = if state.busy && approval_height == 0 {
+            1u16
+        } else {
+            0u16
+        };
 
         let mut constraints = vec![
             Constraint::Length(1), // clean top header bar (transparent bg)
@@ -158,6 +168,9 @@ pub fn draw_screen<B: ratatui::backend::Backend>(
         ];
         if activity_height > 0 {
             constraints.push(Constraint::Length(activity_height));
+        }
+        if approval_height > 0 {
+            constraints.push(Constraint::Length(approval_height));
         }
         if pop_height > 0 {
             constraints.push(Constraint::Length(pop_height));
@@ -201,6 +214,11 @@ pub fn draw_screen<B: ratatui::backend::Backend>(
                 &state.live_headline,
                 state.queued_count,
             );
+            idx += 1;
+        }
+
+        if let Some((tool_name, summary)) = state.pending_approval {
+            render_approval_card(frame, inset_h(chunks[idx], 1), tool_name, summary);
             idx += 1;
         }
 
@@ -461,6 +479,68 @@ fn render_footer_bar(
         ));
     }
     frame.render_widget(Paragraph::new(Line::from(spans)), area);
+}
+
+fn render_approval_card(
+    frame: &mut ratatui::Frame<'_>,
+    area: Rect,
+    tool_name: &str,
+    summary: &str,
+) {
+    let inner_w = area.width.saturating_sub(4) as usize;
+    let clean_summary = summary.replace('\n', " ↵ ");
+    let lines = vec![
+        Line::from(vec![
+            Span::styled("  ", Style::default()),
+            Span::styled(
+                truncate_to_width(&clean_summary, inner_w),
+                Style::default()
+                    .fg(theme::TEXT)
+                    .add_modifier(Modifier::BOLD),
+            ),
+        ]),
+        Line::from(""),
+        Line::from(vec![
+            Span::styled("  ", Style::default()),
+            Span::styled(
+                "[y / Enter]",
+                Style::default()
+                    .fg(theme::GREEN)
+                    .add_modifier(Modifier::BOLD),
+            ),
+            Span::styled(" Allow once   ", Style::default().fg(theme::MUTED)),
+            Span::styled(
+                "[a]",
+                Style::default()
+                    .fg(theme::ACCENT)
+                    .add_modifier(Modifier::BOLD),
+            ),
+            Span::styled(
+                " Allow always (session)   ",
+                Style::default().fg(theme::MUTED),
+            ),
+            Span::styled(
+                "[n / Esc]",
+                Style::default().fg(theme::RED).add_modifier(Modifier::BOLD),
+            ),
+            Span::styled(" Deny", Style::default().fg(theme::MUTED)),
+        ]),
+    ];
+
+    let title = format!(" Approval Required · {tool_name} ");
+    let widget = Paragraph::new(lines).block(
+        Block::default()
+            .borders(Borders::ALL)
+            .border_type(BorderType::Rounded)
+            .border_style(Style::default().fg(theme::AMBER))
+            .title(Span::styled(
+                title,
+                Style::default()
+                    .fg(theme::AMBER)
+                    .add_modifier(Modifier::BOLD),
+            )),
+    );
+    frame.render_widget(widget, area);
 }
 
 fn render_completion_popup(frame: &mut ratatui::Frame<'_>, area: Rect, pop: &CompletionPopup) {

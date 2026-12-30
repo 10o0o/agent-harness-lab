@@ -21,8 +21,8 @@ use crossterm::terminal::{
     EnterAlternateScreen, LeaveAlternateScreen, disable_raw_mode, enable_raw_mode,
 };
 use futures::StreamExt;
-use harness_core::AgentKernel;
-use harness_protocol::StreamDelta;
+use harness_core::{AgentKernel, ApprovalDecision, ApprovalRequest};
+use harness_protocol::{ApprovalMode, StreamDelta};
 use harness_providers::{AuthStore, OpenAiPkceClient};
 use input::{InputBuffer, PromptHistory};
 use ratatui::Terminal;
@@ -851,11 +851,12 @@ async fn run_agent_turn<B: ratatui::backend::Backend>(
 
     let cancel = CancellationToken::new();
     let (dtx, mut drx) = mpsc::unbounded_channel();
-    let run_fut = kernel.run_prompt(prompt_text, dtx, None, cancel.clone());
-    tokio::pin!(run_fut);
+    let (atx, mut arx) = mpsc::unbounded_channel::<ApprovalRequest>();
+    kernel.set_approval_sender(Some(atx));
 
     let mut md = MarkdownStreamRenderer::default();
     let mut active_tools: HashMap<String, (String, String)> = HashMap::new();
+    let mut pending_approval: Option<ApprovalRequest> = None;
     let mut thinking_buf = String::new();
     let mut thinking_chars: usize = 0;
     let mut live_headline = "Thinking...".to_string();
@@ -863,179 +864,244 @@ async fn run_agent_turn<B: ratatui::backend::Backend>(
     let mut spinner_tick = 0usize;
     let started = Instant::now();
 
-    let report = loop {
-        let elapsed = started.elapsed().as_secs_f64();
-        let live_tail = md.pending_tail().to_string();
-        let q_part = if queued_prompts.is_empty() {
-            String::new()
-        } else {
-            format!(" | queued: {}", queued_prompts.len())
-        };
-        let status_left = format!(
-            "Running {elapsed:.1}s{q_part} · {ctx_badge} · {cost_badge} · {cache_badge} · {verify_badge}"
-        );
-        let status_right = format!(
-            "Esc cancel · Ctrl+T trace:{} · scroll: {}",
-            if *show_trace { "on" } else { "off" },
-            transcript.scroll_badge()
-        );
-        let screen = ScreenState {
-            header_model: hdr.model.clone(),
-            header_thinking: hdr.thinking.clone(),
-            header_thinking_supported: hdr.thinking_supported,
-            header_right: hdr.right.clone(),
-            status_left,
-            status_right,
-            status_warn: ctx_warn,
-            busy: true,
-            queued_count: queued_prompts.len(),
-            spinner_tick,
-            live_headline: live_headline.clone(),
-            live_tail,
-            input,
-            secret_prompt_provider: None,
-            completion: None,
-            suggestions: None,
-        };
-        draw_screen(terminal, transcript, &screen)?;
+    let report = {
+        let run_fut = kernel.run_prompt(prompt_text, dtx, None, cancel.clone());
+        tokio::pin!(run_fut);
 
-        tokio::select! {
-            res = &mut run_fut => break res,
-            _ = tick.tick() => {
-                spinner_tick = spinner_tick.wrapping_add(1);
-            }
-            Some(delta) = drx.recv() => {
-                match delta {
-                    StreamDelta::TextDelta(t) => {
-                        if !thinking_buf.is_empty() && *show_trace {
-                            let lines = format_thinking_lines(&std::mem::take(&mut thinking_buf));
-                            transcript.push_lines(lines);
-                        } else {
-                            thinking_buf.clear();
+        loop {
+            let elapsed = started.elapsed().as_secs_f64();
+            let live_tail = md.pending_tail().to_string();
+            let q_part = if queued_prompts.is_empty() {
+                String::new()
+            } else {
+                format!(" | queued: {}", queued_prompts.len())
+            };
+            let status_left = format!(
+                "Running {elapsed:.1}s{q_part} · {ctx_badge} · {cost_badge} · {cache_badge} · {verify_badge}"
+            );
+            let status_right = if pending_approval.is_some() {
+                "y Allow once · a Allow always · n/Esc Deny".to_string()
+            } else {
+                format!(
+                    "Esc cancel · Ctrl+T trace:{} · scroll: {}",
+                    if *show_trace { "on" } else { "off" },
+                    transcript.scroll_badge()
+                )
+            };
+            let screen = ScreenState {
+                header_model: hdr.model.clone(),
+                header_thinking: hdr.thinking.clone(),
+                header_thinking_supported: hdr.thinking_supported,
+                header_right: hdr.right.clone(),
+                status_left,
+                status_right,
+                status_warn: ctx_warn || pending_approval.is_some(),
+                busy: true,
+                queued_count: queued_prompts.len(),
+                spinner_tick,
+                live_headline: live_headline.clone(),
+                live_tail,
+                input,
+                secret_prompt_provider: None,
+                completion: None,
+                suggestions: None,
+                pending_approval: pending_approval
+                    .as_ref()
+                    .map(|r| (r.tool_name.as_str(), r.summary.as_str())),
+            };
+            draw_screen(terminal, transcript, &screen)?;
+
+            tokio::select! {
+                res = &mut run_fut => break res,
+                _ = tick.tick() => {
+                    spinner_tick = spinner_tick.wrapping_add(1);
+                }
+                Some(req) = arx.recv(), if pending_approval.is_none() => {
+                    transcript.push_lines(md.flush());
+                    live_headline = format!("Awaiting approval for {}...", req.tool_name);
+                    pending_approval = Some(req);
+                }
+                Some(delta) = drx.recv() => {
+                    match delta {
+                        StreamDelta::TextDelta(t) => {
+                            if !thinking_buf.is_empty() && *show_trace {
+                                let lines = format_thinking_lines(&std::mem::take(&mut thinking_buf));
+                                transcript.push_lines(lines);
+                            } else {
+                                thinking_buf.clear();
+                            }
+                            live_headline = "Streaming response...".into();
+                            let committed = md.push_delta(&t);
+                            transcript.push_lines(committed);
                         }
-                        live_headline = "Streaming response...".into();
-                        let committed = md.push_delta(&t);
-                        transcript.push_lines(committed);
-                    }
-                    StreamDelta::ThinkingDelta(t) => {
-                        thinking_chars += t.chars().count();
-                        if *show_trace {
-                            thinking_buf.push_str(&t);
-                            if let Some(pos) = thinking_buf.rfind('\n') {
-                                let complete = thinking_buf[..pos].to_string();
-                                thinking_buf = thinking_buf[pos + 1..].to_string();
-                                transcript.push_lines(format_thinking_lines(&complete));
+                        StreamDelta::ThinkingDelta(t) => {
+                            thinking_chars += t.chars().count();
+                            if *show_trace {
+                                thinking_buf.push_str(&t);
+                                if let Some(pos) = thinking_buf.rfind('\n') {
+                                    let complete = thinking_buf[..pos].to_string();
+                                    thinking_buf = thinking_buf[pos + 1..].to_string();
+                                    transcript.push_lines(format_thinking_lines(&complete));
+                                }
+                            }
+                            if active_tools.is_empty() {
+                                live_headline = format!("Thinking ({thinking_chars} chars)...");
                             }
                         }
-                        if active_tools.is_empty() {
-                            live_headline = format!("Thinking ({thinking_chars} chars)...");
+                        StreamDelta::ToolExecStart { id, name, summary, .. } => {
+                            transcript.push_lines(md.flush());
+                            live_headline = format!("Running {name}: {summary}");
+                            active_tools.insert(id, (name, summary));
                         }
-                    }
-                    StreamDelta::ToolExecStart { id, name, summary, .. } => {
-                        transcript.push_lines(md.flush());
-                        live_headline = format!("Running {name}: {summary}");
-                        active_tools.insert(id, (name, summary));
-                    }
-                    StreamDelta::ToolExecEnd {
-                        id,
-                        name,
-                        is_error,
-                        duration_ms,
-                        summary,
-                        preview,
-                    } => {
-                        let arg_summary = active_tools
-                            .remove(&id)
-                            .map(|(_, s)| s)
-                            .unwrap_or_default();
-                        let card = format_tool_end_lines(
-                            &name,
-                            &arg_summary,
+                        StreamDelta::ToolExecEnd {
+                            id,
+                            name,
                             is_error,
                             duration_ms,
-                            &summary,
-                            &preview,
-                        );
-                        transcript.push_lines(card);
-                        if let Some((_, (n, s))) = active_tools.iter().next() {
-                            live_headline = format!("Running {n}: {s}");
-                        } else {
-                            live_headline = "Thinking...".into();
-                        }
-                    }
-                    StreamDelta::BackgroundNotice(msg) => {
-                        transcript.push_lines(md.flush());
-                        let first = msg.lines().next().unwrap_or("");
-                        transcript.push_line(Line::from(Span::styled(
-                            format!("  ⇄ [bg-push] {first}"),
-                            Style::default()
-                                .fg(Color::Magenta)
-                                .add_modifier(Modifier::BOLD),
-                        )));
-                    }
-                    StreamDelta::Status(s) => {
-                        live_headline = s.clone();
-                        transcript.push_line(Line::from(Span::styled(
-                            format!("  ℹ {s}"),
-                            Style::default().fg(Color::DarkGray),
-                        )));
-                    }
-                    StreamDelta::ToolCallStart { name, .. } => {
-                        if active_tools.is_empty() {
-                            live_headline = format!("Preparing {name}...");
-                        }
-                    }
-                    StreamDelta::ToolCallDelta { .. } => {}
-                }
-            }
-            Some(Ok(ev)) = events.next() => {
-                match ev {
-                    Event::Paste(pasted) => {
-                        input.insert_str(&pasted);
-                    }
-                    Event::Key(k) => {
-                        if k.kind == KeyEventKind::Release {
-                            continue;
-                        }
-                        if handle_scroll_key(transcript, k) {
-                            continue;
-                        }
-                        if k.code == KeyCode::Char('t') && k.modifiers.contains(KeyModifiers::CONTROL) {
-                            *show_trace = !*show_trace;
-                        } else if k.code == KeyCode::Esc
-                            || (k.code == KeyCode::Char('c') && k.modifiers.contains(KeyModifiers::CONTROL))
-                        {
-                            cancel.cancel();
-                            queued_prompts.clear();
-                            live_headline = "Cancelling active turn...".into();
-                            transcript.push_line(Line::from(Span::styled(
-                                "  [cancelling active turn...]",
-                                Style::default().fg(Color::Red),
-                            )));
-                        } else if let Some(queued_text) = handle_busy_input_key(input, k) {
-                            let trimmed_q = queued_text.trim();
-                            if !trimmed_q.is_empty() {
-                                queued_prompts.push_back(trimmed_q.to_string());
-                                transcript.push_line(Line::from(Span::styled(
-                                    format!("  ⏱ queued (#{}) › {trimmed_q}", queued_prompts.len()),
-                                    Style::default().fg(Color::Yellow),
-                                )));
+                            summary,
+                            preview,
+                        } => {
+                            let arg_summary = active_tools
+                                .remove(&id)
+                                .map(|(_, s)| s)
+                                .unwrap_or_default();
+                            let card = format_tool_end_lines(
+                                &name,
+                                &arg_summary,
+                                is_error,
+                                duration_ms,
+                                &summary,
+                                &preview,
+                            );
+                            transcript.push_lines(card);
+                            if let Some((_, (n, s))) = active_tools.iter().next() {
+                                live_headline = format!("Running {n}: {s}");
+                            } else {
+                                live_headline = "Thinking...".into();
                             }
                         }
+                        StreamDelta::BackgroundNotice(msg) => {
+                            transcript.push_lines(md.flush());
+                            let first = msg.lines().next().unwrap_or("");
+                            transcript.push_line(Line::from(Span::styled(
+                                format!("  ⇄ [bg-push] {first}"),
+                                Style::default()
+                                    .fg(Color::Magenta)
+                                    .add_modifier(Modifier::BOLD),
+                            )));
+                        }
+                        StreamDelta::Status(s) => {
+                            live_headline = s.clone();
+                            transcript.push_line(Line::from(Span::styled(
+                                format!("  ℹ {s}"),
+                                Style::default().fg(Color::DarkGray),
+                            )));
+                        }
+                        StreamDelta::ToolCallStart { name, .. } => {
+                            if active_tools.is_empty() {
+                                live_headline = format!("Preparing {name}...");
+                            }
+                        }
+                        StreamDelta::ToolCallDelta { .. } => {}
                     }
-                    Event::Mouse(m) => match m.kind {
-                        MouseEventKind::ScrollUp => transcript.scroll_up(3),
-                        MouseEventKind::ScrollDown => transcript.scroll_down(3),
+                }
+                Some(Ok(ev)) = events.next() => {
+                    match ev {
+                        Event::Paste(pasted) => {
+                            if pending_approval.is_none() {
+                                input.insert_str(&pasted);
+                            }
+                        }
+                        Event::Key(k) => {
+                            if k.kind == KeyEventKind::Release {
+                                continue;
+                            }
+                            if handle_scroll_key(transcript, k) {
+                                continue;
+                            }
+                            if pending_approval.is_some() {
+                                let decision = match k.code {
+                                    KeyCode::Char('y') | KeyCode::Char('Y') | KeyCode::Enter => {
+                                        Some((ApprovalDecision::AllowOnce, false))
+                                    }
+                                    KeyCode::Char('a') | KeyCode::Char('A') => {
+                                        Some((ApprovalDecision::AllowAlways, false))
+                                    }
+                                    KeyCode::Char('n') | KeyCode::Char('N') | KeyCode::Esc => {
+                                        Some((ApprovalDecision::Deny, false))
+                                    }
+                                    KeyCode::Char('c')
+                                        if k.modifiers.contains(KeyModifiers::CONTROL) =>
+                                    {
+                                        Some((ApprovalDecision::Deny, true))
+                                    }
+                                    _ => None,
+                                };
+                                if let Some((dec, cancel_turn)) = decision
+                                    && let Some(req) = pending_approval.take()
+                                {
+                                    let (sym, label, color) = match dec {
+                                        ApprovalDecision::AllowOnce => {
+                                            ("✓", "approved once", theme::GREEN)
+                                        }
+                                        ApprovalDecision::AllowAlways => {
+                                            ("✓", "allowed for session", theme::ACCENT)
+                                        }
+                                        ApprovalDecision::Deny => ("✗", "denied", theme::RED),
+                                    };
+                                    transcript.push_line(Line::from(Span::styled(
+                                        format!("  {sym} {label}: {} ({})", req.tool_name, req.summary),
+                                        Style::default().fg(color),
+                                    )));
+                                    let _ = req.respond.send(dec);
+                                    if cancel_turn {
+                                        cancel.cancel();
+                                        queued_prompts.clear();
+                                        live_headline = "Cancelling active turn...".into();
+                                    } else {
+                                        live_headline = format!("Running {}...", req.tool_name);
+                                    }
+                                }
+                                continue;
+                            }
+                            if k.code == KeyCode::Char('t') && k.modifiers.contains(KeyModifiers::CONTROL) {
+                                *show_trace = !*show_trace;
+                            } else if k.code == KeyCode::Esc
+                                || (k.code == KeyCode::Char('c') && k.modifiers.contains(KeyModifiers::CONTROL))
+                            {
+                                cancel.cancel();
+                                queued_prompts.clear();
+                                live_headline = "Cancelling active turn...".into();
+                                transcript.push_line(Line::from(Span::styled(
+                                    "  [cancelling active turn...]",
+                                    Style::default().fg(Color::Red),
+                                )));
+                            } else if let Some(queued_text) = handle_busy_input_key(input, k) {
+                                let trimmed_q = queued_text.trim();
+                                if !trimmed_q.is_empty() {
+                                    queued_prompts.push_back(trimmed_q.to_string());
+                                    transcript.push_line(Line::from(Span::styled(
+                                        format!("  ⏱ queued (#{}) › {trimmed_q}", queued_prompts.len()),
+                                        Style::default().fg(Color::Yellow),
+                                    )));
+                                }
+                            }
+                        }
+                        Event::Mouse(m) => match m.kind {
+                            MouseEventKind::ScrollUp => transcript.scroll_up(3),
+                            MouseEventKind::ScrollDown => transcript.scroll_down(3),
+                            _ => {}
+                        },
+                        Event::Resize(_, _) => {
+                            terminal.clear()?;
+                        }
                         _ => {}
-                    },
-                    Event::Resize(_, _) => {
-                        terminal.clear()?;
                     }
-                    _ => {}
                 }
             }
         }
     };
+    kernel.set_approval_sender(None);
 
     if !thinking_buf.is_empty() && *show_trace {
         transcript.push_lines(format_thinking_lines(&thinking_buf));
@@ -1186,10 +1252,7 @@ fn push_welcome_card(
         make_row(
             "Commands",
             vec![Span::styled(
-                truncate_to_width(
-                    "/connect · /model · /thinking · /diff · /resume · @file",
-                    55,
-                ),
+                truncate_to_width("/connect · /model · /mode · /undo · /diff · @file", 55),
                 text_st,
             )],
         ),
@@ -1237,10 +1300,20 @@ fn build_idle_screen<'a>(
     } else {
         format!(" · scroll:{}", transcript.scroll_badge())
     };
+    let mode_part = match kernel.approval_mode() {
+        ApprovalMode::FullAuto => String::new(),
+        other if !status_note.starts_with("Mode:") => format!(" · mode:{}", other.as_str()),
+        _ => String::new(),
+    };
+    let undo_part = if kernel.checkpoint_count() > 0 {
+        format!(" · undo:{}", kernel.checkpoint_count())
+    } else {
+        String::new()
+    };
     let (ctx_badge, ctx_warn) = format_ctx_badge(kernel);
     let cost_badge = kernel.cache_meter().format_cost_badge();
     let status_left = format!(
-        "{status_note} · {ctx_badge} · {cost_badge} · {}{scroll_part}",
+        "{status_note}{mode_part}{undo_part} · {ctx_badge} · {cost_badge} · {}{scroll_part}",
         kernel.cache_meter().format_badge()
     );
     let status_right = format!(
@@ -1265,6 +1338,7 @@ fn build_idle_screen<'a>(
         secret_prompt_provider,
         completion: popup,
         suggestions,
+        pending_approval: None,
     }
 }
 
@@ -1650,6 +1724,7 @@ mod tests {
             secret_prompt_provider: None,
             completion: None,
             suggestions: None,
+            pending_approval: None,
         };
         draw_screen(&mut terminal, &mut transcript, &screen).unwrap();
         let buf = terminal.backend().buffer();
@@ -1700,6 +1775,7 @@ mod tests {
             secret_prompt_provider: Some("openrouter"),
             completion: None,
             suggestions: None,
+            pending_approval: None,
         };
         draw_screen(&mut terminal, &mut transcript, &screen).unwrap();
         let rendered: String = terminal
@@ -1741,6 +1817,7 @@ mod tests {
             secret_prompt_provider: None,
             completion: None,
             suggestions: Some(&picker),
+            pending_approval: None,
         };
         draw_screen(&mut terminal, &mut transcript, &screen).unwrap();
         let rendered: String = terminal
@@ -1753,5 +1830,43 @@ mod tests {
         assert!(rendered.contains("Suggested Replies"));
         assert!(rendered.contains("1안"));
         assert!(rendered.contains("2안"));
+    }
+
+    #[test]
+    fn renders_approval_card_when_pending() {
+        let backend = TestBackend::new(88, 22);
+        let mut terminal = Terminal::new(backend).unwrap();
+        let mut transcript = Transcript::default();
+        let input = InputBuffer::default();
+        let screen = ScreenState {
+            header_model: "openai-codex/gpt-6.2-sol".into(),
+            header_thinking: "thinking: medium".into(),
+            header_thinking_supported: true,
+            header_right: "repo".into(),
+            status_left: "Running 1.0s".into(),
+            status_right: "y Allow once · a Allow always · n/Esc Deny".into(),
+            status_warn: true,
+            busy: true,
+            queued_count: 0,
+            spinner_tick: 0,
+            live_headline: "Awaiting approval...".into(),
+            live_tail: String::new(),
+            input: &input,
+            secret_prompt_provider: None,
+            completion: None,
+            suggestions: None,
+            pending_approval: Some(("bash", "cargo test --workspace")),
+        };
+        draw_screen(&mut terminal, &mut transcript, &screen).unwrap();
+        let rendered: String = terminal
+            .backend()
+            .buffer()
+            .content
+            .iter()
+            .map(|c| c.symbol())
+            .collect();
+        assert!(rendered.contains("Approval Required"));
+        assert!(rendered.contains("cargo test --workspace"));
+        assert!(rendered.contains("Allow always"));
     }
 }

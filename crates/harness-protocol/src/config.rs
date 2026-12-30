@@ -155,11 +155,44 @@ impl Default for OutputSlicerConfig {
     }
 }
 
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum ApprovalMode {
+    /// Ask before both file edits (`apply_patch`) and shell commands (`bash`).
+    Suggest,
+    /// Auto-approve file edits (`apply_patch`), ask before shell commands (`bash`).
+    AutoEdit,
+    /// Auto-approve all non-destructive tools (required for headless/benchmarks).
+    #[default]
+    FullAuto,
+}
+
+impl ApprovalMode {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Suggest => "suggest",
+            Self::AutoEdit => "auto-edit",
+            Self::FullAuto => "full-auto",
+        }
+    }
+
+    pub fn parse(raw: &str) -> Result<Self> {
+        match raw.trim().to_ascii_lowercase().as_str() {
+            "suggest" | "ask" => Ok(Self::Suggest),
+            "auto-edit" | "auto_edit" | "autoedit" => Ok(Self::AutoEdit),
+            "full-auto" | "full_auto" | "fullauto" | "yolo" => Ok(Self::FullAuto),
+            other => bail!("invalid approval mode '{other}' (use suggest|auto-edit|full-auto)"),
+        }
+    }
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct ContextConfig {
     #[serde(default = "default_true")]
     pub inject_cold_repo_map: bool,
+    #[serde(default = "default_true")]
+    pub inject_project_instructions: bool,
     #[serde(default = "default_repo_map_max_entries")]
     pub repo_map_max_entries: usize,
     #[serde(default = "default_true")]
@@ -176,6 +209,7 @@ impl Default for ContextConfig {
     fn default() -> Self {
         Self {
             inject_cold_repo_map: true,
+            inject_project_instructions: true,
             repo_map_max_entries: default_repo_map_max_entries(),
             enable_duplicate_read_guard: true,
             enable_hashline_read: false,
@@ -235,6 +269,8 @@ impl Default for OAuthConfig {
 pub struct SandboxConfig {
     #[serde(default)]
     pub enable_landlock: bool,
+    #[serde(default)]
+    pub approval_mode: ApprovalMode,
     #[serde(default = "default_allow_env_templates")]
     pub allow_env_templates: Vec<String>,
 }
@@ -243,6 +279,7 @@ impl Default for SandboxConfig {
     fn default() -> Self {
         Self {
             enable_landlock: false,
+            approval_mode: ApprovalMode::FullAuto,
             allow_env_templates: default_allow_env_templates(),
         }
     }

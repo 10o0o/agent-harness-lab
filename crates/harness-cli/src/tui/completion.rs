@@ -2,7 +2,7 @@ use crate::tui::catalog::{ModelCatalog, connectable_providers};
 use crate::tui::input::InputBuffer;
 use crate::tui::sessions::{SessionSummary, discover_recent_sessions, sessions_root_dir};
 use harness_core::AgentKernel;
-use harness_protocol::ThinkingLevel;
+use harness_protocol::{ApprovalMode, ThinkingLevel};
 use harness_providers::AuthStore;
 use ignore::WalkBuilder;
 use std::path::Path;
@@ -52,6 +52,11 @@ const SLASH_COMMANDS: &[(&str, &str)] = &[
     ("/disconnect", "Remove saved credentials for a provider"),
     ("/model", "Switch provider & model (or `/model refresh`)"),
     ("/thinking", "Set thinking level supported by active model"),
+    (
+        "/mode",
+        "Set approval mode (full-auto / auto-edit / suggest)",
+    ),
+    ("/undo", "Revert workspace files edited in the last turn"),
     ("/trace", "Toggle thinking trace output (Ctrl+T)"),
     ("/resume", "Resume a recent workspace session"),
     ("/diff", "Show colored git diff for workspace"),
@@ -152,6 +157,7 @@ pub fn compute_completion(
         &active.model_id,
         active.thinking,
         &supported_levels,
+        kernel.approval_mode(),
         &skills,
         file_index,
     )
@@ -205,6 +211,7 @@ pub fn compute_completion_with_state(
     active_model_id: &str,
     active_thinking: Option<ThinkingLevel>,
     supported_thinking: &[ThinkingLevel],
+    active_approval: ApprovalMode,
     skills: &[(String, String)],
     file_index: &FileIndex,
 ) -> Option<CompletionPopup> {
@@ -326,6 +333,55 @@ pub fn compute_completion_with_state(
             let selected = items.iter().position(|i| i.is_active).unwrap_or(0);
             return Some(CompletionPopup {
                 title: format!("Thinking · {active_model_id}"),
+                items,
+                selected,
+                replace_start,
+                replace_end: cursor,
+            });
+        }
+        return None;
+    }
+
+    // 0d. `/mode <suggest|auto-edit|full-auto>` approval mode picker
+    if let Some(rest) = before_cursor.strip_prefix("/mode ") {
+        let query = rest.trim().to_ascii_lowercase();
+        let replace_start = "/mode ".chars().count();
+        let modes = [
+            (
+                ApprovalMode::FullAuto,
+                "Approve all file edits & shell commands automatically",
+            ),
+            (
+                ApprovalMode::AutoEdit,
+                "Auto-apply file patches, ask before running bash",
+            ),
+            (
+                ApprovalMode::Suggest,
+                "Ask before every file patch and bash command",
+            ),
+        ];
+        let items: Vec<CompletionItem> = modes
+            .into_iter()
+            .filter(|(m, _)| query.is_empty() || m.as_str().starts_with(&query))
+            .map(|(m, desc)| {
+                let is_cur = m == active_approval;
+                CompletionItem {
+                    label: m.as_str().to_string(),
+                    description: if is_cur {
+                        format!("{desc} (current)")
+                    } else {
+                        desc.to_string()
+                    },
+                    replacement: m.as_str().to_string(),
+                    auto_submit_on_enter: true,
+                    is_active: is_cur,
+                }
+            })
+            .collect();
+        if !items.is_empty() {
+            let selected = items.iter().position(|i| i.is_active).unwrap_or(0);
+            return Some(CompletionPopup {
+                title: "Approval Mode".into(),
                 items,
                 selected,
                 replace_start,
@@ -559,6 +615,7 @@ pub fn compute_completion_with_state(
                         | "/disconnect"
                         | "/model"
                         | "/thinking"
+                        | "/mode"
                         | "/resume"
                         | "/fork"
                         | "/eval"
@@ -681,6 +738,7 @@ mod tests {
             "deepseek-v4.1-flash",
             Some(ThinkingLevel::High),
             &ds_levels,
+            ApprovalMode::FullAuto,
             &skills,
             &files,
         )
@@ -700,6 +758,7 @@ mod tests {
             "gpt-6.2-sol",
             Some(ThinkingLevel::Medium),
             &codex_levels,
+            ApprovalMode::FullAuto,
             &skills,
             &files,
         )
@@ -718,6 +777,7 @@ mod tests {
             "gpt-6.2-sol",
             Some(ThinkingLevel::Medium),
             &codex_levels,
+            ApprovalMode::FullAuto,
             &skills,
             &files,
         )
@@ -725,5 +785,24 @@ mod tests {
         let or_item = pop.items.iter().find(|i| i.label == "openrouter/").unwrap();
         assert_eq!(or_item.replacement, "/connect openrouter");
         assert!(or_item.auto_submit_on_enter);
+
+        // `/mode ` focuses active approval mode (`auto-edit`)
+        buf.clear();
+        buf.insert_str("/mode ");
+        let pop = compute_completion_with_state(
+            &buf,
+            &cat,
+            &auth,
+            "openai-codex",
+            "gpt-6.2-sol",
+            Some(ThinkingLevel::Medium),
+            &codex_levels,
+            ApprovalMode::AutoEdit,
+            &skills,
+            &files,
+        )
+        .unwrap();
+        assert_eq!(pop.selected_item().unwrap().label, "auto-edit");
+        assert!(pop.selected_item().unwrap().is_active);
     }
 }

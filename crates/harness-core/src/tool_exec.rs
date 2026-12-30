@@ -1,5 +1,6 @@
 use crate::agent::AgentKernel;
 use crate::async_bash::RunOrDetachOutcome;
+use crate::checkpoint::extract_patch_target_paths;
 use anyhow::{Context, Result};
 use futures::future::join_all;
 use harness_protocol::{HarnessConfig, JsonStreamEvent, StreamDelta, ToolCall, ToolResultData};
@@ -91,7 +92,7 @@ impl AgentKernel {
         let _ = delta_tx.send(StreamDelta::ToolExecStart {
             id: tc.id.clone(),
             name: tc.name.clone(),
-            summary: arg_summary,
+            summary: arg_summary.clone(),
             detail: arg_detail,
         });
         if let Some(jtx) = json_tx {
@@ -102,18 +103,32 @@ impl AgentKernel {
             });
         }
 
-        let tr = match tc.name.as_str() {
-            "read" => match run_read_tool(tc, &self.cwd, &self.cfg, &self.read_cache).await {
-                Ok(text) => ok_tool_result(tc, text, None),
-                Err(e) => err_tool_result(tc, e.to_string()),
-            },
-            "grep" => match run_grep_tool(tc, &self.cwd, &self.cfg).await {
-                Ok(text) => ok_tool_result(tc, text, None),
-                Err(e) => err_tool_result(tc, e.to_string()),
-            },
-            "apply_patch" => self.run_apply_patch_tool(tc).await,
-            "bash" => self.run_bash_tool(tc, cancel).await,
-            other => err_tool_result(tc, format!("Unknown tool '{other}'")),
+        let tr = if !self
+            .approval_gate
+            .check(&tc.name, &arg_summary, cancel.clone())
+            .await
+        {
+            err_tool_result(
+                tc,
+                format!(
+                    "Denied by user approval policy ({}).",
+                    self.approval_gate.mode().as_str()
+                ),
+            )
+        } else {
+            match tc.name.as_str() {
+                "read" => match run_read_tool(tc, &self.cwd, &self.cfg, &self.read_cache).await {
+                    Ok(text) => ok_tool_result(tc, text, None),
+                    Err(e) => err_tool_result(tc, e.to_string()),
+                },
+                "grep" => match run_grep_tool(tc, &self.cwd, &self.cfg).await {
+                    Ok(text) => ok_tool_result(tc, text, None),
+                    Err(e) => err_tool_result(tc, e.to_string()),
+                },
+                "apply_patch" => self.run_apply_patch_tool(tc).await,
+                "bash" => self.run_bash_tool(tc, cancel).await,
+                other => err_tool_result(tc, format!("Unknown tool '{other}'")),
+            }
         };
 
         let (end_summary, preview) = summarize_tool_end(tc, &tr);
@@ -146,6 +161,12 @@ impl AgentKernel {
             .or_else(|| tc.arguments.get("patch").and_then(|v| v.as_str()))
             .or_else(|| tc.arguments.get("input").and_then(|v| v.as_str()))
             .unwrap_or("");
+
+        // Snapshot target files before mutation so `/undo` can restore pre-turn state cleanly.
+        for rel in extract_patch_target_paths(patch_text) {
+            let candidate = self.cwd.join(&rel);
+            self.checkpoints.snapshot_before_edit(&candidate);
+        }
 
         match execute_apply_patch(
             patch_text,

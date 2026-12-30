@@ -1,18 +1,23 @@
+use crate::approval::{ApprovalGate, ApprovalRequest};
 use crate::async_bash::{AsyncBashManager, CompletedBgJob};
+use crate::checkpoint::CheckpointStack;
 use crate::compaction::{compact_history, estimate_messages_tokens};
 use crate::prompt::build_system_prompt;
 use crate::shadow_verify::ShadowVerifier;
 use crate::skills::SkillIndex;
 use anyhow::{Context, Result};
 use harness_protocol::{
-    CacheMeter, EvalStreamEvent, EvalVerdict, HarnessConfig, JsonStreamEvent, Message, ModelRef,
-    SessionTree, StopReason, StreamDelta, ThinkingLevel, TokenUsage, ToolDef,
+    ApprovalMode, CacheMeter, EvalStreamEvent, EvalVerdict, HarnessConfig, JsonStreamEvent,
+    Message, ModelRef, SessionTree, StopReason, StreamDelta, ThinkingLevel, TokenUsage, ToolDef,
 };
 use harness_providers::{
     DelegatedEvaluator, NativeProvider, ProviderError, ResolvedRoute, SubscriptionRouter,
     TurnRequest,
 };
-use harness_tools::{ReadCache, RepoMapCache, apply_landlock_if_enabled, unified_tool_definitions};
+use harness_tools::{
+    ReadCache, RepoMapCache, apply_landlock_if_enabled, assert_readable_target,
+    unified_tool_definitions,
+};
 use serde_json::json;
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -81,6 +86,8 @@ pub struct AgentKernel {
     pub(crate) verify_state: VerifyState,
     pub(crate) async_bash: AsyncBashManager,
     pub(crate) shadow_verifier: ShadowVerifier,
+    pub(crate) approval_gate: ApprovalGate,
+    pub(crate) checkpoints: CheckpointStack,
     skills: SkillIndex,
     pub(crate) telemetry: KernelTelemetry,
     max_steps: usize,
@@ -201,6 +208,7 @@ impl AgentKernel {
         let skills = SkillIndex::discover(&cwd);
         let async_bash = AsyncBashManager::new(cfg.async_bash.detach_floor_ms);
         let shadow_verifier = ShadowVerifier::new(cfg.shadow_verify.enabled);
+        let approval_gate = ApprovalGate::new(cfg.sandbox.approval_mode);
 
         Ok(Self {
             cwd,
@@ -219,6 +227,8 @@ impl AgentKernel {
             verify_state: VerifyState::default(),
             async_bash,
             shadow_verifier,
+            approval_gate,
+            checkpoints: CheckpointStack::default(),
             skills,
             telemetry: KernelTelemetry::default(),
             max_steps: 120,
@@ -294,6 +304,30 @@ impl AgentKernel {
 
     pub fn config(&self) -> &HarnessConfig {
         &self.cfg
+    }
+
+    pub fn approval_mode(&self) -> ApprovalMode {
+        self.approval_gate.mode()
+    }
+
+    pub fn set_approval_mode(&mut self, mode: ApprovalMode) {
+        self.approval_gate.set_mode(mode);
+    }
+
+    pub fn set_approval_sender(&mut self, tx: Option<mpsc::UnboundedSender<ApprovalRequest>>) {
+        self.approval_gate.set_sender(tx);
+    }
+
+    pub fn checkpoint_count(&self) -> usize {
+        self.checkpoints.len()
+    }
+
+    pub async fn undo_last_turn(&mut self) -> Result<Option<(String, Vec<String>)>> {
+        let res = self.checkpoints.undo_last(&self.cwd)?;
+        if res.is_some() {
+            self.read_cache.lock().await.clear();
+        }
+        Ok(res)
     }
 
     pub fn is_provider_configured(&self) -> bool {
@@ -392,6 +426,7 @@ impl AgentKernel {
 
     pub async fn shutdown(&mut self) {
         self.shadow_verifier.cancel_current().await;
+        self.checkpoints.commit_turn();
         self.async_bash.kill_all().await;
         self.provider.close().await;
     }
@@ -406,7 +441,16 @@ impl AgentKernel {
         json_tx: Option<mpsc::UnboundedSender<JsonStreamEvent>>,
         cancel: CancellationToken,
     ) -> Result<KernelRunReport> {
-        let expanded_input = self.maybe_expand_skill_command(user_input)?;
+        let expanded_skill = self.maybe_expand_skill_command(user_input)?;
+        let (expanded_input, attached_paths) = self.maybe_expand_at_mentions(&expanded_skill);
+        if !attached_paths.is_empty() {
+            let _ = delta_tx.send(StreamDelta::Status(format!(
+                "Attached {} file(s): {}",
+                attached_paths.len(),
+                attached_paths.join(", ")
+            )));
+        }
+        self.checkpoints.begin_turn(user_input);
         self.session.append_message(Message::user(expanded_input))?;
 
         let mut run_usage = TokenUsage::default();
@@ -552,6 +596,7 @@ impl AgentKernel {
         }
 
         self.shadow_verifier.cancel_current().await;
+        self.checkpoints.commit_turn();
 
         if let Some(ref jtx) = json_tx {
             let (shadow_launches, shadow_coalesce_hits) = self.shadow_verifier.stats();
@@ -724,6 +769,118 @@ impl AgentKernel {
             ))
         }
     }
+
+    /// Expands `@path` or `@path:start-end` mentions into bounded `<attached_file>` blocks,
+    /// enforcing workspace containment + `assert_readable_target` so `.env*` secrets and
+    /// out-of-workspace paths are never attached.
+    fn maybe_expand_at_mentions(&self, input: &str) -> (String, Vec<String>) {
+        expand_at_mentions(&self.cwd, input, &self.cfg.sandbox.allow_env_templates)
+    }
+}
+
+fn expand_at_mentions(
+    cwd: &Path,
+    input: &str,
+    allow_env_templates: &[String],
+) -> (String, Vec<String>) {
+    const MAX_FILES: usize = 4;
+    const MAX_LINES_PER_FILE: usize = 200;
+    const MAX_BYTES_PER_FILE: usize = 12 * 1024;
+
+    let Ok(canon_cwd) = std::fs::canonicalize(cwd) else {
+        return (input.to_string(), Vec::new());
+    };
+
+    let mut attached_blocks = Vec::new();
+    let mut attached_names = Vec::new();
+
+    for raw_tok in input.split_whitespace() {
+        if attached_names.len() >= MAX_FILES {
+            break;
+        }
+        let Some(after_at) = raw_tok.strip_prefix('@') else {
+            continue;
+        };
+        let cleaned = after_at.trim_end_matches([',', '.', ';', ')', ']', '"', '\'']);
+        if cleaned.is_empty() || cleaned.contains('@') {
+            continue;
+        }
+        let (rel_path, range) = split_optional_line_range(cleaned);
+        if Path::new(rel_path).is_absolute() || attached_names.iter().any(|n| n == rel_path) {
+            continue;
+        }
+        let candidate = cwd.join(rel_path);
+        let Ok(abs) = std::fs::canonicalize(&candidate) else {
+            continue;
+        };
+        if !abs.starts_with(&canon_cwd) || !abs.is_file() {
+            continue;
+        }
+        if assert_readable_target(rel_path, &abs, allow_env_templates).is_err() {
+            continue;
+        }
+        let Ok(content) = std::fs::read_to_string(&abs) else {
+            continue;
+        };
+
+        let all_lines: Vec<&str> = content.lines().collect();
+        let (start_line, end_line) = match range {
+            Some((s, e)) => {
+                let s1 = s.max(1);
+                let e1 = e.max(s1).min(s1.saturating_add(MAX_LINES_PER_FILE - 1));
+                (s1, e1.min(all_lines.len()))
+            }
+            None => (1, all_lines.len().min(MAX_LINES_PER_FILE)),
+        };
+        let mut snippet = String::new();
+        for (idx, line) in all_lines
+            .iter()
+            .enumerate()
+            .skip(start_line.saturating_sub(1))
+            .take(end_line.saturating_sub(start_line.saturating_sub(1)))
+        {
+            let formatted = format!("{}: {}\n", idx + 1, line);
+            if snippet.len() + formatted.len() > MAX_BYTES_PER_FILE {
+                snippet.push_str("[... truncated at 12KB ...]\n");
+                break;
+            }
+            snippet.push_str(&formatted);
+        }
+        if end_line < all_lines.len() {
+            snippet.push_str(&format!(
+                "[... showing L{start_line}..L{end_line} of {} lines ...]\n",
+                all_lines.len()
+            ));
+        }
+        let range_attr = if range.is_some() {
+            format!(" lines=\"{start_line}-{end_line}\"")
+        } else {
+            String::new()
+        };
+        attached_blocks.push(format!(
+            "<attached_file path=\"{rel_path}\"{range_attr}>\n{snippet}</attached_file>"
+        ));
+        attached_names.push(rel_path.to_string());
+    }
+
+    if attached_blocks.is_empty() {
+        (input.to_string(), Vec::new())
+    } else {
+        (
+            format!("{input}\n\n{}", attached_blocks.join("\n\n")),
+            attached_names,
+        )
+    }
+}
+
+fn split_optional_line_range(s: &str) -> (&str, Option<(usize, usize)>) {
+    if let Some((path, range_str)) = s.rsplit_once(':')
+        && let Some((a, b)) = range_str.split_once('-')
+        && let (Ok(start), Ok(end)) = (a.parse::<usize>(), b.parse::<usize>())
+    {
+        return (path, Some((start, end)));
+    }
+    (s, None)
 }
 
 #[cfg(test)]
@@ -998,5 +1155,27 @@ mod tests {
             .await;
         assert_eq!(kernel.active_model().provider, "local-polystrata");
         assert_eq!(kernel.telemetry().quota_fallbacks, 1);
+    }
+
+    #[test]
+    fn expands_at_file_safely_and_blocks_env_secrets() {
+        let tmp = tempfile::tempdir().unwrap();
+        std::fs::write(tmp.path().join("src.txt"), "line1\nline2\nline3\n").unwrap();
+        std::fs::write(tmp.path().join(".env"), "API_KEY=super-secret-value\n").unwrap();
+        let cfg = HarnessConfig::default();
+
+        let (expanded, attached) = expand_at_mentions(
+            tmp.path(),
+            "inspect @src.txt:2-3 and @.env please",
+            &cfg.sandbox.allow_env_templates,
+        );
+        assert_eq!(attached, vec!["src.txt".to_string()]);
+        assert!(expanded.contains("<attached_file path=\"src.txt\" lines=\"2-3\">"));
+        assert!(expanded.contains("2: line2"));
+        assert!(expanded.contains("3: line3"));
+        assert!(!expanded.contains("1: line1"));
+        // `.env` MUST NEVER be read or leaked into prompt text!
+        assert!(!expanded.contains("super-secret-value"));
+        assert!(!expanded.contains("<attached_file path=\".env\""));
     }
 }

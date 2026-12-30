@@ -8,7 +8,7 @@ use base64::Engine as _;
 use crossterm::event::{Event, EventStream, KeyCode, KeyEventKind, KeyModifiers, MouseEventKind};
 use futures::StreamExt;
 use harness_core::AgentKernel;
-use harness_protocol::{EvalStreamEvent, ThinkingLevel};
+use harness_protocol::{ApprovalMode, EvalStreamEvent, ThinkingLevel};
 use harness_providers::AuthStore;
 use ratatui::Terminal;
 use ratatui::style::{Color, Modifier, Style};
@@ -180,6 +180,10 @@ pub async fn handle_slash_command<B: ratatui::backend::Backend>(
                 Line::from("  /disconnect <prov>  Remove saved provider credentials"),
                 Line::from("  /model [spec|ref]   Switch provider/model or `/model refresh`"),
                 Line::from("  /thinking [level]   Set thinking level supported by active model"),
+                Line::from(
+                    "  /mode [level]       Set approval mode (full-auto / auto-edit / suggest)",
+                ),
+                Line::from("  /undo               Revert workspace files changed in the last turn"),
                 Line::from("  /trace              Toggle thinking trace display (Ctrl+T)"),
                 Line::from("  /resume [id|idx]    List or resume a recent workspace session"),
                 Line::from("  /diff [git-args]    Show colored git diff for current workspace"),
@@ -387,6 +391,106 @@ pub async fn handle_slash_command<B: ratatui::backend::Backend>(
                 }
             }
         }
+        "/mode" => {
+            if arg.is_empty() {
+                let cur = kernel.approval_mode();
+                let mut lines = vec![
+                    Line::from(""),
+                    Line::from(Span::styled(
+                        format!("Approval mode: {}", cur.as_str()),
+                        Style::default()
+                            .fg(Color::Cyan)
+                            .add_modifier(Modifier::BOLD),
+                    )),
+                ];
+                for (m, desc) in [
+                    (
+                        ApprovalMode::FullAuto,
+                        "Auto-approve file edits & bash commands (default)",
+                    ),
+                    (
+                        ApprovalMode::AutoEdit,
+                        "Auto-apply file patches, ask before bash commands",
+                    ),
+                    (
+                        ApprovalMode::Suggest,
+                        "Ask before every file patch and bash command",
+                    ),
+                ] {
+                    let mark = if m == cur { "●" } else { " " };
+                    lines.push(Line::from(format!("  {mark} {:<10} {desc}", m.as_str())));
+                }
+                transcript.push_lines(lines);
+                transcript.scroll_to_bottom();
+                Ok(SlashOutcome::Note(format!("Mode: {}", cur.as_str())))
+            } else {
+                match ApprovalMode::parse(arg) {
+                    Ok(m) => {
+                        kernel.set_approval_mode(m);
+                        let msg = format!("Approval mode -> {}", m.as_str());
+                        transcript.push_line(Line::from(Span::styled(
+                            format!("  ✓ {msg}"),
+                            Style::default().fg(Color::Green),
+                        )));
+                        transcript.scroll_to_bottom();
+                        Ok(SlashOutcome::Note(format!("Mode: {}", m.as_str())))
+                    }
+                    Err(e) => {
+                        let msg = format!("{e}");
+                        transcript.push_line(Line::from(Span::styled(
+                            format!("  ✗ {msg}"),
+                            Style::default().fg(Color::Red),
+                        )));
+                        transcript.scroll_to_bottom();
+                        Ok(SlashOutcome::Note(msg))
+                    }
+                }
+            }
+        }
+        "/undo" => match kernel.undo_last_turn().await {
+            Ok(Some((label, files))) => {
+                let remaining = kernel.checkpoint_count();
+                let mut lines = vec![
+                    Line::from(""),
+                    Line::from(Span::styled(
+                        format!(
+                            "  ↺ Reverted last turn ({} file(s), {remaining} checkpoint(s) left): {label}",
+                            files.len()
+                        ),
+                        Style::default()
+                            .fg(Color::Green)
+                            .add_modifier(Modifier::BOLD),
+                    )),
+                ];
+                for f in &files {
+                    lines.push(Line::from(Span::styled(
+                        format!("    - {f}"),
+                        Style::default().fg(Color::DarkGray),
+                    )));
+                }
+                transcript.push_lines(lines);
+                transcript.scroll_to_bottom();
+                Ok(SlashOutcome::Note(format!("Undid {} file(s)", files.len())))
+            }
+            Ok(None) => {
+                let msg = "Nothing to undo (no file edits recorded in this session)";
+                transcript.push_line(Line::from(Span::styled(
+                    format!("  ℹ {msg}"),
+                    Style::default().fg(Color::DarkGray),
+                )));
+                transcript.scroll_to_bottom();
+                Ok(SlashOutcome::Note("Nothing to undo".into()))
+            }
+            Err(e) => {
+                let msg = format!("Undo failed: {e}");
+                transcript.push_line(Line::from(Span::styled(
+                    format!("  ✗ {msg}"),
+                    Style::default().fg(Color::Red),
+                )));
+                transcript.scroll_to_bottom();
+                Ok(SlashOutcome::Note(msg))
+            }
+        },
         "/resume" => {
             let sessions = discover_recent_sessions(&sessions_root_dir(), kernel.cwd(), 10);
             if sessions.is_empty() {
@@ -684,6 +788,7 @@ async fn run_streaming_claude_eval<B: ratatui::backend::Backend>(
             secret_prompt_provider: None,
             completion: None,
             suggestions: None,
+            pending_approval: None,
         };
         draw_screen(terminal, transcript, &screen)?;
 
