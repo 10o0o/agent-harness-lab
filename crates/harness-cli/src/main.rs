@@ -401,11 +401,16 @@ fn run_profiles(h: &HarnessConfig, p: &ProfilesConfig) -> Result<()> {
         }
     );
     for (name, entry) in &p.profiles {
+        let frontier_label = if entry.frontier_default.trim().is_empty() {
+            "(none)"
+        } else {
+            entry.frontier_default.as_str()
+        };
         println!(
             "- {name:14} worker={} | peak={} | frontier={} | eval={}:{}",
             entry.worker_default,
             entry.peak_worker,
-            entry.frontier_default,
+            frontier_label,
             entry.evaluator_cmd,
             entry.evaluator_model
         );

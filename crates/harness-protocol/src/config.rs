@@ -329,6 +329,7 @@ pub struct ProfileEntry {
     pub description: String,
     pub worker_default: String,
     pub peak_worker: String,
+    #[serde(default)]
     pub frontier_default: String,
     #[serde(default = "default_evaluator_cmd")]
     pub evaluator_cmd: String,
@@ -360,8 +361,10 @@ impl ProfilesConfig {
                 .with_context(|| format!("profile '{name}' invalid worker_default"))?;
             ModelRef::parse(&p.peak_worker)
                 .with_context(|| format!("profile '{name}' invalid peak_worker"))?;
-            ModelRef::parse(&p.frontier_default)
-                .with_context(|| format!("profile '{name}' invalid frontier_default"))?;
+            if !p.frontier_default.trim().is_empty() {
+                ModelRef::parse(&p.frontier_default)
+                    .with_context(|| format!("profile '{name}' invalid frontier_default"))?;
+            }
             for fb in &p.fallback_chain {
                 ModelRef::parse(fb)
                     .with_context(|| format!("profile '{name}' invalid fallback '{fb}'"))?;
@@ -475,5 +478,6 @@ mod tests {
         assert!(p.profiles.contains_key("canonical"));
         assert!(p.profiles.contains_key("openai-go"));
         assert!(p.profiles.contains_key("vercel-only"));
+        assert!(p.profiles["vercel-only"].frontier_default.is_empty());
     }
 }

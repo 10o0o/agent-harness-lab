@@ -56,6 +56,9 @@ impl SubscriptionRouter {
         let active_model = if let Some(explicit) = model_override {
             ModelRef::parse(explicit)?
         } else if use_frontier {
+            if entry.frontier_default.trim().is_empty() {
+                bail!("profile '{profile_name}' has no frontier_default configured");
+            }
             ModelRef::parse(&entry.frontier_default)?
         } else if in_peak {
             ModelRef::parse(&entry.peak_worker)?

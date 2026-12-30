@@ -36,10 +36,10 @@ profiles:
       - "openai-codex/gpt-6.2-sol#medium"
 
   vercel-only:
-    description: "Vercel Token Pass 전용 (DeepSeek Flash + GLM-5.3 / Anthropic Claude 네이티브 직결)"
+    description: "Vercel Token Pass 전용 (DeepSeek Flash + GLM-5.3 저가 모델 전용)"
     worker_default: "vercel/deepseek/deepseek-v4.1-flash-1214#high"
     peak_worker: "vercel/deepseek/deepseek-v4.1-flash-1214#high"
-    frontier_default: "vercel/anthropic/claude-sonnet-5.6#medium"
+    frontier_default: ""
     evaluator_cmd: "claude"
     evaluator_model: "opus"
     fallback_chain:
