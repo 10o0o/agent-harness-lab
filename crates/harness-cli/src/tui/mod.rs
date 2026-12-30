@@ -10,6 +10,7 @@ mod viewport;
 pub use sessions::{find_latest_session_for_cwd, sessions_root_dir};
 
 use anyhow::Result;
+use base64::Engine as _;
 use catalog::ModelCatalog;
 use commands::{
     SlashOutcome, handle_slash_command, run_user_shell_escape, save_kernel_preferences,
@@ -398,8 +399,12 @@ async fn tui_loop<B: ratatui::backend::Backend>(
         match ev {
             Event::Paste(pasted) => {
                 suggestions = None;
-                input.insert_str(&pasted);
-                popup = compute_completion(&input, kernel, auth_store, &catalog, &file_index);
+                if pasted.is_empty() {
+                    status_note = attach_clipboard_image_to_input(&mut input, &mut transcript);
+                } else {
+                    input.insert_str(&pasted);
+                    popup = compute_completion(&input, kernel, auth_store, &catalog, &file_index);
+                }
                 dirty = true;
             }
             Event::Mouse(mouse) => match mouse.kind {
@@ -1697,8 +1702,7 @@ fn attach_clipboard_image_to_input(input: &mut InputBuffer, transcript: &mut Tra
             msg
         }
         Ok(None) => {
-            let msg =
-                "No PNG image in clipboard (tip: drag-and-drop an image file or use @path.png)";
+            let msg = "No image in clipboard (tip: press Alt+V / Ctrl+V after copying a screenshot, or drag-and-drop an image)";
             transcript.push_line(Line::from(Span::styled(
                 format!("  ℹ {msg}"),
                 Style::default().fg(theme::dim()),
@@ -1731,13 +1735,70 @@ fn capture_clipboard_png() -> Result<Option<(std::path::PathBuf, usize)>> {
 
     let mut png_bytes: Option<Vec<u8>> = None;
     for (bin, args) in candidates {
-        if let Ok(out) = Command::new(bin).args(*args).output()
+        if let Ok(out) = Command::new(bin)
+            .args(*args)
+            .stdin(std::process::Stdio::null())
+            .output()
             && out.status.success()
             && out.stdout.len() >= 8
             && out.stdout.starts_with(&png_magic)
         {
             png_bytes = Some(out.stdout);
             break;
+        }
+    }
+
+    // WSL2 Windows clipboard fallback via `powershell.exe -STA` (supports both screenshots & copied image files).
+    if png_bytes.is_none() {
+        let ps_script = r#"
+Add-Type -AssemblyName System.Windows.Forms
+Add-Type -AssemblyName System.Drawing
+$img = [System.Windows.Forms.Clipboard]::GetImage()
+if ($img -eq $null) {
+  $files = [System.Windows.Forms.Clipboard]::GetFileDropList()
+  if ($files -ne $null -and $files.Count -gt 0) {
+    $f = $files[0]
+    if ($f -match '\.(png|jpe?g|webp|gif|bmp)$' -and (Test-Path -LiteralPath $f)) {
+      $img = [System.Drawing.Image]::FromFile($f)
+    }
+  }
+}
+if ($img -ne $null) {
+  $ms = New-Object System.IO.MemoryStream
+  $img.Save($ms, [System.Drawing.Imaging.ImageFormat]::Png)
+  [Convert]::ToBase64String($ms.ToArray())
+}
+"#;
+        for ps_bin in [
+            "powershell.exe",
+            "/mnt/c/Windows/System32/WindowsPowerShell/v1.0/powershell.exe",
+        ] {
+            if let Ok(out) = Command::new(ps_bin)
+                .args([
+                    "-NoProfile",
+                    "-NonInteractive",
+                    "-InputFormat",
+                    "None",
+                    "-STA",
+                    "-Command",
+                    ps_script,
+                ])
+                .stdin(std::process::Stdio::null())
+                .output()
+                && out.status.success()
+            {
+                let b64 = String::from_utf8_lossy(&out.stdout)
+                    .chars()
+                    .filter(|c| !c.is_whitespace())
+                    .collect::<String>();
+                if !b64.is_empty()
+                    && let Ok(decoded) = base64::engine::general_purpose::STANDARD.decode(&b64)
+                    && decoded.starts_with(&png_magic)
+                {
+                    png_bytes = Some(decoded);
+                    break;
+                }
+            }
         }
     }
 
@@ -1825,6 +1886,9 @@ fn handle_idle_key(
             KeyCode::Right | KeyCode::Char('f') => {
                 input.move_word_right();
                 return IdleAction::Continue;
+            }
+            KeyCode::Char('v') | KeyCode::Char('V') => {
+                return IdleAction::PasteClipboardImage;
             }
             KeyCode::Enter => {
                 input.insert_char('\n');

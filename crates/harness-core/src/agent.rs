@@ -1011,6 +1011,8 @@ fn extract_attached_images(
         if path_str.is_empty() || !has_image_extension(path_str) {
             continue;
         }
+        let normalized_path = normalize_wsl_windows_path(path_str);
+        let path_str = normalized_path.as_str();
         if !is_at_mention
             && !path_str.starts_with('/')
             && !path_str.starts_with("./")
@@ -1063,6 +1065,20 @@ fn extract_attached_images(
     }
 
     (blocks, names)
+}
+
+fn normalize_wsl_windows_path(raw: &str) -> String {
+    let bytes = raw.as_bytes();
+    if bytes.len() >= 3
+        && bytes[0].is_ascii_alphabetic()
+        && bytes[1] == b':'
+        && (bytes[2] == b'\\' || bytes[2] == b'/')
+    {
+        let drive = (bytes[0] as char).to_ascii_lowercase();
+        let rest = raw[3..].replace('\\', "/");
+        return format!("/mnt/{drive}/{rest}");
+    }
+    raw.to_string()
 }
 
 /// Splits prompt text into tokens while keeping quoted drag-and-drop paths with spaces intact.
@@ -1421,6 +1437,10 @@ mod tests {
             extract_attached_images(tmp.path(), &prompt, &cfg.sandbox.allow_env_templates);
         assert_eq!(blocks.len(), 1);
         assert_eq!(names, vec!["shot.png".to_string()]);
+        assert_eq!(
+            normalize_wsl_windows_path(r"C:\Users\jake\Pictures\shot.png"),
+            "/mnt/c/Users/jake/Pictures/shot.png"
+        );
         match &blocks[0] {
             ContentBlock::Image {
                 media_type,

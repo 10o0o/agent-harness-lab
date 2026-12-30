@@ -77,7 +77,7 @@ const SLASH_COMMANDS: &[(&str, &str)] = &[
     ("/copy", "Copy last response to clipboard"),
     (
         "/paste-image",
-        "Attach screenshot from system clipboard (Ctrl+V)",
+        "Attach screenshot from clipboard (Alt+V / Ctrl+V)",
     ),
     ("/mouse", "Toggle wheel scroll vs native drag select"),
     ("/clear", "Clear conversation viewport (Ctrl+L)"),

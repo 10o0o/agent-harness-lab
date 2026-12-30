@@ -204,7 +204,7 @@ pub async fn handle_slash_command<B: ratatui::backend::Backend>(
                 Line::from("  /skill:<name> ...   Inject a skill body on demand"),
                 Line::from("  /copy               Copy last assistant response to clipboard"),
                 Line::from(
-                    "  /paste-image        Attach clipboard image (Ctrl+V, @img.png, or drag-drop)",
+                    "  /paste-image        Attach clipboard image (Alt+V / Ctrl+V / drag-drop)",
                 ),
                 Line::from(
                     "  /mouse              Toggle wheel scroll vs drag select (Shift+drag works anytime)",
