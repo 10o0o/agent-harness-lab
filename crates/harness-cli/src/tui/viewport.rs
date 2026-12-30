@@ -479,7 +479,7 @@ fn render_attachment_bar(
         ));
     }
     spans.push(Span::styled(
-        "  (Backspace on empty input to remove)",
+        "  (Alt+X remove)",
         Style::default().fg(theme::dim()),
     ));
     frame.render_widget(Paragraph::new(Line::from(spans)), area);

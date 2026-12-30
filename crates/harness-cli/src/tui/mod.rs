@@ -1934,6 +1934,9 @@ fn handle_idle_key(
             KeyCode::Char('v') | KeyCode::Char('V') => {
                 return IdleAction::PasteClipboardImage;
             }
+            KeyCode::Char('x') | KeyCode::Char('X') | KeyCode::Backspace => {
+                return IdleAction::RemoveLastImage;
+            }
             KeyCode::Enter => {
                 input.insert_char('\n');
                 return IdleAction::Continue;
