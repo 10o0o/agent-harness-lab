@@ -1,528 +1,1405 @@
+mod catalog;
+mod commands;
+mod completion;
 mod input;
+mod render;
+mod sessions;
+mod viewport;
+
+pub use sessions::{find_latest_session_for_cwd, sessions_root_dir};
 
 use anyhow::Result;
+use catalog::ModelCatalog;
+use commands::{SlashOutcome, handle_slash_command, run_user_shell_escape};
+use completion::{CompletionPopup, FileIndex, compute_completion};
 use crossterm::event::{
-    DisableBracketedPaste, EnableBracketedPaste, Event, EventStream, KeyCode, KeyEvent,
-    KeyModifiers,
+    DisableBracketedPaste, DisableMouseCapture, EnableBracketedPaste, EnableMouseCapture, Event,
+    EventStream, KeyCode, KeyEvent, KeyEventKind, KeyModifiers, MouseEventKind,
 };
-use crossterm::terminal::{disable_raw_mode, enable_raw_mode};
+use crossterm::terminal::{
+    EnterAlternateScreen, LeaveAlternateScreen, disable_raw_mode, enable_raw_mode,
+};
 use futures::StreamExt;
 use harness_core::AgentKernel;
-use harness_protocol::{EvalStreamEvent, StreamDelta};
-use harness_providers::AuthStore;
-use input::InputBuffer;
+use harness_protocol::StreamDelta;
+use harness_providers::{AuthStore, OpenAiPkceClient};
+use input::{InputBuffer, PromptHistory};
+use ratatui::Terminal;
 use ratatui::backend::CrosstermBackend;
-use ratatui::layout::{Constraint, Direction, Layout};
 use ratatui::style::{Color, Modifier, Style};
 use ratatui::text::{Line, Span};
-use ratatui::widgets::{Block, Borders, Paragraph, Wrap};
-use ratatui::{Terminal, TerminalOptions, Viewport};
+use render::{MarkdownStreamRenderer, format_thinking_lines, format_tool_end_lines};
+use sessions::{history_file_path, render_restored_messages};
+use std::collections::{HashMap, VecDeque};
 use std::io;
 use std::process::Command;
+use std::time::{Duration, Instant};
 use tokio::sync::mpsc;
 use tokio_util::sync::CancellationToken;
+use viewport::{ScreenState, Transcript, draw_screen};
 
-/// `codex-tui`-inspired inline-viewport `ratatui` TUI:
-/// - Keeps OS terminal native scrollback, copy-paste, and resize via `Viewport::Inline` + `insert_before`.
-/// - Renders live streaming text/thinking/tools, bottom status bar (profile/model/cache%/verify),
-///   and CJK-aware multiline prompt editor.
+struct TerminalGuard {
+    mouse_enabled: bool,
+    suspended: bool,
+}
+
+impl TerminalGuard {
+    fn enter(mouse_enabled: bool) -> Result<Self> {
+        enable_raw_mode()?;
+        let mut stdout = io::stdout();
+        crossterm::execute!(stdout, EnterAlternateScreen, EnableBracketedPaste)?;
+        if mouse_enabled {
+            crossterm::execute!(stdout, EnableMouseCapture)?;
+        }
+        Ok(Self {
+            mouse_enabled,
+            suspended: false,
+        })
+    }
+
+    fn suspend(&mut self) {
+        if self.suspended {
+            return;
+        }
+        let mut stdout = io::stdout();
+        if self.mouse_enabled {
+            let _ = crossterm::execute!(stdout, DisableMouseCapture);
+        }
+        let _ = crossterm::execute!(stdout, DisableBracketedPaste, LeaveAlternateScreen);
+        let _ = disable_raw_mode();
+        self.suspended = true;
+    }
+
+    fn resume(&mut self) -> Result<()> {
+        if !self.suspended {
+            return Ok(());
+        }
+        enable_raw_mode()?;
+        let mut stdout = io::stdout();
+        crossterm::execute!(stdout, EnterAlternateScreen, EnableBracketedPaste)?;
+        if self.mouse_enabled {
+            crossterm::execute!(stdout, EnableMouseCapture)?;
+        }
+        self.suspended = false;
+        Ok(())
+    }
+
+    fn set_mouse(&mut self, enabled: bool) {
+        if self.mouse_enabled == enabled {
+            return;
+        }
+        let mut stdout = io::stdout();
+        if !self.suspended {
+            if enabled {
+                let _ = crossterm::execute!(stdout, EnableMouseCapture);
+            } else {
+                let _ = crossterm::execute!(stdout, DisableMouseCapture);
+            }
+        }
+        self.mouse_enabled = enabled;
+    }
+}
+
+impl Drop for TerminalGuard {
+    fn drop(&mut self) {
+        if !self.suspended {
+            self.suspend();
+        }
+    }
+}
+
+/// Full-screen `AlternateScreen` `ratatui` TUI:
+/// - Zero-config onboarding (`/connect` for PKCE OAuth or masked API keys, `/disconnect`).
+/// - Self-updating model catalog (`~/.cache/agent-harness/models_cache.json`, 24h background refresh + `/model refresh`).
+/// - Cleanly separated Model vs Thinking UI (only model-supported thinking levels shown in `/thinking`).
 pub async fn run_inline_tui(kernel: &mut AgentKernel, auth_store: &AuthStore) -> Result<()> {
-    enable_raw_mode()?;
-    let mut stdout = io::stdout();
-    crossterm::execute!(stdout, EnableBracketedPaste)?;
-    let backend = CrosstermBackend::new(stdout);
-    let mut terminal = Terminal::with_options(
-        backend,
-        TerminalOptions {
-            viewport: Viewport::Inline(7),
-        },
-    )?;
+    let mut guard = TerminalGuard::enter(true)?;
+    let backend = CrosstermBackend::new(io::stdout());
+    let mut terminal = Terminal::new(backend)?;
+    terminal.clear()?;
 
-    let res = tui_loop(&mut terminal, kernel, auth_store).await;
-
-    disable_raw_mode()?;
-    crossterm::execute!(terminal.backend_mut(), DisableBracketedPaste)?;
-    terminal.show_cursor()?;
-    println!();
+    let res = tui_loop(&mut terminal, kernel, auth_store, &mut guard).await;
+    let _ = terminal.show_cursor();
+    drop(guard);
     res
 }
 
 async fn tui_loop<B: ratatui::backend::Backend>(
     terminal: &mut Terminal<B>,
     kernel: &mut AgentKernel,
-    _auth_store: &AuthStore,
+    auth_store: &AuthStore,
+    guard: &mut TerminalGuard,
 ) -> Result<()> {
+    let mut transcript = Transcript::default();
     let mut input = InputBuffer::default();
-    let mut status_note =
-        "Ready | /model /fork /tree /compact /eval /skills /help /quit | !<cmd>".to_string();
-    let mut events = EventStream::new();
+    let mut history = PromptHistory::load(history_file_path());
+    let mut queued_prompts: VecDeque<String> = VecDeque::new();
 
-    emit_history_lines(
-        terminal,
-        vec![
-            Line::from(vec![
-                Span::styled(
-                    "ah ",
-                    Style::default()
-                        .fg(Color::Cyan)
-                        .add_modifier(Modifier::BOLD),
-                ),
-                Span::raw(format!(
-                    "profile={} | model={} | eval={}:{}",
-                    kernel.route().profile_name,
-                    kernel.active_model().display_with_thinking(),
-                    kernel.route().evaluator_cmd,
-                    kernel.route().evaluator_model
-                )),
-            ]),
-            Line::from(Span::styled(
-                "Inline viewport mode active (native terminal scrollback & mouse copy preserved).",
-                Style::default().fg(Color::DarkGray),
-            )),
-        ],
-    )?;
+    let include_local = kernel.route().profile_name.starts_with("local")
+        || kernel.active_model().provider.starts_with("local");
+    let catalog_cfg = kernel.config().catalog.clone();
+    let mut catalog = ModelCatalog::load_local(&catalog_cfg, include_local);
+    sync_kernel_with_catalog(kernel, &catalog);
+
+    let (cat_tx, mut cat_rx) = mpsc::unbounded_channel::<(ModelCatalog, usize, bool)>();
+    if catalog.is_stale(catalog_cfg.auto_refresh_hours) {
+        spawn_catalog_refresh(
+            catalog_cfg.clone(),
+            auth_store.clone(),
+            include_local,
+            false,
+            cat_tx.clone(),
+        );
+    }
+
+    let mut file_index = FileIndex::default();
+    let (file_tx, mut file_rx) = mpsc::unbounded_channel::<FileIndex>();
+    spawn_file_scan(kernel.cwd().to_path_buf(), file_tx.clone());
+
+    let mut popup: Option<CompletionPopup> = None;
+    let mut secret_prompt_provider: Option<String> = None;
+    let mut show_trace = false;
+    let mut mouse_enabled = true;
+    let mut last_assistant_text = String::new();
+    let mut status_note = if kernel.is_provider_configured() {
+        "Ready".to_string()
+    } else {
+        "No provider connected — run /connect".to_string()
+    };
+    let mut events = EventStream::new();
+    let mut dirty = true;
+
+    let repo_loc = detect_repo_location(kernel.cwd());
+    push_startup_banner(&mut transcript, kernel, &repo_loc);
+
+    let existing_msgs = kernel.session().active_messages();
+    if !existing_msgs.is_empty() {
+        transcript.push_line(Line::from(Span::styled(
+            format!(
+                "  ↺ resumed session {} ({} messages)",
+                &kernel.session().session_id()[..kernel.session().session_id().len().min(8)],
+                existing_msgs.len()
+            ),
+            Style::default().fg(Color::Green),
+        )));
+        transcript.push_lines(render_restored_messages(&existing_msgs));
+        transcript.scroll_to_bottom();
+        status_note = format!("Resumed ({} msgs)", existing_msgs.len());
+    }
 
     loop {
-        draw_viewport(terminal, kernel, &input, &status_note, false)?;
+        // Drain type-ahead queued prompts automatically once idle.
+        if secret_prompt_provider.is_none()
+            && let Some(next_queued) = queued_prompts.pop_front()
+        {
+            let hdr = build_header_parts(kernel, &catalog, &repo_loc);
+            if process_submitted_input(
+                terminal,
+                &mut transcript,
+                kernel,
+                auth_store,
+                &catalog,
+                &catalog_cfg,
+                include_local,
+                &cat_tx,
+                &mut events,
+                guard,
+                &mut input,
+                &mut history,
+                &mut queued_prompts,
+                &mut secret_prompt_provider,
+                &repo_loc,
+                &hdr,
+                &mut show_trace,
+                &mut mouse_enabled,
+                &mut last_assistant_text,
+                &mut status_note,
+                &file_tx,
+                &next_queued,
+            )
+            .await?
+            {
+                break;
+            }
+            dirty = true;
+            continue;
+        }
 
-        let Some(ev_res) = events.next().await else {
-            break;
+        if dirty {
+            let hdr = build_header_parts(kernel, &catalog, &repo_loc);
+            let screen = build_idle_screen(
+                kernel,
+                &transcript,
+                &input,
+                secret_prompt_provider.as_deref(),
+                popup.as_ref(),
+                &hdr,
+                show_trace,
+                mouse_enabled,
+                queued_prompts.len(),
+                &status_note,
+            );
+            draw_screen(terminal, &mut transcript, &screen)?;
+            dirty = false;
+        }
+
+        let ev = tokio::select! {
+            Some((updated_cat, count, manual)) = cat_rx.recv() => {
+                catalog = updated_cat;
+                sync_kernel_with_catalog(kernel, &catalog);
+                if manual {
+                    let msg = if count > 0 {
+                        format!("Refreshed catalog ({count} remote entries cached)")
+                    } else {
+                        "Catalog refresh completed (using cached/built-in models)".to_string()
+                    };
+                    transcript.push_line(Line::from(Span::styled(
+                        format!("  ✓ {msg}"),
+                        Style::default().fg(Color::Green),
+                    )));
+                    transcript.scroll_to_bottom();
+                    status_note = msg;
+                }
+                if !input.is_empty() && secret_prompt_provider.is_none() {
+                    popup = compute_completion(&input, kernel, auth_store, &catalog, &file_index);
+                }
+                dirty = true;
+                continue;
+            }
+            Some(scanned) = file_rx.recv() => {
+                file_index = scanned;
+                if !input.is_empty() && secret_prompt_provider.is_none() {
+                    popup = compute_completion(&input, kernel, auth_store, &catalog, &file_index);
+                    dirty = true;
+                }
+                continue;
+            }
+            ev_opt = events.next() => {
+                let Some(ev_res) = ev_opt else { break; };
+                ev_res?
+            }
         };
-        let ev = ev_res?;
+
+        let hdr = build_header_parts(kernel, &catalog, &repo_loc);
+
+        // Masked API key entry mode (`/connect <api-provider>`)
+        if let Some(prov) = secret_prompt_provider.clone() {
+            match ev {
+                Event::Paste(pasted) => {
+                    input.insert_str(pasted.trim());
+                    dirty = true;
+                }
+                Event::Key(key) => {
+                    if key.kind == KeyEventKind::Release {
+                        continue;
+                    }
+                    dirty = true;
+                    match key.code {
+                        KeyCode::Esc => {
+                            input.clear();
+                            secret_prompt_provider = None;
+                            status_note = format!("Cancelled /connect {prov}");
+                        }
+                        KeyCode::Char('c') if key.modifiers.contains(KeyModifiers::CONTROL) => {
+                            input.clear();
+                            secret_prompt_provider = None;
+                            status_note = format!("Cancelled /connect {prov}");
+                        }
+                        KeyCode::Enter => {
+                            let raw_key = input.take_text();
+                            let trimmed_key = raw_key.trim();
+                            secret_prompt_provider = None;
+                            if trimmed_key.is_empty() {
+                                status_note = "Empty API key ignored".into();
+                            } else {
+                                match auth_store.set_api_key(&prov, trimmed_key) {
+                                    Ok(()) => {
+                                        let msg = activate_newly_connected_provider(
+                                            kernel, &catalog, &prov,
+                                        )
+                                        .await;
+                                        transcript.push_line(Line::from(Span::styled(
+                                            format!("  ✓ connected '{prov}' (saved 0600) — {msg}"),
+                                            Style::default().fg(Color::Green),
+                                        )));
+                                        transcript.scroll_to_bottom();
+                                        status_note = format!("Connected {prov}");
+                                        spawn_catalog_refresh(
+                                            catalog_cfg.clone(),
+                                            auth_store.clone(),
+                                            include_local,
+                                            false,
+                                            cat_tx.clone(),
+                                        );
+                                    }
+                                    Err(e) => {
+                                        let msg = format!("Failed to save key for {prov}: {e}");
+                                        transcript.push_line(Line::from(Span::styled(
+                                            format!("  ✗ {msg}"),
+                                            Style::default().fg(Color::Red),
+                                        )));
+                                        transcript.scroll_to_bottom();
+                                        status_note = msg;
+                                    }
+                                }
+                            }
+                        }
+                        KeyCode::Backspace => input.backspace(),
+                        KeyCode::Char('u') if key.modifiers.contains(KeyModifiers::CONTROL) => {
+                            input.clear();
+                        }
+                        KeyCode::Char(c) if !key.modifiers.contains(KeyModifiers::CONTROL) => {
+                            input.insert_char(c);
+                        }
+                        _ => {}
+                    }
+                }
+                Event::Resize(_, _) => {
+                    terminal.clear()?;
+                    dirty = true;
+                }
+                _ => {}
+            }
+            continue;
+        }
+
         match ev {
             Event::Paste(pasted) => {
                 input.insert_str(&pasted);
+                popup = compute_completion(&input, kernel, auth_store, &catalog, &file_index);
+                dirty = true;
             }
-            Event::Key(key) => match handle_key(&mut input, key) {
-                KeyAction::Continue => {}
-                KeyAction::Quit => break,
-                KeyAction::Submit(text) => {
-                    let trimmed = text.trim();
-                    if trimmed.is_empty() {
+            Event::Mouse(mouse) => match mouse.kind {
+                MouseEventKind::ScrollUp => {
+                    transcript.scroll_up(3);
+                    dirty = true;
+                }
+                MouseEventKind::ScrollDown => {
+                    transcript.scroll_down(3);
+                    dirty = true;
+                }
+                _ => {}
+            },
+            Event::Key(key) => {
+                if key.kind == KeyEventKind::Release {
+                    continue;
+                }
+                dirty = true;
+                if handle_scroll_key(&mut transcript, key) {
+                    continue;
+                }
+                match handle_popup_key(&mut popup, &mut input, key) {
+                    PopupKeyOutcome::Ignored => {}
+                    PopupKeyOutcome::Navigated | PopupKeyOutcome::Dismissed => continue,
+                    PopupKeyOutcome::Applied => {
+                        popup =
+                            compute_completion(&input, kernel, auth_store, &catalog, &file_index);
                         continue;
                     }
-                    if trimmed == "/quit" || trimmed == "/exit" {
-                        break;
-                    }
-                    if let Some(shell_cmd) = trimmed.strip_prefix('!') {
-                        run_user_shell_escape(terminal, shell_cmd.trim())?;
-                        status_note = format!("Ran shell: {}", shell_cmd.trim());
-                        continue;
-                    }
-                    if trimmed.starts_with('/') && !trimmed.starts_with("/skill:") {
-                        status_note = handle_slash_command(terminal, kernel, trimmed).await?;
-                        continue;
-                    }
-
-                    emit_history_lines(
-                        terminal,
-                        vec![Line::from(vec![
-                            Span::styled(
-                                "you> ",
-                                Style::default()
-                                    .fg(Color::Green)
-                                    .add_modifier(Modifier::BOLD),
-                            ),
-                            Span::raw(trimmed.to_string()),
-                        ])],
-                    )?;
-
-                    status_note = "Streaming turn (Ctrl+C to cancel)...".to_string();
-                    draw_viewport(terminal, kernel, &input, &status_note, true)?;
-
-                    let cancel = CancellationToken::new();
-                    let (dtx, mut drx) = mpsc::unbounded_channel();
-                    let run_fut = kernel.run_prompt(trimmed, dtx, None, cancel.clone());
-                    tokio::pin!(run_fut);
-
-                    let mut line_buf = String::new();
-                    let report = loop {
-                        tokio::select! {
-                            res = &mut run_fut => {
-                                break res;
-                            }
-                            Some(delta) = drx.recv() => {
-                                match delta {
-                                    StreamDelta::TextDelta(t) => {
-                                        line_buf.push_str(&t);
-                                        if let Some(pos) = line_buf.rfind('\n') {
-                                            let complete = line_buf[..pos].to_string();
-                                            line_buf = line_buf[pos + 1..].to_string();
-                                            let lines: Vec<Line> = complete.lines().map(|l| Line::from(l.to_string())).collect();
-                                            emit_history_lines(terminal, lines)?;
-                                        }
-                                    }
-                                    StreamDelta::ToolCallStart { name, .. } => {
-                                        emit_history_lines(terminal, vec![Line::from(Span::styled(
-                                            format!("  [tool] {name}"),
-                                            Style::default().fg(Color::Yellow),
-                                        ))])?;
-                                    }
-                                    StreamDelta::BackgroundNotice(msg) => {
-                                        let first = msg.lines().next().unwrap_or("");
-                                        emit_history_lines(terminal, vec![Line::from(Span::styled(
-                                            format!("  [bg-push] {first}"),
-                                            Style::default().fg(Color::Magenta),
-                                        ))])?;
-                                    }
-                                    StreamDelta::Status(s) => {
-                                        emit_history_lines(terminal, vec![Line::from(Span::styled(
-                                            format!("  [status] {s}"),
-                                            Style::default().fg(Color::DarkGray),
-                                        ))])?;
-                                    }
-                                    _ => {}
-                                }
-                            }
-                            Some(Ok(Event::Key(k))) = events.next() => {
-                                if k.code == KeyCode::Char('c') && k.modifiers.contains(KeyModifiers::CONTROL) {
-                                    cancel.cancel();
-                                    emit_history_lines(terminal, vec![Line::from(Span::styled(
-                                        "  [cancelling active turn...]",
-                                        Style::default().fg(Color::Red),
-                                    ))])?;
-                                }
-                            }
+                    PopupKeyOutcome::SubmitNow(text) => {
+                        if process_submitted_input(
+                            terminal,
+                            &mut transcript,
+                            kernel,
+                            auth_store,
+                            &catalog,
+                            &catalog_cfg,
+                            include_local,
+                            &cat_tx,
+                            &mut events,
+                            guard,
+                            &mut input,
+                            &mut history,
+                            &mut queued_prompts,
+                            &mut secret_prompt_provider,
+                            &repo_loc,
+                            &hdr,
+                            &mut show_trace,
+                            &mut mouse_enabled,
+                            &mut last_assistant_text,
+                            &mut status_note,
+                            &file_tx,
+                            &text,
+                        )
+                        .await?
+                        {
+                            break;
                         }
-                    };
-
-                    if !line_buf.is_empty() {
-                        emit_history_lines(terminal, vec![Line::from(line_buf)])?;
+                        continue;
                     }
-
-                    match report {
-                        Ok(rep) => {
-                            status_note = format!(
-                                "Done ({} steps, in={} cache_read={} out={})",
-                                rep.telemetry.steps,
-                                rep.usage.input,
-                                rep.usage.cache_read,
-                                rep.usage.output
-                            );
-                        }
-                        Err(e) => {
-                            emit_history_lines(
-                                terminal,
-                                vec![Line::from(Span::styled(
-                                    format!("[error] {e}"),
-                                    Style::default().fg(Color::Red),
-                                ))],
-                            )?;
-                            status_note = format!("Error: {e}");
+                }
+                match handle_idle_key(&mut input, &mut history, key) {
+                    IdleAction::Continue => {
+                        popup =
+                            compute_completion(&input, kernel, auth_store, &catalog, &file_index);
+                    }
+                    IdleAction::ToggleTrace => {
+                        show_trace = !show_trace;
+                        status_note = if show_trace {
+                            "Thinking trace: ON".into()
+                        } else {
+                            "Thinking trace: OFF".into()
+                        };
+                        transcript.push_line(Line::from(Span::styled(
+                            format!("  ℹ {status_note}"),
+                            Style::default().fg(Color::DarkGray),
+                        )));
+                        transcript.scroll_to_bottom();
+                    }
+                    IdleAction::ClearScreen => {
+                        transcript.clear();
+                        push_startup_banner(&mut transcript, kernel, &repo_loc);
+                        terminal.clear()?;
+                        status_note = "Cleared viewport".into();
+                    }
+                    IdleAction::Quit => break,
+                    IdleAction::Submit(text) => {
+                        popup = None;
+                        if process_submitted_input(
+                            terminal,
+                            &mut transcript,
+                            kernel,
+                            auth_store,
+                            &catalog,
+                            &catalog_cfg,
+                            include_local,
+                            &cat_tx,
+                            &mut events,
+                            guard,
+                            &mut input,
+                            &mut history,
+                            &mut queued_prompts,
+                            &mut secret_prompt_provider,
+                            &repo_loc,
+                            &hdr,
+                            &mut show_trace,
+                            &mut mouse_enabled,
+                            &mut last_assistant_text,
+                            &mut status_note,
+                            &file_tx,
+                            &text,
+                        )
+                        .await?
+                        {
+                            break;
                         }
                     }
                 }
-            },
-            Event::Resize(_, _) => {}
+            }
+            Event::Resize(_, _) => {
+                terminal.clear()?;
+                dirty = true;
+            }
             _ => {}
         }
     }
     Ok(())
 }
 
-enum KeyAction {
+struct HeaderParts {
+    model: String,
+    thinking: String,
+    thinking_supported: bool,
+    right: String,
+}
+
+fn build_header_parts(kernel: &AgentKernel, catalog: &ModelCatalog, repo_loc: &str) -> HeaderParts {
+    let m = kernel.active_model();
+    let supported = catalog.supported_thinking_levels(&m.provider, &m.model_id);
+    let model = if kernel.is_provider_configured() {
+        format!(" ah · {}/{} ", m.provider, m.model_id)
+    } else {
+        " ah · not connected (/connect) ".to_string()
+    };
+    let (thinking, thinking_supported) = if supported.is_empty() {
+        (" thinking: n/a ".to_string(), false)
+    } else {
+        let lvl = m.thinking.map(|t| t.as_str()).unwrap_or("default");
+        (format!(" thinking: {lvl} "), true)
+    };
+    let peak_badge = if kernel.route().used_peak_window {
+        " [PEAK]"
+    } else {
+        ""
+    };
+    let right = format!(" {repo_loc} · {}{peak_badge} ", kernel.route().profile_name);
+    HeaderParts {
+        model,
+        thinking,
+        thinking_supported,
+        right,
+    }
+}
+
+fn sync_kernel_with_catalog(kernel: &mut AgentKernel, catalog: &ModelCatalog) {
+    let m = kernel.active_model().clone();
+    if let Some(ctx) = catalog.context_window_for(&m.provider, &m.model_id) {
+        kernel.set_context_budget(ctx);
+    }
+    let supported = catalog.supported_thinking_levels(&m.provider, &m.model_id);
+    if supported.is_empty() {
+        kernel.set_thinking_level(None);
+    } else if let Some(cur) = m.thinking
+        && !supported.contains(&cur)
+    {
+        kernel.set_thinking_level(catalog.default_thinking_for(&m.provider, &m.model_id));
+    }
+}
+
+async fn activate_newly_connected_provider(
+    kernel: &mut AgentKernel,
+    catalog: &ModelCatalog,
+    provider: &str,
+) -> String {
+    if let Some(first) = catalog.models.iter().find(|m| m.provider == provider) {
+        let spec = first.canonical_key();
+        if kernel.switch_model(&spec).await.is_ok() {
+            kernel.set_thinking_level(first.default_thinking);
+            kernel.set_context_budget(first.context_window);
+            return format!("active model set to {spec}");
+        }
+    }
+    format!("ready (use `/model {provider}/` to pick a model)")
+}
+
+fn spawn_file_scan(cwd: std::path::PathBuf, tx: mpsc::UnboundedSender<FileIndex>) {
+    tokio::task::spawn_blocking(move || {
+        let idx = FileIndex::scan(&cwd);
+        let _ = tx.send(idx);
+    });
+}
+
+fn spawn_catalog_refresh(
+    cfg: harness_protocol::CatalogConfig,
+    auth: AuthStore,
+    include_local: bool,
+    manual: bool,
+    tx: mpsc::UnboundedSender<(ModelCatalog, usize, bool)>,
+) {
+    tokio::spawn(async move {
+        if let Ok((cat, count)) = ModelCatalog::refresh_remote(&cfg, &auth, include_local).await {
+            let _ = tx.send((cat, count, manual));
+        } else if manual {
+            let fallback = ModelCatalog::load_local(&cfg, include_local);
+            let _ = tx.send((fallback, 0, true));
+        }
+    });
+}
+
+#[allow(clippy::too_many_arguments)]
+async fn process_submitted_input<B: ratatui::backend::Backend>(
+    terminal: &mut Terminal<B>,
+    transcript: &mut Transcript,
+    kernel: &mut AgentKernel,
+    auth_store: &AuthStore,
+    catalog: &ModelCatalog,
+    catalog_cfg: &harness_protocol::CatalogConfig,
+    include_local: bool,
+    cat_tx: &mpsc::UnboundedSender<(ModelCatalog, usize, bool)>,
+    events: &mut EventStream,
+    guard: &mut TerminalGuard,
+    input: &mut InputBuffer,
+    history: &mut PromptHistory,
+    queued_prompts: &mut VecDeque<String>,
+    secret_prompt_provider: &mut Option<String>,
+    repo_loc: &str,
+    hdr: &HeaderParts,
+    show_trace: &mut bool,
+    mouse_enabled: &mut bool,
+    last_assistant_text: &mut String,
+    status_note: &mut String,
+    file_tx: &mpsc::UnboundedSender<FileIndex>,
+    text: &str,
+) -> Result<bool> {
+    let trimmed = text.trim();
+    if trimmed.is_empty() {
+        return Ok(false);
+    }
+    history.push(trimmed.to_string());
+
+    if let Some(shell_cmd) = trimmed.strip_prefix('!') {
+        run_user_shell_escape(transcript, kernel.cwd(), shell_cmd.trim())?;
+        *status_note = format!("Ran shell: {}", shell_cmd.trim());
+        return Ok(false);
+    }
+    if trimmed.starts_with('/') && !trimmed.starts_with("/skill:") {
+        match handle_slash_command(
+            terminal,
+            transcript,
+            kernel,
+            auth_store,
+            catalog,
+            events,
+            &hdr.model,
+            &hdr.thinking,
+            hdr.thinking_supported,
+            &hdr.right,
+            *show_trace,
+            last_assistant_text,
+            trimmed,
+        )
+        .await?
+        {
+            SlashOutcome::Quit => return Ok(true),
+            SlashOutcome::ToggleTrace => {
+                *show_trace = !*show_trace;
+                *status_note = if *show_trace {
+                    "Thinking trace: ON".into()
+                } else {
+                    "Thinking trace: OFF".into()
+                };
+                transcript.push_line(Line::from(Span::styled(
+                    format!("  ℹ {status_note}"),
+                    Style::default().fg(Color::DarkGray),
+                )));
+                transcript.scroll_to_bottom();
+            }
+            SlashOutcome::ToggleMouse => {
+                *mouse_enabled = !*mouse_enabled;
+                guard.set_mouse(*mouse_enabled);
+                *status_note = if *mouse_enabled {
+                    "Mouse wheel scroll: ON (Shift+drag to select)".into()
+                } else {
+                    "Mouse capture: OFF (native drag select; use PgUp/PgDn)".into()
+                };
+                transcript.push_line(Line::from(Span::styled(
+                    format!("  ℹ {status_note}"),
+                    Style::default().fg(Color::DarkGray),
+                )));
+                transcript.scroll_to_bottom();
+            }
+            SlashOutcome::ClearScreen => {
+                transcript.clear();
+                push_startup_banner(transcript, kernel, repo_loc);
+                terminal.clear()?;
+                *status_note = "Cleared viewport".into();
+            }
+            SlashOutcome::RefreshCatalog => {
+                *status_note = "Refreshing model catalog...".into();
+                transcript.push_line(Line::from(Span::styled(
+                    "  ↻ Fetching latest models from models.dev & connected providers...",
+                    Style::default().fg(Color::Cyan),
+                )));
+                transcript.scroll_to_bottom();
+                spawn_catalog_refresh(
+                    catalog_cfg.clone(),
+                    auth_store.clone(),
+                    include_local,
+                    true,
+                    cat_tx.clone(),
+                );
+            }
+            SlashOutcome::PromptApiKey { provider } => {
+                input.clear();
+                *secret_prompt_provider = Some(provider.clone());
+                *status_note = format!("Enter API key for {provider} (masked)");
+            }
+            SlashOutcome::ConnectOAuth { device_code } => {
+                guard.suspend();
+                println!("\n[ah /connect] Starting official OpenAI PKCE OAuth login...");
+                let pkce = OpenAiPkceClient::new(kernel.config().oauth.clone(), auth_store.clone());
+                let res = if device_code {
+                    pkce.login_device_code().await
+                } else {
+                    pkce.login_browser().await
+                };
+                guard.resume()?;
+                terminal.clear()?;
+                match res {
+                    Ok(creds) => {
+                        let msg =
+                            activate_newly_connected_provider(kernel, catalog, "openai-codex")
+                                .await;
+                        let acct = &creds.account_id[..creds.account_id.len().min(8)];
+                        transcript.push_line(Line::from(Span::styled(
+                            format!("  ✓ openai-codex OAuth connected (account {acct}…) — {msg}"),
+                            Style::default().fg(Color::Green),
+                        )));
+                        transcript.scroll_to_bottom();
+                        *status_note = "Connected openai-codex".into();
+                    }
+                    Err(e) => {
+                        let msg = format!("OpenAI OAuth login failed: {e}");
+                        transcript.push_line(Line::from(Span::styled(
+                            format!("  ✗ {msg}"),
+                            Style::default().fg(Color::Red),
+                        )));
+                        transcript.scroll_to_bottom();
+                        *status_note = msg;
+                    }
+                }
+            }
+            SlashOutcome::Note(n) => *status_note = n,
+        }
+        return Ok(false);
+    }
+
+    let (note, final_text) = run_agent_turn(
+        terminal,
+        transcript,
+        kernel,
+        events,
+        input,
+        queued_prompts,
+        hdr,
+        show_trace,
+        trimmed,
+    )
+    .await?;
+    *status_note = note;
+    if !final_text.is_empty() {
+        *last_assistant_text = final_text;
+    }
+    spawn_file_scan(kernel.cwd().to_path_buf(), file_tx.clone());
+    Ok(false)
+}
+
+#[allow(clippy::too_many_arguments)]
+async fn run_agent_turn<B: ratatui::backend::Backend>(
+    terminal: &mut Terminal<B>,
+    transcript: &mut Transcript,
+    kernel: &mut AgentKernel,
+    events: &mut EventStream,
+    input: &mut InputBuffer,
+    queued_prompts: &mut VecDeque<String>,
+    hdr: &HeaderParts,
+    show_trace: &mut bool,
+    prompt_text: &str,
+) -> Result<(String, String)> {
+    let mut user_lines = vec![Line::from("")];
+    for (idx, line) in prompt_text.lines().enumerate() {
+        let prefix = if idx == 0 { "› " } else { "  " };
+        user_lines.push(Line::from(vec![
+            Span::styled(
+                prefix,
+                Style::default()
+                    .fg(Color::Cyan)
+                    .add_modifier(Modifier::BOLD),
+            ),
+            Span::styled(
+                line.to_string(),
+                Style::default()
+                    .fg(Color::White)
+                    .add_modifier(Modifier::BOLD),
+            ),
+        ]));
+    }
+    user_lines.push(Line::from(""));
+    transcript.push_lines(user_lines);
+    transcript.scroll_to_bottom();
+
+    let (ctx_badge, ctx_warn) = format_ctx_badge(kernel);
+    let cost_badge = kernel.cache_meter().format_cost_badge();
+    let cache_badge = kernel.cache_meter().format_badge();
+    let verify_badge = kernel.verify_state().format_badge();
+
+    let cancel = CancellationToken::new();
+    let (dtx, mut drx) = mpsc::unbounded_channel();
+    let run_fut = kernel.run_prompt(prompt_text, dtx, None, cancel.clone());
+    tokio::pin!(run_fut);
+
+    let mut md = MarkdownStreamRenderer::default();
+    let mut active_tools: HashMap<String, (String, String)> = HashMap::new();
+    let mut thinking_buf = String::new();
+    let mut thinking_chars: usize = 0;
+    let mut live_headline = "Thinking...".to_string();
+    let mut tick = tokio::time::interval(Duration::from_millis(100));
+    let mut spinner_tick = 0usize;
+    let started = Instant::now();
+
+    let report = loop {
+        let elapsed = started.elapsed().as_secs_f64();
+        let live_tail = md.pending_tail().to_string();
+        let q_part = if queued_prompts.is_empty() {
+            String::new()
+        } else {
+            format!(" | queued: {}", queued_prompts.len())
+        };
+        let status_bar = format!(
+            " Running {elapsed:.1}s{q_part} | {ctx_badge} | {cost_badge} | {cache_badge} | {verify_badge} | scroll: {} ",
+            transcript.scroll_badge()
+        );
+        let screen = ScreenState {
+            header_model: hdr.model.clone(),
+            header_thinking: hdr.thinking.clone(),
+            header_thinking_supported: hdr.thinking_supported,
+            header_right: hdr.right.clone(),
+            status_bar,
+            status_warn: ctx_warn,
+            busy: true,
+            queued_count: queued_prompts.len(),
+            spinner_tick,
+            live_headline: live_headline.clone(),
+            live_tail,
+            hint_bar: format!(
+                " Type ahead & Enter to queue · Esc / Ctrl+C cancel · PgUp/PgDn/Wheel scroll · Ctrl+T trace:{} ",
+                if *show_trace { "on" } else { "off" }
+            ),
+            input,
+            secret_prompt_provider: None,
+            completion: None,
+        };
+        draw_screen(terminal, transcript, &screen)?;
+
+        tokio::select! {
+            res = &mut run_fut => break res,
+            _ = tick.tick() => {
+                spinner_tick = spinner_tick.wrapping_add(1);
+            }
+            Some(delta) = drx.recv() => {
+                match delta {
+                    StreamDelta::TextDelta(t) => {
+                        if !thinking_buf.is_empty() && *show_trace {
+                            let lines = format_thinking_lines(&std::mem::take(&mut thinking_buf));
+                            transcript.push_lines(lines);
+                        } else {
+                            thinking_buf.clear();
+                        }
+                        live_headline = "Streaming response...".into();
+                        let committed = md.push_delta(&t);
+                        transcript.push_lines(committed);
+                    }
+                    StreamDelta::ThinkingDelta(t) => {
+                        thinking_chars += t.chars().count();
+                        if *show_trace {
+                            thinking_buf.push_str(&t);
+                            if let Some(pos) = thinking_buf.rfind('\n') {
+                                let complete = thinking_buf[..pos].to_string();
+                                thinking_buf = thinking_buf[pos + 1..].to_string();
+                                transcript.push_lines(format_thinking_lines(&complete));
+                            }
+                        }
+                        if active_tools.is_empty() {
+                            live_headline = format!("Thinking ({thinking_chars} chars)...");
+                        }
+                    }
+                    StreamDelta::ToolExecStart { id, name, summary, .. } => {
+                        transcript.push_lines(md.flush());
+                        live_headline = format!("Running {name}: {summary}");
+                        active_tools.insert(id, (name, summary));
+                    }
+                    StreamDelta::ToolExecEnd {
+                        id,
+                        name,
+                        is_error,
+                        duration_ms,
+                        summary,
+                        preview,
+                    } => {
+                        let arg_summary = active_tools
+                            .remove(&id)
+                            .map(|(_, s)| s)
+                            .unwrap_or_default();
+                        let card = format_tool_end_lines(
+                            &name,
+                            &arg_summary,
+                            is_error,
+                            duration_ms,
+                            &summary,
+                            &preview,
+                        );
+                        transcript.push_lines(card);
+                        if let Some((_, (n, s))) = active_tools.iter().next() {
+                            live_headline = format!("Running {n}: {s}");
+                        } else {
+                            live_headline = "Thinking...".into();
+                        }
+                    }
+                    StreamDelta::BackgroundNotice(msg) => {
+                        transcript.push_lines(md.flush());
+                        let first = msg.lines().next().unwrap_or("");
+                        transcript.push_line(Line::from(Span::styled(
+                            format!("  ⇄ [bg-push] {first}"),
+                            Style::default()
+                                .fg(Color::Magenta)
+                                .add_modifier(Modifier::BOLD),
+                        )));
+                    }
+                    StreamDelta::Status(s) => {
+                        live_headline = s.clone();
+                        transcript.push_line(Line::from(Span::styled(
+                            format!("  ℹ {s}"),
+                            Style::default().fg(Color::DarkGray),
+                        )));
+                    }
+                    StreamDelta::ToolCallStart { name, .. } => {
+                        if active_tools.is_empty() {
+                            live_headline = format!("Preparing {name}...");
+                        }
+                    }
+                    StreamDelta::ToolCallDelta { .. } => {}
+                }
+            }
+            Some(Ok(ev)) = events.next() => {
+                match ev {
+                    Event::Paste(pasted) => {
+                        input.insert_str(&pasted);
+                    }
+                    Event::Key(k) => {
+                        if k.kind == KeyEventKind::Release {
+                            continue;
+                        }
+                        if handle_scroll_key(transcript, k) {
+                            continue;
+                        }
+                        if k.code == KeyCode::Char('t') && k.modifiers.contains(KeyModifiers::CONTROL) {
+                            *show_trace = !*show_trace;
+                        } else if k.code == KeyCode::Esc
+                            || (k.code == KeyCode::Char('c') && k.modifiers.contains(KeyModifiers::CONTROL))
+                        {
+                            cancel.cancel();
+                            queued_prompts.clear();
+                            live_headline = "Cancelling active turn...".into();
+                            transcript.push_line(Line::from(Span::styled(
+                                "  [cancelling active turn...]",
+                                Style::default().fg(Color::Red),
+                            )));
+                        } else if let Some(queued_text) = handle_busy_input_key(input, k) {
+                            let trimmed_q = queued_text.trim();
+                            if !trimmed_q.is_empty() {
+                                queued_prompts.push_back(trimmed_q.to_string());
+                                transcript.push_line(Line::from(Span::styled(
+                                    format!("  ⏱ queued (#{}) › {trimmed_q}", queued_prompts.len()),
+                                    Style::default().fg(Color::Yellow),
+                                )));
+                            }
+                        }
+                    }
+                    Event::Mouse(m) => match m.kind {
+                        MouseEventKind::ScrollUp => transcript.scroll_up(3),
+                        MouseEventKind::ScrollDown => transcript.scroll_down(3),
+                        _ => {}
+                    },
+                    Event::Resize(_, _) => {
+                        terminal.clear()?;
+                    }
+                    _ => {}
+                }
+            }
+        }
+    };
+
+    if !thinking_buf.is_empty() && *show_trace {
+        transcript.push_lines(format_thinking_lines(&thinking_buf));
+    }
+    transcript.push_lines(md.flush());
+    md.reset();
+
+    let elapsed = started.elapsed().as_secs_f64();
+    match report {
+        Ok(rep) => Ok((
+            format!(
+                "Done in {elapsed:.1}s ({} steps, in={} cache={} out={})",
+                rep.telemetry.steps, rep.usage.input, rep.usage.cache_read, rep.usage.output
+            ),
+            rep.final_text,
+        )),
+        Err(e) => {
+            transcript.push_line(Line::from(Span::styled(
+                format!("[error] {e}"),
+                Style::default().fg(Color::Red).add_modifier(Modifier::BOLD),
+            )));
+            Ok((format!("Error: {e}"), String::new()))
+        }
+    }
+}
+
+fn detect_repo_location(cwd: &std::path::Path) -> String {
+    let branch = Command::new("git")
+        .args([
+            "-C",
+            &cwd.to_string_lossy(),
+            "rev-parse",
+            "--abbrev-ref",
+            "HEAD",
+        ])
+        .output()
+        .ok()
+        .filter(|o| o.status.success())
+        .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string())
+        .filter(|s| !s.is_empty());
+
+    let cwd_label = cwd.file_name().and_then(|s| s.to_str()).unwrap_or(".");
+    match branch {
+        Some(b) => format!("{cwd_label} ({b})"),
+        None => cwd_label.to_string(),
+    }
+}
+
+fn push_startup_banner(transcript: &mut Transcript, kernel: &AgentKernel, repo_loc: &str) {
+    let mut lines = vec![Line::from(vec![
+        Span::styled(
+            "ah ",
+            Style::default()
+                .fg(Color::Cyan)
+                .add_modifier(Modifier::BOLD),
+        ),
+        Span::styled(
+            format!("— {repo_loc}"),
+            Style::default().add_modifier(Modifier::BOLD),
+        ),
+    ])];
+    if !kernel.is_provider_configured() {
+        lines.push(Line::from(Span::styled(
+            "Welcome! No provider is connected yet. Run `/connect` to sign in (OpenAI OAuth) or add an API key.",
+            Style::default().fg(Color::Yellow),
+        )));
+    } else {
+        lines.push(Line::from(Span::styled(
+            "Use `/connect`, `/model`, `/thinking`, `/resume`, `/diff`, `@file`, or `!<shell>`.",
+            Style::default().fg(Color::DarkGray),
+        )));
+    }
+    transcript.push_lines(lines);
+}
+
+fn format_ctx_badge(kernel: &AgentKernel) -> (String, bool) {
+    let used = kernel.estimated_context_tokens();
+    let budget = kernel.context_budget_tokens().max(1);
+    let pct = ((used as f64 / budget as f64) * 100.0).min(100.0);
+    let warn = pct >= 75.0;
+    (
+        format!("ctx {pct:.0}% ({}k/{}k)", used / 1000, budget / 1000),
+        warn,
+    )
+}
+
+#[allow(clippy::too_many_arguments)]
+fn build_idle_screen<'a>(
+    kernel: &AgentKernel,
+    transcript: &Transcript,
+    input: &'a InputBuffer,
+    secret_prompt_provider: Option<&'a str>,
+    popup: Option<&'a CompletionPopup>,
+    hdr: &HeaderParts,
+    show_trace: bool,
+    mouse_enabled: bool,
+    queued_count: usize,
+    status_note: &str,
+) -> ScreenState<'a> {
+    let scroll_part = if transcript.is_pinned_bottom() {
+        String::new()
+    } else {
+        format!(" | scroll: {}", transcript.scroll_badge())
+    };
+    let (ctx_badge, ctx_warn) = format_ctx_badge(kernel);
+    let cost_badge = kernel.cache_meter().format_cost_badge();
+    let status_bar = format!(
+        " {} | {ctx_badge} | {cost_badge} | {} | {}{} ",
+        status_note,
+        kernel.cache_meter().format_badge(),
+        kernel.verify_state().format_badge(),
+        scroll_part
+    );
+    let hint_bar = format!(
+        " /connect · /model · /thinking · /resume · /diff · Ctrl+T trace:{} · /mouse:{} · Ctrl+C quit ",
+        if show_trace { "on" } else { "off" },
+        if mouse_enabled { "wheel" } else { "select" }
+    );
+    ScreenState {
+        header_model: hdr.model.clone(),
+        header_thinking: hdr.thinking.clone(),
+        header_thinking_supported: hdr.thinking_supported,
+        header_right: hdr.right.clone(),
+        status_bar,
+        status_warn: ctx_warn || !kernel.is_provider_configured(),
+        busy: false,
+        queued_count,
+        spinner_tick: 0,
+        live_headline: String::new(),
+        live_tail: String::new(),
+        hint_bar,
+        input,
+        secret_prompt_provider,
+        completion: popup,
+    }
+}
+
+fn handle_scroll_key(transcript: &mut Transcript, key: KeyEvent) -> bool {
+    match key.code {
+        KeyCode::PageUp => {
+            transcript.scroll_up(12);
+            true
+        }
+        KeyCode::PageDown => {
+            transcript.scroll_down(12);
+            true
+        }
+        KeyCode::Up if key.modifiers.contains(KeyModifiers::SHIFT) => {
+            transcript.scroll_up(3);
+            true
+        }
+        KeyCode::Down if key.modifiers.contains(KeyModifiers::SHIFT) => {
+            transcript.scroll_down(3);
+            true
+        }
+        KeyCode::End if key.modifiers.contains(KeyModifiers::CONTROL) => {
+            transcript.scroll_to_bottom();
+            true
+        }
+        _ => false,
+    }
+}
+
+enum PopupKeyOutcome {
+    Ignored,
+    Navigated,
+    Dismissed,
+    Applied,
+    SubmitNow(String),
+}
+
+fn handle_popup_key(
+    popup: &mut Option<CompletionPopup>,
+    input: &mut InputBuffer,
+    key: KeyEvent,
+) -> PopupKeyOutcome {
+    let Some(pop) = popup.as_mut() else {
+        return PopupKeyOutcome::Ignored;
+    };
+    match key.code {
+        KeyCode::Up => {
+            pop.select_prev();
+            PopupKeyOutcome::Navigated
+        }
+        KeyCode::Down => {
+            pop.select_next();
+            PopupKeyOutcome::Navigated
+        }
+        KeyCode::Tab => {
+            if let Some(item) = pop.selected_item().cloned() {
+                let (s, e) = (pop.replace_start, pop.replace_end);
+                input.replace_char_range(s, e, &item.replacement);
+            }
+            *popup = None;
+            PopupKeyOutcome::Applied
+        }
+        KeyCode::Enter
+            if !key.modifiers.contains(KeyModifiers::SHIFT)
+                && !key.modifiers.contains(KeyModifiers::ALT) =>
+        {
+            if let Some(item) = pop.selected_item().cloned() {
+                let (s, e) = (pop.replace_start, pop.replace_end);
+                input.replace_char_range(s, e, &item.replacement);
+                *popup = None;
+                if item.auto_submit_on_enter {
+                    return PopupKeyOutcome::SubmitNow(input.take_text());
+                }
+                return PopupKeyOutcome::Applied;
+            }
+            *popup = None;
+            PopupKeyOutcome::Dismissed
+        }
+        KeyCode::Esc => {
+            *popup = None;
+            PopupKeyOutcome::Dismissed
+        }
+        _ => PopupKeyOutcome::Ignored,
+    }
+}
+
+enum IdleAction {
     Continue,
+    ToggleTrace,
+    ClearScreen,
     Quit,
     Submit(String),
 }
 
-fn handle_key(input: &mut InputBuffer, key: KeyEvent) -> KeyAction {
+fn handle_idle_key(
+    input: &mut InputBuffer,
+    history: &mut PromptHistory,
+    key: KeyEvent,
+) -> IdleAction {
     if key.modifiers.contains(KeyModifiers::CONTROL) {
         match key.code {
-            KeyCode::Char('c') | KeyCode::Char('d') => return KeyAction::Quit,
+            KeyCode::Char('c') => return IdleAction::Quit,
+            KeyCode::Char('d') if input.is_empty() => return IdleAction::Quit,
+            KeyCode::Char('t') => return IdleAction::ToggleTrace,
+            KeyCode::Char('l') => return IdleAction::ClearScreen,
+            KeyCode::Char('j') => {
+                input.insert_char('\n');
+                return IdleAction::Continue;
+            }
             KeyCode::Char('u') => {
                 input.clear();
-                return KeyAction::Continue;
+                history.reset_nav();
+                return IdleAction::Continue;
+            }
+            KeyCode::Char('k') => {
+                input.delete_to_end();
+                return IdleAction::Continue;
             }
             KeyCode::Char('w') => {
                 input.delete_word_backward();
-                return KeyAction::Continue;
+                return IdleAction::Continue;
             }
             KeyCode::Char('a') => {
                 input.move_home();
-                return KeyAction::Continue;
+                return IdleAction::Continue;
             }
             KeyCode::Char('e') => {
                 input.move_end();
-                return KeyAction::Continue;
+                return IdleAction::Continue;
+            }
+            KeyCode::Left => {
+                input.move_word_left();
+                return IdleAction::Continue;
+            }
+            KeyCode::Right => {
+                input.move_word_right();
+                return IdleAction::Continue;
             }
             _ => {}
         }
     }
+
+    if key.modifiers.contains(KeyModifiers::ALT) {
+        match key.code {
+            KeyCode::Left | KeyCode::Char('b') => {
+                input.move_word_left();
+                return IdleAction::Continue;
+            }
+            KeyCode::Right | KeyCode::Char('f') => {
+                input.move_word_right();
+                return IdleAction::Continue;
+            }
+            KeyCode::Enter => {
+                input.insert_char('\n');
+                return IdleAction::Continue;
+            }
+            _ => {}
+        }
+    }
+
     match key.code {
         KeyCode::Enter => {
-            if key.modifiers.contains(KeyModifiers::SHIFT)
-                || key.modifiers.contains(KeyModifiers::ALT)
-            {
+            if key.modifiers.contains(KeyModifiers::SHIFT) {
                 input.insert_char('\n');
-                KeyAction::Continue
+                IdleAction::Continue
             } else {
-                KeyAction::Submit(input.take_text())
+                IdleAction::Submit(input.take_text())
+            }
+        }
+        KeyCode::Up => {
+            if !input.move_up()
+                && let Some(prev) = history.prev(&input.text())
+            {
+                input.set_text(&prev);
+            }
+            IdleAction::Continue
+        }
+        KeyCode::Down => {
+            if !input.move_down()
+                && let Some(next) = history.next()
+            {
+                input.set_text(&next);
+            }
+            IdleAction::Continue
+        }
+        KeyCode::Backspace => {
+            input.backspace();
+            IdleAction::Continue
+        }
+        KeyCode::Delete => {
+            input.delete();
+            IdleAction::Continue
+        }
+        KeyCode::Left => {
+            input.move_left();
+            IdleAction::Continue
+        }
+        KeyCode::Right => {
+            input.move_right();
+            IdleAction::Continue
+        }
+        KeyCode::Home => {
+            input.move_home();
+            IdleAction::Continue
+        }
+        KeyCode::End => {
+            input.move_end();
+            IdleAction::Continue
+        }
+        KeyCode::Char(c) => {
+            input.insert_char(c);
+            IdleAction::Continue
+        }
+        _ => IdleAction::Continue,
+    }
+}
+
+fn handle_busy_input_key(input: &mut InputBuffer, key: KeyEvent) -> Option<String> {
+    if key.modifiers.contains(KeyModifiers::CONTROL) {
+        match key.code {
+            KeyCode::Char('j') => input.insert_char('\n'),
+            KeyCode::Char('u') => input.clear(),
+            KeyCode::Char('k') => input.delete_to_end(),
+            KeyCode::Char('w') => input.delete_word_backward(),
+            KeyCode::Char('a') => input.move_home(),
+            KeyCode::Char('e') => input.move_end(),
+            KeyCode::Left => input.move_word_left(),
+            KeyCode::Right => input.move_word_right(),
+            _ => {}
+        }
+        return None;
+    }
+    if key.modifiers.contains(KeyModifiers::ALT) {
+        match key.code {
+            KeyCode::Enter => input.insert_char('\n'),
+            KeyCode::Left | KeyCode::Char('b') => input.move_word_left(),
+            KeyCode::Right | KeyCode::Char('f') => input.move_word_right(),
+            _ => {}
+        }
+        return None;
+    }
+    match key.code {
+        KeyCode::Enter => {
+            if key.modifiers.contains(KeyModifiers::SHIFT) {
+                input.insert_char('\n');
+                None
+            } else {
+                Some(input.take_text())
             }
         }
         KeyCode::Backspace => {
             input.backspace();
-            KeyAction::Continue
+            None
         }
         KeyCode::Delete => {
             input.delete();
-            KeyAction::Continue
+            None
         }
         KeyCode::Left => {
             input.move_left();
-            KeyAction::Continue
+            None
         }
         KeyCode::Right => {
             input.move_right();
-            KeyAction::Continue
+            None
+        }
+        KeyCode::Up => {
+            let _ = input.move_up();
+            None
+        }
+        KeyCode::Down => {
+            let _ = input.move_down();
+            None
         }
         KeyCode::Home => {
             input.move_home();
-            KeyAction::Continue
+            None
         }
         KeyCode::End => {
             input.move_end();
-            KeyAction::Continue
+            None
         }
         KeyCode::Char(c) => {
             input.insert_char(c);
-            KeyAction::Continue
+            None
         }
-        _ => KeyAction::Continue,
+        _ => None,
     }
-}
-
-async fn handle_slash_command<B: ratatui::backend::Backend>(
-    terminal: &mut Terminal<B>,
-    kernel: &mut AgentKernel,
-    cmd: &str,
-) -> Result<String> {
-    let mut parts = cmd.splitn(2, char::is_whitespace);
-    let head = parts.next().unwrap_or("");
-    let arg = parts.next().unwrap_or("").trim();
-
-    match head {
-        "/help" => {
-            emit_history_lines(
-                terminal,
-                vec![Line::from(
-                    "Commands: /model <provider/model#level> | /tree | /fork <id> | /compact | /eval [spec] | /skills | /skill:<name> | !<shell> | /quit",
-                )],
-            )?;
-            Ok("Displayed help".into())
-        }
-        "/model" => {
-            if arg.is_empty() {
-                Ok(format!(
-                    "Current model: {}",
-                    kernel.active_model().display_with_thinking()
-                ))
-            } else {
-                kernel.switch_model(arg).await?;
-                Ok(format!(
-                    "Switched model to {}",
-                    kernel.active_model().display_with_thinking()
-                ))
-            }
-        }
-        "/tree" => {
-            let summary = kernel.session().format_tree_summary();
-            let lines: Vec<Line> = summary.lines().map(|l| Line::from(l.to_string())).collect();
-            emit_history_lines(terminal, lines)?;
-            Ok("Rendered session tree".into())
-        }
-        "/fork" => {
-            if arg.is_empty() {
-                Ok("Usage: /fork <entry-id-prefix>".into())
-            } else {
-                let target = kernel
-                    .session()
-                    .entries()
-                    .iter()
-                    .find(|e| e.id.starts_with(arg))
-                    .map(|e| e.id.clone());
-                if let Some(full_id) = target {
-                    kernel.session_mut().fork_to(&full_id)?;
-                    Ok(format!("Forked active branch to {}", &full_id[..8]))
-                } else {
-                    Ok(format!("No entry matching '{arg}'"))
-                }
-            }
-        }
-        "/compact" => {
-            let dropped = kernel.compact_now(8).await?;
-            Ok(format!("Compacted {dropped} earlier messages"))
-        }
-        "/skills" => {
-            let list: Vec<Line> = kernel
-                .skills()
-                .list()
-                .into_iter()
-                .map(|s| Line::from(format!("  /skill:{} — {}", s.name, s.description)))
-                .collect();
-            if list.is_empty() {
-                emit_history_lines(
-                    terminal,
-                    vec![Line::from("  (no skills found in ~/.agents/skills)")],
-                )?;
-            } else {
-                emit_history_lines(terminal, list)?;
-            }
-            Ok("Listed available skills".into())
-        }
-        "/eval" => {
-            let spec = if arg.is_empty() {
-                "Audit current git diff for correctness, edge cases, and regressions."
-            } else {
-                arg
-            };
-            let (etx, mut erx) = mpsc::unbounded_channel();
-            let res = kernel
-                .evaluate_with_claude(spec, etx, CancellationToken::new())
-                .await;
-            let mut out_lines = Vec::new();
-            while let Ok(ev) = erx.try_recv() {
-                if let EvalStreamEvent::Text(t) = ev {
-                    for l in t.lines() {
-                        out_lines.push(Line::from(Span::styled(
-                            format!("[claude-eval] {l}"),
-                            Style::default().fg(Color::Cyan),
-                        )));
-                    }
-                }
-            }
-            if !out_lines.is_empty() {
-                emit_history_lines(terminal, out_lines)?;
-            }
-            match res {
-                Ok(v) => Ok(format!(
-                    "Claude eval ({}): {}",
-                    v.model,
-                    if v.passed { "PASS" } else { "FAIL" }
-                )),
-                Err(e) => Ok(format!("Claude eval error: {e}")),
-            }
-        }
-        _ => Ok(format!("Unknown command '{head}' (try /help)")),
-    }
-}
-
-fn run_user_shell_escape<B: ratatui::backend::Backend>(
-    terminal: &mut Terminal<B>,
-    cmd: &str,
-) -> Result<()> {
-    let out = Command::new("bash").args(["-c", cmd]).output()?;
-    let combined = format!(
-        "{}{}",
-        String::from_utf8_lossy(&out.stdout),
-        String::from_utf8_lossy(&out.stderr)
-    );
-    let mut lines = vec![Line::from(Span::styled(
-        format!("$ {cmd} [exit={}]", out.status.code().unwrap_or(1)),
-        Style::default().fg(Color::Yellow),
-    ))];
-    for l in combined.lines().take(30) {
-        lines.push(Line::from(l.to_string()));
-    }
-    emit_history_lines(terminal, lines)
-}
-
-fn emit_history_lines<B: ratatui::backend::Backend>(
-    terminal: &mut Terminal<B>,
-    lines: Vec<Line<'_>>,
-) -> Result<()> {
-    if lines.is_empty() {
-        return Ok(());
-    }
-    let height = lines.len().min(40) as u16;
-    terminal.insert_before(height, |buf| {
-        Paragraph::new(lines)
-            .wrap(Wrap { trim: false })
-            .render_ref(buf.area, buf);
-    })?;
-    Ok(())
-}
-
-trait RenderRefCompat {
-    fn render_ref(self, area: ratatui::layout::Rect, buf: &mut ratatui::buffer::Buffer);
-}
-
-impl<'a> RenderRefCompat for Paragraph<'a> {
-    fn render_ref(self, area: ratatui::layout::Rect, buf: &mut ratatui::buffer::Buffer) {
-        use ratatui::widgets::Widget;
-        self.render(area, buf);
-    }
-}
-
-fn draw_viewport<B: ratatui::backend::Backend>(
-    terminal: &mut Terminal<B>,
-    kernel: &AgentKernel,
-    input: &InputBuffer,
-    status_note: &str,
-    busy: bool,
-) -> Result<()> {
-    let telem = kernel.telemetry();
-    let status_bar = format!(
-        " {} | {} | {} | {} | shadow:{}/{} | {} ",
-        kernel.route().profile_name,
-        kernel.active_model().display_with_thinking(),
-        kernel.cache_meter().format_badge(),
-        kernel.verify_state().format_badge(),
-        telem.shadow_coalesce_hits,
-        telem.shadow_launches,
-        status_note
-    );
-
-    let title = if busy {
-        " Running (Ctrl+C cancel) "
-    } else {
-        " Prompt (Enter send, Shift+Enter newline) "
-    };
-    draw_viewport_parts(terminal, &status_bar, title, input, busy)
-}
-
-fn draw_viewport_parts<B: ratatui::backend::Backend>(
-    terminal: &mut Terminal<B>,
-    status_bar: &str,
-    title: &str,
-    input: &InputBuffer,
-    busy: bool,
-) -> Result<()> {
-    terminal.draw(|frame| {
-        let chunks = Layout::default()
-            .direction(Direction::Vertical)
-            .constraints([Constraint::Length(1), Constraint::Min(3)])
-            .split(frame.area());
-
-        let bar = Paragraph::new(Line::from(Span::styled(
-            status_bar.to_string(),
-            Style::default()
-                .fg(Color::Black)
-                .bg(if busy { Color::Yellow } else { Color::Cyan }),
-        )));
-        frame.render_widget(bar, chunks[0]);
-
-        let prompt_widget = Paragraph::new(input.text())
-            .block(Block::default().borders(Borders::ALL).title(title))
-            .wrap(Wrap { trim: false });
-        frame.render_widget(prompt_widget, chunks[1]);
-
-        if !busy {
-            let (row, col) = input.cursor_row_col();
-            let x = chunks[1]
-                .x
-                .saturating_add(1)
-                .saturating_add(col)
-                .min(chunks[1].right().saturating_sub(2));
-            let y = chunks[1]
-                .y
-                .saturating_add(1)
-                .saturating_add(row)
-                .min(chunks[1].bottom().saturating_sub(2));
-            frame.set_cursor_position((x, y));
-        }
-    })?;
-    Ok(())
 }
 
 #[cfg(test)]
@@ -531,21 +1408,32 @@ mod tests {
     use ratatui::backend::TestBackend;
 
     #[test]
-    fn renders_inline_status_bar_and_korean_prompt_cleanly() {
-        let backend = TestBackend::new(80, 6);
+    fn renders_split_model_and_thinking_header_and_korean_prompt_cleanly() {
+        let backend = TestBackend::new(90, 24);
         let mut terminal = Terminal::new(backend).unwrap();
+        let mut transcript = Transcript::default();
+        transcript.push_line(Line::from("Hello from ah fullscreen transcript"));
         let mut input = InputBuffer::default();
         input.insert_str("한글 테스트 프롬프트");
-        draw_viewport_parts(
-            &mut terminal,
-            " canonical | openai-codex/gpt-6.2-sol#medium | cache: 94.5% | verify: ok ",
-            " Prompt ",
-            &input,
-            false,
-        )
-        .unwrap();
+        let screen = ScreenState {
+            header_model: " ah · openai-codex/gpt-6.2-sol ".into(),
+            header_thinking: " thinking: medium ".into(),
+            header_thinking_supported: true,
+            header_right: " agent-harness-lab (main) ".into(),
+            status_bar: " Ready | ctx 0% | $0.000 | cache: 94.5% | verify: ok ".into(),
+            status_warn: false,
+            busy: false,
+            queued_count: 0,
+            spinner_tick: 0,
+            live_headline: String::new(),
+            live_tail: String::new(),
+            hint_bar: " /connect · /model · /thinking ".into(),
+            input: &input,
+            secret_prompt_provider: None,
+            completion: None,
+        };
+        draw_screen(&mut terminal, &mut transcript, &screen).unwrap();
         let buf = terminal.backend().buffer();
-        // Ratatui stores a trailing blank continuation cell after each 2-column CJK glyph.
         let mut collapsed = String::new();
         let mut skip_next = false;
         for cell in &buf.content {
@@ -564,7 +1452,44 @@ mod tests {
                 skip_next = true;
             }
         }
-        assert!(collapsed.contains("cache: 94.5%"));
+        assert!(collapsed.contains("openai-codex/gpt-6.2-sol"));
+        assert!(collapsed.contains("thinking: medium"));
         assert!(collapsed.contains("한글 테스트 프롬프트"));
+    }
+
+    #[test]
+    fn masks_api_key_in_connect_prompt() {
+        let backend = TestBackend::new(80, 20);
+        let mut terminal = Terminal::new(backend).unwrap();
+        let mut transcript = Transcript::default();
+        let mut input = InputBuffer::default();
+        input.insert_str("sk-secret-value-12345");
+        let screen = ScreenState {
+            header_model: " ah · not connected ".into(),
+            header_thinking: " thinking: n/a ".into(),
+            header_thinking_supported: false,
+            header_right: " repo ".into(),
+            status_bar: " Enter API key ".into(),
+            status_warn: true,
+            busy: false,
+            queued_count: 0,
+            spinner_tick: 0,
+            live_headline: String::new(),
+            live_tail: String::new(),
+            hint_bar: "".into(),
+            input: &input,
+            secret_prompt_provider: Some("openrouter"),
+            completion: None,
+        };
+        draw_screen(&mut terminal, &mut transcript, &screen).unwrap();
+        let rendered: String = terminal
+            .backend()
+            .buffer()
+            .content
+            .iter()
+            .map(|c| c.symbol())
+            .collect();
+        assert!(!rendered.contains("sk-secret-value"));
+        assert!(rendered.contains("•••••"));
     }
 }

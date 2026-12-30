@@ -250,6 +250,24 @@ impl Default for SandboxConfig {
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
+pub struct CatalogConfig {
+    #[serde(default = "default_auto_refresh_hours")]
+    pub auto_refresh_hours: u64,
+    #[serde(default)]
+    pub exclude_patterns: Vec<String>,
+}
+
+impl Default for CatalogConfig {
+    fn default() -> Self {
+        Self {
+            auto_refresh_hours: default_auto_refresh_hours(),
+            exclude_patterns: Vec::new(),
+        }
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct HarnessConfig {
     pub schema_version: u32,
     #[serde(default = "default_profile_name")]
@@ -272,6 +290,8 @@ pub struct HarnessConfig {
     pub oauth: OAuthConfig,
     #[serde(default)]
     pub sandbox: SandboxConfig,
+    #[serde(default)]
+    pub catalog: CatalogConfig,
 }
 
 impl Default for HarnessConfig {
@@ -288,6 +308,7 @@ impl Default for HarnessConfig {
             peak_routing: PeakRoutingConfig::default(),
             oauth: OAuthConfig::default(),
             sandbox: SandboxConfig::default(),
+            catalog: CatalogConfig::default(),
         }
     }
 }
@@ -434,6 +455,10 @@ fn default_allow_env_templates() -> Vec<String> {
         ".env.sample".to_string(),
         ".env.template".to_string(),
     ]
+}
+
+fn default_auto_refresh_hours() -> u64 {
+    24
 }
 fn default_evaluator_cmd() -> String {
     "claude".to_string()

@@ -7,8 +7,28 @@ use serde_json::{Value, json};
 pub enum StreamDelta {
     TextDelta(String),
     ThinkingDelta(String),
-    ToolCallStart { id: String, name: String },
-    ToolCallDelta { id: String, args_delta: String },
+    ToolCallStart {
+        id: String,
+        name: String,
+    },
+    ToolCallDelta {
+        id: String,
+        args_delta: String,
+    },
+    ToolExecStart {
+        id: String,
+        name: String,
+        summary: String,
+        detail: Option<String>,
+    },
+    ToolExecEnd {
+        id: String,
+        name: String,
+        is_error: bool,
+        duration_ms: u64,
+        summary: String,
+        preview: Vec<String>,
+    },
     BackgroundNotice(String),
     Status(String),
 }

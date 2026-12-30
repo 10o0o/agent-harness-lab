@@ -130,6 +130,56 @@ impl AuthStore {
             .map(|s| s.trim().to_string())
             .filter(|s| !s.is_empty())
     }
+
+    pub fn set_api_key(&self, provider: &str, key: &str) -> Result<()> {
+        let trimmed = key.trim();
+        if trimmed.is_empty() {
+            bail!("API key cannot be empty");
+        }
+        let mut stored = self.load().unwrap_or_default();
+        stored
+            .api_keys
+            .insert(provider.to_string(), trimmed.to_string());
+        self.save(&stored)
+    }
+
+    pub fn remove_provider(&self, provider: &str) -> Result<bool> {
+        let mut stored = self.load().unwrap_or_default();
+        let removed = if provider == "openai-codex" {
+            stored.openai_codex.take().is_some()
+        } else {
+            stored.api_keys.remove(provider).is_some()
+        };
+        if removed {
+            self.save(&stored)?;
+        }
+        Ok(removed)
+    }
+
+    pub fn is_connected(&self, provider: &str) -> bool {
+        match provider {
+            "openai-codex" => self.load().ok().and_then(|s| s.openai_codex).is_some(),
+            "openai" => {
+                self.resolve_api_key("openai", &["OPENAI_API_KEY"])
+                    .is_some()
+                    || self.is_connected("openai-codex")
+            }
+            "opencode-go" => self
+                .resolve_api_key("opencode-go", &["OPENCODE_API_KEY"])
+                .is_some(),
+            "vercel" | "vercel-ai-gateway" => self
+                .resolve_api_key("vercel", &["AI_GATEWAY_API_KEY"])
+                .is_some(),
+            "openrouter" => self
+                .resolve_api_key("openrouter", &["OPENROUTER_API_KEY"])
+                .is_some(),
+            "anthropic" => self
+                .resolve_api_key("anthropic", &["ANTHROPIC_API_KEY"])
+                .is_some(),
+            "local-polystrata" | "local" => true,
+            _ => false,
+        }
+    }
 }
 
 fn parse_dotenv_contents(raw: &str) -> BTreeMap<String, String> {

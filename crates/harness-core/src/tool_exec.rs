@@ -2,7 +2,7 @@ use crate::agent::AgentKernel;
 use crate::async_bash::RunOrDetachOutcome;
 use anyhow::{Context, Result};
 use futures::future::join_all;
-use harness_protocol::{HarnessConfig, JsonStreamEvent, ToolCall, ToolResultData};
+use harness_protocol::{HarnessConfig, JsonStreamEvent, StreamDelta, ToolCall, ToolResultData};
 use harness_tools::{
     BashOptions, GrepParams, ReadCache, ReadOptions, execute_apply_patch, execute_grep,
     execute_read, is_verifiable_code_path, run_lean_bash,
@@ -10,6 +10,7 @@ use harness_tools::{
 use serde_json::{Value, json};
 use std::path::Path;
 use std::sync::Arc;
+use std::time::Instant;
 use tokio::sync::{Mutex, mpsc};
 use tokio_util::sync::CancellationToken;
 
@@ -17,6 +18,7 @@ impl AgentKernel {
     pub(crate) async fn execute_readonly_batch(
         &self,
         calls: &[ToolCall],
+        delta_tx: &mpsc::UnboundedSender<StreamDelta>,
         json_tx: Option<&mpsc::UnboundedSender<JsonStreamEvent>>,
     ) -> Vec<ToolResultData> {
         let futs = calls.iter().map(|tc| {
@@ -24,8 +26,17 @@ impl AgentKernel {
             let cfg = self.cfg.clone();
             let read_cache = Arc::clone(&self.read_cache);
             let tc_clone = tc.clone();
+            let dtx = delta_tx.clone();
             let jtx = json_tx.cloned();
             async move {
+                let started = Instant::now();
+                let (arg_summary, arg_detail) = summarize_tool_start(&tc_clone);
+                let _ = dtx.send(StreamDelta::ToolExecStart {
+                    id: tc_clone.id.clone(),
+                    name: tc_clone.name.clone(),
+                    summary: arg_summary,
+                    detail: arg_detail,
+                });
                 if let Some(ref j) = jtx {
                     let _ = j.send(JsonStreamEvent::ToolExecutionStart {
                         tool_call_id: tc_clone.id.clone(),
@@ -42,6 +53,15 @@ impl AgentKernel {
                     Ok(text) => ok_tool_result(&tc_clone, text, None),
                     Err(e) => err_tool_result(&tc_clone, e.to_string()),
                 };
+                let (end_summary, preview) = summarize_tool_end(&tc_clone, &tr);
+                let _ = dtx.send(StreamDelta::ToolExecEnd {
+                    id: tr.tool_call_id.clone(),
+                    name: tr.tool_name.clone(),
+                    is_error: tr.is_error,
+                    duration_ms: started.elapsed().as_millis() as u64,
+                    summary: end_summary,
+                    preview,
+                });
                 if let Some(ref j) = jtx {
                     let _ = j.send(JsonStreamEvent::ToolExecutionEnd {
                         tool_call_id: tr.tool_call_id.clone(),
@@ -62,9 +82,18 @@ impl AgentKernel {
     pub(crate) async fn execute_single_tool(
         &mut self,
         tc: &ToolCall,
+        delta_tx: &mpsc::UnboundedSender<StreamDelta>,
         json_tx: Option<&mpsc::UnboundedSender<JsonStreamEvent>>,
         cancel: CancellationToken,
     ) -> ToolResultData {
+        let started = Instant::now();
+        let (arg_summary, arg_detail) = summarize_tool_start(tc);
+        let _ = delta_tx.send(StreamDelta::ToolExecStart {
+            id: tc.id.clone(),
+            name: tc.name.clone(),
+            summary: arg_summary,
+            detail: arg_detail,
+        });
         if let Some(jtx) = json_tx {
             let _ = jtx.send(JsonStreamEvent::ToolExecutionStart {
                 tool_call_id: tc.id.clone(),
@@ -87,6 +116,15 @@ impl AgentKernel {
             other => err_tool_result(tc, format!("Unknown tool '{other}'")),
         };
 
+        let (end_summary, preview) = summarize_tool_end(tc, &tr);
+        let _ = delta_tx.send(StreamDelta::ToolExecEnd {
+            id: tr.tool_call_id.clone(),
+            name: tr.tool_name.clone(),
+            is_error: tr.is_error,
+            duration_ms: started.elapsed().as_millis() as u64,
+            summary: end_summary,
+            preview,
+        });
         if let Some(jtx) = json_tx {
             let _ = jtx.send(JsonStreamEvent::ToolExecutionEnd {
                 tool_call_id: tr.tool_call_id.clone(),
@@ -358,5 +396,173 @@ fn err_tool_result(tc: &ToolCall, err: String) -> ToolResultData {
         is_error: true,
         is_custom_grammar: tc.is_custom_grammar,
         details: None,
+    }
+}
+
+fn truncate_single_line(s: &str, max_chars: usize) -> String {
+    let one_line: String = s
+        .lines()
+        .map(str::trim)
+        .filter(|l| !l.is_empty())
+        .collect::<Vec<_>>()
+        .join(" ; ");
+    let mut chars = one_line.chars();
+    let taken: String = chars.by_ref().take(max_chars).collect();
+    if chars.next().is_some() {
+        format!("{taken}…")
+    } else {
+        taken
+    }
+}
+
+fn summarize_tool_start(tc: &ToolCall) -> (String, Option<String>) {
+    match tc.name.as_str() {
+        "read" => {
+            let path = tc
+                .arguments
+                .get("path")
+                .or_else(|| tc.arguments.get("file_path"))
+                .and_then(|v| v.as_str())
+                .unwrap_or("?");
+            let offset = tc.arguments.get("offset").and_then(|v| v.as_u64());
+            let limit = tc.arguments.get("limit").and_then(|v| v.as_u64());
+            let range = match (offset, limit) {
+                (Some(o), Some(l)) => format!(" (L{o}..{})", o.saturating_add(l)),
+                (Some(o), None) => format!(" (from L{o})"),
+                (None, Some(l)) => format!(" ({l} lines)"),
+                (None, None) => String::new(),
+            };
+            (format!("{path}{range}"), None)
+        }
+        "grep" => {
+            let pat = tc
+                .arguments
+                .get("pattern")
+                .and_then(|v| v.as_str())
+                .unwrap_or("?");
+            let path = tc
+                .arguments
+                .get("path")
+                .and_then(|v| v.as_str())
+                .unwrap_or(".");
+            (
+                format!("/{}/ in {path}", truncate_single_line(pat, 48)),
+                None,
+            )
+        }
+        "bash" => {
+            let cmd = tc
+                .arguments
+                .get("command")
+                .or_else(|| tc.arguments.get("cmd"))
+                .and_then(|v| v.as_str())
+                .unwrap_or("?");
+            (format!("$ {}", truncate_single_line(cmd, 88)), None)
+        }
+        "apply_patch" => {
+            let patch_text = tc
+                .raw_input
+                .as_deref()
+                .or_else(|| tc.arguments.get("patch").and_then(|v| v.as_str()))
+                .or_else(|| tc.arguments.get("input").and_then(|v| v.as_str()))
+                .unwrap_or("");
+            let files: Vec<&str> = patch_text
+                .lines()
+                .filter_map(|l| {
+                    l.strip_prefix("*** Update File: ")
+                        .or_else(|| l.strip_prefix("*** Add File: "))
+                        .or_else(|| l.strip_prefix("*** Delete File: "))
+                })
+                .map(str::trim)
+                .collect();
+            let summary = if files.is_empty() {
+                "patch".to_string()
+            } else {
+                files.join(", ")
+            };
+            (summary, Some(patch_text.to_string()))
+        }
+        _ => (truncate_single_line(&tc.arguments.to_string(), 72), None),
+    }
+}
+
+fn summarize_tool_end(tc: &ToolCall, tr: &ToolResultData) -> (String, Vec<String>) {
+    if tr.is_error {
+        let first = tr
+            .content
+            .lines()
+            .find(|l| !l.trim().is_empty())
+            .unwrap_or("error");
+        return (truncate_single_line(first, 96), Vec::new());
+    }
+    match tc.name.as_str() {
+        "read" => {
+            let lines = tr.content.lines().count();
+            let bytes = tr.content.len();
+            (format!("{lines} lines ({bytes} B)"), Vec::new())
+        }
+        "grep" => {
+            let matches = tr
+                .content
+                .lines()
+                .filter(|l| !l.trim().is_empty() && !l.starts_with('['))
+                .count();
+            (format!("{matches} matches"), Vec::new())
+        }
+        "apply_patch" => {
+            let touched = tr
+                .details
+                .as_ref()
+                .and_then(|d| d.get("touched"))
+                .and_then(|v| v.as_array())
+                .map(|arr| {
+                    arr.iter()
+                        .filter_map(|v| v.as_str())
+                        .collect::<Vec<_>>()
+                        .join(", ")
+                })
+                .filter(|s| !s.is_empty())
+                .unwrap_or_else(|| "applied".to_string());
+            let patch_text = tc
+                .raw_input
+                .as_deref()
+                .or_else(|| tc.arguments.get("patch").and_then(|v| v.as_str()))
+                .or_else(|| tc.arguments.get("input").and_then(|v| v.as_str()))
+                .unwrap_or("");
+            let preview = patch_text
+                .lines()
+                .take(40)
+                .map(ToString::to_string)
+                .collect();
+            (format!("patched {touched}"), preview)
+        }
+        "bash" => {
+            if let Some(bg_id) = tr
+                .details
+                .as_ref()
+                .and_then(|d| d.get("bgId"))
+                .and_then(|v| v.as_u64())
+            {
+                return (format!("detached -> bg-{bg_id}"), Vec::new());
+            }
+            let exit = tr
+                .details
+                .as_ref()
+                .and_then(|d| d.get("exitCode"))
+                .and_then(|v| v.as_i64())
+                .unwrap_or(0);
+            let lines: Vec<String> = tr
+                .content
+                .lines()
+                .filter(|l| !l.trim().is_empty())
+                .take(if exit == 0 { 3 } else { 8 })
+                .map(|l| truncate_single_line(l, 110))
+                .collect();
+            (format!("exit={exit}"), lines)
+        }
+        _ => {
+            let first = tr.content.lines().next().unwrap_or("ok");
+            (truncate_single_line(first, 80), Vec::new())
+        }
     }
 }

@@ -6,7 +6,7 @@ use crate::skills::SkillIndex;
 use anyhow::{Context, Result};
 use harness_protocol::{
     CacheMeter, EvalStreamEvent, EvalVerdict, HarnessConfig, JsonStreamEvent, Message, ModelRef,
-    SessionTree, StopReason, StreamDelta, TokenUsage, ToolDef,
+    SessionTree, StopReason, StreamDelta, ThinkingLevel, TokenUsage, ToolDef,
 };
 use harness_providers::{
     DelegatedEvaluator, NativeProvider, ProviderError, ResolvedRoute, SubscriptionRouter,
@@ -84,6 +84,8 @@ pub struct AgentKernel {
     skills: SkillIndex,
     pub(crate) telemetry: KernelTelemetry,
     max_steps: usize,
+    provider_configured: bool,
+    context_budget_tokens: u64,
 }
 
 impl AgentKernel {
@@ -118,6 +120,63 @@ impl AgentKernel {
             evaluator,
             session,
         )
+    }
+
+    /// Zero-config tolerant constructor for interactive TUI: if the preferred model's provider
+    /// has no credentials yet, tries any connected fallback model or boots in unconfigured
+    /// onboarding mode so the user can run `/connect` right inside the TUI.
+    pub fn new_interactive(
+        cwd: impl Into<PathBuf>,
+        cfg: HarnessConfig,
+        router: Arc<SubscriptionRouter>,
+        route: ResolvedRoute,
+        session_path: impl AsRef<Path>,
+    ) -> Result<Self> {
+        let cwd = cwd.into();
+        let _ = apply_landlock_if_enabled(cfg.sandbox.enable_landlock, &cwd);
+        let mut active_model = route.active_model.clone();
+        let (provider, configured) = if router.auth_store().is_connected(&active_model.provider)
+            && let Ok(p) = router.build_native_provider(&active_model)
+        {
+            (p, true)
+        } else {
+            let mut found = None;
+            for cand in &route.fallback_chain {
+                if router.auth_store().is_connected(&cand.provider)
+                    && let Ok(p) = router.build_native_provider(cand)
+                {
+                    active_model = cand.clone();
+                    found = Some(p);
+                    break;
+                }
+            }
+            match found {
+                Some(p) => (p, true),
+                None => router.build_native_provider_or_unconfigured(&active_model),
+            }
+        };
+        let evaluator = router.build_evaluator(&route);
+        let session = if session_path.as_ref().exists() {
+            SessionTree::load(session_path)?
+        } else {
+            SessionTree::create(
+                session_path,
+                &cwd.to_string_lossy(),
+                &active_model.display_with_thinking(),
+            )?
+        };
+        let mut k = Self::with_provider(
+            cwd,
+            cfg,
+            router,
+            route,
+            active_model,
+            provider,
+            evaluator,
+            session,
+        )?;
+        k.provider_configured = configured;
+        Ok(k)
     }
 
     #[allow(clippy::too_many_arguments)]
@@ -163,6 +222,8 @@ impl AgentKernel {
             skills,
             telemetry: KernelTelemetry::default(),
             max_steps: 120,
+            provider_configured: true,
+            context_budget_tokens: 180_000,
         })
     }
 
@@ -170,8 +231,33 @@ impl AgentKernel {
         self.max_steps = max_steps.max(1);
     }
 
+    pub fn cwd(&self) -> &Path {
+        &self.cwd
+    }
+
     pub fn active_model(&self) -> &ModelRef {
         &self.active_model
+    }
+
+    pub fn available_models(&self) -> Vec<String> {
+        let mut out = Vec::new();
+        let mut push_unique = |s: &str| {
+            let trimmed = s.trim();
+            if !trimmed.is_empty() && !out.iter().any(|x| x == trimmed) {
+                out.push(trimmed.to_string());
+            }
+        };
+        let active = self.active_model.display_with_thinking();
+        push_unique(&active);
+        if let Ok(entry) = self.router.profiles_config().get(&self.route.profile_name) {
+            push_unique(&entry.worker_default);
+            push_unique(&entry.peak_worker);
+            push_unique(&entry.frontier_default);
+            for f in &entry.fallback_chain {
+                push_unique(f);
+            }
+        }
+        out
     }
 
     pub fn route(&self) -> &ResolvedRoute {
@@ -206,12 +292,53 @@ impl AgentKernel {
         t
     }
 
+    pub fn config(&self) -> &HarnessConfig {
+        &self.cfg
+    }
+
+    pub fn is_provider_configured(&self) -> bool {
+        self.provider_configured
+    }
+
+    pub fn set_thinking_level(&mut self, level: Option<ThinkingLevel>) {
+        self.active_model.thinking = level;
+    }
+
+    pub fn set_context_budget(&mut self, tokens: u64) {
+        if tokens >= 8_000 {
+            self.context_budget_tokens = tokens;
+        }
+    }
+
+    pub fn estimated_context_tokens(&self) -> u64 {
+        if self.cache_meter.last_context_tokens > 0 {
+            self.cache_meter.last_context_tokens
+        } else {
+            estimate_messages_tokens(&self.session.active_messages()) as u64
+        }
+    }
+
+    pub fn context_budget_tokens(&self) -> u64 {
+        self.context_budget_tokens
+    }
+
+    pub async fn load_session(&mut self, path: &Path) -> Result<usize> {
+        let loaded = SessionTree::load(path)?;
+        let msg_count = loaded.active_messages().len();
+        self.session = loaded;
+        self.read_cache.lock().await.clear();
+        self.cache_meter.reset();
+        self.verify_state = VerifyState::default();
+        Ok(msg_count)
+    }
+
     pub async fn switch_model(&mut self, spec: &str) -> Result<()> {
         let next = ModelRef::parse(spec)?;
         let next_provider = self.router.build_native_provider(&next)?;
         self.provider.close().await;
         self.provider = next_provider;
         self.active_model = next;
+        self.provider_configured = true;
         self.system_prompt = build_system_prompt(
             &self.cwd,
             &self.active_model,
@@ -351,7 +478,8 @@ impl AgentKernel {
             };
 
             self.telemetry.steps += 1;
-            self.cache_meter.record(&turn.usage);
+            self.cache_meter
+                .record_with_model(&self.active_model.canonical_key(), &turn.usage);
             run_usage.add_assign(&turn.usage);
             last_stop = turn.stop_reason;
 
@@ -404,7 +532,7 @@ impl AgentKernel {
 
             if all_readonly && tool_calls.len() > 1 {
                 let results = self
-                    .execute_readonly_batch(&tool_calls, json_tx.as_ref())
+                    .execute_readonly_batch(&tool_calls, &delta_tx, json_tx.as_ref())
                     .await;
                 for tr in results {
                     self.session.append_message(Message::tool_result(tr))?;
@@ -416,7 +544,7 @@ impl AgentKernel {
                         break;
                     }
                     let tr = self
-                        .execute_single_tool(tc, json_tx.as_ref(), cancel.clone())
+                        .execute_single_tool(tc, &delta_tx, json_tx.as_ref(), cancel.clone())
                         .await;
                     self.session.append_message(Message::tool_result(tr))?;
                 }

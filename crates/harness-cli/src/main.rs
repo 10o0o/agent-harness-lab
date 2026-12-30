@@ -92,6 +92,10 @@ struct Cli {
     #[arg(long = "session")]
     session_path: Option<PathBuf>,
 
+    /// Resume the latest non-empty session for the current workspace.
+    #[arg(short = 'c', long = "continue")]
+    continue_last: bool,
+
     /// Workspace directory (defaults to current working directory).
     #[arg(long = "cwd")]
     cwd: Option<PathBuf>,
@@ -215,10 +219,14 @@ async fn main() -> Result<()> {
         cli.frontier,
         chrono::Utc::now(),
     )?;
-    let session_path = cli
-        .session_path
-        .clone()
-        .unwrap_or_else(|| default_session_path(&cwd));
+    let session_path = if let Some(explicit) = cli.session_path.clone() {
+        explicit
+    } else if cli.continue_last {
+        tui::find_latest_session_for_cwd(&tui::sessions_root_dir(), &cwd)
+            .unwrap_or_else(|| default_session_path(&cwd))
+    } else {
+        default_session_path(&cwd)
+    };
 
     // Standalone `--eval` mode without a main prompt: runs isolated Claude CLI evaluator directly.
     if cli.prompt.is_none()
@@ -262,7 +270,11 @@ async fn main() -> Result<()> {
         return Ok(());
     }
 
-    let mut kernel = AgentKernel::new(&cwd, harness_cfg, router, route, &session_path)?;
+    let mut kernel = if cli.prompt.is_some() {
+        AgentKernel::new(&cwd, harness_cfg, router, route, &session_path)?
+    } else {
+        AgentKernel::new_interactive(&cwd, harness_cfg, router, route, &session_path)?
+    };
     kernel.set_max_steps(cli.max_steps);
 
     if let Some(prompt_text) = &cli.prompt {

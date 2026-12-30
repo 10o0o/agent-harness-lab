@@ -3,12 +3,57 @@ use crate::auth::{AuthStore, OpenAiPkceClient};
 use crate::claude_evaluator::ClaudeCliEvaluator;
 use crate::openai_completions::OpenAiCompletionsProvider;
 use crate::openai_responses::OpenAiResponsesProvider;
-use crate::traits::{DelegatedEvaluator, NativeProvider};
+use crate::traits::{DelegatedEvaluator, NativeProvider, ProviderError, TurnRequest};
 use anyhow::{Context, Result, bail};
+use async_trait::async_trait;
 use chrono::{DateTime, Datelike, NaiveTime, Timelike, Utc, Weekday};
 use chrono_tz::Tz;
-use harness_protocol::{HarnessConfig, ModelRef, PeakRoutingConfig, ProfilesConfig};
+use harness_protocol::{
+    AssistantTurn, HarnessConfig, ModelRef, PeakRoutingConfig, ProfilesConfig, StreamDelta,
+};
 use std::sync::Arc;
+use tokio::sync::mpsc;
+use tokio_util::sync::CancellationToken;
+
+/// Placeholder provider used in interactive TUI when no provider credentials are configured yet,
+/// allowing zero-config first launch and in-TUI `/connect` onboarding.
+pub struct UnconfiguredProvider {
+    provider_name: String,
+}
+
+impl UnconfiguredProvider {
+    pub fn new(provider_name: impl Into<String>) -> Self {
+        Self {
+            provider_name: provider_name.into(),
+        }
+    }
+}
+
+#[async_trait]
+impl NativeProvider for UnconfiguredProvider {
+    fn provider_id(&self) -> &str {
+        &self.provider_name
+    }
+
+    fn supports_openai_lark_grammar(&self, _model_id: &str) -> bool {
+        false
+    }
+
+    async fn stream_turn(
+        &self,
+        _req: &TurnRequest,
+        _delta_tx: mpsc::UnboundedSender<StreamDelta>,
+        _cancel: CancellationToken,
+    ) -> Result<AssistantTurn, ProviderError> {
+        Err(ProviderError::Auth {
+            provider: self.provider_name.clone(),
+            message: format!(
+                "Provider '{}' is not connected yet. Run `/connect` to sign in or save an API key.",
+                self.provider_name
+            ),
+        })
+    }
+}
 
 #[derive(Debug, Clone)]
 pub struct ResolvedRoute {
@@ -37,6 +82,10 @@ impl SubscriptionRouter {
             profiles_cfg,
             auth_store,
         }
+    }
+
+    pub fn profiles_config(&self) -> &ProfilesConfig {
+        &self.profiles_cfg
     }
 
     /// Selects the session-pinned primary model at session start (respecting KST weekday peak routing).
@@ -175,12 +224,26 @@ impl SubscriptionRouter {
                     false,
                 )))
             }
+            "openrouter" => {
+                let key = self
+                    .auth_store
+                    .resolve_api_key("openrouter", &["OPENROUTER_API_KEY"])
+                    .context(
+                        "OPENROUTER_API_KEY not found. Run `/connect openrouter` or export OPENROUTER_API_KEY.",
+                    )?;
+                Ok(Arc::new(OpenAiCompletionsProvider::new(
+                    "openrouter",
+                    "https://openrouter.ai/api/v1",
+                    key,
+                    false,
+                )))
+            }
             "anthropic" => {
                 let key = self
                     .auth_store
                     .resolve_api_key("anthropic", &["ANTHROPIC_API_KEY"])
                     .context(
-                        "ANTHROPIC_API_KEY not found (for Claude Pro/Max subscription use isolated `/eval` via official `claude` CLI).",
+                        "ANTHROPIC_API_KEY not found. Run `/connect anthropic` or export ANTHROPIC_API_KEY.",
                     )?;
                 Ok(Arc::new(AnthropicMessagesProvider::new(
                     "anthropic",
@@ -200,9 +263,26 @@ impl SubscriptionRouter {
                 )))
             }
             other => bail!(
-                "unsupported native provider '{other}' (supported: openai-codex, openai, opencode-go, vercel, anthropic, local-polystrata)"
+                "unsupported native provider '{other}' (supported: openai-codex, openai, opencode-go, vercel, openrouter, anthropic, local-polystrata)"
             ),
         }
+    }
+
+    pub fn build_native_provider_or_unconfigured(
+        &self,
+        model: &ModelRef,
+    ) -> (Arc<dyn NativeProvider>, bool) {
+        if !self.auth_store.is_connected(&model.provider) {
+            return (Arc::new(UnconfiguredProvider::new(&model.provider)), false);
+        }
+        match self.build_native_provider(model) {
+            Ok(p) => (p, true),
+            Err(_) => (Arc::new(UnconfiguredProvider::new(&model.provider)), false),
+        }
+    }
+
+    pub fn auth_store(&self) -> &AuthStore {
+        &self.auth_store
     }
 
     pub fn build_evaluator(&self, route: &ResolvedRoute) -> Arc<dyn DelegatedEvaluator> {
