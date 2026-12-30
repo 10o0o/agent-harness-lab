@@ -924,10 +924,7 @@ fn render_prompt_box(frame: &mut ratatui::Frame<'_>, area: Rect, state: &ScreenS
             let prefix = if idx == 0 { "❯ " } else { "  " };
             let mut wrapped = Vec::new();
             wrap_styled_line(
-                &Line::from(Span::styled(
-                    logical.to_string(),
-                    Style::default().fg(theme::text()),
-                )),
+                &style_prompt_line(logical),
                 text_width as usize,
                 &mut wrapped,
             );
@@ -964,6 +961,49 @@ fn render_prompt_box(frame: &mut ratatui::Frame<'_>, area: Rect, state: &ScreenS
         .saturating_add(cursor_row.saturating_sub(scroll_y))
         .min(area.bottom().saturating_sub(2));
     frame.set_cursor_position((x, y));
+}
+
+/// Styles `[Image #N]` tokens inside the prompt box as purple pill badges while keeping
+/// exact character widths aligned with `InputBuffer` cursor coordinates.
+fn style_prompt_line(logical: &str) -> Line<'static> {
+    let mut spans = Vec::new();
+    let mut rest = logical;
+    while let Some(start) = rest.find("[Image #") {
+        if start > 0 {
+            spans.push(Span::styled(
+                rest[..start].to_string(),
+                Style::default().fg(theme::text()),
+            ));
+        }
+        let after = &rest[start..];
+        if let Some(close) = after.find(']') {
+            let token = &after[..=close];
+            let digits = &after["[Image #".len()..close];
+            if !digits.is_empty() && digits.chars().all(|c| c.is_ascii_digit()) {
+                spans.push(Span::styled(
+                    token.to_string(),
+                    Style::default()
+                        .fg(theme::purple())
+                        .bg(theme::sel_bg())
+                        .add_modifier(Modifier::BOLD),
+                ));
+                rest = &after[close + 1..];
+                continue;
+            }
+        }
+        spans.push(Span::styled(
+            "[Image #".to_string(),
+            Style::default().fg(theme::text()),
+        ));
+        rest = &rest[start + "[Image #".len()..];
+    }
+    if !rest.is_empty() || spans.is_empty() {
+        spans.push(Span::styled(
+            rest.to_string(),
+            Style::default().fg(theme::text()),
+        ));
+    }
+    Line::from(spans)
 }
 
 pub fn truncate_to_width(s: &str, max_width: usize) -> String {

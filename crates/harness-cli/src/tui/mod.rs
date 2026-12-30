@@ -132,6 +132,11 @@ pub async fn run_inline_tui(kernel: &mut AgentKernel, auth_store: &AuthStore) ->
     res
 }
 
+struct PendingImage {
+    label: String,
+    path: std::path::PathBuf,
+}
+
 struct LastToolCard {
     name: String,
     arg_summary: String,
@@ -186,6 +191,7 @@ async fn tui_loop<B: ratatui::backend::Backend>(
     let mut show_trace = false;
     let mut expand_tools = false;
     let mut last_tool_card: Option<LastToolCard> = None;
+    let mut pending_images: Vec<PendingImage> = Vec::new();
     let mut last_empty_esc: Option<Instant> = None;
     let mut mouse_enabled = true;
     let mut last_assistant_text = String::new();
@@ -242,6 +248,7 @@ async fn tui_loop<B: ratatui::backend::Backend>(
                 &mut show_trace,
                 &mut expand_tools,
                 &mut last_tool_card,
+                &mut pending_images,
                 &mut mouse_enabled,
                 &mut last_assistant_text,
                 &mut status_note,
@@ -400,7 +407,7 @@ async fn tui_loop<B: ratatui::backend::Backend>(
             Event::Paste(pasted) => {
                 suggestions = None;
                 if pasted.is_empty() {
-                    status_note = attach_clipboard_image_to_input(&mut input, &mut transcript);
+                    status_note = attach_clipboard_image_to_input(&mut input, &mut pending_images);
                 } else {
                     input.insert_str(&pasted);
                     popup = compute_completion(&input, kernel, auth_store, &catalog, &file_index);
@@ -452,6 +459,7 @@ async fn tui_loop<B: ratatui::backend::Backend>(
                                 &mut show_trace,
                                 &mut expand_tools,
                                 &mut last_tool_card,
+                                &mut pending_images,
                                 &mut mouse_enabled,
                                 &mut last_assistant_text,
                                 &mut status_note,
@@ -500,6 +508,7 @@ async fn tui_loop<B: ratatui::backend::Backend>(
                             &mut show_trace,
                             &mut expand_tools,
                             &mut last_tool_card,
+                            &mut pending_images,
                             &mut mouse_enabled,
                             &mut last_assistant_text,
                             &mut status_note,
@@ -578,7 +587,8 @@ async fn tui_loop<B: ratatui::backend::Backend>(
                     }
                     IdleAction::PasteClipboardImage => {
                         last_empty_esc = None;
-                        status_note = attach_clipboard_image_to_input(&mut input, &mut transcript);
+                        status_note =
+                            attach_clipboard_image_to_input(&mut input, &mut pending_images);
                     }
                     IdleAction::ClearScreen => {
                         last_empty_esc = None;
@@ -612,6 +622,7 @@ async fn tui_loop<B: ratatui::backend::Backend>(
                             &mut show_trace,
                             &mut expand_tools,
                             &mut last_tool_card,
+                            &mut pending_images,
                             &mut mouse_enabled,
                             &mut last_assistant_text,
                             &mut status_note,
@@ -769,6 +780,7 @@ async fn process_submitted_input<B: ratatui::backend::Backend>(
     show_trace: &mut bool,
     expand_tools: &mut bool,
     last_tool_card: &mut Option<LastToolCard>,
+    pending_images: &mut Vec<PendingImage>,
     mouse_enabled: &mut bool,
     last_assistant_text: &mut String,
     status_note: &mut String,
@@ -851,7 +863,7 @@ async fn process_submitted_input<B: ratatui::backend::Backend>(
                         .await?;
             }
             SlashOutcome::PasteClipboardImage => {
-                *status_note = attach_clipboard_image_to_input(input, transcript);
+                *status_note = attach_clipboard_image_to_input(input, pending_images);
             }
             SlashOutcome::ClearScreen => {
                 transcript.clear();
@@ -919,6 +931,7 @@ async fn process_submitted_input<B: ratatui::backend::Backend>(
         return Ok(false);
     }
 
+    let wire_prompt = expand_pending_image_tokens(trimmed, pending_images);
     let (note, final_text) = run_agent_turn(
         terminal,
         transcript,
@@ -931,6 +944,7 @@ async fn process_submitted_input<B: ratatui::backend::Backend>(
         expand_tools,
         last_tool_card,
         trimmed,
+        &wire_prompt,
     )
     .await?;
     *status_note = note;
@@ -956,9 +970,10 @@ async fn run_agent_turn<B: ratatui::backend::Backend>(
     show_trace: &mut bool,
     expand_tools: &mut bool,
     last_tool_card: &mut Option<LastToolCard>,
-    prompt_text: &str,
+    display_text: &str,
+    wire_prompt: &str,
 ) -> Result<(String, String)> {
-    transcript.push_lines(format_user_message_lines(prompt_text));
+    transcript.push_lines(format_user_message_lines(display_text));
     transcript.scroll_to_bottom();
 
     let (ctx_badge, ctx_warn) = format_ctx_badge(kernel);
@@ -985,7 +1000,7 @@ async fn run_agent_turn<B: ratatui::backend::Backend>(
     let started = Instant::now();
 
     let report = {
-        let run_fut = kernel.run_prompt(prompt_text, dtx, None, cancel.clone());
+        let run_fut = kernel.run_prompt(wire_prompt, dtx, None, cancel.clone());
         tokio::pin!(run_fut);
 
         loop {
@@ -1687,38 +1702,41 @@ async fn perform_rewind(
     }
 }
 
-fn attach_clipboard_image_to_input(input: &mut InputBuffer, transcript: &mut Transcript) -> String {
+fn expand_pending_image_tokens(
+    display_text: &str,
+    pending_images: &mut Vec<PendingImage>,
+) -> String {
+    if pending_images.is_empty() {
+        return display_text.to_string();
+    }
+    let drained = std::mem::take(pending_images);
+    let mut out = display_text.to_string();
+    for img in drained {
+        if out.contains(&img.label) {
+            out = out.replace(&img.label, &format!("@{}", img.path.display()));
+        }
+    }
+    out
+}
+
+fn attach_clipboard_image_to_input(
+    input: &mut InputBuffer,
+    pending_images: &mut Vec<PendingImage>,
+) -> String {
     match capture_clipboard_png() {
         Ok(Some((path, bytes))) => {
+            let idx = pending_images.len() + 1;
+            let label = format!("[Image #{idx}]");
+            pending_images.push(PendingImage {
+                label: label.clone(),
+                path,
+            });
+            input.insert_str(&format!("{label} "));
             let kb = (bytes as f64) / 1024.0;
-            let token = format!("@{} ", path.display());
-            input.insert_str(&token);
-            let msg = format!("Attached clipboard screenshot ({kb:.1} KB)");
-            transcript.push_line(Line::from(Span::styled(
-                format!("  ✓ {msg} -> {}", path.display()),
-                Style::default().fg(theme::green()),
-            )));
-            transcript.scroll_to_bottom();
-            msg
+            format!("Attached {label} ({kb:.1} KB)")
         }
-        Ok(None) => {
-            let msg = "No image in clipboard (tip: press Alt+V / Ctrl+V after copying a screenshot, or drag-and-drop an image)";
-            transcript.push_line(Line::from(Span::styled(
-                format!("  ℹ {msg}"),
-                Style::default().fg(theme::dim()),
-            )));
-            transcript.scroll_to_bottom();
-            "No image in clipboard".into()
-        }
-        Err(e) => {
-            let msg = format!("Clipboard image failed: {e}");
-            transcript.push_line(Line::from(Span::styled(
-                format!("  ✗ {msg}"),
-                Style::default().fg(theme::red()),
-            )));
-            transcript.scroll_to_bottom();
-            msg
-        }
+        Ok(None) => "No image in clipboard".into(),
+        Err(e) => format!("Clipboard image failed: {e}"),
     }
 }
 
@@ -2208,5 +2226,22 @@ mod tests {
         assert!(rendered.contains("Approval Required"));
         assert!(rendered.contains("cargo test --workspace"));
         assert!(rendered.contains("Allow always"));
+    }
+
+    #[test]
+    fn expands_pending_image_tokens_and_drops_removed_pills() {
+        let mut pending = vec![
+            PendingImage {
+                label: "[Image #1]".into(),
+                path: std::path::PathBuf::from("/tmp/a.png"),
+            },
+            PendingImage {
+                label: "[Image #2]".into(),
+                path: std::path::PathBuf::from("/tmp/b.png"),
+            },
+        ];
+        let wire = expand_pending_image_tokens("[Image #1] check this screenshot", &mut pending);
+        assert!(pending.is_empty());
+        assert_eq!(wire, "@/tmp/a.png check this screenshot");
     }
 }

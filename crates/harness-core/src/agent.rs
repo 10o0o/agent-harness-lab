@@ -495,7 +495,7 @@ impl AgentKernel {
     ) -> Result<KernelRunReport> {
         let expanded_skill = self.maybe_expand_skill_command(user_input)?;
         let (expanded_input, attached_paths) = self.maybe_expand_at_mentions(&expanded_skill);
-        let (image_blocks, image_names) = extract_attached_images(
+        let (image_blocks, _image_names) = extract_attached_images(
             &self.cwd,
             &expanded_skill,
             &self.cfg.sandbox.allow_env_templates,
@@ -505,13 +505,6 @@ impl AgentKernel {
                 "Attached {} file(s): {}",
                 attached_paths.len(),
                 attached_paths.join(", ")
-            )));
-        }
-        if !image_names.is_empty() {
-            let _ = delta_tx.send(StreamDelta::Status(format!(
-                "Attached {} image(s): {}",
-                image_names.len(),
-                image_names.join(", ")
             )));
         }
         self.checkpoints.begin_turn(user_input);
