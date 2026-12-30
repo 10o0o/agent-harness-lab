@@ -239,7 +239,7 @@ class FeatureBenchAdapter:
 
         image = str(task.metadata["docker_image"])
         if subprocess.run(["docker", "image", "inspect", image], capture_output=True, check=False).returncode != 0:
-            pull = subprocess.run(["docker", "pull", "-q", image], text=True, capture_output=True, timeout=900, check=False)
+            pull = subprocess.run(["docker", "pull", "-q", image], text=True, capture_output=True, timeout=1800, check=False)
             if pull.returncode != 0:
                 raise RuntimeError(f"docker pull failed for {image}: {pull.stderr[-300:]}")
 
@@ -322,6 +322,7 @@ class FeatureBenchAdapter:
 
             f2p_args = " ".join(shlex.quote(f) for f in f2p)
             p2p_args = " ".join(shlex.quote(f) for f in p2p)
+            rm_f2p_line = f"rm -f {f2p_args}\n" if f2p_args else ""
             restore_tests = " ".join(shlex.quote(f) for f in sorted(set(f2p + p2p)))
             restore_line = f"git checkout -- {restore_tests} >/dev/null 2>&1 || true\n" if restore_tests else ""
 
@@ -335,7 +336,8 @@ class FeatureBenchAdapter:
                 "if [ -s /eval/mask.patch ]; then\n"
                 "  git apply /eval/mask.patch || { echo 'MASK_PATCH_APPLY_FAILED' >&2; exit 101; }\n"
                 "fi\n"
-                "if [ -s /eval/model.patch ]; then\n"
+                + rm_f2p_line
+                + "if [ -s /eval/model.patch ]; then\n"
                 "  git apply -v /eval/model.patch || { echo 'MODEL_PATCH_APPLY_FAILED' >&2; exit 102; }\n"
                 "fi\n"
                 + restore_line

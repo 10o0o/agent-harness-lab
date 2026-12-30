@@ -1,0 +1,3118 @@
+[
+  {
+    "short": "ssb-prefect-rec",
+    "dataset": "senior_swebench",
+    "task_id": "prefect-fix-task-run-recorder",
+    "arm": "rust-sync",
+    "duration_sec": 335.496,
+    "returncode": 0,
+    "timed_out": false,
+    "stderr_tail": "",
+    "judge": {
+      "passed": false,
+      "baseline_passed": false,
+      "oracle_passed": false,
+      "output_tail": "\n\novider.py:475\n  /repo/prefect/.venv/lib/python3.10/site-packages/_pytest/cacheprovider.py:475: PytestCacheWarning: could not create cache path /tests/verify/.pytest_cache/v/cache/nodeids: [Errno 30] Read-only file system: '/tests/verify/pytest-cache-files-dp8xlyk9'\n    config.cache.set(\"cache/nodeids\", sorted(self.cached_nodeids))\n\n.venv/lib/python3.10/site-packages/_pytest/cacheprovider.py:429\n  /repo/prefect/.venv/lib/python3.10/site-packages/_pytest/cacheprovider.py:429: PytestCacheWarning: could not create cache path /tests/verify/.pytest_cache/v/cache/lastfailed: [Errno 30] Read-only file system: '/tests/verify/pytest-cache-files-pfxae12i'\n    config.cache.set(\"cache/lastfailed\", self.lastfailed)\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n------------ generated xml file: /logs/verifier/pytest_results.xml -------------\n=========================== short test summary info ============================\nFAILED ../../tests/verify/verify.py::test_sequential_natural_key_conflict_updates_existing\nFAILED ../../tests/verify/verify.py::test_same_batch_natural_key_coalesced - ...\n=================== 2 failed, 2 passed, 2 warnings in 5.98s ====================",
+      "details": {
+        "docker_image": "senior-swe-bench/prefect-fix-task-run-recorder:bench",
+        "returncode": 0,
+        "tests_passed": 2,
+        "tests_total": 4,
+        "verifier_error": null
+      }
+    },
+    "ledger": {
+      "source": "pi_json_stream",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "pi-lean": 1
+      },
+      "parent_steps": 28,
+      "total_tree_steps": 28,
+      "first_turn_input_tokens": 2280,
+      "parent_max_context_tokens": 31497,
+      "tree_max_context_tokens": 31497,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 10,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 3,
+      "verify_calls_after_last_edit": 4,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 31578,
+        "output": 5482,
+        "reasoning": 2293,
+        "cache_read": 538427,
+        "cache_write": 0
+      },
+      "total_tokens": 577780,
+      "frontier_tokens": 577780,
+      "flash_tokens": 0,
+      "offloaded_token_share_pct": 0.0,
+      "cache_hit_pct": 94.46,
+      "run_cost_usd": 0.194749,
+      "frontier_cost_usd": 0.194749,
+      "flash_cost_usd": 0.0,
+      "pre_final_review_cost_usd": 0.194749,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.194749
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "apply_patch": 3,
+        "bash": 22,
+        "read": 2
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c471-a252-77e0-9443-73462ee0fee3",
+          "is_root": true,
+          "agent": "pi-lean",
+          "model": "openai-codex/gpt-6.2-sol",
+          "tier": "frontier",
+          "steps": 28,
+          "max_context_tokens": 31497,
+          "tokens": {
+            "input": 31578,
+            "output": 5482,
+            "reasoning": 2293,
+            "cache_read": 538427,
+            "cache_write": 0
+          },
+          "total_tokens": 577780,
+          "cost_usd": 0.194749
+        }
+      ]
+    },
+    "trace_summary": {
+      "llm_ttft": 223.054,
+      "llm_decode": 15.466,
+      "llm_total": 238.52,
+      "tools_total": 96.928,
+      "tools_by_category": {
+        "other_shell": 1.118,
+        "read": 0.0,
+        "test_shell": 50.788,
+        "build_shell": 44.997,
+        "apply_patch": 0.025
+      },
+      "startup_gaps_shutdown": 0.048,
+      "shadow_coalesced_count": 0,
+      "async_detached_count": 0
+    }
+  },
+  {
+    "short": "ssb-prefect-rec",
+    "dataset": "senior_swebench",
+    "task_id": "prefect-fix-task-run-recorder",
+    "arm": "rust-async-shadow",
+    "duration_sec": 297.492,
+    "returncode": 0,
+    "timed_out": false,
+    "stderr_tail": "",
+    "judge": {
+      "passed": false,
+      "baseline_passed": false,
+      "oracle_passed": false,
+      "output_tail": "\n\novider.py:475\n  /repo/prefect/.venv/lib/python3.10/site-packages/_pytest/cacheprovider.py:475: PytestCacheWarning: could not create cache path /tests/verify/.pytest_cache/v/cache/nodeids: [Errno 30] Read-only file system: '/tests/verify/pytest-cache-files-owjx7but'\n    config.cache.set(\"cache/nodeids\", sorted(self.cached_nodeids))\n\n.venv/lib/python3.10/site-packages/_pytest/cacheprovider.py:429\n  /repo/prefect/.venv/lib/python3.10/site-packages/_pytest/cacheprovider.py:429: PytestCacheWarning: could not create cache path /tests/verify/.pytest_cache/v/cache/lastfailed: [Errno 30] Read-only file system: '/tests/verify/pytest-cache-files-z902xq7v'\n    config.cache.set(\"cache/lastfailed\", self.lastfailed)\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n------------ generated xml file: /logs/verifier/pytest_results.xml -------------\n=========================== short test summary info ============================\nFAILED ../../tests/verify/verify.py::test_sequential_natural_key_conflict_updates_existing\nFAILED ../../tests/verify/verify.py::test_same_batch_natural_key_coalesced - ...\n=================== 2 failed, 2 passed, 2 warnings in 6.63s ====================",
+      "details": {
+        "docker_image": "senior-swe-bench/prefect-fix-task-run-recorder:bench",
+        "returncode": 0,
+        "tests_passed": 2,
+        "tests_total": 4,
+        "verifier_error": null
+      }
+    },
+    "ledger": {
+      "source": "pi_json_stream",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "pi-lean": 1
+      },
+      "parent_steps": 26,
+      "total_tree_steps": 26,
+      "first_turn_input_tokens": 2312,
+      "parent_max_context_tokens": 43457,
+      "tree_max_context_tokens": 43457,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 11,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 3,
+      "verify_calls_after_last_edit": 4,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 43532,
+        "output": 4654,
+        "reasoning": 2939,
+        "cache_read": 679689,
+        "cache_write": 0
+      },
+      "total_tokens": 730814,
+      "frontier_tokens": 730814,
+      "flash_tokens": 0,
+      "offloaded_token_share_pct": 0.0,
+      "cache_hit_pct": 93.98,
+      "run_cost_usd": 0.230963,
+      "frontier_cost_usd": 0.230963,
+      "flash_cost_usd": 0.0,
+      "pre_final_review_cost_usd": 0.230963,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.230963
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "apply_patch": 3,
+        "bash": 17,
+        "grep": 2,
+        "read": 10
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c471-aa37-75ed-9bba-56c74fc9ae07",
+          "is_root": true,
+          "agent": "pi-lean",
+          "model": "openai-codex/gpt-6.2-sol",
+          "tier": "frontier",
+          "steps": 26,
+          "max_context_tokens": 43457,
+          "tokens": {
+            "input": 43532,
+            "output": 4654,
+            "reasoning": 2939,
+            "cache_read": 679689,
+            "cache_write": 0
+          },
+          "total_tokens": 730814,
+          "cost_usd": 0.230963
+        }
+      ]
+    },
+    "trace_summary": {
+      "llm_ttft": 148.231,
+      "llm_decode": 75.546,
+      "llm_total": 223.777,
+      "tools_total": 73.678,
+      "tools_by_category": {
+        "other_shell": 0.098,
+        "read": 0.0,
+        "grep": 0.011,
+        "test_shell": 58.299,
+        "build_shell": 15.225,
+        "apply_patch": 0.045
+      },
+      "startup_gaps_shutdown": 0.037,
+      "shadow_coalesced_count": 0,
+      "async_detached_count": 3
+    }
+  },
+  {
+    "short": "ssb-prefect-rec",
+    "dataset": "senior_swebench",
+    "task_id": "prefect-fix-task-run-recorder",
+    "arm": "codex-cli-vanilla",
+    "duration_sec": 245.697,
+    "returncode": 0,
+    "timed_out": false,
+    "stderr_tail": "",
+    "judge": {
+      "passed": false,
+      "baseline_passed": false,
+      "oracle_passed": false,
+      "output_tail": "\n\novider.py:475\n  /repo/prefect/.venv/lib/python3.10/site-packages/_pytest/cacheprovider.py:475: PytestCacheWarning: could not create cache path /tests/verify/.pytest_cache/v/cache/nodeids: [Errno 30] Read-only file system: '/tests/verify/pytest-cache-files-blcswl2r'\n    config.cache.set(\"cache/nodeids\", sorted(self.cached_nodeids))\n\n.venv/lib/python3.10/site-packages/_pytest/cacheprovider.py:429\n  /repo/prefect/.venv/lib/python3.10/site-packages/_pytest/cacheprovider.py:429: PytestCacheWarning: could not create cache path /tests/verify/.pytest_cache/v/cache/lastfailed: [Errno 30] Read-only file system: '/tests/verify/pytest-cache-files-i_ng4ksu'\n    config.cache.set(\"cache/lastfailed\", self.lastfailed)\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n------------ generated xml file: /logs/verifier/pytest_results.xml -------------\n=========================== short test summary info ============================\nFAILED ../../tests/verify/verify.py::test_sequential_natural_key_conflict_updates_existing\nFAILED ../../tests/verify/verify.py::test_same_batch_natural_key_coalesced - ...\n=================== 2 failed, 2 passed, 2 warnings in 6.13s ====================",
+      "details": {
+        "docker_image": "senior-swe-bench/prefect-fix-task-run-recorder:bench",
+        "returncode": 0,
+        "tests_passed": 2,
+        "tests_total": 4,
+        "verifier_error": null
+      }
+    },
+    "ledger": {
+      "source": "codex_cli_json",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "codex-vanilla": 1
+      },
+      "parent_steps": 39,
+      "total_tree_steps": 39,
+      "first_turn_input_tokens": 14479,
+      "parent_max_context_tokens": 57924,
+      "tree_max_context_tokens": 57924,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 0,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 10,
+      "verify_calls_after_last_edit": 0,
+      "last_verify_exit_code": null,
+      "tokens": {
+        "input": 48286,
+        "output": 5936,
+        "reasoning": 2989,
+        "cache_read": 1589478,
+        "cache_write": 0
+      },
+      "total_tokens": 1646689,
+      "frontier_tokens": 1646689,
+      "flash_tokens": 0,
+      "offloaded_token_share_pct": 0.0,
+      "cache_hit_pct": 97.05,
+      "run_cost_usd": 0.34477,
+      "frontier_cost_usd": 0.34477,
+      "flash_cost_usd": 0.0,
+      "pre_final_review_cost_usd": 0.34477,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.34477
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "exec": 38,
+        "file_change": 10
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c471-b3c3-7073-8d0b-269f7194e07e",
+          "is_root": true,
+          "agent": "codex-vanilla",
+          "model": "openai-codex/gpt-6.2-sol",
+          "tier": "frontier",
+          "steps": 39,
+          "max_context_tokens": 57924,
+          "tokens": {
+            "input": 48286,
+            "output": 5936,
+            "reasoning": 2989,
+            "cache_read": 1589478,
+            "cache_write": 0
+          },
+          "total_tokens": 1646689,
+          "cost_usd": 0.34477
+        }
+      ]
+    },
+    "trace_summary": {
+      "startup": 1.78,
+      "shutdown": 0.535,
+      "llm_est_total": 103.491,
+      "tools_total": 139.891,
+      "tools_by_category": {
+        "other_shell": 0.11,
+        "test_shell": 139.574,
+        "apply_patch": 0.016,
+        "build_shell": 0.191
+      },
+      "tool_counts_by_category": {
+        "other_shell": 13,
+        "test_shell": 7,
+        "apply_patch": 10,
+        "build_shell": 2
+      }
+    }
+  },
+  {
+    "short": "ssb-ba-baseurl",
+    "dataset": "senior_swebench",
+    "task_id": "better-auth-fix-resolve-dynamic-baseurl",
+    "arm": "rust-sync",
+    "duration_sec": 185.892,
+    "returncode": 0,
+    "timed_out": false,
+    "stderr_tail": "",
+    "judge": {
+      "passed": false,
+      "baseline_passed": false,
+      "oracle_passed": false,
+      "output_tail": "\n\ns/better-auth/src/verify_dynamic_baseurl.test.ts:126:17\\n    at file:///repo/better-auth/node_modules/.pnpm/@vitest+runner@4.0.18/node_modules/@vitest/runner/dist/index.js:915:20\"],\"meta\":{}},{\"ancestorTitles\":[\"dynamic baseURL resolution\"],\"fullName\":\"dynamic baseURL resolution direct_api_call_uses_x_forwarded_host_header\",\"status\":\"passed\",\"title\":\"direct_api_call_uses_x_forwarded_host_header\",\"duration\":0.9954199999999673,\"failureMessages\":[],\"meta\":{}},{\"ancestorTitles\":[\"dynamic baseURL resolution\"],\"fullName\":\"dynamic baseURL resolution handler_dynamic_baseurl_regression_via_request_url\",\"status\":\"passed\",\"title\":\"handler_dynamic_baseurl_regression_via_request_url\",\"duration\":4.058529000000021,\"failureMessages\":[],\"meta\":{}},{\"ancestorTitles\":[\"dynamic baseURL resolution\"],\"fullName\":\"dynamic baseURL resolution direct_api_call_uses_dynamic_fallback_when_no_source\",\"status\":\"passed\",\"title\":\"direct_api_call_uses_dynamic_fallback_when_no_source\",\"duration\":0.6502360000000635,\"failureMessages\":[],\"meta\":{}}],\"startTime\":1798593224225,\"endTime\":1798593224268.6501,\"status\":\"failed\",\"message\":\"\",\"name\":\"/repo/better-auth/packages/better-auth/src/verify_dynamic_baseurl.test.ts\"}]}",
+      "details": {
+        "docker_image": "senior-swe-bench/better-auth-fix-resolve-dynamic-baseurl:bench",
+        "returncode": 0,
+        "tests_passed": 6,
+        "tests_total": 7,
+        "verifier_error": null
+      }
+    },
+    "ledger": {
+      "source": "pi_json_stream",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "pi-lean": 1
+      },
+      "parent_steps": 22,
+      "total_tree_steps": 22,
+      "first_turn_input_tokens": 2192,
+      "parent_max_context_tokens": 32848,
+      "tree_max_context_tokens": 32848,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 7,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 5,
+      "verify_calls_after_last_edit": 1,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 32911,
+        "output": 4521,
+        "reasoning": 1002,
+        "cache_read": 489536,
+        "cache_write": 0
+      },
+      "total_tokens": 527970,
+      "frontier_tokens": 527970,
+      "flash_tokens": 0,
+      "offloaded_token_share_pct": 0.0,
+      "cache_hit_pct": 93.7,
+      "run_cost_usd": 0.170006,
+      "frontier_cost_usd": 0.170006,
+      "flash_cost_usd": 0.0,
+      "pre_final_review_cost_usd": 0.170006,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.170006
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "apply_patch": 5,
+        "bash": 9,
+        "grep": 7,
+        "read": 13
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c47f-056d-7436-89a2-64879ca182e6",
+          "is_root": true,
+          "agent": "pi-lean",
+          "model": "openai-codex/gpt-6.2-sol",
+          "tier": "frontier",
+          "steps": 22,
+          "max_context_tokens": 32848,
+          "tokens": {
+            "input": 32911,
+            "output": 4521,
+            "reasoning": 1002,
+            "cache_read": 489536,
+            "cache_write": 0
+          },
+          "total_tokens": 527970,
+          "cost_usd": 0.170006
+        }
+      ]
+    },
+    "trace_summary": {
+      "llm_ttft": 86.3,
+      "llm_decode": 57.994,
+      "llm_total": 144.294,
+      "tools_total": 41.562,
+      "tools_by_category": {
+        "test_shell": 25.156,
+        "read": 0.0,
+        "grep": 0.017,
+        "apply_patch": 0.002,
+        "other_shell": 16.387
+      },
+      "startup_gaps_shutdown": 0.036,
+      "shadow_coalesced_count": 0,
+      "async_detached_count": 0
+    }
+  },
+  {
+    "short": "ssb-ba-baseurl",
+    "dataset": "senior_swebench",
+    "task_id": "better-auth-fix-resolve-dynamic-baseurl",
+    "arm": "rust-async-shadow",
+    "duration_sec": 197.076,
+    "returncode": 0,
+    "timed_out": false,
+    "stderr_tail": "",
+    "judge": {
+      "passed": false,
+      "baseline_passed": false,
+      "oracle_passed": false,
+      "output_tail": "\n\ns/better-auth/src/verify_dynamic_baseurl.test.ts:126:17\\n    at file:///repo/better-auth/node_modules/.pnpm/@vitest+runner@4.0.18/node_modules/@vitest/runner/dist/index.js:915:20\"],\"meta\":{}},{\"ancestorTitles\":[\"dynamic baseURL resolution\"],\"fullName\":\"dynamic baseURL resolution direct_api_call_uses_x_forwarded_host_header\",\"status\":\"passed\",\"title\":\"direct_api_call_uses_x_forwarded_host_header\",\"duration\":0.8423320000000558,\"failureMessages\":[],\"meta\":{}},{\"ancestorTitles\":[\"dynamic baseURL resolution\"],\"fullName\":\"dynamic baseURL resolution handler_dynamic_baseurl_regression_via_request_url\",\"status\":\"passed\",\"title\":\"handler_dynamic_baseurl_regression_via_request_url\",\"duration\":3.9469300000000658,\"failureMessages\":[],\"meta\":{}},{\"ancestorTitles\":[\"dynamic baseURL resolution\"],\"fullName\":\"dynamic baseURL resolution direct_api_call_uses_dynamic_fallback_when_no_source\",\"status\":\"passed\",\"title\":\"direct_api_call_uses_dynamic_fallback_when_no_source\",\"duration\":0.704949000000056,\"failureMessages\":[],\"meta\":{}}],\"startTime\":1798593229650,\"endTime\":1798593229691.7048,\"status\":\"failed\",\"message\":\"\",\"name\":\"/repo/better-auth/packages/better-auth/src/verify_dynamic_baseurl.test.ts\"}]}",
+      "details": {
+        "docker_image": "senior-swe-bench/better-auth-fix-resolve-dynamic-baseurl:bench",
+        "returncode": 0,
+        "tests_passed": 6,
+        "tests_total": 7,
+        "verifier_error": null
+      }
+    },
+    "ledger": {
+      "source": "pi_json_stream",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "pi-lean": 1
+      },
+      "parent_steps": 22,
+      "total_tree_steps": 22,
+      "first_turn_input_tokens": 2228,
+      "parent_max_context_tokens": 45454,
+      "tree_max_context_tokens": 45454,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 9,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 3,
+      "verify_calls_after_last_edit": 2,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 45517,
+        "output": 6026,
+        "reasoning": 1016,
+        "cache_read": 506815,
+        "cache_write": 0
+      },
+      "total_tokens": 559374,
+      "frontier_tokens": 559374,
+      "flash_tokens": 0,
+      "offloaded_token_share_pct": 0.0,
+      "cache_hit_pct": 91.76,
+      "run_cost_usd": 0.212136,
+      "frontier_cost_usd": 0.212136,
+      "flash_cost_usd": 0.0,
+      "pre_final_review_cost_usd": 0.212136,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.212136
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "apply_patch": 4,
+        "bash": 15,
+        "grep": 1,
+        "read": 8
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c47e-ff86-7330-8422-815113a27eb7",
+          "is_root": true,
+          "agent": "pi-lean",
+          "model": "openai-codex/gpt-6.2-sol",
+          "tier": "frontier",
+          "steps": 22,
+          "max_context_tokens": 45454,
+          "tokens": {
+            "input": 45517,
+            "output": 6026,
+            "reasoning": 1016,
+            "cache_read": 506815,
+            "cache_write": 0
+          },
+          "total_tokens": 559374,
+          "cost_usd": 0.212136
+        }
+      ]
+    },
+    "trace_summary": {
+      "llm_ttft": 86.844,
+      "llm_decode": 90.967,
+      "llm_total": 177.811,
+      "tools_total": 19.207,
+      "tools_by_category": {
+        "other_shell": 1.819,
+        "test_shell": 17.386,
+        "read": 0.0,
+        "grep": 0.0,
+        "apply_patch": 0.002
+      },
+      "startup_gaps_shutdown": 0.058,
+      "shadow_coalesced_count": 1,
+      "async_detached_count": 1
+    }
+  },
+  {
+    "short": "ssb-ba-baseurl",
+    "dataset": "senior_swebench",
+    "task_id": "better-auth-fix-resolve-dynamic-baseurl",
+    "arm": "codex-cli-vanilla",
+    "duration_sec": 178.02,
+    "returncode": 0,
+    "timed_out": false,
+    "stderr_tail": "",
+    "judge": {
+      "passed": false,
+      "baseline_passed": false,
+      "oracle_passed": false,
+      "output_tail": "\n\ns/better-auth/src/verify_dynamic_baseurl.test.ts:126:17\\n    at file:///repo/better-auth/node_modules/.pnpm/@vitest+runner@4.0.18/node_modules/@vitest/runner/dist/index.js:915:20\"],\"meta\":{}},{\"ancestorTitles\":[\"dynamic baseURL resolution\"],\"fullName\":\"dynamic baseURL resolution direct_api_call_uses_x_forwarded_host_header\",\"status\":\"passed\",\"title\":\"direct_api_call_uses_x_forwarded_host_header\",\"duration\":1.1472380000000157,\"failureMessages\":[],\"meta\":{}},{\"ancestorTitles\":[\"dynamic baseURL resolution\"],\"fullName\":\"dynamic baseURL resolution handler_dynamic_baseurl_regression_via_request_url\",\"status\":\"passed\",\"title\":\"handler_dynamic_baseurl_regression_via_request_url\",\"duration\":4.701619999999934,\"failureMessages\":[],\"meta\":{}},{\"ancestorTitles\":[\"dynamic baseURL resolution\"],\"fullName\":\"dynamic baseURL resolution direct_api_call_uses_dynamic_fallback_when_no_source\",\"status\":\"passed\",\"title\":\"direct_api_call_uses_dynamic_fallback_when_no_source\",\"duration\":0.9032650000000331,\"failureMessages\":[],\"meta\":{}}],\"startTime\":1798593210975,\"endTime\":1798593211020.9033,\"status\":\"failed\",\"message\":\"\",\"name\":\"/repo/better-auth/packages/better-auth/src/verify_dynamic_baseurl.test.ts\"}]}",
+      "details": {
+        "docker_image": "senior-swe-bench/better-auth-fix-resolve-dynamic-baseurl:bench",
+        "returncode": 0,
+        "tests_passed": 6,
+        "tests_total": 7,
+        "verifier_error": null
+      }
+    },
+    "ledger": {
+      "source": "codex_cli_json",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "codex-vanilla": 1
+      },
+      "parent_steps": 23,
+      "total_tree_steps": 23,
+      "first_turn_input_tokens": 12512,
+      "parent_max_context_tokens": 56803,
+      "tree_max_context_tokens": 56803,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 0,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 6,
+      "verify_calls_after_last_edit": 0,
+      "last_verify_exit_code": null,
+      "tokens": {
+        "input": 47086,
+        "output": 5772,
+        "reasoning": 1746,
+        "cache_read": 876028,
+        "cache_write": 0
+      },
+      "total_tokens": 930632,
+      "frontier_tokens": 930632,
+      "flash_tokens": 0,
+      "offloaded_token_share_pct": 0.0,
+      "cache_hit_pct": 94.9,
+      "run_cost_usd": 0.256955,
+      "frontier_cost_usd": 0.256955,
+      "flash_cost_usd": 0.0,
+      "pre_final_review_cost_usd": 0.256955,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.256955
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "exec": 22,
+        "file_change": 6
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c47e-fa51-73b2-a119-86b10195186b",
+          "is_root": true,
+          "agent": "codex-vanilla",
+          "model": "openai-codex/gpt-6.2-sol",
+          "tier": "frontier",
+          "steps": 23,
+          "max_context_tokens": 56803,
+          "tokens": {
+            "input": 47086,
+            "output": 5772,
+            "reasoning": 1746,
+            "cache_read": 876028,
+            "cache_write": 0
+          },
+          "total_tokens": 930632,
+          "cost_usd": 0.256955
+        }
+      ]
+    },
+    "trace_summary": {
+      "startup": 1.351,
+      "shutdown": 0.541,
+      "llm_est_total": 142.297,
+      "tools_total": 33.831,
+      "tools_by_category": {
+        "test_shell": 15.596,
+        "other_shell": 1.439,
+        "apply_patch": 0.014,
+        "build_shell": 16.782
+      },
+      "tool_counts_by_category": {
+        "test_shell": 6,
+        "other_shell": 10,
+        "apply_patch": 6,
+        "build_shell": 1
+      }
+    }
+  },
+  {
+    "short": "tb-torch-pp",
+    "dataset": "tbench",
+    "task_id": "torch-pipeline-parallelism",
+    "arm": "rust-sync",
+    "duration_sec": 269.484,
+    "returncode": 0,
+    "timed_out": false,
+    "stderr_tail": "",
+    "judge": {
+      "passed": true,
+      "baseline_passed": true,
+      "oracle_passed": true,
+      "output_tail": "\nDownloading nvidia-nvjitlink-cu12 (18.8MiB)\nDownloading hf-xet (4.2MiB)\nDownloading sympy (6.0MiB)\nDownloading transformers (10.7MiB)\nDownloading triton (149.3MiB)\nDownloading nvidia-cufft-cu12 (190.9MiB)\nDownloading torch (825.0MiB)\nDownloading nvidia-cufile-cu12 (1.1MiB)\nDownloading nvidia-cusparse-cu12 (206.5MiB)\nDownloading nvidia-cuda-nvrtc-cu12 (22.6MiB)\nDownloading nvidia-cuda-cupti-cu12 (8.5MiB)\nDownloading nvidia-cudnn-cu12 (544.5MiB)\nDownloading nvidia-cusparselt-cu12 (149.5MiB)\nDownloading nvidia-cusolver-cu12 (150.9MiB)\nDownloading nvidia-curand-cu12 (53.7MiB)\n Downloading nvidia-cufile-cu12\n Downloading pygments\n Downloading networkx\n Downloading tokenizers\n Downloading hf-xet\n Downloading sympy\n Downloading nvidia-cuda-cupti-cu12\n Downloading transformers\n Downloading numpy\n Downloading nvidia-nvjitlink-cu12\n Downloading nvidia-cuda-nvrtc-cu12\n Downloading nvidia-curand-cu12\n Downloading triton\n Downloading nvidia-cusparselt-cu12\n Downloading nvidia-cusolver-cu12\n Downloading nvidia-cufft-cu12\n Downloading nvidia-nccl-cu12\n Downloading nvidia-cusparse-cu12\n Downloading nvidia-cublas-cu12\n Downloading nvidia-cudnn-cu12\n Downloading torch\nInstalled 45 packages in 199ms",
+      "details": {
+        "format": "harbor",
+        "returncode": 0,
+        "reward": "1"
+      }
+    },
+    "ledger": {
+      "source": "pi_json_stream",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "pi-lean": 1
+      },
+      "parent_steps": 17,
+      "total_tree_steps": 17,
+      "first_turn_input_tokens": 1461,
+      "parent_max_context_tokens": 11966,
+      "tree_max_context_tokens": 11966,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 8,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 0,
+      "verify_calls_after_last_edit": 9,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 12014,
+        "output": 3928,
+        "reasoning": 1516,
+        "cache_read": 93822,
+        "cache_write": 0
+      },
+      "total_tokens": 111280,
+      "frontier_tokens": 111280,
+      "flash_tokens": 0,
+      "offloaded_token_share_pct": 0.0,
+      "cache_hit_pct": 88.65,
+      "run_cost_usd": 0.08785,
+      "frontier_cost_usd": 0.08785,
+      "flash_cost_usd": 0.0,
+      "pre_final_review_cost_usd": 0.08785,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.08785
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "bash": 16
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c482-dd82-76df-9410-fdcd12389c75",
+          "is_root": true,
+          "agent": "pi-lean",
+          "model": "openai-codex/gpt-6.2-sol",
+          "tier": "frontier",
+          "steps": 17,
+          "max_context_tokens": 11966,
+          "tokens": {
+            "input": 12014,
+            "output": 3928,
+            "reasoning": 1516,
+            "cache_read": 93822,
+            "cache_write": 0
+          },
+          "total_tokens": 111280,
+          "cost_usd": 0.08785
+        }
+      ]
+    },
+    "trace_summary": {
+      "llm_ttft": 141.47,
+      "llm_decode": 17.998,
+      "llm_total": 159.468,
+      "tools_total": 106.795,
+      "tools_by_category": {
+        "other_shell": 95.679,
+        "build_shell": 1.901,
+        "test_shell": 9.215
+      },
+      "startup_gaps_shutdown": 3.221,
+      "shadow_coalesced_count": 0,
+      "async_detached_count": 0
+    }
+  },
+  {
+    "short": "tb-torch-pp",
+    "dataset": "tbench",
+    "task_id": "torch-pipeline-parallelism",
+    "arm": "rust-async-shadow",
+    "duration_sec": 154.128,
+    "returncode": 0,
+    "timed_out": false,
+    "stderr_tail": "",
+    "judge": {
+      "passed": true,
+      "baseline_passed": true,
+      "oracle_passed": true,
+      "output_tail": "a-cudnn-cu12 (544.5MiB)\nDownloading nvidia-cusparse-cu12 (206.5MiB)\nDownloading nvidia-cuda-nvrtc-cu12 (22.6MiB)\nDownloading nvidia-nccl-cu12 (192.0MiB)\nDownloading nvidia-cusparselt-cu12 (149.5MiB)\nDownloading transformers (10.7MiB)\nDownloading nvidia-cusolver-cu12 (150.9MiB)\nDownloading nvidia-cuda-cupti-cu12 (8.5MiB)\nDownloading nvidia-cufft-cu12 (190.9MiB)\nDownloading nvidia-cufile-cu12 (1.1MiB)\nDownloading nvidia-cublas-cu12 (374.9MiB)\nDownloading nvidia-nvjitlink-cu12 (18.8MiB)\nDownloading tokenizers (3.0MiB)\nDownloading torch (825.0MiB)\nDownloading triton (149.3MiB)\n Downloading nvidia-cufile-cu12\n Downloading pygments\n Downloading networkx\n Downloading tokenizers\n Downloading hf-xet\n Downloading sympy\n Downloading nvidia-cuda-cupti-cu12\n Downloading transformers\n Downloading numpy\n Downloading nvidia-nvjitlink-cu12\n Downloading nvidia-cuda-nvrtc-cu12\n Downloading nvidia-curand-cu12\n Downloading nvidia-cusparselt-cu12\n Downloading triton\n Downloading nvidia-cusolver-cu12\n Downloading nvidia-cufft-cu12\n Downloading nvidia-nccl-cu12\n Downloading nvidia-cusparse-cu12\n Downloading nvidia-cublas-cu12\n Downloading nvidia-cudnn-cu12\n Downloading torch\nInstalled 45 packages in 235ms",
+      "details": {
+        "format": "harbor",
+        "returncode": 0,
+        "reward": "1"
+      }
+    },
+    "ledger": {
+      "source": "pi_json_stream",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "pi-lean": 1
+      },
+      "parent_steps": 11,
+      "total_tree_steps": 11,
+      "first_turn_input_tokens": 1497,
+      "parent_max_context_tokens": 9217,
+      "tree_max_context_tokens": 9217,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 7,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 0,
+      "verify_calls_after_last_edit": 8,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 9247,
+        "output": 3104,
+        "reasoning": 1201,
+        "cache_read": 43251,
+        "cache_write": 0
+      },
+      "total_tokens": 56803,
+      "frontier_tokens": 56803,
+      "flash_tokens": 0,
+      "offloaded_token_share_pct": 0.0,
+      "cache_hit_pct": 82.39,
+      "run_cost_usd": 0.065869,
+      "frontier_cost_usd": 0.065869,
+      "flash_cost_usd": 0.0,
+      "pre_final_review_cost_usd": 0.065869,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.065869
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "bash": 10
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c482-df60-774e-ac95-675ba0a6c3c1",
+          "is_root": true,
+          "agent": "pi-lean",
+          "model": "openai-codex/gpt-6.2-sol",
+          "tier": "frontier",
+          "steps": 11,
+          "max_context_tokens": 9217,
+          "tokens": {
+            "input": 9247,
+            "output": 3104,
+            "reasoning": 1201,
+            "cache_read": 43251,
+            "cache_write": 0
+          },
+          "total_tokens": 56803,
+          "cost_usd": 0.065869
+        }
+      ]
+    },
+    "trace_summary": {
+      "llm_ttft": 45.972,
+      "llm_decode": 63.808,
+      "llm_total": 109.78,
+      "tools_total": 44.309,
+      "tools_by_category": {
+        "other_shell": 29.306,
+        "build_shell": 15.003
+      },
+      "startup_gaps_shutdown": 0.039,
+      "shadow_coalesced_count": 0,
+      "async_detached_count": 2
+    }
+  },
+  {
+    "short": "tb-torch-pp",
+    "dataset": "tbench",
+    "task_id": "torch-pipeline-parallelism",
+    "arm": "codex-cli-vanilla",
+    "duration_sec": 199.595,
+    "returncode": 0,
+    "timed_out": false,
+    "stderr_tail": "",
+    "judge": {
+      "passed": true,
+      "baseline_passed": true,
+      "oracle_passed": true,
+      "output_tail": "ansformers (10.7MiB)\nDownloading tokenizers (3.0MiB)\nDownloading nvidia-cuda-nvrtc-cu12 (22.6MiB)\nDownloading nvidia-cublas-cu12 (374.9MiB)\nDownloading nvidia-nvjitlink-cu12 (18.8MiB)\nDownloading torch (825.0MiB)\nDownloading nvidia-curand-cu12 (53.7MiB)\nDownloading triton (149.3MiB)\nDownloading nvidia-nccl-cu12 (192.0MiB)\nDownloading nvidia-cudnn-cu12 (544.5MiB)\nDownloading nvidia-cusolver-cu12 (150.9MiB)\nDownloading nvidia-cufft-cu12 (190.9MiB)\nDownloading nvidia-cufile-cu12 (1.1MiB)\nDownloading nvidia-cusparselt-cu12 (149.5MiB)\nDownloading nvidia-cuda-cupti-cu12 (8.5MiB)\n Downloading nvidia-cufile-cu12\n Downloading pygments\n Downloading networkx\n Downloading tokenizers\n Downloading hf-xet\n Downloading sympy\n Downloading nvidia-cuda-cupti-cu12\n Downloading transformers\n Downloading numpy\n Downloading nvidia-nvjitlink-cu12\n Downloading nvidia-cuda-nvrtc-cu12\n Downloading nvidia-curand-cu12\n Downloading triton\n Downloading nvidia-cusparselt-cu12\n Downloading nvidia-cusolver-cu12\n Downloading nvidia-cufft-cu12\n Downloading nvidia-nccl-cu12\n Downloading nvidia-cusparse-cu12\n Downloading nvidia-cublas-cu12\n Downloading nvidia-cudnn-cu12\n Downloading torch\nInstalled 45 packages in 176ms",
+      "details": {
+        "format": "harbor",
+        "returncode": 0,
+        "reward": "1"
+      }
+    },
+    "ledger": {
+      "source": "codex_cli_json",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "codex-vanilla": 1
+      },
+      "parent_steps": 34,
+      "total_tree_steps": 34,
+      "first_turn_input_tokens": 12632,
+      "parent_max_context_tokens": 30995,
+      "tree_max_context_tokens": 30995,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 0,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 0,
+      "verify_calls_after_last_edit": 0,
+      "last_verify_exit_code": null,
+      "tokens": {
+        "input": 21340,
+        "output": 3739,
+        "reasoning": 2474,
+        "cache_read": 715972,
+        "cache_write": 0
+      },
+      "total_tokens": 743525,
+      "frontier_tokens": 743525,
+      "flash_tokens": 0,
+      "offloaded_token_share_pct": 0.0,
+      "cache_hit_pct": 97.11,
+      "run_cost_usd": 0.176407,
+      "frontier_cost_usd": 0.176407,
+      "flash_cost_usd": 0.0,
+      "pre_final_review_cost_usd": 0.176407,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.176407
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "exec": 33
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c482-dcb9-7063-8885-fb51f6369bf2",
+          "is_root": true,
+          "agent": "codex-vanilla",
+          "model": "openai-codex/gpt-6.2-sol",
+          "tier": "frontier",
+          "steps": 34,
+          "max_context_tokens": 30995,
+          "tokens": {
+            "input": 21340,
+            "output": 3739,
+            "reasoning": 2474,
+            "cache_read": 715972,
+            "cache_write": 0
+          },
+          "total_tokens": 743525,
+          "cost_usd": 0.176407
+        }
+      ]
+    },
+    "trace_summary": {
+      "startup": 1.413,
+      "shutdown": 0.452,
+      "llm_est_total": 89.242,
+      "tools_total": 108.488,
+      "tools_by_category": {
+        "other_shell": 46.158,
+        "build_shell": 62.33
+      },
+      "tool_counts_by_category": {
+        "other_shell": 19,
+        "build_shell": 3
+      }
+    }
+  },
+  {
+    "short": "tb-feal-diff",
+    "dataset": "tbench",
+    "task_id": "feal-differential-cryptanalysis",
+    "arm": "rust-sync",
+    "duration_sec": 4.434,
+    "returncode": 0,
+    "timed_out": false,
+    "stderr_tail": "",
+    "judge": {
+      "passed": false,
+      "baseline_passed": false,
+      "oracle_passed": false,
+      "output_tail": "he/uv/archive-v0/m-JZx2b4uzZ7JMgXqqlz9/include -I/usr/local/include/python3.13 -c feal.c -o build/temp.linux-x86_64-cpython-313/feal.o\ngcc -fno-strict-overflow -Wsign-compare -DNDEBUG -g -O3 -Wall -fPIC -I. -I/root/.cache/uv/archive-v0/m-JZx2b4uzZ7JMgXqqlz9/include -I/usr/local/include/python3.13 -c feal_module.c -o build/temp.linux-x86_64-cpython-313/feal_module.o\ncreating build/lib.linux-x86_64-cpython-313\ngcc -shared build/temp.linux-x86_64-cpython-313/feal.o build/temp.linux-x86_64-cpython-313/feal_module.o -L/usr/local/lib -o build/lib.linux-x86_64-cpython-313/feal_in_c.cpython-313-x86_64-linux-gnu.so\ncopying build/lib.linux-x86_64-cpython-313/feal_in_c.cpython-313-x86_64-linux-gnu.so -> \n\n=========================== short test summary info ============================\nFAILED ../tests/test_outputs.py::test_feal_differential_cryptanalysis_attack\n============================== 1 failed in 0.33s ===============================\n\ndebconf: delaying package configuration, since apt-utils is not installed\ndownloading uv 0.9.5 x86_64-unknown-linux-gnu\nDownloading setuptools (1.1MiB)\nDownloading pygments (1.2MiB)\n Downloading setuptools\n Downloading pygments\nInstalled 7 packages in 12ms",
+      "details": {
+        "format": "harbor",
+        "returncode": 0,
+        "reward": "0"
+      }
+    },
+    "ledger": {
+      "source": "pi_json_stream",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "pi-lean": 1
+      },
+      "parent_steps": 1,
+      "total_tree_steps": 1,
+      "first_turn_input_tokens": 1200,
+      "parent_max_context_tokens": 1200,
+      "tree_max_context_tokens": 1200,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 0,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 0,
+      "verify_calls_after_last_edit": 0,
+      "last_verify_exit_code": null,
+      "tokens": {
+        "input": 1200,
+        "output": 76,
+        "reasoning": 0,
+        "cache_read": 0,
+        "cache_write": 0
+      },
+      "total_tokens": 1276,
+      "frontier_tokens": 1276,
+      "flash_tokens": 0,
+      "offloaded_token_share_pct": 0.0,
+      "cache_hit_pct": 0.0,
+      "run_cost_usd": 0.00316,
+      "frontier_cost_usd": 0.00316,
+      "flash_cost_usd": 0.0,
+      "pre_final_review_cost_usd": 0.00316,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.00316
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {},
+      "sessions": [
+        {
+          "session_id": "01a2c492-6a33-70d2-8508-7a9cddd8f8ea",
+          "is_root": true,
+          "agent": "pi-lean",
+          "model": "openai-codex/gpt-6.2-sol",
+          "tier": "frontier",
+          "steps": 1,
+          "max_context_tokens": 1200,
+          "tokens": {
+            "input": 1200,
+            "output": 76,
+            "reasoning": 0,
+            "cache_read": 0,
+            "cache_write": 0
+          },
+          "total_tokens": 1276,
+          "cost_usd": 0.00316
+        }
+      ]
+    },
+    "trace_summary": {
+      "llm_ttft": 2.887,
+      "llm_decode": 1.46,
+      "llm_total": 4.347,
+      "tools_total": 0,
+      "tools_by_category": {},
+      "startup_gaps_shutdown": 0.087,
+      "shadow_coalesced_count": 0,
+      "async_detached_count": 0
+    }
+  },
+  {
+    "short": "tb-feal-diff",
+    "dataset": "tbench",
+    "task_id": "feal-differential-cryptanalysis",
+    "arm": "rust-async-shadow",
+    "duration_sec": 2.953,
+    "returncode": 0,
+    "timed_out": false,
+    "stderr_tail": "",
+    "judge": {
+      "passed": false,
+      "baseline_passed": false,
+      "oracle_passed": false,
+      "output_tail": "he/uv/archive-v0/dwUrhcmx3nZi35A2usKjW/include -I/usr/local/include/python3.13 -c feal.c -o build/temp.linux-x86_64-cpython-313/feal.o\ngcc -fno-strict-overflow -Wsign-compare -DNDEBUG -g -O3 -Wall -fPIC -I. -I/root/.cache/uv/archive-v0/dwUrhcmx3nZi35A2usKjW/include -I/usr/local/include/python3.13 -c feal_module.c -o build/temp.linux-x86_64-cpython-313/feal_module.o\ncreating build/lib.linux-x86_64-cpython-313\ngcc -shared build/temp.linux-x86_64-cpython-313/feal.o build/temp.linux-x86_64-cpython-313/feal_module.o -L/usr/local/lib -o build/lib.linux-x86_64-cpython-313/feal_in_c.cpython-313-x86_64-linux-gnu.so\ncopying build/lib.linux-x86_64-cpython-313/feal_in_c.cpython-313-x86_64-linux-gnu.so -> \n\n=========================== short test summary info ============================\nFAILED ../tests/test_outputs.py::test_feal_differential_cryptanalysis_attack\n============================== 1 failed in 0.40s ===============================\n\ndebconf: delaying package configuration, since apt-utils is not installed\ndownloading uv 0.9.5 x86_64-unknown-linux-gnu\nDownloading pygments (1.2MiB)\nDownloading setuptools (1.1MiB)\n Downloading pygments\n Downloading setuptools\nInstalled 7 packages in 14ms",
+      "details": {
+        "format": "harbor",
+        "returncode": 0,
+        "reward": "0"
+      }
+    },
+    "ledger": {
+      "source": "pi_json_stream",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "pi-lean": 1
+      },
+      "parent_steps": 1,
+      "total_tree_steps": 1,
+      "first_turn_input_tokens": 1235,
+      "parent_max_context_tokens": 1235,
+      "tree_max_context_tokens": 1235,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 0,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 0,
+      "verify_calls_after_last_edit": 0,
+      "last_verify_exit_code": null,
+      "tokens": {
+        "input": 1235,
+        "output": 71,
+        "reasoning": 0,
+        "cache_read": 0,
+        "cache_write": 0
+      },
+      "total_tokens": 1306,
+      "frontier_tokens": 1306,
+      "flash_tokens": 0,
+      "offloaded_token_share_pct": 0.0,
+      "cache_hit_pct": 0.0,
+      "run_cost_usd": 0.00318,
+      "frontier_cost_usd": 0.00318,
+      "flash_cost_usd": 0.0,
+      "pre_final_review_cost_usd": 0.00318,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.00318
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {},
+      "sessions": [
+        {
+          "session_id": "01a2c492-6bff-75dc-a60a-67c67e4af3f8",
+          "is_root": true,
+          "agent": "pi-lean",
+          "model": "openai-codex/gpt-6.2-sol",
+          "tier": "frontier",
+          "steps": 1,
+          "max_context_tokens": 1235,
+          "tokens": {
+            "input": 1235,
+            "output": 71,
+            "reasoning": 0,
+            "cache_read": 0,
+            "cache_write": 0
+          },
+          "total_tokens": 1306,
+          "cost_usd": 0.00318
+        }
+      ]
+    },
+    "trace_summary": {
+      "llm_ttft": 1.624,
+      "llm_decode": 1.297,
+      "llm_total": 2.921,
+      "tools_total": 0,
+      "tools_by_category": {},
+      "startup_gaps_shutdown": 0.032,
+      "shadow_coalesced_count": 0,
+      "async_detached_count": 0
+    }
+  },
+  {
+    "short": "tb-feal-diff",
+    "dataset": "tbench",
+    "task_id": "feal-differential-cryptanalysis",
+    "arm": "codex-cli-vanilla",
+    "duration_sec": 46.398,
+    "returncode": 0,
+    "timed_out": false,
+    "stderr_tail": "",
+    "judge": {
+      "passed": true,
+      "baseline_passed": true,
+      "oracle_passed": true,
+      "output_tail": "he/uv/archive-v0/AgpRNH-pTuC0rehJJ-C5X/include -I/usr/local/include/python3.13 -c feal.c -o build/temp.linux-x86_64-cpython-313/feal.o\ngcc -fno-strict-overflow -Wsign-compare -DNDEBUG -g -O3 -Wall -fPIC -I. -I/root/.cache/uv/archive-v0/AgpRNH-pTuC0rehJJ-C5X/include -I/usr/local/include/python3.13 -c feal_module.c -o build/temp.linux-x86_64-cpython-313/feal_module.o\ncreating build/lib.linux-x86_64-cpython-313\ngcc -shared build/temp.linux-x86_64-cpython-313/feal.o build/temp.linux-x86_64-cpython-313/feal_module.o -L/usr/local/lib -o build/lib.linux-x86_64-cpython-313/feal_in_c.cpython-313-x86_64-linux-gnu.so\ncopying build/lib.linux-x86_64-cpython-313/feal_in_c.cpython-313-x86_64-linux-gnu.so -> \n\n=========================== short test summary info ============================\nPASSED ../tests/test_outputs.py::test_feal_differential_cryptanalysis_attack\n============================== 1 passed in 0.42s ===============================\n\ndebconf: delaying package configuration, since apt-utils is not installed\ndownloading uv 0.9.5 x86_64-unknown-linux-gnu\nDownloading setuptools (1.1MiB)\nDownloading pygments (1.2MiB)\n Downloading setuptools\n Downloading pygments\nInstalled 7 packages in 12ms",
+      "details": {
+        "format": "harbor",
+        "returncode": 0,
+        "reward": "1"
+      }
+    },
+    "ledger": {
+      "source": "codex_cli_json",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "codex-vanilla": 1
+      },
+      "parent_steps": 6,
+      "total_tree_steps": 6,
+      "first_turn_input_tokens": 12362,
+      "parent_max_context_tokens": 15684,
+      "tree_max_context_tokens": 15684,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 0,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 0,
+      "verify_calls_after_last_edit": 0,
+      "last_verify_exit_code": null,
+      "tokens": {
+        "input": 5776,
+        "output": 1104,
+        "reasoning": 557,
+        "cache_read": 79271,
+        "cache_write": 0
+      },
+      "total_tokens": 86708,
+      "frontier_tokens": 86708,
+      "flash_tokens": 0,
+      "offloaded_token_share_pct": 0.0,
+      "cache_hit_pct": 93.21,
+      "run_cost_usd": 0.036089,
+      "frontier_cost_usd": 0.036089,
+      "flash_cost_usd": 0.0,
+      "pre_final_review_cost_usd": 0.036089,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.036089
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "exec": 5
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c492-7036-7fb2-983c-5a09a5439dee",
+          "is_root": true,
+          "agent": "codex-vanilla",
+          "model": "openai-codex/gpt-6.2-sol",
+          "tier": "frontier",
+          "steps": 6,
+          "max_context_tokens": 15684,
+          "tokens": {
+            "input": 5776,
+            "output": 1104,
+            "reasoning": 557,
+            "cache_read": 79271,
+            "cache_write": 0
+          },
+          "total_tokens": 86708,
+          "cost_usd": 0.036089
+        }
+      ]
+    },
+    "trace_summary": {
+      "startup": 1.742,
+      "shutdown": 0.449,
+      "llm_est_total": 38.102,
+      "tools_total": 6.105,
+      "tools_by_category": {
+        "other_shell": 6.105
+      },
+      "tool_counts_by_category": {
+        "other_shell": 4
+      }
+    }
+  },
+  {
+    "short": "fb-xarray-chunks",
+    "dataset": "featurebench",
+    "task_id": "pydata__xarray.97f3a746.test_backends_chunks.fa55f68a.lv1",
+    "arm": "rust-sync",
+    "duration_sec": 340.229,
+    "returncode": 0,
+    "timed_out": false,
+    "stderr_tail": "",
+    "judge": {
+      "passed": false,
+      "baseline_passed": false,
+      "oracle_passed": false,
+      "output_tail": "Checking patch xarray/backends/chunks.py...\nChecking patch xarray/backends/zarr.py...\nChecking patch xarray/tests/test_backends_chunks.py...\nerror: xarray/tests/test_backends_chunks.py: already exists in working directory\nMODEL_PATCH_APPLY_FAILED",
+      "details": {
+        "docker_image": "libercoders/featurebench-specs_xarray-instance_62de996a",
+        "returncode": 102,
+        "grade_mode": "patch_apply_failed"
+      }
+    },
+    "ledger": {
+      "source": "pi_json_stream",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "pi-lean": 1
+      },
+      "parent_steps": 24,
+      "total_tree_steps": 24,
+      "first_turn_input_tokens": 4411,
+      "parent_max_context_tokens": 31382,
+      "tree_max_context_tokens": 31382,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 7,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 6,
+      "verify_calls_after_last_edit": 1,
+      "last_verify_exit_code": 1,
+      "tokens": {
+        "input": 31451,
+        "output": 8715,
+        "reasoning": 5001,
+        "cache_read": 441219,
+        "cache_write": 0
+      },
+      "total_tokens": 486386,
+      "frontier_tokens": 486386,
+      "flash_tokens": 0,
+      "offloaded_token_share_pct": 0.0,
+      "cache_hit_pct": 93.35,
+      "run_cost_usd": 0.244184,
+      "frontier_cost_usd": 0.244184,
+      "flash_cost_usd": 0.0,
+      "pre_final_review_cost_usd": 0.244184,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.244184
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "apply_patch": 6,
+        "bash": 17
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c4a3-9887-73f3-b1e4-c7ee12f1309a",
+          "is_root": true,
+          "agent": "pi-lean",
+          "model": "openai-codex/gpt-6.2-sol",
+          "tier": "frontier",
+          "steps": 24,
+          "max_context_tokens": 31382,
+          "tokens": {
+            "input": 31451,
+            "output": 8715,
+            "reasoning": 5001,
+            "cache_read": 441219,
+            "cache_write": 0
+          },
+          "total_tokens": 486386,
+          "cost_usd": 0.244184
+        }
+      ]
+    },
+    "trace_summary": {
+      "llm_ttft": 147.877,
+      "llm_decode": 174.306,
+      "llm_total": 322.183,
+      "tools_total": 17.954,
+      "tools_by_category": {
+        "other_shell": 11.489,
+        "test_shell": 6.325,
+        "apply_patch": 0.14
+      },
+      "startup_gaps_shutdown": 0.092,
+      "shadow_coalesced_count": 0,
+      "async_detached_count": 0
+    }
+  },
+  {
+    "short": "fb-xarray-chunks",
+    "dataset": "featurebench",
+    "task_id": "pydata__xarray.97f3a746.test_backends_chunks.fa55f68a.lv1",
+    "arm": "codex-cli-vanilla",
+    "duration_sec": 127.28,
+    "returncode": 0,
+    "timed_out": false,
+    "stderr_tail": "",
+    "judge": {
+      "passed": false,
+      "baseline_passed": false,
+      "oracle_passed": false,
+      "output_tail": "SED xarray/tests/test_assertions.py::test_assert_duckarray_equal[first scalar-numpy]\nPASSED xarray/tests/test_assertions.py::test_assert_duckarray_equal[first scalar-dask]\nPASSED xarray/tests/test_assertions.py::test_ensure_warnings_not_elevated[assert_equal]\nPASSED xarray/tests/test_assertions.py::test_ensure_warnings_not_elevated[assert_identical]\nPASSED xarray/tests/test_assertions.py::test_ensure_warnings_not_elevated[assert_allclose]\nPASSED xarray/tests/test_assertions.py::test_ensure_warnings_not_elevated[assert_duckarray_equal]\nPASSED xarray/tests/test_assertions.py::test_ensure_warnings_not_elevated[assert_duckarray_allclose]\nPASSED xarray/tests/test_error_messages.py::test_no_var_in_dataset[1-numpy]\nPASSED xarray/tests/test_error_messages.py::test_no_var_in_dataset[1-dask]\nSKIPPED [3] xarray/tests/test_assertions.py:104: requires pint\nSKIPPED [3] xarray/tests/test_assertions.py:137: requires pint\n================== 101 passed, 6 skipped, 1 warning in 0.51s ===================\n===FB_P2P_RC=0===\n\nChecking patch xarray/backends/chunks.py...\nChecking patch xarray/backends/zarr.py...\nApplied patch xarray/backends/chunks.py cleanly.\nApplied patch xarray/backends/zarr.py cleanly.",
+      "details": {
+        "docker_image": "libercoders/featurebench-specs_xarray-instance_62de996a",
+        "returncode": 1,
+        "grade_mode": "featurebench_f2p_p2p",
+        "f2p_rc": 1,
+        "p2p_rc": 0,
+        "f2p_passed": 9,
+        "f2p_failed": 9,
+        "p2p_passed": 101,
+        "p2p_failed": 0
+      }
+    },
+    "ledger": {
+      "source": "codex_cli_json",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "codex-vanilla": 1
+      },
+      "parent_steps": 9,
+      "total_tree_steps": 9,
+      "first_turn_input_tokens": 14742,
+      "parent_max_context_tokens": 31363,
+      "tree_max_context_tokens": 31363,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 0,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 0,
+      "verify_calls_after_last_edit": 0,
+      "last_verify_exit_code": null,
+      "tokens": {
+        "input": 21440,
+        "output": 3029,
+        "reasoning": 2608,
+        "cache_read": 191919,
+        "cache_write": 0
+      },
+      "total_tokens": 218996,
+      "frontier_tokens": 218996,
+      "flash_tokens": 0,
+      "offloaded_token_share_pct": 0.0,
+      "cache_hit_pct": 89.95,
+      "run_cost_usd": 0.118442,
+      "frontier_cost_usd": 0.118442,
+      "flash_cost_usd": 0.0,
+      "pre_final_review_cost_usd": 0.118442,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.118442
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "exec": 8
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c4a3-8623-7341-a04a-a7a8124438fd",
+          "is_root": true,
+          "agent": "codex-vanilla",
+          "model": "openai-codex/gpt-6.2-sol",
+          "tier": "frontier",
+          "steps": 9,
+          "max_context_tokens": 31363,
+          "tokens": {
+            "input": 21440,
+            "output": 3029,
+            "reasoning": 2608,
+            "cache_read": 191919,
+            "cache_write": 0
+          },
+          "total_tokens": 218996,
+          "cost_usd": 0.118442
+        }
+      ]
+    },
+    "trace_summary": {
+      "startup": 3.97,
+      "shutdown": 0.419,
+      "llm_est_total": 122.817,
+      "tools_total": 0.074,
+      "tools_by_category": {
+        "other_shell": 0.072,
+        "test_shell": 0.002
+      },
+      "tool_counts_by_category": {
+        "other_shell": 6,
+        "test_shell": 2
+      }
+    }
+  },
+  {
+    "short": "ssb-prefect-race",
+    "dataset": "senior_swebench",
+    "task_id": "prefect-fix-resolve-race-condition",
+    "arm": "rust-sync",
+    "duration_sec": 347.014,
+    "returncode": 0,
+    "timed_out": false,
+    "stderr_tail": "",
+    "judge": {
+      "passed": true,
+      "baseline_passed": true,
+      "oracle_passed": true,
+      "output_tail": "\n\ne-machine-2.19.0, xdist-3.8.0, mypy-plugins-3.2.0, asyncio-1.0.0, anyio-4.11.0, env-1.2.0\nasyncio: mode=auto, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function\ncollecting ... collected 3 items\n\n../../tests/verify/verify.py::test_compound_trigger_fires_exactly_once_under_concurrency PASSED [ 33%]\n../../tests/verify/verify.py::test_sequential_evaluation_still_fires PASSED [ 66%]\n../../tests/verify/verify.py::test_compound_trigger_any_mode_still_works PASSED [100%]\n\n=============================== warnings summary ===============================\n.venv/lib/python3.10/site-packages/_pytest/cacheprovider.py:475\n  /repo/prefect/.venv/lib/python3.10/site-packages/_pytest/cacheprovider.py:475: PytestCacheWarning: could not create cache path /tests/verify/.pytest_cache/v/cache/nodeids: [Errno 30] Read-only file system: '/tests/verify/pytest-cache-files-cdzs83de'\n    config.cache.set(\"cache/nodeids\", sorted(self.cached_nodeids))\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n------------ generated xml file: /logs/verifier/pytest_results.xml -------------\n======================== 3 passed, 1 warning in 10.53s =========================",
+      "details": {
+        "docker_image": "senior-swe-bench/prefect-fix-resolve-race-condition:bench",
+        "returncode": 0,
+        "tests_passed": 3,
+        "tests_total": 3,
+        "verifier_error": null
+      }
+    },
+    "ledger": {
+      "source": "pi_json_stream",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "pi-lean": 1
+      },
+      "parent_steps": 40,
+      "total_tree_steps": 40,
+      "first_turn_input_tokens": 2204,
+      "parent_max_context_tokens": 30891,
+      "tree_max_context_tokens": 30891,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 17,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 5,
+      "verify_calls_after_last_edit": 2,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 31008,
+        "output": 5152,
+        "reasoning": 2395,
+        "cache_read": 773345,
+        "cache_write": 0
+      },
+      "total_tokens": 811900,
+      "frontier_tokens": 811900,
+      "flash_tokens": 0,
+      "offloaded_token_share_pct": 0.0,
+      "cache_hit_pct": 96.14,
+      "run_cost_usd": 0.21482,
+      "frontier_cost_usd": 0.21482,
+      "flash_cost_usd": 0.0,
+      "pre_final_review_cost_usd": 0.21482,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.21482
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "apply_patch": 6,
+        "bash": 26,
+        "read": 7
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c4ac-911d-7786-b04a-a71c56e47d8e",
+          "is_root": true,
+          "agent": "pi-lean",
+          "model": "openai-codex/gpt-6.2-sol",
+          "tier": "frontier",
+          "steps": 40,
+          "max_context_tokens": 30891,
+          "tokens": {
+            "input": 31008,
+            "output": 5152,
+            "reasoning": 2395,
+            "cache_read": 773345,
+            "cache_write": 0
+          },
+          "total_tokens": 811900,
+          "cost_usd": 0.21482
+        }
+      ]
+    },
+    "trace_summary": {
+      "llm_ttft": 226.785,
+      "llm_decode": 21.1,
+      "llm_total": 247.885,
+      "tools_total": 99.085,
+      "tools_by_category": {
+        "other_shell": 3.179,
+        "read": 0.0,
+        "test_shell": 95.68,
+        "build_shell": 0.177,
+        "apply_patch": 0.049
+      },
+      "startup_gaps_shutdown": 0.044,
+      "shadow_coalesced_count": 0,
+      "async_detached_count": 0
+    }
+  },
+  {
+    "short": "ssb-prefect-race",
+    "dataset": "senior_swebench",
+    "task_id": "prefect-fix-resolve-race-condition",
+    "arm": "rust-async-shadow",
+    "duration_sec": 246.431,
+    "returncode": 0,
+    "timed_out": false,
+    "stderr_tail": "",
+    "judge": {
+      "passed": true,
+      "baseline_passed": true,
+      "oracle_passed": true,
+      "output_tail": "\n\ne-machine-2.19.0, xdist-3.8.0, mypy-plugins-3.2.0, asyncio-1.0.0, anyio-4.11.0, env-1.2.0\nasyncio: mode=auto, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function\ncollecting ... collected 3 items\n\n../../tests/verify/verify.py::test_compound_trigger_fires_exactly_once_under_concurrency PASSED [ 33%]\n../../tests/verify/verify.py::test_sequential_evaluation_still_fires PASSED [ 66%]\n../../tests/verify/verify.py::test_compound_trigger_any_mode_still_works PASSED [100%]\n\n=============================== warnings summary ===============================\n.venv/lib/python3.10/site-packages/_pytest/cacheprovider.py:475\n  /repo/prefect/.venv/lib/python3.10/site-packages/_pytest/cacheprovider.py:475: PytestCacheWarning: could not create cache path /tests/verify/.pytest_cache/v/cache/nodeids: [Errno 30] Read-only file system: '/tests/verify/pytest-cache-files-owt4c1in'\n    config.cache.set(\"cache/nodeids\", sorted(self.cached_nodeids))\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n------------ generated xml file: /logs/verifier/pytest_results.xml -------------\n========================= 3 passed, 1 warning in 6.67s =========================",
+      "details": {
+        "docker_image": "senior-swe-bench/prefect-fix-resolve-race-condition:bench",
+        "returncode": 0,
+        "tests_passed": 3,
+        "tests_total": 3,
+        "verifier_error": null
+      }
+    },
+    "ledger": {
+      "source": "pi_json_stream",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "pi-lean": 1
+      },
+      "parent_steps": 24,
+      "total_tree_steps": 24,
+      "first_turn_input_tokens": 2239,
+      "parent_max_context_tokens": 31564,
+      "tree_max_context_tokens": 31564,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 12,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 2,
+      "verify_calls_after_last_edit": 4,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 31633,
+        "output": 3547,
+        "reasoning": 2404,
+        "cache_read": 410649,
+        "cache_write": 0
+      },
+      "total_tokens": 448233,
+      "frontier_tokens": 448233,
+      "flash_tokens": 0,
+      "offloaded_token_share_pct": 0.0,
+      "cache_hit_pct": 92.85,
+      "run_cost_usd": 0.163841,
+      "frontier_cost_usd": 0.163841,
+      "flash_cost_usd": 0.0,
+      "pre_final_review_cost_usd": 0.163841,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.163841
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "apply_patch": 2,
+        "bash": 19,
+        "read": 2
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c4ac-9911-71a8-b141-b4da76e8f1c5",
+          "is_root": true,
+          "agent": "pi-lean",
+          "model": "openai-codex/gpt-6.2-sol",
+          "tier": "frontier",
+          "steps": 24,
+          "max_context_tokens": 31564,
+          "tokens": {
+            "input": 31633,
+            "output": 3547,
+            "reasoning": 2404,
+            "cache_read": 410649,
+            "cache_write": 0
+          },
+          "total_tokens": 448233,
+          "cost_usd": 0.163841
+        }
+      ]
+    },
+    "trace_summary": {
+      "llm_ttft": 132.492,
+      "llm_decode": 36.628,
+      "llm_total": 169.12,
+      "tools_total": 77.276,
+      "tools_by_category": {
+        "other_shell": 3.297,
+        "read": 0.0,
+        "test_shell": 58.952,
+        "build_shell": 15.002,
+        "apply_patch": 0.025
+      },
+      "startup_gaps_shutdown": 0.035,
+      "shadow_coalesced_count": 1,
+      "async_detached_count": 3
+    }
+  },
+  {
+    "short": "ssb-prefect-race",
+    "dataset": "senior_swebench",
+    "task_id": "prefect-fix-resolve-race-condition",
+    "arm": "codex-cli-vanilla",
+    "duration_sec": 238.531,
+    "returncode": 0,
+    "timed_out": false,
+    "stderr_tail": "",
+    "judge": {
+      "passed": true,
+      "baseline_passed": true,
+      "oracle_passed": true,
+      "output_tail": "\n\ne-machine-2.19.0, xdist-3.8.0, mypy-plugins-3.2.0, asyncio-1.0.0, anyio-4.11.0, env-1.2.0\nasyncio: mode=auto, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function\ncollecting ... collected 3 items\n\n../../tests/verify/verify.py::test_compound_trigger_fires_exactly_once_under_concurrency PASSED [ 33%]\n../../tests/verify/verify.py::test_sequential_evaluation_still_fires PASSED [ 66%]\n../../tests/verify/verify.py::test_compound_trigger_any_mode_still_works PASSED [100%]\n\n=============================== warnings summary ===============================\n.venv/lib/python3.10/site-packages/_pytest/cacheprovider.py:475\n  /repo/prefect/.venv/lib/python3.10/site-packages/_pytest/cacheprovider.py:475: PytestCacheWarning: could not create cache path /tests/verify/.pytest_cache/v/cache/nodeids: [Errno 30] Read-only file system: '/tests/verify/pytest-cache-files-_aecu64u'\n    config.cache.set(\"cache/nodeids\", sorted(self.cached_nodeids))\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n------------ generated xml file: /logs/verifier/pytest_results.xml -------------\n========================= 3 passed, 1 warning in 7.25s =========================",
+      "details": {
+        "docker_image": "senior-swe-bench/prefect-fix-resolve-race-condition:bench",
+        "returncode": 0,
+        "tests_passed": 3,
+        "tests_total": 3,
+        "verifier_error": null
+      }
+    },
+    "ledger": {
+      "source": "codex_cli_json",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "codex-vanilla": 1
+      },
+      "parent_steps": 39,
+      "total_tree_steps": 39,
+      "first_turn_input_tokens": 13198,
+      "parent_max_context_tokens": 60819,
+      "tree_max_context_tokens": 60819,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 0,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 0,
+      "verify_calls_after_last_edit": 0,
+      "last_verify_exit_code": null,
+      "tokens": {
+        "input": 51225,
+        "output": 5158,
+        "reasoning": 2968,
+        "cache_read": 1745739,
+        "cache_write": 0
+      },
+      "total_tokens": 1805090,
+      "frontier_tokens": 1805090,
+      "flash_tokens": 0,
+      "offloaded_token_share_pct": 0.0,
+      "cache_hit_pct": 97.15,
+      "run_cost_usd": 0.358284,
+      "frontier_cost_usd": 0.358284,
+      "flash_cost_usd": 0.0,
+      "pre_final_review_cost_usd": 0.358284,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.358284
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "exec": 38
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c4ac-a27a-70f1-b9c8-1f32d176e86a",
+          "is_root": true,
+          "agent": "codex-vanilla",
+          "model": "openai-codex/gpt-6.2-sol",
+          "tier": "frontier",
+          "steps": 39,
+          "max_context_tokens": 60819,
+          "tokens": {
+            "input": 51225,
+            "output": 5158,
+            "reasoning": 2968,
+            "cache_read": 1745739,
+            "cache_write": 0
+          },
+          "total_tokens": 1805090,
+          "cost_usd": 0.358284
+        }
+      ]
+    },
+    "trace_summary": {
+      "startup": 1.748,
+      "shutdown": 0.47,
+      "llm_est_total": 95.322,
+      "tools_total": 140.991,
+      "tools_by_category": {
+        "other_shell": 2.912,
+        "test_shell": 137.715,
+        "build_shell": 0.364
+      },
+      "tool_counts_by_category": {
+        "other_shell": 15,
+        "test_shell": 8,
+        "build_shell": 4
+      }
+    }
+  },
+  {
+    "short": "tb-git-web",
+    "dataset": "tbench",
+    "task_id": "configure-git-webserver",
+    "arm": "rust-sync",
+    "duration_sec": 98.871,
+    "returncode": 0,
+    "timed_out": false,
+    "stderr_tail": "",
+    "judge": {
+      "passed": false,
+      "baseline_passed": false,
+      "oracle_passed": false,
+      "output_tail": "hive.ubuntu.com/ubuntu noble InRele...Testing web server...\\nUsing curl to test web server...\\n❌ TEST FAILED: Web server returned HTTP 404\\nTest completed\\n'\nE        +  where 'Hit:1 http://security.ubuntu.com/ubuntu noble-security InRelease\\nHit:2 http://archive.ubuntu.com/ubuntu noble InRele...Testing web server...\\nUsing curl to test web server...\\n❌ TEST FAILED: Web server returned HTTP 404\\nTest completed\\n' = CompletedProcess(args=['bash', '/tests/verify.sh'], returncode=0, stdout=\"Hit:1 http://security.ubuntu.com/ubuntu nobl...rned HTTP 404\\nTest completed\\n\", stderr='debconf: delaying package configuration, since apt-utils is not installed\\n').stdout\n\n/tests/test_outputs.py:13: AssertionError\n=========================== short test summary info ============================\nFAILED ../tests/test_outputs.py::test_hello_html_exists - AssertionError: Did...\n============================== 1 failed in 30.41s ==============================\n\ndownloading uv 0.9.5 x86_64-unknown-linux-gnu\nDownloading cpython-3.13.9-linux-x86_64-gnu (download) (32.0MiB)\n Downloading cpython-3.13.9-linux-x86_64-gnu (download)\nDownloading pygments (1.2MiB)\n Downloading pygments\nInstalled 6 packages in 6ms",
+      "details": {
+        "format": "harbor",
+        "returncode": 0,
+        "reward": "0"
+      }
+    },
+    "ledger": {
+      "source": "pi_json_stream",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "pi-lean": 1
+      },
+      "parent_steps": 7,
+      "total_tree_steps": 7,
+      "first_turn_input_tokens": 1184,
+      "parent_max_context_tokens": 6345,
+      "tree_max_context_tokens": 6345,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 5,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 0,
+      "verify_calls_after_last_edit": 5,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 6363,
+        "output": 2477,
+        "reasoning": 1078,
+        "cache_read": 17271,
+        "cache_write": 0
+      },
+      "total_tokens": 27189,
+      "frontier_tokens": 27189,
+      "flash_tokens": 0,
+      "offloaded_token_share_pct": 0.0,
+      "cache_hit_pct": 73.08,
+      "run_cost_usd": 0.050003,
+      "frontier_cost_usd": 0.050003,
+      "flash_cost_usd": 0.0,
+      "pre_final_review_cost_usd": 0.050003,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.050003
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "bash": 6
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c4b2-fa1f-700d-af31-f5ec55aacb2c",
+          "is_root": true,
+          "agent": "pi-lean",
+          "model": "openai-codex/gpt-6.2-sol",
+          "tier": "frontier",
+          "steps": 7,
+          "max_context_tokens": 6345,
+          "tokens": {
+            "input": 6363,
+            "output": 2477,
+            "reasoning": 1078,
+            "cache_read": 17271,
+            "cache_write": 0
+          },
+          "total_tokens": 27189,
+          "cost_usd": 0.050003
+        }
+      ]
+    },
+    "trace_summary": {
+      "llm_ttft": 42.048,
+      "llm_decode": 41.567,
+      "llm_total": 83.615,
+      "tools_total": 15.224,
+      "tools_by_category": {
+        "other_shell": 15.224
+      },
+      "startup_gaps_shutdown": 0.032,
+      "shadow_coalesced_count": 0,
+      "async_detached_count": 0
+    }
+  },
+  {
+    "short": "tb-git-web",
+    "dataset": "tbench",
+    "task_id": "configure-git-webserver",
+    "arm": "rust-async-shadow",
+    "duration_sec": 105.704,
+    "returncode": 0,
+    "timed_out": false,
+    "stderr_tail": "",
+    "judge": {
+      "passed": false,
+      "baseline_passed": false,
+      "oracle_passed": false,
+      "output_tail": "hive.ubuntu.com/ubuntu noble InRele...Testing web server...\\nUsing curl to test web server...\\n❌ TEST FAILED: Web server returned HTTP 404\\nTest completed\\n'\nE        +  where 'Hit:1 http://security.ubuntu.com/ubuntu noble-security InRelease\\nHit:2 http://archive.ubuntu.com/ubuntu noble InRele...Testing web server...\\nUsing curl to test web server...\\n❌ TEST FAILED: Web server returned HTTP 404\\nTest completed\\n' = CompletedProcess(args=['bash', '/tests/verify.sh'], returncode=0, stdout=\"Hit:1 http://security.ubuntu.com/ubuntu nobl...t installed\\nexpect: spawn id exp3 not open\\n    while executing\\n\"expect eof\"\\n    (file \"./git_test.exp\" line 15)\\n').stdout\n\n/tests/test_outputs.py:13: AssertionError\n=========================== short test summary info ============================\nFAILED ../tests/test_outputs.py::test_hello_html_exists - AssertionError: Did...\n============================== 1 failed in 8.28s ===============================\n\ndownloading uv 0.9.5 x86_64-unknown-linux-gnu\nDownloading cpython-3.13.9-linux-x86_64-gnu (download) (32.0MiB)\n Downloading cpython-3.13.9-linux-x86_64-gnu (download)\nDownloading pygments (1.2MiB)\n Downloading pygments\nInstalled 6 packages in 7ms",
+      "details": {
+        "format": "harbor",
+        "returncode": 0,
+        "reward": "0"
+      }
+    },
+    "ledger": {
+      "source": "pi_json_stream",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "pi-lean": 1
+      },
+      "parent_steps": 8,
+      "total_tree_steps": 8,
+      "first_turn_input_tokens": 1218,
+      "parent_max_context_tokens": 6619,
+      "tree_max_context_tokens": 6619,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 6,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 0,
+      "verify_calls_after_last_edit": 6,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 6640,
+        "output": 2444,
+        "reasoning": 1406,
+        "cache_read": 22081,
+        "cache_write": 0
+      },
+      "total_tokens": 32571,
+      "frontier_tokens": 32571,
+      "flash_tokens": 0,
+      "offloaded_token_share_pct": 0.0,
+      "cache_hit_pct": 76.88,
+      "run_cost_usd": 0.053988,
+      "frontier_cost_usd": 0.053988,
+      "flash_cost_usd": 0.0,
+      "pre_final_review_cost_usd": 0.053988,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.053988
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "bash": 7
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c4b2-f899-754d-916b-b8bf58efaeda",
+          "is_root": true,
+          "agent": "pi-lean",
+          "model": "openai-codex/gpt-6.2-sol",
+          "tier": "frontier",
+          "steps": 8,
+          "max_context_tokens": 6619,
+          "tokens": {
+            "input": 6640,
+            "output": 2444,
+            "reasoning": 1406,
+            "cache_read": 22081,
+            "cache_write": 0
+          },
+          "total_tokens": 32571,
+          "cost_usd": 0.053988
+        }
+      ]
+    },
+    "trace_summary": {
+      "llm_ttft": 50.226,
+      "llm_decode": 39.769,
+      "llm_total": 89.995,
+      "tools_total": 15.673,
+      "tools_by_category": {
+        "other_shell": 15.673
+      },
+      "startup_gaps_shutdown": 0.036,
+      "shadow_coalesced_count": 0,
+      "async_detached_count": 1
+    }
+  },
+  {
+    "short": "tb-git-web",
+    "dataset": "tbench",
+    "task_id": "configure-git-webserver",
+    "arm": "codex-cli-vanilla",
+    "duration_sec": 102.067,
+    "returncode": 0,
+    "timed_out": false,
+    "stderr_tail": "",
+    "judge": {
+      "passed": false,
+      "baseline_passed": false,
+      "oracle_passed": false,
+      "output_tail": "hive.ubuntu.com/ubuntu noble InRele...Testing web server...\\nUsing curl to test web server...\\n❌ TEST FAILED: Web server returned HTTP 404\\nTest completed\\n'\nE        +  where 'Hit:1 http://security.ubuntu.com/ubuntu noble-security InRelease\\nHit:2 http://archive.ubuntu.com/ubuntu noble InRele...Testing web server...\\nUsing curl to test web server...\\n❌ TEST FAILED: Web server returned HTTP 404\\nTest completed\\n' = CompletedProcess(args=['bash', '/tests/verify.sh'], returncode=0, stdout=\"Hit:1 http://security.ubuntu.com/ubuntu nobl...t installed\\nexpect: spawn id exp3 not open\\n    while executing\\n\"expect eof\"\\n    (file \"./git_test.exp\" line 15)\\n').stdout\n\n/tests/test_outputs.py:13: AssertionError\n=========================== short test summary info ============================\nFAILED ../tests/test_outputs.py::test_hello_html_exists - AssertionError: Did...\n============================== 1 failed in 8.86s ===============================\n\ndownloading uv 0.9.5 x86_64-unknown-linux-gnu\nDownloading cpython-3.13.9-linux-x86_64-gnu (download) (32.0MiB)\n Downloading cpython-3.13.9-linux-x86_64-gnu (download)\nDownloading pygments (1.2MiB)\n Downloading pygments\nInstalled 6 packages in 7ms",
+      "details": {
+        "format": "harbor",
+        "returncode": 0,
+        "reward": "0"
+      }
+    },
+    "ledger": {
+      "source": "codex_cli_json",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "codex-vanilla": 1
+      },
+      "parent_steps": 13,
+      "total_tree_steps": 13,
+      "first_turn_input_tokens": 12352,
+      "parent_max_context_tokens": 29448,
+      "tree_max_context_tokens": 29448,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 0,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 0,
+      "verify_calls_after_last_edit": 0,
+      "last_verify_exit_code": null,
+      "tokens": {
+        "input": 19566,
+        "output": 2349,
+        "reasoning": 1535,
+        "cache_read": 240713,
+        "cache_write": 0
+      },
+      "total_tokens": 264163,
+      "frontier_tokens": 264163,
+      "flash_tokens": 0,
+      "offloaded_token_share_pct": 0.0,
+      "cache_hit_pct": 92.48,
+      "run_cost_usd": 0.102043,
+      "frontier_cost_usd": 0.102043,
+      "flash_cost_usd": 0.0,
+      "pre_final_review_cost_usd": 0.102043,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.102043
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "exec": 12
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c4b2-fcce-74a3-8f31-e1dd314eda1f",
+          "is_root": true,
+          "agent": "codex-vanilla",
+          "model": "openai-codex/gpt-6.2-sol",
+          "tier": "frontier",
+          "steps": 13,
+          "max_context_tokens": 29448,
+          "tokens": {
+            "input": 19566,
+            "output": 2349,
+            "reasoning": 1535,
+            "cache_read": 240713,
+            "cache_write": 0
+          },
+          "total_tokens": 264163,
+          "cost_usd": 0.102043
+        }
+      ]
+    },
+    "trace_summary": {
+      "startup": 1.547,
+      "shutdown": 0.432,
+      "llm_est_total": 65.169,
+      "tools_total": 34.919,
+      "tools_by_category": {
+        "other_shell": 34.919
+      },
+      "tool_counts_by_category": {
+        "other_shell": 9
+      }
+    }
+  },
+  {
+    "short": "tb-fix-ocaml-gc",
+    "dataset": "tbench",
+    "task_id": "fix-ocaml-gc",
+    "arm": "rust-sync",
+    "duration_sec": 172.407,
+    "returncode": 0,
+    "timed_out": false,
+    "stderr_tail": "",
+    "judge": {
+      "passed": true,
+      "baseline_passed": true,
+      "oracle_passed": true,
+      "output_tail": "= 1 passed in 0.03s ===============================\n\ndebconf: delaying package configuration, since apt-utils is not installed\ndownloading uv 0.9.5 x86_64-unknown-linux-gnu\nCloning into 'ocaml-original'...\nNote: switching to 'tag_purposefully_broken_sweeping_changes'.\n\nYou are in 'detached HEAD' state. You can look around, make experimental\nchanges and commit them, and you can discard any commits you make in this\nstate without impacting any branches by switching back to a branch.\n\nIf you want to create a new branch to retain commits you create, you may\ndo so (now or later) by using -c with the switch command. Example:\n\n  git switch -c <new-branch-name>\n\nOr undo this operation with:\n\n  git switch -\n\nTurn off this advice by setting config variable advice.detachedHead to false\n\nHEAD is now at 356d558bf8 use POOL_FIRST_BLOCK\nconfigure: WARNING: zstd library not found\nconfigure: WARNING: compressed compilation artefacts not supported\nrm: cannot remove 'tests.txt': No such file or directory\nDownloading cpython-3.13.9-linux-x86_64-gnu (download) (32.0MiB)\n Downloading cpython-3.13.9-linux-x86_64-gnu (download)\nDownloading pygments (1.2MiB)\n Downloading pygments\nInstalled 6 packages in 6ms",
+      "details": {
+        "format": "harbor",
+        "returncode": 0,
+        "reward": "1"
+      }
+    },
+    "ledger": {
+      "source": "pi_json_stream",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "pi-lean": 1
+      },
+      "parent_steps": 15,
+      "total_tree_steps": 15,
+      "first_turn_input_tokens": 1867,
+      "parent_max_context_tokens": 9803,
+      "tree_max_context_tokens": 9803,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 12,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 0,
+      "verify_calls_after_last_edit": 12,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 9845,
+        "output": 1509,
+        "reasoning": 73,
+        "cache_read": 77947,
+        "cache_write": 0
+      },
+      "total_tokens": 89374,
+      "frontier_tokens": 89374,
+      "flash_tokens": 0,
+      "offloaded_token_share_pct": 0.0,
+      "cache_hit_pct": 88.79,
+      "run_cost_usd": 0.043305,
+      "frontier_cost_usd": 0.043305,
+      "flash_cost_usd": 0.0,
+      "pre_final_review_cost_usd": 0.043305,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.043305
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "bash": 14
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c4b7-73f5-77a7-b26b-8d0ec84f6694",
+          "is_root": true,
+          "agent": "pi-lean",
+          "model": "openai-codex/gpt-6.2-sol",
+          "tier": "frontier",
+          "steps": 15,
+          "max_context_tokens": 9803,
+          "tokens": {
+            "input": 9845,
+            "output": 1509,
+            "reasoning": 73,
+            "cache_read": 77947,
+            "cache_write": 0
+          },
+          "total_tokens": 89374,
+          "cost_usd": 0.043305
+        }
+      ]
+    },
+    "trace_summary": {
+      "llm_ttft": 56.476,
+      "llm_decode": 2.234,
+      "llm_total": 58.71,
+      "tools_total": 113.665,
+      "tools_by_category": {
+        "other_shell": 0.348,
+        "build_shell": 113.317
+      },
+      "startup_gaps_shutdown": 0.032,
+      "shadow_coalesced_count": 0,
+      "async_detached_count": 0
+    }
+  },
+  {
+    "short": "tb-fix-ocaml-gc",
+    "dataset": "tbench",
+    "task_id": "fix-ocaml-gc",
+    "arm": "rust-async-shadow",
+    "duration_sec": 193.798,
+    "returncode": 0,
+    "timed_out": false,
+    "stderr_tail": "",
+    "judge": {
+      "passed": true,
+      "baseline_passed": true,
+      "oracle_passed": true,
+      "output_tail": " 1 passed in 0.03s ===============================\n\ndebconf: delaying package configuration, since apt-utils is not installed\ndownloading uv 0.9.5 x86_64-unknown-linux-gnu\nCloning into 'ocaml-original'...\nNote: switching to 'tag_purposefully_broken_sweeping_changes'.\n\nYou are in 'detached HEAD' state. You can look around, make experimental\nchanges and commit them, and you can discard any commits you make in this\nstate without impacting any branches by switching back to a branch.\n\nIf you want to create a new branch to retain commits you create, you may\ndo so (now or later) by using -c with the switch command. Example:\n\n  git switch -c <new-branch-name>\n\nOr undo this operation with:\n\n  git switch -\n\nTurn off this advice by setting config variable advice.detachedHead to false\n\nHEAD is now at 356d558bf8 use POOL_FIRST_BLOCK\nconfigure: WARNING: zstd library not found\nconfigure: WARNING: compressed compilation artefacts not supported\nrm: cannot remove 'tests.txt': No such file or directory\nDownloading cpython-3.13.9-linux-x86_64-gnu (download) (32.0MiB)\n Downloading cpython-3.13.9-linux-x86_64-gnu (download)\nDownloading pygments (1.2MiB)\n Downloading pygments\nInstalled 6 packages in 99ms",
+      "details": {
+        "format": "harbor",
+        "returncode": 0,
+        "reward": "1"
+      }
+    },
+    "ledger": {
+      "source": "pi_json_stream",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "pi-lean": 1
+      },
+      "parent_steps": 31,
+      "total_tree_steps": 31,
+      "first_turn_input_tokens": 1902,
+      "parent_max_context_tokens": 28034,
+      "tree_max_context_tokens": 28034,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 19,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 0,
+      "verify_calls_after_last_edit": 19,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 28124,
+        "output": 3203,
+        "reasoning": 743,
+        "cache_read": 468007,
+        "cache_write": 0
+      },
+      "total_tokens": 500077,
+      "frontier_tokens": 500077,
+      "flash_tokens": 0,
+      "offloaded_token_share_pct": 0.0,
+      "cache_hit_pct": 94.33,
+      "run_cost_usd": 0.142509,
+      "frontier_cost_usd": 0.142509,
+      "flash_cost_usd": 0.0,
+      "pre_final_review_cost_usd": 0.142509,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.142509
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "bash": 21,
+        "read": 9
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c4b7-6bfc-7377-a8ad-9f12ccbe7f0c",
+          "is_root": true,
+          "agent": "pi-lean",
+          "model": "openai-codex/gpt-6.2-sol",
+          "tier": "frontier",
+          "steps": 31,
+          "max_context_tokens": 28034,
+          "tokens": {
+            "input": 28124,
+            "output": 3203,
+            "reasoning": 743,
+            "cache_read": 468007,
+            "cache_write": 0
+          },
+          "total_tokens": 500077,
+          "cost_usd": 0.142509
+        }
+      ]
+    },
+    "trace_summary": {
+      "llm_ttft": 132.194,
+      "llm_decode": 9.429,
+      "llm_total": 141.623,
+      "tools_total": 52.133,
+      "tools_by_category": {
+        "other_shell": 1.381,
+        "build_shell": 50.752,
+        "read": 0.0
+      },
+      "startup_gaps_shutdown": 0.042,
+      "shadow_coalesced_count": 0,
+      "async_detached_count": 2
+    }
+  },
+  {
+    "short": "tb-fix-ocaml-gc",
+    "dataset": "tbench",
+    "task_id": "fix-ocaml-gc",
+    "arm": "codex-cli-vanilla",
+    "duration_sec": 163.563,
+    "returncode": 0,
+    "timed_out": false,
+    "stderr_tail": "",
+    "judge": {
+      "passed": true,
+      "baseline_passed": true,
+      "oracle_passed": true,
+      "output_tail": "= 1 passed in 0.04s ===============================\n\ndebconf: delaying package configuration, since apt-utils is not installed\ndownloading uv 0.9.5 x86_64-unknown-linux-gnu\nCloning into 'ocaml-original'...\nNote: switching to 'tag_purposefully_broken_sweeping_changes'.\n\nYou are in 'detached HEAD' state. You can look around, make experimental\nchanges and commit them, and you can discard any commits you make in this\nstate without impacting any branches by switching back to a branch.\n\nIf you want to create a new branch to retain commits you create, you may\ndo so (now or later) by using -c with the switch command. Example:\n\n  git switch -c <new-branch-name>\n\nOr undo this operation with:\n\n  git switch -\n\nTurn off this advice by setting config variable advice.detachedHead to false\n\nHEAD is now at 356d558bf8 use POOL_FIRST_BLOCK\nconfigure: WARNING: zstd library not found\nconfigure: WARNING: compressed compilation artefacts not supported\nrm: cannot remove 'tests.txt': No such file or directory\nDownloading cpython-3.13.9-linux-x86_64-gnu (download) (32.0MiB)\n Downloading cpython-3.13.9-linux-x86_64-gnu (download)\nDownloading pygments (1.2MiB)\n Downloading pygments\nInstalled 6 packages in 6ms",
+      "details": {
+        "format": "harbor",
+        "returncode": 0,
+        "reward": "1"
+      }
+    },
+    "ledger": {
+      "source": "codex_cli_json",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "codex-vanilla": 1
+      },
+      "parent_steps": 40,
+      "total_tree_steps": 40,
+      "first_turn_input_tokens": 12339,
+      "parent_max_context_tokens": 55114,
+      "tree_max_context_tokens": 55114,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 0,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 0,
+      "verify_calls_after_last_edit": 0,
+      "last_verify_exit_code": null,
+      "tokens": {
+        "input": 45474,
+        "output": 3425,
+        "reasoning": 670,
+        "cache_read": 1739475,
+        "cache_write": 0
+      },
+      "total_tokens": 1789044,
+      "frontier_tokens": 1789044,
+      "flash_tokens": 0,
+      "offloaded_token_share_pct": 0.0,
+      "cache_hit_pct": 97.45,
+      "run_cost_usd": 0.305845,
+      "frontier_cost_usd": 0.305845,
+      "flash_cost_usd": 0.0,
+      "pre_final_review_cost_usd": 0.305845,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.305845
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "exec": 39
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c4b7-6570-7920-87de-a57b550cd514",
+          "is_root": true,
+          "agent": "codex-vanilla",
+          "model": "openai-codex/gpt-6.2-sol",
+          "tier": "frontier",
+          "steps": 40,
+          "max_context_tokens": 55114,
+          "tokens": {
+            "input": 45474,
+            "output": 3425,
+            "reasoning": 670,
+            "cache_read": 1739475,
+            "cache_write": 0
+          },
+          "total_tokens": 1789044,
+          "cost_usd": 0.305845
+        }
+      ]
+    },
+    "trace_summary": {
+      "startup": 1.365,
+      "shutdown": 0.495,
+      "llm_est_total": 61.951,
+      "tools_total": 99.752,
+      "tools_by_category": {
+        "other_shell": 0.409,
+        "build_shell": 99.343
+      },
+      "tool_counts_by_category": {
+        "other_shell": 25,
+        "build_shell": 5
+      }
+    }
+  },
+  {
+    "short": "tb-write-comp",
+    "dataset": "tbench",
+    "task_id": "write-compressor",
+    "arm": "rust-sync",
+    "duration_sec": 46.77,
+    "returncode": 0,
+    "timed_out": false,
+    "stderr_tail": "",
+    "judge": {
+      "passed": true,
+      "baseline_passed": true,
+      "oracle_passed": true,
+      "output_tail": "!\n\nTo add $HOME/.local/bin to your PATH, either restart your shell or run:\n\n    source $HOME/.local/bin/env (sh, bash, zsh)\n    source $HOME/.local/bin/env.fish (fish)\n============================= test session starts ==============================\nplatform linux -- Python 3.13.9, pytest-8.4.1, pluggy-1.7.0\nrootdir: /tests\nplugins: json-ctrf-0.3.5\ncollected 3 items\n\n../tests/test_outputs.py ...                                             [100%]\n\n==================================== PASSES ====================================\n=========================== short test summary info ============================\nPASSED ../tests/test_outputs.py::test_compressed_file_exists\nPASSED ../tests/test_outputs.py::test_decompression_produces_original\nPASSED ../tests/test_outputs.py::test_compression_size\n============================== 3 passed in 0.12s ===============================\n\ndebconf: delaying package configuration, since apt-utils is not installed\ndownloading uv 0.9.5 x86_64-unknown-linux-gnu\nDownloading cpython-3.13.9-linux-x86_64-gnu (download) (32.0MiB)\n Downloading cpython-3.13.9-linux-x86_64-gnu (download)\nDownloading pygments (1.2MiB)\n Downloading pygments\nInstalled 6 packages in 6ms",
+      "details": {
+        "format": "harbor",
+        "returncode": 0,
+        "reward": "1"
+      }
+    },
+    "ledger": {
+      "source": "pi_json_stream",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "pi-lean": 1
+      },
+      "parent_steps": 7,
+      "total_tree_steps": 7,
+      "first_turn_input_tokens": 1161,
+      "parent_max_context_tokens": 4531,
+      "tree_max_context_tokens": 4531,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 3,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 0,
+      "verify_calls_after_last_edit": 3,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 4549,
+        "output": 1569,
+        "reasoning": 208,
+        "cache_read": 12278,
+        "cache_write": 0
+      },
+      "total_tokens": 18604,
+      "frontier_tokens": 18604,
+      "flash_tokens": 0,
+      "offloaded_token_share_pct": 0.0,
+      "cache_hit_pct": 72.97,
+      "run_cost_usd": 0.028096,
+      "frontier_cost_usd": 0.028096,
+      "flash_cost_usd": 0.0,
+      "pre_final_review_cost_usd": 0.028096,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.028096
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "bash": 6
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c4bf-1f78-743f-b83f-b859a308a053",
+          "is_root": true,
+          "agent": "pi-lean",
+          "model": "openai-codex/gpt-6.2-sol",
+          "tier": "frontier",
+          "steps": 7,
+          "max_context_tokens": 4531,
+          "tokens": {
+            "input": 4549,
+            "output": 1569,
+            "reasoning": 208,
+            "cache_read": 12278,
+            "cache_write": 0
+          },
+          "total_tokens": 18604,
+          "cost_usd": 0.028096
+        }
+      ]
+    },
+    "trace_summary": {
+      "llm_ttft": 24.312,
+      "llm_decode": 21.888,
+      "llm_total": 46.2,
+      "tools_total": 0.538,
+      "tools_by_category": {
+        "other_shell": 0.467,
+        "build_shell": 0.071
+      },
+      "startup_gaps_shutdown": 0.032,
+      "shadow_coalesced_count": 0,
+      "async_detached_count": 0
+    }
+  },
+  {
+    "short": "tb-write-comp",
+    "dataset": "tbench",
+    "task_id": "write-compressor",
+    "arm": "rust-async-shadow",
+    "duration_sec": 78.244,
+    "returncode": 0,
+    "timed_out": false,
+    "stderr_tail": "",
+    "judge": {
+      "passed": true,
+      "baseline_passed": true,
+      "oracle_passed": true,
+      "output_tail": "!\n\nTo add $HOME/.local/bin to your PATH, either restart your shell or run:\n\n    source $HOME/.local/bin/env (sh, bash, zsh)\n    source $HOME/.local/bin/env.fish (fish)\n============================= test session starts ==============================\nplatform linux -- Python 3.13.9, pytest-8.4.1, pluggy-1.7.0\nrootdir: /tests\nplugins: json-ctrf-0.3.5\ncollected 3 items\n\n../tests/test_outputs.py ...                                             [100%]\n\n==================================== PASSES ====================================\n=========================== short test summary info ============================\nPASSED ../tests/test_outputs.py::test_compressed_file_exists\nPASSED ../tests/test_outputs.py::test_decompression_produces_original\nPASSED ../tests/test_outputs.py::test_compression_size\n============================== 3 passed in 0.10s ===============================\n\ndebconf: delaying package configuration, since apt-utils is not installed\ndownloading uv 0.9.5 x86_64-unknown-linux-gnu\nDownloading cpython-3.13.9-linux-x86_64-gnu (download) (32.0MiB)\n Downloading cpython-3.13.9-linux-x86_64-gnu (download)\nDownloading pygments (1.2MiB)\n Downloading pygments\nInstalled 6 packages in 6ms",
+      "details": {
+        "format": "harbor",
+        "returncode": 0,
+        "reward": "1"
+      }
+    },
+    "ledger": {
+      "source": "pi_json_stream",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "pi-lean": 1
+      },
+      "parent_steps": 10,
+      "total_tree_steps": 10,
+      "first_turn_input_tokens": 1196,
+      "parent_max_context_tokens": 7828,
+      "tree_max_context_tokens": 7828,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 4,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 0,
+      "verify_calls_after_last_edit": 4,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 7855,
+        "output": 3131,
+        "reasoning": 141,
+        "cache_read": 29279,
+        "cache_write": 0
+      },
+      "total_tokens": 40406,
+      "frontier_tokens": 40406,
+      "flash_tokens": 0,
+      "offloaded_token_share_pct": 0.0,
+      "cache_hit_pct": 78.85,
+      "run_cost_usd": 0.051358,
+      "frontier_cost_usd": 0.051358,
+      "flash_cost_usd": 0.0,
+      "pre_final_review_cost_usd": 0.051358,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.051358
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "bash": 9
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c4bf-1ba3-7412-8e4d-083b1c7e9ac9",
+          "is_root": true,
+          "agent": "pi-lean",
+          "model": "openai-codex/gpt-6.2-sol",
+          "tier": "frontier",
+          "steps": 10,
+          "max_context_tokens": 7828,
+          "tokens": {
+            "input": 7855,
+            "output": 3131,
+            "reasoning": 141,
+            "cache_read": 29279,
+            "cache_write": 0
+          },
+          "total_tokens": 40406,
+          "cost_usd": 0.051358
+        }
+      ]
+    },
+    "trace_summary": {
+      "llm_ttft": 22.175,
+      "llm_decode": 54.918,
+      "llm_total": 77.093,
+      "tools_total": 1.119,
+      "tools_by_category": {
+        "other_shell": 0.986,
+        "build_shell": 0.133
+      },
+      "startup_gaps_shutdown": 0.032,
+      "shadow_coalesced_count": 0,
+      "async_detached_count": 0
+    }
+  },
+  {
+    "short": "tb-write-comp",
+    "dataset": "tbench",
+    "task_id": "write-compressor",
+    "arm": "codex-cli-vanilla",
+    "duration_sec": 49.801,
+    "returncode": 0,
+    "timed_out": false,
+    "stderr_tail": "",
+    "judge": {
+      "passed": true,
+      "baseline_passed": true,
+      "oracle_passed": true,
+      "output_tail": "\n\nTo add $HOME/.local/bin to your PATH, either restart your shell or run:\n\n    source $HOME/.local/bin/env (sh, bash, zsh)\n    source $HOME/.local/bin/env.fish (fish)\n============================= test session starts ==============================\nplatform linux -- Python 3.13.9, pytest-8.4.1, pluggy-1.7.0\nrootdir: /tests\nplugins: json-ctrf-0.3.5\ncollected 3 items\n\n../tests/test_outputs.py ...                                             [100%]\n\n==================================== PASSES ====================================\n=========================== short test summary info ============================\nPASSED ../tests/test_outputs.py::test_compressed_file_exists\nPASSED ../tests/test_outputs.py::test_decompression_produces_original\nPASSED ../tests/test_outputs.py::test_compression_size\n============================== 3 passed in 0.10s ===============================\n\ndebconf: delaying package configuration, since apt-utils is not installed\ndownloading uv 0.9.5 x86_64-unknown-linux-gnu\nDownloading cpython-3.13.9-linux-x86_64-gnu (download) (32.0MiB)\n Downloading cpython-3.13.9-linux-x86_64-gnu (download)\nDownloading pygments (1.2MiB)\n Downloading pygments\nInstalled 6 packages in 11ms",
+      "details": {
+        "format": "harbor",
+        "returncode": 0,
+        "reward": "1"
+      }
+    },
+    "ledger": {
+      "source": "codex_cli_json",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "codex-vanilla": 1
+      },
+      "parent_steps": 7,
+      "total_tree_steps": 7,
+      "first_turn_input_tokens": 12316,
+      "parent_max_context_tokens": 16575,
+      "tree_max_context_tokens": 16575,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 0,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 0,
+      "verify_calls_after_last_edit": 0,
+      "last_verify_exit_code": null,
+      "tokens": {
+        "input": 6646,
+        "output": 1936,
+        "reasoning": 148,
+        "cache_read": 95280,
+        "cache_write": 0
+      },
+      "total_tokens": 104010,
+      "frontier_tokens": 104010,
+      "flash_tokens": 0,
+      "offloaded_token_share_pct": 0.0,
+      "cache_hit_pct": 93.48,
+      "run_cost_usd": 0.04366,
+      "frontier_cost_usd": 0.04366,
+      "flash_cost_usd": 0.0,
+      "pre_final_review_cost_usd": 0.04366,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.04366
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "exec": 6
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c4bf-1ebb-79c0-b55a-a3baeca89673",
+          "is_root": true,
+          "agent": "codex-vanilla",
+          "model": "openai-codex/gpt-6.2-sol",
+          "tier": "frontier",
+          "steps": 7,
+          "max_context_tokens": 16575,
+          "tokens": {
+            "input": 6646,
+            "output": 1936,
+            "reasoning": 148,
+            "cache_read": 95280,
+            "cache_write": 0
+          },
+          "total_tokens": 104010,
+          "cost_usd": 0.04366
+        }
+      ]
+    },
+    "trace_summary": {
+      "startup": 1.378,
+      "shutdown": 0.463,
+      "llm_est_total": 47.952,
+      "tools_total": 0.008,
+      "tools_by_category": {
+        "other_shell": 0.004,
+        "build_shell": 0.004
+      },
+      "tool_counts_by_category": {
+        "other_shell": 3,
+        "build_shell": 3
+      }
+    }
+  },
+  {
+    "short": "tb-llm-sched",
+    "dataset": "tbench",
+    "task_id": "llm-inference-batching-scheduler",
+    "arm": "rust-sync",
+    "duration_sec": 110.229,
+    "returncode": 0,
+    "timed_out": false,
+    "stderr_tail": "",
+    "judge": {
+      "passed": true,
+      "baseline_passed": true,
+      "oracle_passed": true,
+      "output_tail": " $HOME/.local/bin/env (sh, bash, zsh)\n    source $HOME/.local/bin/env.fish (fish)\n============================= test session starts ==============================\nplatform linux -- Python 3.13.18, pytest-8.4.1, pluggy-1.7.0\nrootdir: /tests\nplugins: json-ctrf-0.3.5\ncollected 6 items\n\n../tests/test_outputs.py ......                                          [100%]\n\n==================================== PASSES ====================================\n=========================== short test summary info ============================\nPASSED ../tests/test_outputs.py::test_output_files_exist\nPASSED ../tests/test_outputs.py::test_input_data_integrity\nPASSED ../tests/test_outputs.py::test_generate_and_schema\nPASSED ../tests/test_outputs.py::test_solution_shape_feasibility_and_batch_consistency\nPASSED ../tests/test_outputs.py::test_solution_coverage_no_duplicates\nPASSED ../tests/test_outputs.py::test_performance_thresholds\n============================== 6 passed in 0.07s ===============================\n\ndebconf: delaying package configuration, since apt-utils is not installed\ndownloading uv 0.9.5 x86_64-unknown-linux-gnu\nDownloading pygments (1.2MiB)\n Downloading pygments\nInstalled 6 packages in 6ms",
+      "details": {
+        "format": "harbor",
+        "returncode": 0,
+        "reward": "1"
+      }
+    },
+    "ledger": {
+      "source": "pi_json_stream",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "pi-lean": 1
+      },
+      "parent_steps": 11,
+      "total_tree_steps": 11,
+      "first_turn_input_tokens": 2273,
+      "parent_max_context_tokens": 15519,
+      "tree_max_context_tokens": 15519,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 5,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 0,
+      "verify_calls_after_last_edit": 5,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 15549,
+        "output": 3772,
+        "reasoning": 842,
+        "cache_read": 77317,
+        "cache_write": 0
+      },
+      "total_tokens": 97480,
+      "frontier_tokens": 97480,
+      "flash_tokens": 0,
+      "offloaded_token_share_pct": 0.0,
+      "cache_hit_pct": 83.26,
+      "run_cost_usd": 0.08497,
+      "frontier_cost_usd": 0.08497,
+      "flash_cost_usd": 0.0,
+      "pre_final_review_cost_usd": 0.08497,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.08497
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "bash": 7,
+        "read": 3
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c4c0-91fc-764c-8f88-78bfea40ee24",
+          "is_root": true,
+          "agent": "pi-lean",
+          "model": "openai-codex/gpt-6.2-sol",
+          "tier": "frontier",
+          "steps": 11,
+          "max_context_tokens": 15519,
+          "tokens": {
+            "input": 15549,
+            "output": 3772,
+            "reasoning": 842,
+            "cache_read": 77317,
+            "cache_write": 0
+          },
+          "total_tokens": 97480,
+          "cost_usd": 0.08497
+        }
+      ]
+    },
+    "trace_summary": {
+      "llm_ttft": 50.96,
+      "llm_decode": 57.798,
+      "llm_total": 108.758,
+      "tools_total": 1.44,
+      "tools_by_category": {
+        "other_shell": 1.44,
+        "read": 0.0
+      },
+      "startup_gaps_shutdown": 0.031,
+      "shadow_coalesced_count": 0,
+      "async_detached_count": 0
+    }
+  },
+  {
+    "short": "tb-llm-sched",
+    "dataset": "tbench",
+    "task_id": "llm-inference-batching-scheduler",
+    "arm": "rust-async-shadow",
+    "duration_sec": 74.324,
+    "returncode": 0,
+    "timed_out": false,
+    "stderr_tail": "",
+    "judge": {
+      "passed": true,
+      "baseline_passed": true,
+      "oracle_passed": true,
+      "output_tail": " $HOME/.local/bin/env (sh, bash, zsh)\n    source $HOME/.local/bin/env.fish (fish)\n============================= test session starts ==============================\nplatform linux -- Python 3.13.18, pytest-8.4.1, pluggy-1.7.0\nrootdir: /tests\nplugins: json-ctrf-0.3.5\ncollected 6 items\n\n../tests/test_outputs.py ......                                          [100%]\n\n==================================== PASSES ====================================\n=========================== short test summary info ============================\nPASSED ../tests/test_outputs.py::test_output_files_exist\nPASSED ../tests/test_outputs.py::test_input_data_integrity\nPASSED ../tests/test_outputs.py::test_generate_and_schema\nPASSED ../tests/test_outputs.py::test_solution_shape_feasibility_and_batch_consistency\nPASSED ../tests/test_outputs.py::test_solution_coverage_no_duplicates\nPASSED ../tests/test_outputs.py::test_performance_thresholds\n============================== 6 passed in 0.08s ===============================\n\ndebconf: delaying package configuration, since apt-utils is not installed\ndownloading uv 0.9.5 x86_64-unknown-linux-gnu\nDownloading pygments (1.2MiB)\n Downloading pygments\nInstalled 6 packages in 7ms",
+      "details": {
+        "format": "harbor",
+        "returncode": 0,
+        "reward": "1"
+      }
+    },
+    "ledger": {
+      "source": "pi_json_stream",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "pi-lean": 1
+      },
+      "parent_steps": 7,
+      "total_tree_steps": 7,
+      "first_turn_input_tokens": 2307,
+      "parent_max_context_tokens": 9546,
+      "tree_max_context_tokens": 9546,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 3,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 0,
+      "verify_calls_after_last_edit": 3,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 9564,
+        "output": 3073,
+        "reasoning": 196,
+        "cache_read": 31194,
+        "cache_write": 0
+      },
+      "total_tokens": 44027,
+      "frontier_tokens": 44027,
+      "flash_tokens": 0,
+      "offloaded_token_share_pct": 0.0,
+      "cache_hit_pct": 76.53,
+      "run_cost_usd": 0.054937,
+      "frontier_cost_usd": 0.054937,
+      "flash_cost_usd": 0.0,
+      "pre_final_review_cost_usd": 0.054937,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.054937
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "bash": 5,
+        "read": 1
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c4c0-903b-750f-937b-45816a7c8382",
+          "is_root": true,
+          "agent": "pi-lean",
+          "model": "openai-codex/gpt-6.2-sol",
+          "tier": "frontier",
+          "steps": 7,
+          "max_context_tokens": 9546,
+          "tokens": {
+            "input": 9564,
+            "output": 3073,
+            "reasoning": 196,
+            "cache_read": 31194,
+            "cache_write": 0
+          },
+          "total_tokens": 44027,
+          "cost_usd": 0.054937
+        }
+      ]
+    },
+    "trace_summary": {
+      "llm_ttft": 25.671,
+      "llm_decode": 47.459,
+      "llm_total": 73.13,
+      "tools_total": 1.165,
+      "tools_by_category": {
+        "other_shell": 1.165,
+        "read": 0.0
+      },
+      "startup_gaps_shutdown": 0.029,
+      "shadow_coalesced_count": 0,
+      "async_detached_count": 0
+    }
+  },
+  {
+    "short": "tb-llm-sched",
+    "dataset": "tbench",
+    "task_id": "llm-inference-batching-scheduler",
+    "arm": "codex-cli-vanilla",
+    "duration_sec": 87.874,
+    "returncode": 0,
+    "timed_out": false,
+    "stderr_tail": "",
+    "judge": {
+      "passed": true,
+      "baseline_passed": true,
+      "oracle_passed": true,
+      "output_tail": " $HOME/.local/bin/env (sh, bash, zsh)\n    source $HOME/.local/bin/env.fish (fish)\n============================= test session starts ==============================\nplatform linux -- Python 3.13.18, pytest-8.4.1, pluggy-1.7.0\nrootdir: /tests\nplugins: json-ctrf-0.3.5\ncollected 6 items\n\n../tests/test_outputs.py ......                                          [100%]\n\n==================================== PASSES ====================================\n=========================== short test summary info ============================\nPASSED ../tests/test_outputs.py::test_output_files_exist\nPASSED ../tests/test_outputs.py::test_input_data_integrity\nPASSED ../tests/test_outputs.py::test_generate_and_schema\nPASSED ../tests/test_outputs.py::test_solution_shape_feasibility_and_batch_consistency\nPASSED ../tests/test_outputs.py::test_solution_coverage_no_duplicates\nPASSED ../tests/test_outputs.py::test_performance_thresholds\n============================== 6 passed in 0.07s ===============================\n\ndebconf: delaying package configuration, since apt-utils is not installed\ndownloading uv 0.9.5 x86_64-unknown-linux-gnu\nDownloading pygments (1.2MiB)\n Downloading pygments\nInstalled 6 packages in 6ms",
+      "details": {
+        "format": "harbor",
+        "returncode": 0,
+        "reward": "1"
+      }
+    },
+    "ledger": {
+      "source": "codex_cli_json",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "codex-vanilla": 1
+      },
+      "parent_steps": 10,
+      "total_tree_steps": 10,
+      "first_turn_input_tokens": 13390,
+      "parent_max_context_tokens": 22355,
+      "tree_max_context_tokens": 22355,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 0,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 0,
+      "verify_calls_after_last_edit": 0,
+      "last_verify_exit_code": null,
+      "tokens": {
+        "input": 12493,
+        "output": 2693,
+        "reasoning": 608,
+        "cache_read": 181501,
+        "cache_write": 0
+      },
+      "total_tokens": 197295,
+      "frontier_tokens": 197295,
+      "flash_tokens": 0,
+      "offloaded_token_share_pct": 0.0,
+      "cache_hit_pct": 93.56,
+      "run_cost_usd": 0.076146,
+      "frontier_cost_usd": 0.076146,
+      "flash_cost_usd": 0.0,
+      "pre_final_review_cost_usd": 0.076146,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.076146
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "exec": 9
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c4c0-8f79-7cc0-bc7d-b20647d4b72d",
+          "is_root": true,
+          "agent": "codex-vanilla",
+          "model": "openai-codex/gpt-6.2-sol",
+          "tier": "frontier",
+          "steps": 10,
+          "max_context_tokens": 22355,
+          "tokens": {
+            "input": 12493,
+            "output": 2693,
+            "reasoning": 608,
+            "cache_read": 181501,
+            "cache_write": 0
+          },
+          "total_tokens": 197295,
+          "cost_usd": 0.076146
+        }
+      ]
+    },
+    "trace_summary": {
+      "startup": 1.384,
+      "shutdown": 0.421,
+      "llm_est_total": 74.101,
+      "tools_total": 11.968,
+      "tools_by_category": {
+        "other_shell": 5.23,
+        "build_shell": 6.738
+      },
+      "tool_counts_by_category": {
+        "other_shell": 6,
+        "build_shell": 1
+      }
+    }
+  }
+]

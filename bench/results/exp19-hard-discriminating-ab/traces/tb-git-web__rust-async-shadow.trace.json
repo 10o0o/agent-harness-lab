@@ -1,0 +1,214 @@
+{
+  "arm": "rust-async-shadow",
+  "duration_sec": 105.704,
+  "breakdown_sec": {
+    "llm_ttft": 50.226,
+    "llm_decode": 39.769,
+    "llm_total": 89.995,
+    "tools_total": 15.673,
+    "tools_by_category": {
+      "other_shell": 15.673
+    },
+    "startup_gaps_shutdown": 0.036,
+    "shadow_coalesced_count": 0,
+    "async_detached_count": 1
+  },
+  "turns": [
+    {
+      "step": 1,
+      "start_s": 0.031,
+      "end_s": 2.62,
+      "ttft_s": 1.543,
+      "decode_s": 1.046,
+      "input": 1218,
+      "cache_read": 0,
+      "output": 68,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 2,
+      "start_s": 2.708,
+      "end_s": 4.629,
+      "ttft_s": 1.13,
+      "decode_s": 0.791,
+      "input": 460,
+      "cache_read": 1215,
+      "output": 54,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 3,
+      "start_s": 19.631,
+      "end_s": 29.562,
+      "ttft_s": 7.227,
+      "decode_s": 2.704,
+      "input": 142,
+      "cache_read": 1672,
+      "output": 84,
+      "reasoning": 265,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 4,
+      "start_s": 29.626,
+      "end_s": 57.533,
+      "ttft_s": 9.103,
+      "decode_s": 18.805,
+      "input": 1067,
+      "cache_read": 1811,
+      "output": 680,
+      "reasoning": 668,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 5,
+      "start_s": 57.599,
+      "end_s": 67.69,
+      "ttft_s": 8.234,
+      "decode_s": 1.856,
+      "input": 1367,
+      "cache_read": 2875,
+      "output": 77,
+      "reasoning": 215,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 6,
+      "start_s": 67.764,
+      "end_s": 86.641,
+      "ttft_s": 12.068,
+      "decode_s": 6.809,
+      "input": 418,
+      "cache_read": 4239,
+      "output": 735,
+      "reasoning": 168,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 7,
+      "start_s": 86.805,
+      "end_s": 102.342,
+      "ttft_s": 9.684,
+      "decode_s": 5.852,
+      "input": 964,
+      "cache_read": 4654,
+      "output": 643,
+      "reasoning": 90,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 8,
+      "start_s": 102.559,
+      "end_s": 105.702,
+      "ttft_s": 1.237,
+      "decode_s": 1.906,
+      "input": 1004,
+      "cache_read": 5615,
+      "output": 103,
+      "reasoning": 0,
+      "tools": []
+    }
+  ],
+  "tool_events": [
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 2.62,
+      "end_s": 2.708,
+      "dur_s": 0.088,
+      "is_error": false,
+      "exit_code": 2,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cat .tbench-readme.txt; tbench-exec 'id; ls -la /app /git /var/www; cat /etc/os-release; command -v git python3 nginx apache2; ps -ef; getent passwd user'"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 4.629,
+      "end_s": 19.631,
+      "dur_s": 15.001,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": "backgrounded",
+      "command": "tbench-exec 'apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends git nginx curl'"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 29.562,
+      "end_s": 29.626,
+      "dur_s": 0.064,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec 'ls -la /usr/bin/{git,curl,python*,busybox} /var/cache/apt/archives/ 2>/dev/null; ls -l /etc/apt/sources.list.d; command -v useradd; env | cut -d= -f1 | sort'"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 57.533,
+      "end_s": 57.598,
+      "dur_s": 0.065,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec 'bash -s' <<'SETUP'\nset -euo pipefail\nid user >/dev/null 2>&1 || useradd --create-home --shell /bin/bash user\ninstall -d -m 0755 /git /var/www\ninstall -d -m 0755 -o user -g \"$(id -gn user)\" /git/server /var/www/git-site\nrunuser -u user -- git init --bare --initial-branch=master /git/server\ngit config --global --add safe.directory /git/server\ninstall -d -m 0755 -o user -g \"$(id -gn user"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 67.69,
+      "end_s": 67.764,
+      "dur_s": 0.074,
+      "is_error": false,
+      "exit_code": 7,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "type tbench-exec; tbench-exec 'ls -ld /git/server /var/www/git-site/current; nginx -t; curl -s -o /dev/null -w \"%{http_code}\\n\" http://127.0.0.1:8080/'"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 86.641,
+      "end_s": 86.805,
+      "dur_s": 0.164,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec \"$(cat <<'SETUP'\nset -euo pipefail\nid user >/dev/null 2>&1 || useradd --create-home --shell /bin/bash user\ninstall -d -m 0755 /git /var/www\ninstall -d -m 2775 -o user -g \"$(id -gn user)\" /git/server\ninstall -d -m 0755 -o user -g \"$(id -gn user)\" /var/www/git-site\nrunuser -u user -- git init --bare --shared=group --initial-branch=master /git/server\ngit config --global --add safe.directo"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 102.342,
+      "end_s": 102.559,
+      "dur_s": 0.217,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec \"$(cat <<'TEST'\nset -euo pipefail\nwork=$(mktemp -d)\nchown user:\"$(id -gn user)\" \"$work\"\ncleanup() {\n    runuser -u user -- git --git-dir=/git/server update-ref -d refs/heads/preview\n    runuser -u user -- git --git-dir=/git/server update-ref -d refs/heads/master\n    printf 'old new refs/heads/master\\n' | runuser -u user -- /git/server/hooks/post-receive\n    rm -rf -- \"$work\"\n}\ntrap cle"
+    }
+  ]
+}

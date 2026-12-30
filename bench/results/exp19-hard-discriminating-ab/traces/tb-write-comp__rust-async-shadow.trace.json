@@ -1,0 +1,267 @@
+{
+  "arm": "rust-async-shadow",
+  "duration_sec": 78.244,
+  "breakdown_sec": {
+    "llm_ttft": 22.175,
+    "llm_decode": 54.918,
+    "llm_total": 77.093,
+    "tools_total": 1.119,
+    "tools_by_category": {
+      "other_shell": 0.986,
+      "build_shell": 0.133
+    },
+    "startup_gaps_shutdown": 0.032,
+    "shadow_coalesced_count": 0,
+    "async_detached_count": 0
+  },
+  "turns": [
+    {
+      "step": 1,
+      "start_s": 0.028,
+      "end_s": 1.99,
+      "ttft_s": 1.289,
+      "decode_s": 0.673,
+      "input": 1196,
+      "cache_read": 0,
+      "output": 49,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 2,
+      "start_s": 2.073,
+      "end_s": 4.22,
+      "ttft_s": 1.148,
+      "decode_s": 0.999,
+      "input": 321,
+      "cache_read": 1193,
+      "output": 65,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 3,
+      "start_s": 4.357,
+      "end_s": 6.201,
+      "ttft_s": 1.033,
+      "decode_s": 0.811,
+      "input": 508,
+      "cache_read": 1511,
+      "output": 59,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 4,
+      "start_s": 6.335,
+      "end_s": 7.903,
+      "ttft_s": 1.212,
+      "decode_s": 0.357,
+      "input": 258,
+      "cache_read": 2016,
+      "output": 37,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 5,
+      "start_s": 7.969,
+      "end_s": 9.593,
+      "ttft_s": 1.116,
+      "decode_s": 0.508,
+      "input": 216,
+      "cache_read": 2271,
+      "output": 40,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 6,
+      "start_s": 9.66,
+      "end_s": 15.083,
+      "ttft_s": 5.201,
+      "decode_s": 0.222,
+      "input": 311,
+      "cache_read": 2484,
+      "output": 60,
+      "reasoning": 34,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 7,
+      "start_s": 15.151,
+      "end_s": 44.783,
+      "ttft_s": 6.436,
+      "decode_s": 23.195,
+      "input": 1794,
+      "cache_read": 2792,
+      "output": 1343,
+      "reasoning": 98,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 8,
+      "start_s": 44.917,
+      "end_s": 47.739,
+      "ttft_s": 2.776,
+      "decode_s": 0.046,
+      "input": 1470,
+      "cache_read": 4583,
+      "output": 51,
+      "reasoning": 9,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 9,
+      "start_s": 47.813,
+      "end_s": 75.763,
+      "ttft_s": 1.018,
+      "decode_s": 26.932,
+      "input": 332,
+      "cache_read": 6050,
+      "output": 1362,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 10,
+      "start_s": 76.121,
+      "end_s": 78.242,
+      "ttft_s": 0.946,
+      "decode_s": 1.175,
+      "input": 1449,
+      "cache_read": 6379,
+      "output": 65,
+      "reasoning": 0,
+      "tools": []
+    }
+  ],
+  "tool_events": [
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 1.99,
+      "end_s": 2.073,
+      "dur_s": 0.083,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec 'cd /app; ls -l; cat decomp.c; wc -c data.txt; head -c 450 data.txt'"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 4.22,
+      "end_s": 4.357,
+      "dur_s": 0.137,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec 'cat /app/decomp.c' | nl -ba; tbench-exec 'ls -la /app; command -v python3; tail -c 100 /app/data.txt | od -c'"
+    },
+    {
+      "tool": "bash",
+      "category": "build_shell",
+      "start_s": 6.201,
+      "end_s": 6.335,
+      "dur_s": 0.133,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec 'cat /app/decomp.c'; tbench-exec 'command -v gcc; command -v perl; command -v awk; command -v base64'"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 7.903,
+      "end_s": 7.969,
+      "dur_s": 0.066,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec 'head -n 60 /app/decomp.c'"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 9.593,
+      "end_s": 9.66,
+      "dur_s": 0.067,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec 'head -n 42 /app/decomp.c' | tr '\\n' '~'"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 15.083,
+      "end_s": 15.151,
+      "dur_s": 0.068,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec 'sed -n \"25,41l\" /app/decomp.c; objdump -d --disassemble=get_bit /app/decomp' | paste -sd '~' -"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 44.783,
+      "end_s": 44.917,
+      "dur_s": 0.134,
+      "is_error": false,
+      "exit_code": 1,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec 'cat > /tmp/compress.pl' <<'PERL'\nuse strict;\nuse warnings;\nchdir '/app' or die $!;\nopen my $in, '<:raw', 'data.txt' or die $!;\nmy $s = do { local $/; <$in> } . \"\\0\";\nmy $n = length $s;\nsub integer {\n    my ($x,$k,$ctx)=@_;\n    $x += 1 << $k;\n    my $b = sprintf '%b',$x;\n    my $h = length($b)-1;\n    $ctx *= 99;\n    return (map([$_+$ctx,0],$k+1..$h), [$ctx+$h+1,1], map([$ctx,0+$_],spli"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 47.739,
+      "end_s": 47.813,
+      "dur_s": 0.074,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "type tbench-exec; tbench-exec 'ls -l /tmp/compress.pl; wc -l /tmp/compress.pl'; ls -la"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 75.763,
+      "end_s": 76.12,
+      "dur_s": 0.357,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cat > /tmp/tbench-compress.pl <<'PERL'\nuse strict;\nuse warnings;\nchdir '/app' or die $!;\nopen my $in, '<:raw', 'data.txt' or die $!;\nmy $s = do { local $/; <$in> } . \"\\0\";\nmy $n = length $s;\nsub integer {\n    my ($x,$k,$ctx)=@_;\n    my $b = sprintf '%b',$x+(1<<$k);\n    my $h = length($b)-1;\n    $ctx *= 99;\n    return (map([$_+$ctx,0],$k+1..$h), [$ctx+$h+1,1], map([$ctx,0+$_],split //,substr($b,1))"
+    }
+  ]
+}

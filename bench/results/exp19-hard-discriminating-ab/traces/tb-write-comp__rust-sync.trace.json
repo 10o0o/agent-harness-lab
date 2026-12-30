@@ -1,0 +1,189 @@
+{
+  "arm": "rust-sync",
+  "duration_sec": 46.77,
+  "breakdown_sec": {
+    "llm_ttft": 24.312,
+    "llm_decode": 21.888,
+    "llm_total": 46.2,
+    "tools_total": 0.538,
+    "tools_by_category": {
+      "other_shell": 0.467,
+      "build_shell": 0.071
+    },
+    "startup_gaps_shutdown": 0.032,
+    "shadow_coalesced_count": 0,
+    "async_detached_count": 0
+  },
+  "turns": [
+    {
+      "step": 1,
+      "start_s": 0.027,
+      "end_s": 2.469,
+      "ttft_s": 1.772,
+      "decode_s": 0.67,
+      "input": 1161,
+      "cache_read": 0,
+      "output": 49,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 2,
+      "start_s": 2.541,
+      "end_s": 4.634,
+      "ttft_s": 1.18,
+      "decode_s": 0.913,
+      "input": 316,
+      "cache_read": 1158,
+      "output": 60,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 3,
+      "start_s": 4.706,
+      "end_s": 7.245,
+      "ttft_s": 1.13,
+      "decode_s": 1.409,
+      "input": 378,
+      "cache_read": 1471,
+      "output": 86,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 4,
+      "start_s": 7.316,
+      "end_s": 9.398,
+      "ttft_s": 1.254,
+      "decode_s": 0.827,
+      "input": 320,
+      "cache_read": 1846,
+      "output": 51,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 5,
+      "start_s": 9.402,
+      "end_s": 16.478,
+      "ttft_s": 6.973,
+      "decode_s": 0.103,
+      "input": 455,
+      "cache_read": 2163,
+      "output": 71,
+      "reasoning": 118,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 6,
+      "start_s": 16.548,
+      "end_s": 43.927,
+      "ttft_s": 10.674,
+      "decode_s": 16.705,
+      "input": 413,
+      "cache_read": 2615,
+      "output": 1183,
+      "reasoning": 90,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 7,
+      "start_s": 44.177,
+      "end_s": 46.767,
+      "ttft_s": 1.329,
+      "decode_s": 1.261,
+      "input": 1506,
+      "cache_read": 3025,
+      "output": 69,
+      "reasoning": 0,
+      "tools": []
+    }
+  ],
+  "tool_events": [
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 2.47,
+      "end_s": 2.54,
+      "dur_s": 0.071,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec 'cd /app && ls -la && cat decomp.c && wc -c data.txt && head -c 400 data.txt'"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 4.634,
+      "end_s": 4.706,
+      "dur_s": 0.072,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec 'cat /app/decomp.c; command -v python3; tail -c 24 /app/data.txt | od -An -tx1' | nl -ba"
+    },
+    {
+      "tool": "bash",
+      "category": "build_shell",
+      "start_s": 7.245,
+      "end_s": 7.316,
+      "dur_s": 0.071,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "head -60 /tmp/agent-harness-logs/bash-0607eb30d0df4c2fa0eeaf2fa5dde75b.log; tbench-exec 'command -v gcc; command -v perl; command -v awk; command -v node; ls /usr/bin/python*; true'"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 9.398,
+      "end_s": 9.402,
+      "dur_s": 0.004,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "head -44 /tmp/agent-harness-logs/bash-0607eb30d0df4c2fa0eeaf2fa5dde75b.log"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 16.478,
+      "end_s": 16.548,
+      "dur_s": 0.07,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "sed -n '41,56p' /tmp/agent-harness-logs/bash-0607eb30d0df4c2fa0eeaf2fa5dde75b.log; tbench-exec 'ls -l /app'"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 43.927,
+      "end_s": 44.177,
+      "dur_s": 0.25,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec \"cat > /tmp/tb-compress.c <<'EOF'\n#include <stdio.h>\n#include <stdlib.h>\n#include <math.h>\n#include <string.h>\n#define N 10000\n#define C 1024\nstatic unsigned char data[N], out[N*16], best[N*16];\nstatic int n, len[N], dist[N], counts[C][2], ones[C][2];\nstatic double cost[C][2], dp[N+1], dc[N], lc[N];\nstatic struct { int offset, shift; } steps[N*32];\nstatic int ns, range;\nstatic void bit"
+    }
+  ]
+}

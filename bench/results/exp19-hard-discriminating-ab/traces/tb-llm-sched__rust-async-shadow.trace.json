@@ -1,0 +1,189 @@
+{
+  "arm": "rust-async-shadow",
+  "duration_sec": 74.324,
+  "breakdown_sec": {
+    "llm_ttft": 25.671,
+    "llm_decode": 47.459,
+    "llm_total": 73.13,
+    "tools_total": 1.165,
+    "tools_by_category": {
+      "other_shell": 1.165,
+      "read": 0.0
+    },
+    "startup_gaps_shutdown": 0.029,
+    "shadow_coalesced_count": 0,
+    "async_detached_count": 0
+  },
+  "turns": [
+    {
+      "step": 1,
+      "start_s": 0.025,
+      "end_s": 2.138,
+      "ttft_s": 1.789,
+      "decode_s": 0.324,
+      "input": 2307,
+      "cache_read": 0,
+      "output": 50,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 2,
+      "start_s": 2.244,
+      "end_s": 3.706,
+      "ttft_s": 1.239,
+      "decode_s": 0.223,
+      "input": 290,
+      "cache_read": 2304,
+      "output": 23,
+      "reasoning": 0,
+      "tools": [
+        "read"
+      ]
+    },
+    {
+      "step": 3,
+      "start_s": 3.706,
+      "end_s": 6.168,
+      "ttft_s": 1.163,
+      "decode_s": 1.3,
+      "input": 2521,
+      "cache_read": 2591,
+      "output": 81,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 4,
+      "start_s": 6.24,
+      "end_s": 14.173,
+      "ttft_s": 7.671,
+      "decode_s": 0.261,
+      "input": 518,
+      "cache_read": 5109,
+      "output": 286,
+      "reasoning": 66,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 5,
+      "start_s": 14.392,
+      "end_s": 52.449,
+      "ttft_s": 6.938,
+      "decode_s": 31.119,
+      "input": 1198,
+      "cache_read": 5624,
+      "output": 1724,
+      "reasoning": 99,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 6,
+      "start_s": 53.11,
+      "end_s": 67.995,
+      "ttft_s": 5.23,
+      "decode_s": 9.654,
+      "input": 1931,
+      "cache_read": 6819,
+      "output": 661,
+      "reasoning": 31,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 7,
+      "start_s": 68.102,
+      "end_s": 74.322,
+      "ttft_s": 1.641,
+      "decode_s": 4.578,
+      "input": 799,
+      "cache_read": 8747,
+      "output": 248,
+      "reasoning": 0,
+      "tools": []
+    }
+  ],
+  "tool_events": [
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 2.138,
+      "end_s": 2.244,
+      "dur_s": 0.106,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec 'ls -R /app; wc -l /app/task_file/input_data/*; cat /app/task_file/scripts/cost_model.py'"
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 3.706,
+      "end_s": 3.706,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 6.168,
+      "end_s": 6.24,
+      "dur_s": 0.072,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cat .tbench-readme.txt; tbench-exec 'cd /app/task_file && wc -l input_data/* && sha256sum input_data/* && head -3 input_data/requests_bucket_1.jsonl && head -3 input_data/requests_bucket_2.jsonl && ls -la scripts'"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 14.173,
+      "end_s": 14.392,
+      "dur_s": 0.219,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec 'cd /app/task_file && PYTHONPATH=scripts python3 - <<\"PY\"\nimport json, collections\nfrom pathlib import Path\nfrom cost_model import CostModel,align\nfor path in sorted(Path(\"input_data\").glob(\"*.jsonl\")):\n    reqs={r[\"request_id\"]:r for r in map(json.loads,path.open())}\n    groups=collections.Counter(align(r[\"prompt_len\"],64) for r in reqs.values())\n    print(path,sorted(groups.items()))"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 52.449,
+      "end_s": 53.11,
+      "dur_s": 0.661,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec 'cat > /app/task_file/scripts/shape_scheduler.py <<\"PY\"\n#!/usr/bin/env python3\n\"\"\"Generate shape-aware batching plans for the two benchmark buckets.\"\"\"\n\nimport json\nfrom collections import Counter, defaultdict\nfrom pathlib import Path\n\nfrom cost_model import HEADS, HIDDEN, CostModel, align\n\nGRANULARITY = 64\nMAX_SHAPES = 8\nLIMITS = (\n    (3.0e11, 0.055, 2.1e6, 2.7e8),\n    (4.8e10, 0.15,"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 67.995,
+      "end_s": 68.102,
+      "dur_s": 0.107,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec 'cd /app/task_file && sha256sum -c <<\"EOF\"\n8b3cf1e2b06074162038064dd2c114abe308acd32cec7d365ee63ee81978f7de  input_data/requests_bucket_1.jsonl\ne15e2d4c4d55f875c42a6042610d6282f6c0657c39d3e0d0f087268252525cb5  input_data/requests_bucket_2.jsonl\nEOF\nPYTHONPATH=scripts python3 - <<\"PY\"\nimport json\nfrom pathlib import Path\nfrom collections import Counter\nfrom cost_model import CostModel, "
+    }
+  ]
+}

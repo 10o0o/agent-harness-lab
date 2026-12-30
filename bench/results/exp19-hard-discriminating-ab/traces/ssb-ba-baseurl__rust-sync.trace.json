@@ -1,0 +1,751 @@
+{
+  "arm": "rust-sync",
+  "duration_sec": 185.892,
+  "breakdown_sec": {
+    "llm_ttft": 86.3,
+    "llm_decode": 57.994,
+    "llm_total": 144.294,
+    "tools_total": 41.562,
+    "tools_by_category": {
+      "test_shell": 25.156,
+      "read": 0.0,
+      "grep": 0.017,
+      "apply_patch": 0.002,
+      "other_shell": 16.387
+    },
+    "startup_gaps_shutdown": 0.036,
+    "shadow_coalesced_count": 0,
+    "async_detached_count": 0
+  },
+  "turns": [
+    {
+      "step": 1,
+      "start_s": 0.023,
+      "end_s": 2.89,
+      "ttft_s": 1.828,
+      "decode_s": 1.039,
+      "input": 2192,
+      "cache_read": 0,
+      "output": 68,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 2,
+      "start_s": 2.908,
+      "end_s": 6.259,
+      "ttft_s": 3.342,
+      "decode_s": 0.01,
+      "input": 579,
+      "cache_read": 2189,
+      "output": 120,
+      "reasoning": 0,
+      "tools": [
+        "read",
+        "read",
+        "read",
+        "grep"
+      ]
+    },
+    {
+      "step": 3,
+      "start_s": 6.263,
+      "end_s": 10.67,
+      "ttft_s": 4.397,
+      "decode_s": 0.01,
+      "input": 6904,
+      "cache_read": 2765,
+      "output": 160,
+      "reasoning": 0,
+      "tools": [
+        "read",
+        "read",
+        "read",
+        "grep",
+        "grep"
+      ]
+    },
+    {
+      "step": 4,
+      "start_s": 10.671,
+      "end_s": 14.834,
+      "ttft_s": 4.15,
+      "decode_s": 0.013,
+      "input": 5705,
+      "cache_read": 9666,
+      "output": 155,
+      "reasoning": 0,
+      "tools": [
+        "read",
+        "read",
+        "grep",
+        "grep"
+      ]
+    },
+    {
+      "step": 5,
+      "start_s": 14.842,
+      "end_s": 16.46,
+      "ttft_s": 1.171,
+      "decode_s": 0.446,
+      "input": 3960,
+      "cache_read": 15368,
+      "output": 34,
+      "reasoning": 0,
+      "tools": [
+        "read"
+      ]
+    },
+    {
+      "step": 6,
+      "start_s": 16.46,
+      "end_s": 25.143,
+      "ttft_s": 6.404,
+      "decode_s": 2.279,
+      "input": 839,
+      "cache_read": 19325,
+      "output": 141,
+      "reasoning": 212,
+      "tools": [
+        "read",
+        "grep",
+        "read",
+        "grep"
+      ]
+    },
+    {
+      "step": 7,
+      "start_s": 25.149,
+      "end_s": 26.913,
+      "ttft_s": 1.46,
+      "decode_s": 0.304,
+      "input": 2062,
+      "cache_read": 20161,
+      "output": 31,
+      "reasoning": 0,
+      "tools": [
+        "read"
+      ]
+    },
+    {
+      "step": 8,
+      "start_s": 26.914,
+      "end_s": 36.222,
+      "ttft_s": 7.38,
+      "decode_s": 1.929,
+      "input": 739,
+      "cache_read": 22220,
+      "output": 52,
+      "reasoning": 246,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 9,
+      "start_s": 36.236,
+      "end_s": 52.937,
+      "ttft_s": 7.637,
+      "decode_s": 9.065,
+      "input": 702,
+      "cache_read": 22956,
+      "output": 568,
+      "reasoning": 186,
+      "tools": [
+        "apply_patch"
+      ]
+    },
+    {
+      "step": 10,
+      "start_s": 52.938,
+      "end_s": 55.46,
+      "ttft_s": 1.8,
+      "decode_s": 0.723,
+      "input": 786,
+      "cache_read": 23655,
+      "output": 54,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 11,
+      "start_s": 58.129,
+      "end_s": 96.529,
+      "ttft_s": 6.296,
+      "decode_s": 32.103,
+      "input": 1668,
+      "cache_read": 24438,
+      "output": 1805,
+      "reasoning": 66,
+      "tools": [
+        "apply_patch"
+      ]
+    },
+    {
+      "step": 12,
+      "start_s": 96.53,
+      "end_s": 103.975,
+      "ttft_s": 7.392,
+      "decode_s": 0.053,
+      "input": 1944,
+      "cache_read": 26103,
+      "output": 206,
+      "reasoning": 58,
+      "tools": [
+        "apply_patch"
+      ]
+    },
+    {
+      "step": 13,
+      "start_s": 103.976,
+      "end_s": 106.363,
+      "ttft_s": 1.616,
+      "decode_s": 0.771,
+      "input": 325,
+      "cache_read": 28044,
+      "output": 54,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 14,
+      "start_s": 108.772,
+      "end_s": 115.784,
+      "ttft_s": 6.96,
+      "decode_s": 0.052,
+      "input": 399,
+      "cache_read": 28366,
+      "output": 203,
+      "reasoning": 81,
+      "tools": [
+        "apply_patch"
+      ]
+    },
+    {
+      "step": 15,
+      "start_s": 115.785,
+      "end_s": 118.373,
+      "ttft_s": 1.19,
+      "decode_s": 1.398,
+      "input": 316,
+      "cache_read": 28762,
+      "output": 88,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 16,
+      "start_s": 118.385,
+      "end_s": 123.474,
+      "ttft_s": 5.068,
+      "decode_s": 0.022,
+      "input": 495,
+      "cache_read": 29075,
+      "output": 82,
+      "reasoning": 36,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 17,
+      "start_s": 132.414,
+      "end_s": 136.386,
+      "ttft_s": 1.843,
+      "decode_s": 2.129,
+      "input": 844,
+      "cache_read": 29567,
+      "output": 123,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 18,
+      "start_s": 152.754,
+      "end_s": 155.271,
+      "ttft_s": 1.712,
+      "decode_s": 0.805,
+      "input": 409,
+      "cache_read": 30408,
+      "output": 51,
+      "reasoning": 0,
+      "tools": [
+        "read"
+      ]
+    },
+    {
+      "step": 19,
+      "start_s": 155.272,
+      "end_s": 161.134,
+      "ttft_s": 4.823,
+      "decode_s": 1.039,
+      "input": 591,
+      "cache_read": 30814,
+      "output": 175,
+      "reasoning": 54,
+      "tools": [
+        "apply_patch"
+      ]
+    },
+    {
+      "step": 20,
+      "start_s": 161.134,
+      "end_s": 168.441,
+      "ttft_s": 7.251,
+      "decode_s": 0.056,
+      "input": 260,
+      "cache_read": 31402,
+      "output": 146,
+      "reasoning": 63,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 21,
+      "start_s": 179.55,
+      "end_s": 181.739,
+      "ttft_s": 1.201,
+      "decode_s": 0.988,
+      "input": 937,
+      "cache_read": 31659,
+      "output": 66,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 22,
+      "start_s": 181.749,
+      "end_s": 185.887,
+      "ttft_s": 1.379,
+      "decode_s": 2.76,
+      "input": 255,
+      "cache_read": 32593,
+      "output": 139,
+      "reasoning": 0,
+      "tools": []
+    }
+  ],
+  "tool_events": [
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 2.89,
+      "end_s": 2.907,
+      "dur_s": 0.017,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "git status --short; rg -n 'resolveDynamicBaseURL|isDynamicBaseURL|toAuthEndpoints' packages/better-auth/src; command -v live-test-exec; cat package.json | grep -E 'vitest|packageManager'"
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 6.259,
+      "end_s": 6.259,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 6.26,
+      "end_s": 6.26,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 6.26,
+      "end_s": 6.26,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "grep",
+      "category": "grep",
+      "start_s": 6.26,
+      "end_s": 6.263,
+      "dur_s": 0.003,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 10.67,
+      "end_s": 10.67,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 10.67,
+      "end_s": 10.67,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 10.67,
+      "end_s": 10.67,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "grep",
+      "category": "grep",
+      "start_s": 10.671,
+      "end_s": 10.671,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "grep",
+      "category": "grep",
+      "start_s": 10.671,
+      "end_s": 10.671,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 14.834,
+      "end_s": 14.834,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 14.834,
+      "end_s": 14.834,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "grep",
+      "category": "grep",
+      "start_s": 14.834,
+      "end_s": 14.842,
+      "dur_s": 0.007,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "grep",
+      "category": "grep",
+      "start_s": 14.842,
+      "end_s": 14.842,
+      "dur_s": 0.001,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 16.46,
+      "end_s": 16.46,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 25.143,
+      "end_s": 25.143,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "grep",
+      "category": "grep",
+      "start_s": 25.143,
+      "end_s": 25.144,
+      "dur_s": 0.001,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 25.144,
+      "end_s": 25.144,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "grep",
+      "category": "grep",
+      "start_s": 25.144,
+      "end_s": 25.149,
+      "dur_s": 0.005,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 26.914,
+      "end_s": 26.914,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 36.222,
+      "end_s": 36.236,
+      "dur_s": 0.014,
+      "is_error": false,
+      "exit_code": 2,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cat vitest.config.ts; head -40 packages/better-auth/src/db/schema.ts; git status --short; ls -d node_modules 2>/dev/null"
+    },
+    {
+      "tool": "apply_patch",
+      "category": "apply_patch",
+      "start_s": 52.938,
+      "end_s": 52.938,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 55.46,
+      "end_s": 58.129,
+      "dur_s": 2.669,
+      "is_error": false,
+      "exit_code": 1,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "live-test-exec \"pnpm exec vitest run packages/better-auth/src/auth/full.test.ts -t 'should resolve baseURL per direct API call'\""
+    },
+    {
+      "tool": "apply_patch",
+      "category": "apply_patch",
+      "start_s": 96.529,
+      "end_s": 96.53,
+      "dur_s": 0.001,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "apply_patch",
+      "category": "apply_patch",
+      "start_s": 103.975,
+      "end_s": 103.976,
+      "dur_s": 0.001,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 106.363,
+      "end_s": 108.772,
+      "dur_s": 2.409,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "live-test-exec \"pnpm exec vitest run packages/better-auth/src/auth/full.test.ts -t 'should resolve baseURL per direct API call'\""
+    },
+    {
+      "tool": "apply_patch",
+      "category": "apply_patch",
+      "start_s": 115.784,
+      "end_s": 115.784,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 118.373,
+      "end_s": 118.385,
+      "dur_s": 0.012,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "git diff --check; rg --files packages/better-auth/src/{auth,api,context,cookies} | grep -E '(test|spec)\\.ts$'; cat packages/better-auth/package.json | sed -n '/\"scripts\"/,/^  },/p'; ls -a | grep -E 'biome|oxlint'"
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 123.475,
+      "end_s": 132.414,
+      "dur_s": 8.939,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "live-test-exec \"pnpm exec vitest run packages/better-auth/src/auth/ packages/better-auth/src/api/ packages/better-auth/src/context/ packages/better-auth/src/cookies/ packages/better-auth/src/utils/url.test.ts packages/better-auth/src/call.test.ts\""
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 136.386,
+      "end_s": 152.753,
+      "dur_s": 16.366,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "grep -E 'Test Files|Tests  ' /tmp/agent-harness-logs/bash-e6adb895a13144ffa8be9074b403b1ed.log; live-test-exec \"pnpm exec biome check packages/better-auth/src/api/to-auth-endpoints.ts packages/better-auth/src/auth/base.ts packages/better-auth/src/auth/full.test.ts packages/better-auth/src/context/helpers.ts packages/better-auth/src/utils/url.ts; pnpm --filter better-auth typecheck\""
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 155.272,
+      "end_s": 155.272,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "apply_patch",
+      "category": "apply_patch",
+      "start_s": 161.134,
+      "end_s": 161.134,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 168.441,
+      "end_s": 179.55,
+      "dur_s": 11.108,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "git diff --check && live-test-exec \"pnpm exec biome check packages/better-auth/src/api/to-auth-endpoints.ts packages/better-auth/src/auth/base.ts packages/better-auth/src/auth/full.test.ts packages/better-auth/src/context/helpers.ts packages/better-auth/src/utils/url.ts && pnpm --filter better-auth typecheck && pnpm exec vitest run packages/better-auth/src/auth/ packages/better-auth/src/api/ packa"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 181.739,
+      "end_s": 181.748,
+      "dur_s": 0.009,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "grep -E 'Test Files|Tests|Checked' /tmp/agent-harness-logs/bash-bd3d2133ccb14822bac7b3ee0cb8a416.log | tail -8; git status --short"
+    }
+  ]
+}

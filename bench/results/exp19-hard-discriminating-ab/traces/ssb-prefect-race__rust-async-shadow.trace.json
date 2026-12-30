@@ -1,0 +1,634 @@
+{
+  "arm": "rust-async-shadow",
+  "duration_sec": 246.431,
+  "breakdown_sec": {
+    "llm_ttft": 132.492,
+    "llm_decode": 36.628,
+    "llm_total": 169.12,
+    "tools_total": 77.276,
+    "tools_by_category": {
+      "other_shell": 3.297,
+      "read": 0.0,
+      "test_shell": 58.952,
+      "build_shell": 15.002,
+      "apply_patch": 0.025
+    },
+    "startup_gaps_shutdown": 0.035,
+    "shadow_coalesced_count": 1,
+    "async_detached_count": 3
+  },
+  "turns": [
+    {
+      "step": 1,
+      "start_s": 0.028,
+      "end_s": 2.785,
+      "ttft_s": 1.808,
+      "decode_s": 0.949,
+      "input": 2239,
+      "cache_read": 0,
+      "output": 60,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 2,
+      "start_s": 2.804,
+      "end_s": 6.193,
+      "ttft_s": 1.601,
+      "decode_s": 1.788,
+      "input": 677,
+      "cache_read": 2236,
+      "output": 106,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 3,
+      "start_s": 6.207,
+      "end_s": 9.938,
+      "ttft_s": 1.261,
+      "decode_s": 2.47,
+      "input": 1919,
+      "cache_read": 2910,
+      "output": 139,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 4,
+      "start_s": 9.947,
+      "end_s": 12.126,
+      "ttft_s": 1.34,
+      "decode_s": 0.84,
+      "input": 1486,
+      "cache_read": 4826,
+      "output": 33,
+      "reasoning": 0,
+      "tools": [
+        "read"
+      ]
+    },
+    {
+      "step": 5,
+      "start_s": 12.127,
+      "end_s": 14.29,
+      "ttft_s": 2.128,
+      "decode_s": 0.035,
+      "input": 2059,
+      "cache_read": 6309,
+      "output": 33,
+      "reasoning": 0,
+      "tools": [
+        "read"
+      ]
+    },
+    {
+      "step": 6,
+      "start_s": 14.29,
+      "end_s": 18.901,
+      "ttft_s": 4.585,
+      "decode_s": 0.025,
+      "input": 1681,
+      "cache_read": 8365,
+      "output": 164,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 7,
+      "start_s": 18.917,
+      "end_s": 23.964,
+      "ttft_s": 5.018,
+      "decode_s": 0.029,
+      "input": 1562,
+      "cache_read": 10043,
+      "output": 190,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 8,
+      "start_s": 23.98,
+      "end_s": 32.62,
+      "ttft_s": 8.616,
+      "decode_s": 0.024,
+      "input": 1951,
+      "cache_read": 11602,
+      "output": 154,
+      "reasoning": 131,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 9,
+      "start_s": 32.648,
+      "end_s": 42.803,
+      "ttft_s": 10.109,
+      "decode_s": 0.046,
+      "input": 1951,
+      "cache_read": 13550,
+      "output": 152,
+      "reasoning": 197,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 10,
+      "start_s": 43.622,
+      "end_s": 48.397,
+      "ttft_s": 4.763,
+      "decode_s": 0.012,
+      "input": 557,
+      "cache_read": 15498,
+      "output": 77,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 11,
+      "start_s": 48.846,
+      "end_s": 70.966,
+      "ttft_s": 22.098,
+      "decode_s": 0.021,
+      "input": 312,
+      "cache_read": 16052,
+      "output": 155,
+      "reasoning": 576,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 12,
+      "start_s": 71.112,
+      "end_s": 80.574,
+      "ttft_s": 9.402,
+      "decode_s": 0.06,
+      "input": 3181,
+      "cache_read": 16361,
+      "output": 119,
+      "reasoning": 191,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 13,
+      "start_s": 83.145,
+      "end_s": 86.875,
+      "ttft_s": 3.693,
+      "decode_s": 0.037,
+      "input": 687,
+      "cache_read": 19539,
+      "output": 100,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 14,
+      "start_s": 87.266,
+      "end_s": 90.145,
+      "ttft_s": 2.859,
+      "decode_s": 0.02,
+      "input": 606,
+      "cache_read": 20223,
+      "output": 43,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 15,
+      "start_s": 105.148,
+      "end_s": 116.084,
+      "ttft_s": 10.926,
+      "decode_s": 0.01,
+      "input": 121,
+      "cache_read": 20826,
+      "output": 136,
+      "reasoning": 354,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 16,
+      "start_s": 116.097,
+      "end_s": 135.361,
+      "ttft_s": 7.522,
+      "decode_s": 11.742,
+      "input": 1629,
+      "cache_read": 20944,
+      "output": 720,
+      "reasoning": 182,
+      "tools": [
+        "apply_patch"
+      ]
+    },
+    {
+      "step": 17,
+      "start_s": 135.376,
+      "end_s": 138.335,
+      "ttft_s": 1.554,
+      "decode_s": 1.405,
+      "input": 937,
+      "cache_read": 22570,
+      "output": 85,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 18,
+      "start_s": 146.028,
+      "end_s": 148.903,
+      "ttft_s": 1.456,
+      "decode_s": 1.419,
+      "input": 2558,
+      "cache_read": 23504,
+      "output": 85,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 19,
+      "start_s": 161.001,
+      "end_s": 174.136,
+      "ttft_s": 8.797,
+      "decode_s": 4.339,
+      "input": 2924,
+      "cache_read": 26059,
+      "output": 462,
+      "reasoning": 143,
+      "tools": [
+        "apply_patch"
+      ]
+    },
+    {
+      "step": 20,
+      "start_s": 174.146,
+      "end_s": 177.086,
+      "ttft_s": 1.544,
+      "decode_s": 1.396,
+      "input": 638,
+      "cache_read": 28980,
+      "output": 85,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 21,
+      "start_s": 185.035,
+      "end_s": 198.477,
+      "ttft_s": 10.151,
+      "decode_s": 3.291,
+      "input": 123,
+      "cache_read": 29615,
+      "output": 113,
+      "reasoning": 351,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 22,
+      "start_s": 213.479,
+      "end_s": 216.844,
+      "ttft_s": 2.132,
+      "decode_s": 1.232,
+      "input": 559,
+      "cache_read": 29735,
+      "output": 84,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 23,
+      "start_s": 231.845,
+      "end_s": 240.928,
+      "ttft_s": 7.151,
+      "decode_s": 1.933,
+      "input": 323,
+      "cache_read": 30291,
+      "output": 71,
+      "reasoning": 279,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 24,
+      "start_s": 240.946,
+      "end_s": 246.429,
+      "ttft_s": 1.978,
+      "decode_s": 3.505,
+      "input": 953,
+      "cache_read": 30611,
+      "output": 181,
+      "reasoning": 0,
+      "tools": []
+    }
+  ],
+  "tool_events": [
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 2.785,
+      "end_s": 2.804,
+      "dur_s": 0.02,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "pwd; git status --short; cat AGENTS.md; rg -n 'child_firing|compound_trigger' src/prefect/server/events tests/events | head -100; command -v live-test-exec"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 6.193,
+      "end_s": 6.207,
+      "dur_s": 0.014,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cat src/prefect/AGENTS.md tests/AGENTS.md; rg -n 'child_firing|async def (fire|evaluate)|Lock' src/prefect/server/events/triggers.py; cat src/prefect/server/events/models/composite_trigger_child_firing.py; rg -n 'with_for_update|with db.session_context\\(begin_transaction=True, with_for_update' src/prefect/server | head -45"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 9.938,
+      "end_s": 9.947,
+      "dur_s": 0.009,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "sed -n '1,75p;230,445p;530,650p;1190,1275p' src/prefect/server/events/triggers.py; rg -n 'class ORM(Automation|Composite)|composite_trigger_child_firing|async def delete_automation' src/prefect/server/{database/orm_models.py,events/models/automations.py}; sed -n '1,200p;420,520p' tests/events/server/triggers/test_composite_triggers.py; find src/prefect/server tests/events -name AGENTS.md"
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 12.126,
+      "end_s": 12.127,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 14.29,
+      "end_s": 14.29,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 18.901,
+      "end_s": 18.917,
+      "dur_s": 0.016,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cat src/prefect/server/AGENTS.md; sed -n '1140,1245p' src/prefect/server/events/triggers.py; rg -n 'def automations_session|def read_automation|def delete_automation' src/prefect/server/events/models/automations.py; rg -A55 'class ORM(Automation\\(|CompositeTriggerChildFiring\\()' src/prefect/server/database/orm_models.py; rg -n 'advisory_xact|pg_advisory' src tests; sed -n '1,90p;370,435p' tests/ev"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 23.964,
+      "end_s": 23.98,
+      "dur_s": 0.016,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "rg -n -A24 'def automations_session|def read_automation\\(|def delete_automation\\(' src/prefect/server/events/models/automations.py; rg -n -A40 'class ORM(Automation\\(|CompositeTriggerChildFiring\\()' src/prefect/server/database/orm_models.py; sed -n '1179,1210p' src/prefect/server/events/triggers.py; rg -n 'PREFECT_TEST|database.*postgres|postgres.*database|parametrize.*db' tests/conftest.py tests/"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 32.62,
+      "end_s": 32.648,
+      "dur_s": 0.027,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "rg -n 'class (ORM)?(Automation|CompositeTriggerChildFiring)|def automations_session|async def proactive_evaluation|pg_advisory' src/prefect/server; sed -n '1180,1210p' src/prefect/server/events/triggers.py; rg -n 'postgres|DATABASE_CONNECTION_URL' tests/conftest.py tests/fixtures .github/workflows/python-tests.yaml; ls -a | head -35; head -16 tests/events/server/triggers/test_composite_triggers.py"
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 42.803,
+      "end_s": 43.622,
+      "dur_s": 0.819,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "rg -n 'evaluate_composite_trigger|triggers\\.fire\\(|triggers\\.evaluate\\(' tests src; sed -n '1,45p' src/prefect/server/events/models/automations.py; sed -n '110,145p' src/prefect/server/database/interface.py; sed -n '565,590p' src/prefect/server/database/configurations.py; rg -n 'CREATE.*composite_trigger_child_firing|isolation_level' src/prefect/server/database; live-test-exec 'pwd; command -v pyt"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 48.397,
+      "end_s": 48.846,
+      "dur_s": 0.449,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "head -50 /tmp/agent-harness-logs/bash-593034c709c1463e9595c7e2ca8bb47f.log; live-test-exec 'ls -a | grep venv; command -v uv; pg_lsclusters; ls /opt'"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 70.966,
+      "end_s": 71.112,
+      "dur_s": 0.146,
+      "is_error": false,
+      "exit_code": 2,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "rg -n 'automations_session\\s*[,\\)]|automations_session\"|def .*session\\(' tests/events/server/triggers src/prefect/server/events/triggers.py; sed -n '18,40p' src/prefect/server/events/models/automations.py; sed -n '1350,1376p' src/prefect/server/database/orm_models.py; sed -n '406,515p' tests/conftest.py; live-test-exec 'ls -la /repo; ls -a /repo/prefect | grep -E \"venv|env\"; which python; ls ~/.ca"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 80.574,
+      "end_s": 83.145,
+      "dur_s": 2.57,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "live-test-exec 'printf \"%s\\n\" \"$PATH\"; ls -la /repo/prefect | tail -12; ls -a /tmp | head -40; ls -a /root | head -40; uv --version; python3 --version; pg_ctlcluster 14 main start; runuser -u postgres -- psql -tAc \"SELECT rolname FROM pg_roles WHERE rolname = '\\''prefect'\\''\"'"
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 86.875,
+      "end_s": 87.266,
+      "dur_s": 0.391,
+      "is_error": false,
+      "exit_code": 2,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "rg -n 'requires-python|\\[dependency-groups\\]|^dev|pytest|\\[tool.uv' pyproject.toml; sed -n '145,175p' .github/workflows/python-tests.yaml; live-test-exec 'python3 -m pip list | head -20; ls /usr/local/bin | grep python; ls -a /root/.local/share/uv'"
+    },
+    {
+      "tool": "bash",
+      "category": "build_shell",
+      "start_s": 90.145,
+      "end_s": 105.147,
+      "dur_s": 15.002,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": "backgrounded",
+      "command": "live-test-exec 'UV_PROJECT_ENVIRONMENT=/tmp/prefect-venv uv sync --locked'"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 116.084,
+      "end_s": 116.096,
+      "dur_s": 0.012,
+      "is_error": false,
+      "exit_code": 2,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "rg -n 'event=\"|^class ' tests/events/server/triggers/test_composite_triggers.py | head -30; sed -n '105,145p' src/prefect/server/database/interface.py; sed -n '120,155p' src/prefect/server/events/models/automations.py; rg -n '^def get_dialect' src/prefect/server/utilities/database.py; rg -n 'redis.*(6379|fixture)|def redis' tests/conftest.py tests/events/conftest.py tests/events/server/conftest.py"
+    },
+    {
+      "tool": "apply_patch",
+      "category": "apply_patch",
+      "start_s": 135.361,
+      "end_s": 135.376,
+      "dur_s": 0.015,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 138.335,
+      "end_s": 146.028,
+      "dur_s": 7.693,
+      "is_error": false,
+      "exit_code": 1,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "live-test-exec 'pg_isready; PREFECT_SERVER_DATABASE_CONNECTION_URL=postgresql+asyncpg://prefect:prefect@localhost/prefect /tmp/prefect-venv/bin/pytest -q tests/events/server/triggers/test_composite_triggers.py -k concurrent_child_firings'"
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 148.903,
+      "end_s": 161.0,
+      "dur_s": 12.097,
+      "is_error": false,
+      "exit_code": 1,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "live-test-exec 'export PATH=/tmp/prefect-venv/bin:$PATH; PREFECT_SERVER_DATABASE_CONNECTION_URL=postgresql+asyncpg://prefect:prefect@localhost/prefect pytest -q tests/events/server/triggers/test_composite_triggers.py -k concurrent_child_firings'"
+    },
+    {
+      "tool": "apply_patch",
+      "category": "apply_patch",
+      "start_s": 174.136,
+      "end_s": 174.146,
+      "dur_s": 0.01,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 177.086,
+      "end_s": 185.035,
+      "dur_s": 7.949,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": true,
+      "status": null,
+      "command": "live-test-exec 'export PATH=/tmp/prefect-venv/bin:$PATH; PREFECT_SERVER_DATABASE_CONNECTION_URL=postgresql+asyncpg://prefect:prefect@localhost/prefect pytest -q tests/events/server/triggers/test_composite_triggers.py -k concurrent_child_firings'"
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 198.477,
+      "end_s": 213.479,
+      "dur_s": 15.002,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": "backgrounded",
+      "command": "live-test-exec 'export PATH=/tmp/prefect-venv/bin:$PATH; ruff check src/prefect/server/events/triggers.py tests/events/server/triggers/test_composite_triggers.py && ruff format --check src/prefect/server/events/triggers.py tests/events/server/triggers/test_composite_triggers.py; pytest -q tests/events/server/triggers tests/events/server/models/test_composite_trigger_child_firing.py'"
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 216.844,
+      "end_s": 231.845,
+      "dur_s": 15.001,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": "backgrounded",
+      "command": "live-test-exec 'export PATH=/tmp/prefect-venv/bin:$PATH; PREFECT_SERVER_DATABASE_CONNECTION_URL=postgresql+asyncpg://prefect:prefect@localhost/prefect pytest -q tests/events/server/triggers tests/events/server/models/test_composite_trigger_child_firing.py'"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 240.928,
+      "end_s": 240.946,
+      "dur_s": 0.018,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "git diff --check; git diff --stat; git status --short; sed -n '735,785p' src/prefect/server/utilities/database.py; sed -n '376,398p' src/prefect/server/database/configurations.py"
+    }
+  ]
+}

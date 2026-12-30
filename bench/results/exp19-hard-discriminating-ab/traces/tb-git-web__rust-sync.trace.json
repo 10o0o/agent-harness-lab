@@ -1,0 +1,188 @@
+{
+  "arm": "rust-sync",
+  "duration_sec": 98.871,
+  "breakdown_sec": {
+    "llm_ttft": 42.048,
+    "llm_decode": 41.567,
+    "llm_total": 83.615,
+    "tools_total": 15.224,
+    "tools_by_category": {
+      "other_shell": 15.224
+    },
+    "startup_gaps_shutdown": 0.032,
+    "shadow_coalesced_count": 0,
+    "async_detached_count": 0
+  },
+  "turns": [
+    {
+      "step": 1,
+      "start_s": 0.026,
+      "end_s": 2.156,
+      "ttft_s": 1.52,
+      "decode_s": 0.611,
+      "input": 1184,
+      "cache_read": 0,
+      "output": 47,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 2,
+      "start_s": 2.264,
+      "end_s": 5.728,
+      "ttft_s": 1.158,
+      "decode_s": 2.306,
+      "input": 466,
+      "cache_read": 1181,
+      "output": 65,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 3,
+      "start_s": 5.798,
+      "end_s": 17.319,
+      "ttft_s": 9.238,
+      "decode_s": 2.283,
+      "input": 500,
+      "cache_read": 1644,
+      "output": 53,
+      "reasoning": 274,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 4,
+      "start_s": 31.103,
+      "end_s": 56.026,
+      "ttft_s": 9.547,
+      "decode_s": 15.376,
+      "input": 787,
+      "cache_read": 2141,
+      "output": 687,
+      "reasoning": 516,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 5,
+      "start_s": 56.198,
+      "end_s": 76.001,
+      "ttft_s": 9.346,
+      "decode_s": 10.457,
+      "input": 1287,
+      "cache_read": 2925,
+      "output": 728,
+      "reasoning": 202,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 6,
+      "start_s": 76.001,
+      "end_s": 94.172,
+      "ttft_s": 10.072,
+      "decode_s": 8.099,
+      "input": 965,
+      "cache_read": 4209,
+      "output": 770,
+      "reasoning": 86,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 7,
+      "start_s": 95.266,
+      "end_s": 98.868,
+      "ttft_s": 1.167,
+      "decode_s": 2.435,
+      "input": 1174,
+      "cache_read": 5171,
+      "output": 127,
+      "reasoning": 0,
+      "tools": []
+    }
+  ],
+  "tool_events": [
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 2.156,
+      "end_s": 2.264,
+      "dur_s": 0.108,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec 'pwd; id; ls -la /app /git /; command -v git python3 curl; ps -ef'"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 5.728,
+      "end_s": 5.798,
+      "dur_s": 0.069,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec 'id; cat /etc/os-release; command -v apt-get; ls /var/cache/apt/archives; getent passwd user; command -v sshd; ls /var/lib/apt/lists'"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 17.319,
+      "end_s": 31.103,
+      "dur_s": 13.783,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec 'DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends git nginx openssh-server'"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 56.026,
+      "end_s": 56.197,
+      "dur_s": 0.171,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec \"$(cat <<'SETUP'\nset -eu\nid user >/dev/null 2>&1 || useradd --create-home --user-group --shell /bin/bash user\ngroup=$(id -gn user)\ninstall -d -m 0755 /git\ninstall -d -o user -g \"$group\" -m 2775 /git/server\nrunuser -u user -- git init --bare --initial-branch=master --shared=group /git/server\ngit config --global --add safe.directory /git/server\ninstall -d -o user -g \"$group\" -m 0755 /srv"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 76.001,
+      "end_s": 76.001,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": 126,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec \"$(cat <<'TEST'\nset -eu\nrepo=/git/server\ntmp=$(mktemp -d)\ntrap 'rm -rf -- \"$tmp\" /home/user/.ssh' EXIT\nrunuser -u user -- sh -eu -c '\n    cd /git/server\n    tree=$(git mktree </dev/null)\n    commit=$(git -c user.name=\"Repository setup\" -c user.email=setup@localhost commit-tree \"$tree\" -m \"Initialize site repository\")\n    git update-ref refs/heads/master \"$commit\"\n'\nssh-keygen -q -t ed2"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 94.173,
+      "end_s": 95.266,
+      "dur_s": 1.093,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec \"$(cat <<'TEST'\nset -eu\nrepo=/git/server\ntmp=$(mktemp -d)\nmkdir -m 700 /home/user/.ssh\ntrap 'rm -rf -- \"$tmp\" /home/user/.ssh' EXIT\nchown \"user:$(id -gn user)\" /home/user/.ssh\nrunuser -u user -- sh -eu -c '\n    cd /git/server\n    tree=$(git mktree </dev/null)\n    commit=$(git -c user.name=\"Repository setup\" -c user.email=setup@localhost commit-tree \"$tree\" -m \"Initialize site repositor"
+    }
+  ]
+}
