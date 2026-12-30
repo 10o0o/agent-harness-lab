@@ -1,0 +1,825 @@
+[
+  {
+    "task_id": "fs-01-idempotency-outbox-checkout",
+    "dataset": "fullstack_v2",
+    "arm": "oc-flash",
+    "duration_sec": 67.345,
+    "returncode": 0,
+    "timed_out": false,
+    "stderr_tail": "",
+    "judge": {
+      "passed": true,
+      "details": {
+        "oracle_key": "fs01",
+        "base_py_rc": 0,
+        "base_js_rc": 0,
+        "oracle_rc": 0
+      },
+      "output_tail": "...\n----------------------------------------------------------------------\nRan 3 tests in 1.662s\n\nOK"
+    },
+    "ledger": {
+      "source": "multi_stage_sqlite_tree",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "build": 1
+      },
+      "parent_steps": 9,
+      "total_tree_steps": 9,
+      "first_turn_input_tokens": 6598,
+      "parent_max_context_tokens": 22225,
+      "tree_max_context_tokens": 22225,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 1,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 0,
+      "verify_calls_after_last_edit": 1,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 11965,
+        "output": 4491,
+        "reasoning": 6192,
+        "cache_read": 121600,
+        "cache_write": 1461
+      },
+      "total_tokens": 145709,
+      "frontier_tokens": 0,
+      "flash_tokens": 145709,
+      "offloaded_token_share_pct": 100.0,
+      "cache_hit_pct": 90.06,
+      "run_cost_usd": 0.008569,
+      "frontier_cost_usd": 0.0,
+      "flash_cost_usd": 0.008569,
+      "pre_final_review_cost_usd": 0.008569,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "execute": 0.008569
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "shell": 8
+      },
+      "sessions": [
+        {
+          "session_id": "ses_d395fabb3ffeDb0PMZXlgFiszR",
+          "is_root": true,
+          "agent": "build",
+          "model": "opencode-go/deepseek-v4.1-flash",
+          "tier": "flash",
+          "time_created": 1798628725839,
+          "steps": 9,
+          "max_context_tokens": 22225,
+          "tokens": {
+            "input": 11965,
+            "output": 4491,
+            "reasoning": 6192,
+            "cache_read": 121600,
+            "cache_write": 1461
+          },
+          "total_tokens": 145709,
+          "cost_usd": 0.008569,
+          "stage": "execute"
+        }
+      ]
+    },
+    "trace_summary": {
+      "total": 67.345,
+      "async_detached_count": 0
+    },
+    "trace_file": "bench/results/exp28-fullstack-v2-deepseek-ah-vs-oc/traces/fs-01-idempotency-outbox-checkout__oc-flash.trace.json"
+  },
+  {
+    "task_id": "fs-01-idempotency-outbox-checkout",
+    "dataset": "fullstack_v2",
+    "arm": "ah-flash",
+    "duration_sec": 76.881,
+    "returncode": 0,
+    "timed_out": false,
+    "stderr_tail": "",
+    "judge": {
+      "passed": true,
+      "details": {
+        "oracle_key": "fs01",
+        "base_py_rc": 0,
+        "base_js_rc": 0,
+        "oracle_rc": 0
+      },
+      "output_tail": "...\n----------------------------------------------------------------------\nRan 3 tests in 1.644s\n\nOK"
+    },
+    "ledger": {
+      "source": "pi_json_stream",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "pi-lean": 1
+      },
+      "parent_steps": 10,
+      "total_tree_steps": 10,
+      "first_turn_input_tokens": 2390,
+      "parent_max_context_tokens": 25060,
+      "tree_max_context_tokens": 25060,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 2,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 0,
+      "verify_calls_after_last_edit": 2,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 13554,
+        "output": 6015,
+        "reasoning": 7406,
+        "cache_read": 140032,
+        "cache_write": 0
+      },
+      "total_tokens": 167007,
+      "frontier_tokens": 0,
+      "flash_tokens": 167007,
+      "offloaded_token_share_pct": 100.0,
+      "cache_hit_pct": 91.17,
+      "run_cost_usd": 0.010506,
+      "frontier_cost_usd": 0.0,
+      "flash_cost_usd": 0.010506,
+      "pre_final_review_cost_usd": 0.010506,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.010506
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "bash": 12
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c6a0-4d45-7352-80ac-9c9eb7e95491",
+          "is_root": true,
+          "agent": "pi-lean",
+          "model": "opencode-go/deepseek-v4.1-flash",
+          "tier": "flash",
+          "steps": 10,
+          "max_context_tokens": 25060,
+          "tokens": {
+            "input": 13554,
+            "output": 6015,
+            "reasoning": 7406,
+            "cache_read": 140032,
+            "cache_write": 0
+          },
+          "total_tokens": 167007,
+          "cost_usd": 0.010506
+        }
+      ]
+    },
+    "trace_summary": {
+      "llm_ttft": 15.525,
+      "llm_decode": 60.624,
+      "llm_total": 76.149,
+      "tools_total": 0.698,
+      "tools_by_category": {
+        "other_shell": 0.27,
+        "test_shell": 0.428
+      },
+      "startup_gaps_shutdown": 0.034,
+      "shadow_launches": 0,
+      "shadow_coalesced_count": 0,
+      "async_detached_count": 0
+    },
+    "trace_file": "bench/results/exp28-fullstack-v2-deepseek-ah-vs-oc/traces/fs-01-idempotency-outbox-checkout__ah-flash.trace.json"
+  },
+  {
+    "task_id": "fs-02-tenant-rbac-csrf-session",
+    "dataset": "fullstack_v2",
+    "arm": "oc-flash",
+    "duration_sec": 59.718,
+    "returncode": 0,
+    "timed_out": false,
+    "stderr_tail": "",
+    "judge": {
+      "passed": true,
+      "details": {
+        "oracle_key": "fs02",
+        "base_py_rc": 0,
+        "base_js_rc": 0,
+        "oracle_rc": 0
+      },
+      "output_tail": "..\n----------------------------------------------------------------------\nRan 2 tests in 1.134s\n\nOK"
+    },
+    "ledger": {
+      "source": "multi_stage_sqlite_tree",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "build": 1
+      },
+      "parent_steps": 6,
+      "total_tree_steps": 6,
+      "first_turn_input_tokens": 6329,
+      "parent_max_context_tokens": 29242,
+      "tree_max_context_tokens": 29242,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 1,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 8,
+      "verify_calls_after_last_edit": 1,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 18224,
+        "output": 5192,
+        "reasoning": 6686,
+        "cache_read": 91136,
+        "cache_write": 1229
+      },
+      "total_tokens": 122467,
+      "frontier_tokens": 0,
+      "flash_tokens": 122467,
+      "offloaded_token_share_pct": 100.0,
+      "cache_hit_pct": 82.41,
+      "run_cost_usd": 0.010134,
+      "frontier_cost_usd": 0.0,
+      "flash_cost_usd": 0.010134,
+      "pre_final_review_cost_usd": 0.010134,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "execute": 0.010134
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "edit": 6,
+        "read": 6,
+        "shell": 7,
+        "write": 2
+      },
+      "sessions": [
+        {
+          "session_id": "ses_d395e77ecffeR43cJu6fYkud5P",
+          "is_root": true,
+          "agent": "build",
+          "model": "opencode-go/deepseek-v4.1-flash",
+          "tier": "flash",
+          "time_created": 1798628804630,
+          "steps": 6,
+          "max_context_tokens": 29242,
+          "tokens": {
+            "input": 18224,
+            "output": 5192,
+            "reasoning": 6686,
+            "cache_read": 91136,
+            "cache_write": 1229
+          },
+          "total_tokens": 122467,
+          "cost_usd": 0.010134,
+          "stage": "execute"
+        }
+      ]
+    },
+    "trace_summary": {
+      "total": 59.718,
+      "async_detached_count": 0
+    },
+    "trace_file": "bench/results/exp28-fullstack-v2-deepseek-ah-vs-oc/traces/fs-02-tenant-rbac-csrf-session__oc-flash.trace.json"
+  },
+  {
+    "task_id": "fs-02-tenant-rbac-csrf-session",
+    "dataset": "fullstack_v2",
+    "arm": "ah-flash",
+    "duration_sec": 74.915,
+    "returncode": 0,
+    "timed_out": false,
+    "stderr_tail": "",
+    "judge": {
+      "passed": true,
+      "details": {
+        "oracle_key": "fs02",
+        "base_py_rc": 0,
+        "base_js_rc": 0,
+        "oracle_rc": 0
+      },
+      "output_tail": "..\n----------------------------------------------------------------------\nRan 2 tests in 1.124s\n\nOK"
+    },
+    "ledger": {
+      "source": "pi_json_stream",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "pi-lean": 1
+      },
+      "parent_steps": 8,
+      "total_tree_steps": 8,
+      "first_turn_input_tokens": 2126,
+      "parent_max_context_tokens": 27950,
+      "tree_max_context_tokens": 27950,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 2,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 2,
+      "verify_calls_after_last_edit": 1,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 17291,
+        "output": 4574,
+        "reasoning": 8856,
+        "cache_read": 125440,
+        "cache_write": 0
+      },
+      "total_tokens": 156161,
+      "frontier_tokens": 0,
+      "flash_tokens": 156161,
+      "offloaded_token_share_pct": 100.0,
+      "cache_hit_pct": 87.89,
+      "run_cost_usd": 0.011028,
+      "frontier_cost_usd": 0.0,
+      "flash_cost_usd": 0.011028,
+      "pre_final_review_cost_usd": 0.011028,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.011028
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "apply_patch": 2,
+        "bash": 8,
+        "read": 4
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c6a1-8127-749d-84b8-1a401afa6fb5",
+          "is_root": true,
+          "agent": "pi-lean",
+          "model": "opencode-go/deepseek-v4.1-flash",
+          "tier": "flash",
+          "steps": 8,
+          "max_context_tokens": 27950,
+          "tokens": {
+            "input": 17291,
+            "output": 4574,
+            "reasoning": 8856,
+            "cache_read": 125440,
+            "cache_write": 0
+          },
+          "total_tokens": 156161,
+          "cost_usd": 0.011028
+        }
+      ]
+    },
+    "trace_summary": {
+      "llm_ttft": 11.541,
+      "llm_decode": 62.461,
+      "llm_total": 74.002,
+      "tools_total": 0.881,
+      "tools_by_category": {
+        "other_shell": 0.118,
+        "read": 0.0,
+        "apply_patch": 0.203,
+        "test_shell": 0.56
+      },
+      "startup_gaps_shutdown": 0.032,
+      "shadow_launches": 0,
+      "shadow_coalesced_count": 0,
+      "async_detached_count": 0
+    },
+    "trace_file": "bench/results/exp28-fullstack-v2-deepseek-ah-vs-oc/traces/fs-02-tenant-rbac-csrf-session__ah-flash.trace.json"
+  },
+  {
+    "task_id": "fs-03-occ-optimistic-rollback",
+    "dataset": "fullstack_v2",
+    "arm": "ah-flash",
+    "duration_sec": 21.51,
+    "returncode": 0,
+    "timed_out": false,
+    "stderr_tail": "",
+    "judge": {
+      "passed": true,
+      "details": {
+        "oracle_key": "fs03",
+        "base_py_rc": 0,
+        "base_js_rc": 0,
+        "oracle_rc": 0
+      },
+      "output_tail": "..\n----------------------------------------------------------------------\nRan 2 tests in 1.148s\n\nOK"
+    },
+    "ledger": {
+      "source": "pi_json_stream",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "pi-lean": 1
+      },
+      "parent_steps": 5,
+      "total_tree_steps": 5,
+      "first_turn_input_tokens": 2027,
+      "parent_max_context_tokens": 11678,
+      "tree_max_context_tokens": 11678,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 1,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 1,
+      "verify_calls_after_last_edit": 1,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 8884,
+        "output": 2132,
+        "reasoning": 1462,
+        "cache_read": 33024,
+        "cache_write": 0
+      },
+      "total_tokens": 45502,
+      "frontier_tokens": 0,
+      "flash_tokens": 45502,
+      "offloaded_token_share_pct": 100.0,
+      "cache_hit_pct": 78.8,
+      "run_cost_usd": 0.003588,
+      "frontier_cost_usd": 0.0,
+      "flash_cost_usd": 0.003588,
+      "pre_final_review_cost_usd": 0.003588,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.003588
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "apply_patch": 1,
+        "bash": 4,
+        "read": 2
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c6a2-ab63-7139-af0e-a73eaf6387fc",
+          "is_root": true,
+          "agent": "pi-lean",
+          "model": "opencode-go/deepseek-v4.1-flash",
+          "tier": "flash",
+          "steps": 5,
+          "max_context_tokens": 11678,
+          "tokens": {
+            "input": 8884,
+            "output": 2132,
+            "reasoning": 1462,
+            "cache_read": 33024,
+            "cache_write": 0
+          },
+          "total_tokens": 45502,
+          "cost_usd": 0.003588
+        }
+      ]
+    },
+    "trace_summary": {
+      "llm_ttft": 6.048,
+      "llm_decode": 15.111,
+      "llm_total": 21.159,
+      "tools_total": 0.316,
+      "tools_by_category": {
+        "other_shell": 0.028,
+        "read": 0.0,
+        "apply_patch": 0.07,
+        "test_shell": 0.218
+      },
+      "startup_gaps_shutdown": 0.035,
+      "shadow_launches": 0,
+      "shadow_coalesced_count": 0,
+      "async_detached_count": 0
+    },
+    "trace_file": "bench/results/exp28-fullstack-v2-deepseek-ah-vs-oc/traces/fs-03-occ-optimistic-rollback__ah-flash.trace.json"
+  },
+  {
+    "task_id": "fs-03-occ-optimistic-rollback",
+    "dataset": "fullstack_v2",
+    "arm": "oc-flash",
+    "duration_sec": 33.414,
+    "returncode": 0,
+    "timed_out": false,
+    "stderr_tail": "",
+    "judge": {
+      "passed": true,
+      "details": {
+        "oracle_key": "fs03",
+        "base_py_rc": 0,
+        "base_js_rc": 0,
+        "oracle_rc": 0
+      },
+      "output_tail": "..\n----------------------------------------------------------------------\nRan 2 tests in 1.155s\n\nOK"
+    },
+    "ledger": {
+      "source": "multi_stage_sqlite_tree",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "build": 1
+      },
+      "parent_steps": 6,
+      "total_tree_steps": 6,
+      "first_turn_input_tokens": 6235,
+      "parent_max_context_tokens": 19507,
+      "tree_max_context_tokens": 19507,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 2,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 0,
+      "verify_calls_after_last_edit": 2,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 13933,
+        "output": 3102,
+        "reasoning": 2523,
+        "cache_read": 69120,
+        "cache_write": 1182
+      },
+      "total_tokens": 89860,
+      "frontier_tokens": 0,
+      "flash_tokens": 89860,
+      "offloaded_token_share_pct": 100.0,
+      "cache_hit_pct": 82.06,
+      "run_cost_usd": 0.005672,
+      "frontier_cost_usd": 0.0,
+      "flash_cost_usd": 0.005672,
+      "pre_final_review_cost_usd": 0.005672,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "execute": 0.005672
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "shell": 6
+      },
+      "sessions": [
+        {
+          "session_id": "ses_d395d4d51ffebA1SQmK68I4pZc",
+          "is_root": true,
+          "agent": "build",
+          "model": "opencode-go/deepseek-v4.1-flash",
+          "tier": "flash",
+          "time_created": 1798628881073,
+          "steps": 6,
+          "max_context_tokens": 19507,
+          "tokens": {
+            "input": 13933,
+            "output": 3102,
+            "reasoning": 2523,
+            "cache_read": 69120,
+            "cache_write": 1182
+          },
+          "total_tokens": 89860,
+          "cost_usd": 0.005672,
+          "stage": "execute"
+        }
+      ]
+    },
+    "trace_summary": {
+      "total": 33.414,
+      "async_detached_count": 0
+    },
+    "trace_file": "bench/results/exp28-fullstack-v2-deepseek-ah-vs-oc/traces/fs-03-occ-optimistic-rollback__oc-flash.trace.json"
+  },
+  {
+    "task_id": "fs-04-cursor-pagination-xss-sanitizer",
+    "dataset": "fullstack_v2",
+    "arm": "ah-flash",
+    "duration_sec": 45.72,
+    "returncode": 0,
+    "timed_out": false,
+    "stderr_tail": "",
+    "judge": {
+      "passed": true,
+      "details": {
+        "oracle_key": "fs04",
+        "base_py_rc": 0,
+        "base_js_rc": 0,
+        "oracle_rc": 0
+      },
+      "output_tail": "...\n----------------------------------------------------------------------\nRan 3 tests in 1.648s\n\nOK"
+    },
+    "ledger": {
+      "source": "pi_json_stream",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "pi-lean": 1
+      },
+      "parent_steps": 6,
+      "total_tree_steps": 6,
+      "first_turn_input_tokens": 2048,
+      "parent_max_context_tokens": 18520,
+      "tree_max_context_tokens": 18520,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 2,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 0,
+      "verify_calls_after_last_edit": 2,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 12142,
+        "output": 4717,
+        "reasoning": 3742,
+        "cache_read": 56320,
+        "cache_write": 0
+      },
+      "total_tokens": 76921,
+      "frontier_tokens": 0,
+      "flash_tokens": 76921,
+      "offloaded_token_share_pct": 100.0,
+      "cache_hit_pct": 82.26,
+      "run_cost_usd": 0.007066,
+      "frontier_cost_usd": 0.0,
+      "flash_cost_usd": 0.007066,
+      "pre_final_review_cost_usd": 0.007066,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.007066
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "bash": 5,
+        "read": 6
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c6a3-3a6c-7240-ab0b-ce584cb58e7f",
+          "is_root": true,
+          "agent": "pi-lean",
+          "model": "opencode-go/deepseek-v4.1-flash",
+          "tier": "flash",
+          "steps": 6,
+          "max_context_tokens": 18520,
+          "tokens": {
+            "input": 12142,
+            "output": 4717,
+            "reasoning": 3742,
+            "cache_read": 56320,
+            "cache_write": 0
+          },
+          "total_tokens": 76921,
+          "cost_usd": 0.007066
+        }
+      ]
+    },
+    "trace_summary": {
+      "llm_ttft": 7.492,
+      "llm_decode": 37.498,
+      "llm_total": 44.99,
+      "tools_total": 0.696,
+      "tools_by_category": {
+        "other_shell": 0.165,
+        "read": 0.0,
+        "test_shell": 0.531
+      },
+      "startup_gaps_shutdown": 0.034,
+      "shadow_launches": 0,
+      "shadow_coalesced_count": 0,
+      "async_detached_count": 0
+    },
+    "trace_file": "bench/results/exp28-fullstack-v2-deepseek-ah-vs-oc/traces/fs-04-cursor-pagination-xss-sanitizer__ah-flash.trace.json"
+  },
+  {
+    "task_id": "fs-04-cursor-pagination-xss-sanitizer",
+    "dataset": "fullstack_v2",
+    "arm": "oc-flash",
+    "duration_sec": 54.252,
+    "returncode": 0,
+    "timed_out": false,
+    "stderr_tail": "",
+    "judge": {
+      "passed": true,
+      "details": {
+        "oracle_key": "fs04",
+        "base_py_rc": 0,
+        "base_js_rc": 0,
+        "oracle_rc": 0
+      },
+      "output_tail": "...\n----------------------------------------------------------------------\nRan 3 tests in 1.649s\n\nOK"
+    },
+    "ledger": {
+      "source": "multi_stage_sqlite_tree",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "build": 1
+      },
+      "parent_steps": 9,
+      "total_tree_steps": 9,
+      "first_turn_input_tokens": 6253,
+      "parent_max_context_tokens": 20827,
+      "tree_max_context_tokens": 20827,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 1,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 5,
+      "verify_calls_after_last_edit": 1,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 13002,
+        "output": 4281,
+        "reasoning": 4089,
+        "cache_read": 131328,
+        "cache_write": 1174
+      },
+      "total_tokens": 153874,
+      "frontier_tokens": 0,
+      "flash_tokens": 153874,
+      "offloaded_token_share_pct": 100.0,
+      "cache_hit_pct": 90.26,
+      "run_cost_usd": 0.007366,
+      "frontier_cost_usd": 0.0,
+      "flash_cost_usd": 0.007366,
+      "pre_final_review_cost_usd": 0.007366,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "execute": 0.007366
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "edit": 2,
+        "shell": 9,
+        "write": 3
+      },
+      "sessions": [
+        {
+          "session_id": "ses_d395cbe60ffe3pFV0mIzYPtTG6",
+          "is_root": true,
+          "agent": "build",
+          "model": "opencode-go/deepseek-v4.1-flash",
+          "tier": "flash",
+          "time_created": 1798628917679,
+          "steps": 9,
+          "max_context_tokens": 20827,
+          "tokens": {
+            "input": 13002,
+            "output": 4281,
+            "reasoning": 4089,
+            "cache_read": 131328,
+            "cache_write": 1174
+          },
+          "total_tokens": 153874,
+          "cost_usd": 0.007366,
+          "stage": "execute"
+        }
+      ]
+    },
+    "trace_summary": {
+      "total": 54.252,
+      "async_detached_count": 0
+    },
+    "trace_file": "bench/results/exp28-fullstack-v2-deepseek-ah-vs-oc/traces/fs-04-cursor-pagination-xss-sanitizer__oc-flash.trace.json"
+  }
+]

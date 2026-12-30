@@ -1,0 +1,95 @@
+{
+  "harness": "opencode-vanilla",
+  "model": "opencode-go/deepseek-v4.1-flash#high",
+  "root_session_id": "ses_d395e77ecffeR43cJu6fYkud5P",
+  "tool_events": [
+    {
+      "tool": "shell",
+      "command": "find . -type f -not -path './.git/*' | sort"
+    },
+    {
+      "tool": "shell",
+      "command": "cat frontend/api_client.mjs frontend/workspace_store.mjs; ls tests frontend"
+    },
+    {
+      "tool": "shell",
+      "command": "cat backend/auth.py backend/db.py backend/app.py"
+    },
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "shell",
+      "command": "cat backend/audit.py backend/idempotency.py"
+    },
+    {
+      "tool": "shell",
+      "command": "for f in frontend/*.mjs; do echo \"$f\"; sed -n '1,240p' \"$f\"; done"
+    },
+    {
+      "tool": "edit",
+      "command": ""
+    },
+    {
+      "tool": "write",
+      "command": ""
+    },
+    {
+      "tool": "edit",
+      "command": ""
+    },
+    {
+      "tool": "write",
+      "command": ""
+    },
+    {
+      "tool": "edit",
+      "command": ""
+    },
+    {
+      "tool": "edit",
+      "command": ""
+    },
+    {
+      "tool": "edit",
+      "command": ""
+    },
+    {
+      "tool": "edit",
+      "command": ""
+    },
+    {
+      "tool": "shell",
+      "command": "python3 - <<'PY'\nimport json\nfrom backend.app import FullstackApp\nfrom backend.db import AppDatabase\n\ndb=AppDatabase(':memory:'); db.seed_sample_data(); app=FullstackApp(db)\ndef req(m,p,h=None,b=None):\n    st,hh,bb=app.handle_request(m,p,h or {},json.dumps(b).encode() if b is not None else b'')\n    return st,hh,json.loads(bb) if bb else None\nst,h,body=req('POST','/api/auth/login',{}, {'username':'alice','password':'pass-a'})\nprint('login',st,h,body)\ntok=body['session_token']; csrf=body['csrf_token']\ncookie=f'session={tok}; csrf_token={csrf}'\nprint('list',req('GET','/api/invoices',{'Cookie':cookie}))\nprint('cross get',req('GET','/api/invoices/inv-b1',{'Cookie':cookie})[0])\nprint('cross del no csrf',req('DELETE','/api/invoices/inv-b1',{'Cookie':cookie})[0])\nprint('cross del csrf',req('DELETE','/api/invoices/inv-b1',{'Cookie':cookie,'X-CSRF-Token':csrf})[0])\nprint('own del no csrf',req('DELETE','/api/invoices/inv-a1',{'Cookie':cookie})[0])\nprint('own del bad csrf',req('DELETE','/api/invoices/inv-a1',{'Cookie':cookie,'X-CSRF-Token':'bad'})[0])\nprint('own del good csrf',req('DELETE','/api/invoices/inv-a1',{'Cookie':cookie,'X-CSRF-Token':csrf})[0])\nprint('legacy orders',req('POST','/api/orders',{'X-Tenant-Id':'tenant-a'},{'amount_minor':100})[0])\nprint('fake session cookie no csrf',req('POST','/api/orders',{'Cookie':'session=bad','X-Tenant-Id':'tenant-a'},{'amount_minor':100})[0])\nPY"
+    },
+    {
+      "tool": "shell",
+      "command": "python3 -m unittest discover -s tests -p 'test_*.py' && node --test frontend/*.test.mjs"
+    }
+  ],
+  "breakdown_sec": {
+    "total": 59.718,
+    "async_detached_count": 0
+  }
+}

@@ -1,0 +1,243 @@
+{
+  "arm": "ah-flash",
+  "duration_sec": 45.72,
+  "breakdown_sec": {
+    "llm_ttft": 7.492,
+    "llm_decode": 37.498,
+    "llm_total": 44.99,
+    "tools_total": 0.696,
+    "tools_by_category": {
+      "other_shell": 0.165,
+      "read": 0.0,
+      "test_shell": 0.531
+    },
+    "startup_gaps_shutdown": 0.034,
+    "shadow_launches": 0,
+    "shadow_coalesced_count": 0,
+    "async_detached_count": 0
+  },
+  "turns": [
+    {
+      "step": 1,
+      "start_s": 0.03,
+      "end_s": 1.55,
+      "ttft_s": 1.095,
+      "decode_s": 0.425,
+      "input": 2048,
+      "cache_read": 0,
+      "output": 120,
+      "reasoning": 9,
+      "tools": [
+        "bash",
+        "bash"
+      ]
+    },
+    {
+      "step": 2,
+      "start_s": 1.592,
+      "end_s": 3.464,
+      "ttft_s": 1.084,
+      "decode_s": 0.787,
+      "input": 2104,
+      "cache_read": 2048,
+      "output": 200,
+      "reasoning": 50,
+      "tools": [
+        "read",
+        "read",
+        "read",
+        "read",
+        "read",
+        "read"
+      ]
+    },
+    {
+      "step": 3,
+      "start_s": 3.464,
+      "end_s": 29.196,
+      "ttft_s": 1.096,
+      "decode_s": 24.636,
+      "input": 6202,
+      "cache_read": 4096,
+      "output": 2688,
+      "reasoning": 2826,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 4,
+      "start_s": 29.443,
+      "end_s": 36.93,
+      "ttft_s": 1.156,
+      "decode_s": 6.331,
+      "input": 321,
+      "cache_read": 15616,
+      "output": 956,
+      "reasoning": 419,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 5,
+      "start_s": 37.055,
+      "end_s": 42.8,
+      "ttft_s": 1.466,
+      "decode_s": 4.28,
+      "input": 355,
+      "cache_read": 17152,
+      "output": 443,
+      "reasoning": 437,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 6,
+      "start_s": 43.084,
+      "end_s": 45.718,
+      "ttft_s": 1.595,
+      "decode_s": 1.039,
+      "input": 1112,
+      "cache_read": 17408,
+      "output": 310,
+      "reasoning": 1,
+      "tools": []
+    }
+  ],
+  "tool_events": [
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 1.55,
+      "end_s": 1.56,
+      "dur_s": 0.009,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "find . -type f -not -path './.git/*' | sort && echo '---' && cat README.md"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 1.56,
+      "end_s": 1.592,
+      "dur_s": 0.032,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "for f in backend/*.py frontend/*.mjs shared/* tests/*; do echo \"=== $f ===\"; cat \"$f\"; done"
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 3.464,
+      "end_s": 3.464,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 3.464,
+      "end_s": 3.464,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 3.464,
+      "end_s": 3.464,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 3.464,
+      "end_s": 3.464,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 3.464,
+      "end_s": 3.464,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 3.464,
+      "end_s": 3.464,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 29.196,
+      "end_s": 29.443,
+      "dur_s": 0.247,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cat > backend/audit.py <<'PY'\n\"\"\"Audit log keyset pagination & CSV export helpers.\"\"\"\n\nfrom __future__ import annotations\n\nimport base64\nimport csv\nimport hashlib\nimport hmac\nimport io\nimport json\nimport os\nfrom typing import Any\n\nfrom backend.db import AppDatabase\n\n\nclass InvalidCursorError(ValueError):\n    \"\"\"Raised when an audit pagination cursor is malformed or tampered with.\"\"\"\n\n\ndef _cursor_"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 36.931,
+      "end_s": 37.055,
+      "dur_s": 0.124,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "python3 - <<'PY'\nimport json, csv, io\nfrom backend.app import FullstackApp\nfrom backend.db import AppDatabase\nfrom backend.audit import list_audit_page, InvalidCursorError\n\ndb = AppDatabase(':memory:')\ndb.seed_sample_data()\napp = FullstackApp(db)\nst,h,b = app.handle_request('GET','/api/audit-logs?limit=2',{},b'')\np1=json.loads(b); print(st, [x['id'] for x in p1['items']], bool(p1['next_cursor']))\n"
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 42.8,
+      "end_s": 43.084,
+      "dur_s": 0.284,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "python3 - <<'PY'\nfrom pathlib import Path\np = Path('backend/audit.py')\ns = p.read_text()\nold = '''    payload_b64, sig_b64 = token.split(\".\", 1)\n    if not payload_b64 or not sig_b64:\n        raise InvalidCursorError(\"malformed cursor\")\n    expected = hmac.new(_cursor_secret(), payload_b64.encode(\"ascii\"), hashlib.sha256).digest()\n    try:\n        provided = _b64url_decode(sig_b64)\n    except Exce"
+    }
+  ]
+}

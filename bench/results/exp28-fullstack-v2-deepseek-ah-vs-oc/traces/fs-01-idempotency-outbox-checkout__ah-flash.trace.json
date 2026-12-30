@@ -1,0 +1,307 @@
+{
+  "arm": "ah-flash",
+  "duration_sec": 76.881,
+  "breakdown_sec": {
+    "llm_ttft": 15.525,
+    "llm_decode": 60.624,
+    "llm_total": 76.149,
+    "tools_total": 0.698,
+    "tools_by_category": {
+      "other_shell": 0.27,
+      "test_shell": 0.428
+    },
+    "startup_gaps_shutdown": 0.034,
+    "shadow_launches": 0,
+    "shadow_coalesced_count": 0,
+    "async_detached_count": 0
+  },
+  "turns": [
+    {
+      "step": 1,
+      "start_s": 0.029,
+      "end_s": 1.776,
+      "ttft_s": 1.183,
+      "decode_s": 0.565,
+      "input": 2390,
+      "cache_read": 0,
+      "output": 131,
+      "reasoning": 7,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 2,
+      "start_s": 1.815,
+      "end_s": 3.526,
+      "ttft_s": 1.002,
+      "decode_s": 0.71,
+      "input": 1985,
+      "cache_read": 2304,
+      "output": 217,
+      "reasoning": 9,
+      "tools": [
+        "bash",
+        "bash"
+      ]
+    },
+    {
+      "step": 3,
+      "start_s": 3.543,
+      "end_s": 5.859,
+      "ttft_s": 2.073,
+      "decode_s": 0.243,
+      "input": 3333,
+      "cache_read": 4096,
+      "output": 171,
+      "reasoning": 16,
+      "tools": [
+        "bash",
+        "bash"
+      ]
+    },
+    {
+      "step": 4,
+      "start_s": 5.87,
+      "end_s": 33.905,
+      "ttft_s": 1.222,
+      "decode_s": 26.813,
+      "input": 3952,
+      "cache_read": 7424,
+      "output": 87,
+      "reasoning": 4667,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 5,
+      "start_s": 33.907,
+      "end_s": 44.146,
+      "ttft_s": 1.261,
+      "decode_s": 8.978,
+      "input": 557,
+      "cache_read": 16128,
+      "output": 1770,
+      "reasoning": 636,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 6,
+      "start_s": 44.166,
+      "end_s": 52.474,
+      "ttft_s": 2.417,
+      "decode_s": 5.891,
+      "input": 162,
+      "cache_read": 18944,
+      "output": 810,
+      "reasoning": 842,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 7,
+      "start_s": 52.69,
+      "end_s": 60.279,
+      "ttft_s": 1.675,
+      "decode_s": 5.913,
+      "input": 147,
+      "cache_read": 20736,
+      "output": 1593,
+      "reasoning": 27,
+      "tools": [
+        "bash",
+        "bash"
+      ]
+    },
+    {
+      "step": 8,
+      "start_s": 60.388,
+      "end_s": 64.726,
+      "ttft_s": 1.574,
+      "decode_s": 2.764,
+      "input": 504,
+      "cache_read": 22272,
+      "output": 731,
+      "reasoning": 65,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 9,
+      "start_s": 64.802,
+      "end_s": 73.49,
+      "ttft_s": 1.562,
+      "decode_s": 7.127,
+      "input": 296,
+      "cache_read": 23296,
+      "output": 107,
+      "reasoning": 1136,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 10,
+      "start_s": 73.703,
+      "end_s": 76.879,
+      "ttft_s": 1.556,
+      "decode_s": 1.62,
+      "input": 228,
+      "cache_read": 24832,
+      "output": 398,
+      "reasoning": 1,
+      "tools": []
+    }
+  ],
+  "tool_events": [
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 1.776,
+      "end_s": 1.814,
+      "dur_s": 0.038,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cd /home/jake/.cache/agent-harness-bench/t/exp22-fs-01-idem-ah-flash-wnz4grdj/repo && find . -type f -not -path './.git/*' | sort && echo '---' && for f in backend/*.py frontend/*.mjs shared/* tests/* README.md; do echo \"=== $f ===\"; cat \"$f\"; done"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 3.526,
+      "end_s": 3.534,
+      "dur_s": 0.008,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cd /home/jake/.cache/agent-harness-bench/t/exp22-fs-01-idem-ah-flash-wnz4grdj/repo && for f in backend/db.py backend/idempotency.py backend/app.py; do echo \"=== $f ===\"; cat \"$f\"; done"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 3.534,
+      "end_s": 3.543,
+      "dur_s": 0.009,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cd /home/jake/.cache/agent-harness-bench/t/exp22-fs-01-idem-ah-flash-wnz4grdj/repo && for f in frontend/checkout_client.mjs frontend/checkout_store.mjs frontend/baseline.test.mjs frontend/api_client.mjs; do echo \"=== $f ===\"; cat \"$f\"; done"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 5.859,
+      "end_s": 5.865,
+      "dur_s": 0.006,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cd /home/jake/.cache/agent-harness-bench/t/exp22-fs-01-idem-ah-flash-wnz4grdj/repo && cat -n backend/db.py && echo ==== && cat -n backend/idempotency.py"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 5.865,
+      "end_s": 5.87,
+      "dur_s": 0.004,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cd /home/jake/.cache/agent-harness-bench/t/exp22-fs-01-idem-ah-flash-wnz4grdj/repo && sed -n '1,130p' backend/app.py"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 33.905,
+      "end_s": 33.907,
+      "dur_s": 0.002,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cd /home/jake/.cache/agent-harness-bench/t/exp22-fs-01-idem-ah-flash-wnz4grdj/repo && sed -n '59,116p' backend/db.py"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 44.146,
+      "end_s": 44.166,
+      "dur_s": 0.019,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cd /home/jake/.cache/agent-harness-bench/t/exp22-fs-01-idem-ah-flash-wnz4grdj/repo && cat > backend/idempotency.py <<'EOF'\n\"\"\"Deterministic idempotency payload fingerprinting helpers.\"\"\"\n\nfrom __future__ import annotations\n\nimport hashlib\nimport json\nfrom typing import Any\n\n\ndef compute_payload_hash(payload: Any) -> str:\n    \"\"\"Return a SHA-256 fingerprint independent of nested object key order.\n\n"
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 52.475,
+      "end_s": 52.69,
+      "dur_s": 0.216,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cd /home/jake/.cache/agent-harness-bench/t/exp22-fs-01-idem-ah-flash-wnz4grdj/repo && cat > frontend/checkout_store.mjs <<'EOF'\nimport { generateIdempotencyKey, postOrder } from \"./checkout_client.mjs\";\n\nfunction stableSerialize(value) {\n  if (Array.isArray(value)) {\n    return `[${value.map((item) => stableSerialize(item)).join(\",\")}]`;\n  }\n  if (value !== null && typeof value === \"object\") {\n   "
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 60.279,
+      "end_s": 60.321,
+      "dur_s": 0.042,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cd /home/jake/.cache/agent-harness-bench/t/exp22-fs-01-idem-ah-flash-wnz4grdj/repo && python3 - <<'PY'\nimport json, threading, time\nfrom backend.app import FullstackApp\nfrom backend.db import AppDatabase\nfrom backend.idempotency import compute_payload_hash\n\nassert compute_payload_hash({\"a\":1,\"b\":{\"x\":1,\"y\":2}}) == compute_payload_hash({\"b\":{\"y\":2,\"x\":1},\"a\":1})\nassert compute_payload_hash({\"items\""
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 60.321,
+      "end_s": 60.387,
+      "dur_s": 0.066,
+      "is_error": false,
+      "exit_code": 1,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cd /home/jake/.cache/agent-harness-bench/t/exp22-fs-01-idem-ah-flash-wnz4grdj/repo && node --input-type=module <<'EOF'\nimport assert from \"node:assert/strict\";\nimport { CheckoutStore } from \"./frontend/checkout_store.mjs\";\n\nfunction resp(status, body={}) {\n  return {\n    status,\n    headers: { get: (k) => (k.toLowerCase()===\"x-idempotency-replayed\" ? \"false\" : null) },\n    json: async () => body,\n"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 64.726,
+      "end_s": 64.801,
+      "dur_s": 0.076,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cd /home/jake/.cache/agent-harness-bench/t/exp22-fs-01-idem-ah-flash-wnz4grdj/repo && node --input-type=module <<'EOF'\nimport assert from \"node:assert/strict\";\nimport { CheckoutStore } from \"./frontend/checkout_store.mjs\";\nconst resp = (status, body={}) => ({status, headers:{get:()=>null}, json:async()=>body});\n\nlet seen=[];\nconst f3 = async (url,opts)=>{ seen.push(opts.headers[\"Idempotency-Key\"])"
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 73.49,
+      "end_s": 73.702,
+      "dur_s": 0.212,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cd /home/jake/.cache/agent-harness-bench/t/exp22-fs-01-idem-ah-flash-wnz4grdj/repo && python3 -m unittest discover -s tests -p 'test_*.py' && node --test frontend/*.test.mjs && git diff --stat"
+    }
+  ]
+}

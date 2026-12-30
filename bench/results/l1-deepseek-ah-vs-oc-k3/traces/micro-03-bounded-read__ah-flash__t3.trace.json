@@ -1,0 +1,99 @@
+{
+  "arm": "ah-flash",
+  "duration_sec": 3.268,
+  "breakdown_sec": {
+    "llm_ttft": 2.264,
+    "llm_decode": 0.972,
+    "llm_total": 3.236,
+    "tools_total": 0.0,
+    "tools_by_category": {
+      "grep": 0.0,
+      "read": 0.0
+    },
+    "startup_gaps_shutdown": 0.032,
+    "shadow_launches": 0,
+    "shadow_coalesced_count": 0,
+    "async_detached_count": 0
+  },
+  "turns": [
+    {
+      "step": 1,
+      "start_s": 0.03,
+      "end_s": 1.59,
+      "ttft_s": 1.157,
+      "decode_s": 0.404,
+      "input": 1344,
+      "cache_read": 0,
+      "output": 106,
+      "reasoning": 15,
+      "tools": [
+        "grep",
+        "read"
+      ]
+    },
+    {
+      "step": 2,
+      "start_s": 1.591,
+      "end_s": 2.807,
+      "ttft_s": 1.107,
+      "decode_s": 0.11,
+      "input": 370,
+      "cache_read": 1280,
+      "output": 72,
+      "reasoning": 1,
+      "tools": [
+        "read"
+      ]
+    },
+    {
+      "step": 3,
+      "start_s": 2.807,
+      "end_s": 3.266,
+      "ttft_s": 0.0,
+      "decode_s": 0.458,
+      "input": 0,
+      "cache_read": 0,
+      "output": 0,
+      "reasoning": 0,
+      "tools": []
+    }
+  ],
+  "tool_events": [
+    {
+      "tool": "grep",
+      "category": "grep",
+      "start_s": 1.59,
+      "end_s": 1.591,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 1.591,
+      "end_s": 1.591,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 2.807,
+      "end_s": 2.807,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    }
+  ]
+}

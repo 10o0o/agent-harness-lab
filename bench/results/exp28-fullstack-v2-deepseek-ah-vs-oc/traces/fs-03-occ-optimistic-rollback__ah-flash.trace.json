@@ -1,0 +1,179 @@
+{
+  "arm": "ah-flash",
+  "duration_sec": 21.51,
+  "breakdown_sec": {
+    "llm_ttft": 6.048,
+    "llm_decode": 15.111,
+    "llm_total": 21.159,
+    "tools_total": 0.316,
+    "tools_by_category": {
+      "other_shell": 0.028,
+      "read": 0.0,
+      "apply_patch": 0.07,
+      "test_shell": 0.218
+    },
+    "startup_gaps_shutdown": 0.035,
+    "shadow_launches": 0,
+    "shadow_coalesced_count": 0,
+    "async_detached_count": 0
+  },
+  "turns": [
+    {
+      "step": 1,
+      "start_s": 0.03,
+      "end_s": 1.988,
+      "ttft_s": 1.307,
+      "decode_s": 0.651,
+      "input": 2027,
+      "cache_read": 0,
+      "output": 180,
+      "reasoning": 7,
+      "tools": [
+        "bash",
+        "read",
+        "read",
+        "bash"
+      ]
+    },
+    {
+      "step": 2,
+      "start_s": 2.008,
+      "end_s": 3.445,
+      "ttft_s": 1.169,
+      "decode_s": 0.267,
+      "input": 6103,
+      "cache_read": 2048,
+      "output": 73,
+      "reasoning": 8,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 3,
+      "start_s": 3.453,
+      "end_s": 16.246,
+      "ttft_s": 1.321,
+      "decode_s": 11.471,
+      "input": 441,
+      "cache_read": 8192,
+      "output": 1467,
+      "reasoning": 1277,
+      "tools": [
+        "apply_patch"
+      ]
+    },
+    {
+      "step": 4,
+      "start_s": 16.317,
+      "end_s": 18.124,
+      "ttft_s": 1.139,
+      "decode_s": 0.668,
+      "input": 155,
+      "cache_read": 11264,
+      "output": 64,
+      "reasoning": 70,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 5,
+      "start_s": 18.342,
+      "end_s": 21.508,
+      "ttft_s": 1.112,
+      "decode_s": 2.054,
+      "input": 158,
+      "cache_read": 11520,
+      "output": 348,
+      "reasoning": 100,
+      "tools": []
+    }
+  ],
+  "tool_events": [
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 1.988,
+      "end_s": 1.997,
+      "dur_s": 0.009,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "find . -type f -not -path './.git/*' | sort && echo '---' && cat README.md"
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 1.997,
+      "end_s": 1.997,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 1.997,
+      "end_s": 1.997,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 1.998,
+      "end_s": 2.008,
+      "dur_s": 0.011,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "ls -la frontend tests shared && echo '---' && cat frontend/doc_store.mjs && echo '---' && cat frontend/api_client.mjs"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 3.445,
+      "end_s": 3.453,
+      "dur_s": 0.008,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cat tests/test_baseline_smoke.py && echo '---' && cat shared/api_contract.json && echo '---' && cat frontend/baseline.test.mjs"
+    },
+    {
+      "tool": "apply_patch",
+      "category": "apply_patch",
+      "start_s": 16.246,
+      "end_s": 16.316,
+      "dur_s": 0.07,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 18.124,
+      "end_s": 18.342,
+      "dur_s": 0.218,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "python3 -m unittest discover -s tests -p 'test_*.py' && node --test frontend/*.test.mjs"
+    }
+  ]
+}

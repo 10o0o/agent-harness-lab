@@ -1,0 +1,43 @@
+{
+  "harness": "opencode-vanilla",
+  "model": "opencode-go/deepseek-v4.1-flash#high",
+  "root_session_id": "ses_d396170f2ffe0invY6VHW35uye",
+  "tool_events": [
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "shell",
+      "command": "ls -R . | head -50 && cat tests/*.py 2>/dev/null"
+    },
+    {
+      "tool": "edit",
+      "command": ""
+    },
+    {
+      "tool": "edit",
+      "command": ""
+    },
+    {
+      "tool": "edit",
+      "command": ""
+    },
+    {
+      "tool": "shell",
+      "command": "python3 -m unittest discover -s tests -p 'test_*.py'"
+    }
+  ],
+  "breakdown_sec": {
+    "total": 7.976,
+    "async_detached_count": 0
+  }
+}

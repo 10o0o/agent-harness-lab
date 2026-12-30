@@ -1,0 +1,35 @@
+{
+  "harness": "opencode-vanilla",
+  "model": "opencode-go/deepseek-v4.1-flash#high",
+  "root_session_id": "ses_d396220a0ffeoelC7ph3bmtbKf",
+  "tool_events": [
+    {
+      "tool": "grep",
+      "command": ""
+    },
+    {
+      "tool": "shell",
+      "command": "wc -l src/pipeline.py && ls tests"
+    },
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "grep",
+      "command": ""
+    },
+    {
+      "tool": "edit",
+      "command": ""
+    },
+    {
+      "tool": "shell",
+      "command": "python3 -m unittest discover -s tests -p 'test_*.py'"
+    }
+  ],
+  "breakdown_sec": {
+    "total": 25.538,
+    "async_detached_count": 0
+  }
+}

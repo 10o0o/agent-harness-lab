@@ -1,0 +1,192 @@
+{
+  "arm": "ah-flash",
+  "duration_sec": 27.046,
+  "breakdown_sec": {
+    "llm_ttft": 5.916,
+    "llm_decode": 3.077,
+    "llm_total": 8.993,
+    "tools_total": 18.023,
+    "tools_by_category": {
+      "read": 0.0,
+      "apply_patch": 0.013,
+      "test_shell": 15.004,
+      "other_shell": 3.006
+    },
+    "startup_gaps_shutdown": 0.03,
+    "shadow_launches": 0,
+    "shadow_coalesced_count": 0,
+    "async_detached_count": 1
+  },
+  "turns": [
+    {
+      "step": 1,
+      "start_s": 0.03,
+      "end_s": 1.715,
+      "ttft_s": 1.113,
+      "decode_s": 0.572,
+      "input": 1424,
+      "cache_read": 0,
+      "output": 167,
+      "reasoning": 9,
+      "tools": [
+        "read",
+        "read",
+        "read",
+        "read",
+        "read"
+      ]
+    },
+    {
+      "step": 2,
+      "start_s": 1.715,
+      "end_s": 3.397,
+      "ttft_s": 1.202,
+      "decode_s": 0.48,
+      "input": 451,
+      "cache_read": 1536,
+      "output": 144,
+      "reasoning": 1,
+      "tools": [
+        "apply_patch"
+      ]
+    },
+    {
+      "step": 3,
+      "start_s": 3.409,
+      "end_s": 4.967,
+      "ttft_s": 1.156,
+      "decode_s": 0.402,
+      "input": 373,
+      "cache_read": 1792,
+      "output": 72,
+      "reasoning": 25,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 4,
+      "start_s": 19.97,
+      "end_s": 22.319,
+      "ttft_s": 1.222,
+      "decode_s": 1.126,
+      "input": 352,
+      "cache_read": 2048,
+      "output": 59,
+      "reasoning": 117,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 5,
+      "start_s": 25.325,
+      "end_s": 27.045,
+      "ttft_s": 1.223,
+      "decode_s": 0.497,
+      "input": 146,
+      "cache_read": 2560,
+      "output": 142,
+      "reasoning": 1,
+      "tools": []
+    }
+  ],
+  "tool_events": [
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 1.715,
+      "end_s": 1.715,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 1.715,
+      "end_s": 1.715,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 1.715,
+      "end_s": 1.715,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 1.715,
+      "end_s": 1.715,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 1.715,
+      "end_s": 1.715,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "apply_patch",
+      "category": "apply_patch",
+      "start_s": 3.397,
+      "end_s": 3.409,
+      "dur_s": 0.013,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 4.967,
+      "end_s": 19.97,
+      "dur_s": 15.004,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": "backgrounded",
+      "command": "python3 -m unittest discover -s tests -p 'test_*.py' -v"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 22.319,
+      "end_s": 25.324,
+      "dur_s": 3.006,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "sleep 3; echo done"
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "harness": "opencode-vanilla",
+  "model": "opencode-go/deepseek-v4.1-flash#high",
+  "root_session_id": "ses_d3962bc3fffewRjrKC0gY2RYdI",
+  "tool_events": [
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "edit",
+      "command": ""
+    },
+    {
+      "tool": "shell",
+      "command": "python -m pytest tests/test_pricing.py -q"
+    },
+    {
+      "tool": "shell",
+      "command": "python3 -m pytest tests/test_pricing.py -q"
+    },
+    {
+      "tool": "shell",
+      "command": "python3 -m unittest tests.test_pricing -v"
+    }
+  ],
+  "breakdown_sec": {
+    "total": 10.92,
+    "async_detached_count": 0
+  }
+}

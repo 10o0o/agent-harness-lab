@@ -1,0 +1,851 @@
+[
+  {
+    "short": "fb-xarray-chunks",
+    "task_id": "pydata__xarray.97f3a746.test_backends_chunks.fa55f68a.lv1",
+    "dataset": "featurebench",
+    "arm": "oc-flash",
+    "duration_sec": 276.073,
+    "returncode": 0,
+    "timed_out": false,
+    "stderr_tail": "",
+    "judge": {
+      "passed": false,
+      "details": {
+        "docker_image": "libercoders/featurebench-specs_xarray-instance_62de996a",
+        "returncode": 1,
+        "grade_mode": "featurebench_f2p_p2p",
+        "f2p_rc": 1,
+        "p2p_rc": 0,
+        "f2p_passed": 9,
+        "f2p_failed": 9,
+        "p2p_passed": 101,
+        "p2p_failed": 0,
+        "f2p_tail": "ray/tests/test_backends_chunks.py::test_grid_rechunk[enc_chunks1-region1-nd_v_chunks1-expected_chunks1]\nFAILED xarray/tests/test_backends_chunks.py::test_grid_rechunk[enc_chunks2-region2-nd_v_chunks2-expected_chunks2]\nFAILED xarray/tests/test_backends_chunks.py::test_grid_rechunk[enc_chunks3-region3-nd_v_chunks3-expected_chunks3]\nFAILED xarray/tests/test_backends_chunks.py::test_grid_rechunk[enc_chunks4-region4-nd_v_chunks4-expected_chunks4]\nFAILED xarray/tests/test_backends_chunks.py::test_grid_rechunk[enc_chunks5-region5-nd_v_chunks5-expected_chunks5]\nFAILED xarray/tests/test_backends_chunks.py::test_grid_rechunk[enc_chunks6-region6-nd_v_chunks6-expected_chunks6]\nFAILED xarray/tests/test_backends_chunks.py::test_grid_rechunk[enc_chunks7-region7-nd_v_chunks7-expected_chunks7]\nFAILED xarray/tests/test_backends_chunks.py::test_grid_rechunk[enc_chunks8-region8-nd_v_chunks8-expected_chunks8]\n========================= 9 failed, 9 passed in 0.92s ==========================\n===FB_F2P_RC=1==="
+      },
+      "output_tail": "array/tests/test_backends_chunks.py::test_grid_rechunk[enc_chunks6-region6-nd_v_chunks6-expected_chunks6]\nFAILED xarray/tests/test_backends_chunks.py::test_grid_rechunk[enc_chunks7-region7-nd_v_chunks7-expected_chunks7]\nFAILED xarray/tests/test_backends_chunks.py::test_grid_rechunk[enc_chunks8-region8-nd_v_chunks8-expected_chunks8]\n========================= 9 failed, 9 passed in 0.92s ==========================\n===FB_F2P_RC=1===\n=== P2P TAIL ===\nerror_messages.py::test_no_var_in_dataset[1-numpy]\nPASSED xarray/tests/test_error_messages.py::test_no_var_in_dataset[1-dask]\nSKIPPED [3] xarray/tests/test_assertions.py:104: requires pint\nSKIPPED [3] xarray/tests/test_assertions.py:137: requires pint\n================== 101 passed, 6 skipped, 1 warning in 0.49s ===================\n===FB_P2P_RC=0==="
+    },
+    "ledger": {
+      "source": "multi_stage_sqlite_tree",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "build": 1
+      },
+      "parent_steps": 25,
+      "total_tree_steps": 25,
+      "first_turn_input_tokens": 8094,
+      "parent_max_context_tokens": 53314,
+      "tree_max_context_tokens": 53314,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 1,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 0,
+      "verify_calls_after_last_edit": 1,
+      "last_verify_exit_code": 1,
+      "tokens": {
+        "input": 32176,
+        "output": 4092,
+        "reasoning": 19498,
+        "cache_read": 707840,
+        "cache_write": 3047
+      },
+      "total_tokens": 766653,
+      "frontier_tokens": 0,
+      "flash_tokens": 766653,
+      "offloaded_token_share_pct": 100.0,
+      "cache_hit_pct": 95.26,
+      "run_cost_usd": 0.021104,
+      "frontier_cost_usd": 0.0,
+      "flash_cost_usd": 0.021104,
+      "pre_final_review_cost_usd": 0.021104,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "execute": 0.021104
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "read": 1,
+        "shell": 37
+      },
+      "sessions": [
+        {
+          "session_id": "ses_d39538515ffehlCX7JkN3yaFZ8",
+          "is_root": true,
+          "agent": "build",
+          "model": "opencode-go/deepseek-v4.1-flash",
+          "tier": "flash",
+          "time_created": 1798629522159,
+          "steps": 25,
+          "max_context_tokens": 53314,
+          "tokens": {
+            "input": 32176,
+            "output": 4092,
+            "reasoning": 19498,
+            "cache_read": 707840,
+            "cache_write": 3047
+          },
+          "total_tokens": 766653,
+          "cost_usd": 0.021104,
+          "stage": "execute"
+        }
+      ]
+    },
+    "trace_summary": {
+      "total": 276.073,
+      "async_detached_count": 0
+    },
+    "trace_file": "bench/results/exp28-hard-deepseek-ah-vs-oc/traces/fb-xarray-chunks__oc-flash.trace.json"
+  },
+  {
+    "short": "fb-xarray-chunks",
+    "task_id": "pydata__xarray.97f3a746.test_backends_chunks.fa55f68a.lv1",
+    "dataset": "featurebench",
+    "arm": "ah-flash",
+    "duration_sec": 556.463,
+    "returncode": 0,
+    "timed_out": false,
+    "stderr_tail": "",
+    "judge": {
+      "passed": true,
+      "details": {
+        "docker_image": "libercoders/featurebench-specs_xarray-instance_62de996a",
+        "returncode": 0,
+        "grade_mode": "featurebench_f2p_p2p",
+        "f2p_rc": 0,
+        "p2p_rc": 0,
+        "f2p_passed": 18,
+        "f2p_failed": 0,
+        "p2p_passed": 101,
+        "p2p_failed": 0
+      },
+      "output_tail": "ngs_not_elevated[assert_duckarray_allclose]\nPASSED xarray/tests/test_error_messages.py::test_no_var_in_dataset[1-numpy]\nPASSED xarray/tests/test_error_messages.py::test_no_var_in_dataset[1-dask]\nSKIPPED [3] xarray/tests/test_assertions.py:104: requires pint\nSKIPPED [3] xarray/tests/test_assertions.py:137: requires pint\n================== 101 passed, 6 skipped, 1 warning in 0.49s ===================\n===FB_P2P_RC=0===\n\nChecking patch xarray/backends/chunks.py...\nChecking patch xarray/backends/zarr.py...\nChecking patch xarray/core/common.py...\nChecking patch xarray/namedarray/parallelcompat.py...\nApplied patch xarray/backends/chunks.py cleanly.\nApplied patch xarray/backends/zarr.py cleanly.\nApplied patch xarray/core/common.py cleanly.\nApplied patch xarray/namedarray/parallelcompat.py cleanly."
+    },
+    "ledger": {
+      "source": "pi_json_stream",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "pi-lean": 1
+      },
+      "parent_steps": 63,
+      "total_tree_steps": 63,
+      "first_turn_input_tokens": 5013,
+      "parent_max_context_tokens": 128018,
+      "tree_max_context_tokens": 128018,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 3,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 5,
+      "verify_calls_after_last_edit": 0,
+      "last_verify_exit_code": null,
+      "tokens": {
+        "input": 73283,
+        "output": 13515,
+        "reasoning": 51197,
+        "cache_read": 4841216,
+        "cache_write": 0
+      },
+      "total_tokens": 4979211,
+      "frontier_tokens": 0,
+      "flash_tokens": 4979211,
+      "offloaded_token_share_pct": 100.0,
+      "cache_hit_pct": 98.51,
+      "run_cost_usd": 0.064343,
+      "frontier_cost_usd": 0.0,
+      "flash_cost_usd": 0.064343,
+      "pre_final_review_cost_usd": 0.064343,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.064343
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "apply_patch": 7,
+        "bash": 71,
+        "read": 1
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c6ac-69ed-7044-9c02-9f3dbdd9f3bd",
+          "is_root": true,
+          "agent": "pi-lean",
+          "model": "opencode-go/deepseek-v4.1-flash",
+          "tier": "flash",
+          "steps": 63,
+          "max_context_tokens": 128018,
+          "tokens": {
+            "input": 73283,
+            "output": 13515,
+            "reasoning": 51197,
+            "cache_read": 4841216,
+            "cache_write": 0
+          },
+          "total_tokens": 4979211,
+          "cost_usd": 0.064343
+        }
+      ]
+    },
+    "trace_summary": {
+      "llm_ttft": 128.658,
+      "llm_decode": 334.865,
+      "llm_total": 463.523,
+      "tools_total": 92.83,
+      "tools_by_category": {
+        "other_shell": 70.546,
+        "read": 0.0,
+        "build_shell": 15.002,
+        "test_shell": 7.171,
+        "apply_patch": 0.111
+      },
+      "startup_gaps_shutdown": 0.11,
+      "shadow_launches": 0,
+      "shadow_coalesced_count": 0,
+      "async_detached_count": 4
+    },
+    "trace_file": "bench/results/exp28-hard-deepseek-ah-vs-oc/traces/fb-xarray-chunks__ah-flash.trace.json"
+  },
+  {
+    "short": "fb-xarray-chunks",
+    "task_id": "pydata__xarray.97f3a746.test_backends_chunks.fa55f68a.lv1",
+    "dataset": "featurebench",
+    "arm": "oc-flash-max",
+    "duration_sec": 257.333,
+    "returncode": 0,
+    "timed_out": false,
+    "stderr_tail": "",
+    "judge": {
+      "passed": false,
+      "details": {
+        "docker_image": "libercoders/featurebench-specs_xarray-instance_62de996a",
+        "returncode": 1,
+        "grade_mode": "featurebench_f2p_p2p",
+        "f2p_rc": 1,
+        "p2p_rc": 0,
+        "f2p_passed": 9,
+        "f2p_failed": 9,
+        "p2p_passed": 101,
+        "p2p_failed": 0,
+        "f2p_tail": "ray/tests/test_backends_chunks.py::test_grid_rechunk[enc_chunks1-region1-nd_v_chunks1-expected_chunks1]\nFAILED xarray/tests/test_backends_chunks.py::test_grid_rechunk[enc_chunks2-region2-nd_v_chunks2-expected_chunks2]\nFAILED xarray/tests/test_backends_chunks.py::test_grid_rechunk[enc_chunks3-region3-nd_v_chunks3-expected_chunks3]\nFAILED xarray/tests/test_backends_chunks.py::test_grid_rechunk[enc_chunks4-region4-nd_v_chunks4-expected_chunks4]\nFAILED xarray/tests/test_backends_chunks.py::test_grid_rechunk[enc_chunks5-region5-nd_v_chunks5-expected_chunks5]\nFAILED xarray/tests/test_backends_chunks.py::test_grid_rechunk[enc_chunks6-region6-nd_v_chunks6-expected_chunks6]\nFAILED xarray/tests/test_backends_chunks.py::test_grid_rechunk[enc_chunks7-region7-nd_v_chunks7-expected_chunks7]\nFAILED xarray/tests/test_backends_chunks.py::test_grid_rechunk[enc_chunks8-region8-nd_v_chunks8-expected_chunks8]\n========================= 9 failed, 9 passed in 0.91s ==========================\n===FB_F2P_RC=1==="
+      },
+      "output_tail": "array/tests/test_backends_chunks.py::test_grid_rechunk[enc_chunks6-region6-nd_v_chunks6-expected_chunks6]\nFAILED xarray/tests/test_backends_chunks.py::test_grid_rechunk[enc_chunks7-region7-nd_v_chunks7-expected_chunks7]\nFAILED xarray/tests/test_backends_chunks.py::test_grid_rechunk[enc_chunks8-region8-nd_v_chunks8-expected_chunks8]\n========================= 9 failed, 9 passed in 0.91s ==========================\n===FB_F2P_RC=1===\n=== P2P TAIL ===\nerror_messages.py::test_no_var_in_dataset[1-numpy]\nPASSED xarray/tests/test_error_messages.py::test_no_var_in_dataset[1-dask]\nSKIPPED [3] xarray/tests/test_assertions.py:104: requires pint\nSKIPPED [3] xarray/tests/test_assertions.py:137: requires pint\n================== 101 passed, 6 skipped, 1 warning in 0.49s ===================\n===FB_P2P_RC=0==="
+    },
+    "ledger": {
+      "source": "multi_stage_sqlite_tree",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "build": 1
+      },
+      "parent_steps": 29,
+      "total_tree_steps": 29,
+      "first_turn_input_tokens": 8094,
+      "parent_max_context_tokens": 53265,
+      "tree_max_context_tokens": 53265,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 1,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 0,
+      "verify_calls_after_last_edit": 2,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 44881,
+        "output": 6128,
+        "reasoning": 6766,
+        "cache_read": 883200,
+        "cache_write": 3047
+      },
+      "total_tokens": 944022,
+      "frontier_tokens": 0,
+      "flash_tokens": 944022,
+      "offloaded_token_share_pct": 100.0,
+      "cache_hit_pct": 94.85,
+      "run_cost_usd": 0.017118,
+      "frontier_cost_usd": 0.0,
+      "flash_cost_usd": 0.017118,
+      "pre_final_review_cost_usd": 0.017118,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "execute": 0.017118
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "shell": 42
+      },
+      "sessions": [
+        {
+          "session_id": "ses_d394aec8fffeXwkHgr6TtPTOW2",
+          "is_root": true,
+          "agent": "build",
+          "model": "opencode-go/deepseek-v4.1-flash",
+          "tier": "flash",
+          "time_created": 1798630085506,
+          "steps": 29,
+          "max_context_tokens": 53265,
+          "tokens": {
+            "input": 44881,
+            "output": 6128,
+            "reasoning": 6766,
+            "cache_read": 883200,
+            "cache_write": 3047
+          },
+          "total_tokens": 944022,
+          "cost_usd": 0.017118,
+          "stage": "execute"
+        }
+      ]
+    },
+    "trace_summary": {
+      "total": 257.333,
+      "async_detached_count": 0
+    },
+    "trace_file": "bench/results/exp28-hard-deepseek-ah-vs-oc/traces/fb-xarray-chunks__oc-flash-max.trace.json"
+  },
+  {
+    "short": "tb-torch-pp",
+    "task_id": "torch-pipeline-parallelism",
+    "dataset": "tbench",
+    "arm": "ah-flash",
+    "duration_sec": 405.778,
+    "returncode": 0,
+    "timed_out": false,
+    "stderr_tail": "",
+    "judge": {
+      "passed": true,
+      "details": {
+        "format": "harbor",
+        "returncode": 0,
+        "reward": "1"
+      },
+      "output_tail": "idia-cufile-cu12 (1.1MiB)\nDownloading nvidia-nccl-cu12 (192.0MiB)\nDownloading nvidia-cusolver-cu12 (150.9MiB)\nDownloading nvidia-cufft-cu12 (190.9MiB)\nDownloading torch (825.0MiB)\n Downloading nvidia-cufile-cu12\n Downloading pygments\n Downloading networkx\n Downloading tokenizers\n Downloading hf-xet\n Downloading sympy\n Downloading nvidia-cuda-cupti-cu12\n Downloading transformers\n Downloading numpy\n Downloading nvidia-nvjitlink-cu12\n Downloading nvidia-cuda-nvrtc-cu12\n Downloading nvidia-curand-cu12\n Downloading triton\n Downloading nvidia-cusparselt-cu12\n Downloading nvidia-cusolver-cu12\n Downloading nvidia-cufft-cu12\n Downloading nvidia-nccl-cu12\n Downloading nvidia-cusparse-cu12\n Downloading nvidia-cublas-cu12\n Downloading nvidia-cudnn-cu12\n Downloading torch\nInstalled 45 packages in 179ms"
+    },
+    "ledger": {
+      "source": "pi_json_stream",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "pi-lean": 1
+      },
+      "parent_steps": 41,
+      "total_tree_steps": 41,
+      "first_turn_input_tokens": 1774,
+      "parent_max_context_tokens": 73537,
+      "tree_max_context_tokens": 73537,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 23,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 2,
+      "verify_calls_after_last_edit": 6,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 38150,
+        "output": 8104,
+        "reasoning": 34396,
+        "cache_read": 1380608,
+        "cache_write": 0
+      },
+      "total_tokens": 1461258,
+      "frontier_tokens": 0,
+      "flash_tokens": 1461258,
+      "offloaded_token_share_pct": 100.0,
+      "cache_hit_pct": 97.31,
+      "run_cost_usd": 0.035364,
+      "frontier_cost_usd": 0.0,
+      "flash_cost_usd": 0.035364,
+      "pre_final_review_cost_usd": 0.035364,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.035364
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "apply_patch": 2,
+        "bash": 55,
+        "read": 1
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c6b9-3950-70c9-9d6a-9883f93dc3e9",
+          "is_root": true,
+          "agent": "pi-lean",
+          "model": "opencode-go/deepseek-v4.1-flash",
+          "tier": "flash",
+          "steps": 41,
+          "max_context_tokens": 73537,
+          "tokens": {
+            "input": 38150,
+            "output": 8104,
+            "reasoning": 34396,
+            "cache_read": 1380608,
+            "cache_write": 0
+          },
+          "total_tokens": 1461258,
+          "cost_usd": 0.035364
+        }
+      ]
+    },
+    "trace_summary": {
+      "llm_ttft": 64.961,
+      "llm_decode": 214.87,
+      "llm_total": 279.831,
+      "tools_total": 125.866,
+      "tools_by_category": {
+        "other_shell": 82.557,
+        "read": 0.0,
+        "apply_patch": 0.034,
+        "test_shell": 43.275
+      },
+      "startup_gaps_shutdown": 0.081,
+      "shadow_launches": 0,
+      "shadow_coalesced_count": 0,
+      "async_detached_count": 6
+    },
+    "trace_file": "bench/results/exp28-hard-deepseek-ah-vs-oc/traces/tb-torch-pp__ah-flash.trace.json"
+  },
+  {
+    "short": "tb-torch-pp",
+    "task_id": "torch-pipeline-parallelism",
+    "dataset": "tbench",
+    "arm": "oc-flash",
+    "duration_sec": 483.98,
+    "returncode": 0,
+    "timed_out": false,
+    "stderr_tail": "",
+    "judge": {
+      "passed": true,
+      "details": {
+        "format": "harbor",
+        "returncode": 0,
+        "reward": "1"
+      },
+      "output_tail": "g nvidia-cufile-cu12 (1.1MiB)\nDownloading nvidia-cuda-cupti-cu12 (8.5MiB)\nDownloading triton (149.3MiB)\nDownloading tokenizers (3.0MiB)\nDownloading nvidia-cusolver-cu12 (150.9MiB)\n Downloading nvidia-cufile-cu12\n Downloading pygments\n Downloading networkx\n Downloading tokenizers\n Downloading hf-xet\n Downloading sympy\n Downloading nvidia-cuda-cupti-cu12\n Downloading transformers\n Downloading numpy\n Downloading nvidia-nvjitlink-cu12\n Downloading nvidia-cuda-nvrtc-cu12\n Downloading nvidia-curand-cu12\n Downloading triton\n Downloading nvidia-cusparselt-cu12\n Downloading nvidia-cusolver-cu12\n Downloading nvidia-cufft-cu12\n Downloading nvidia-nccl-cu12\n Downloading nvidia-cusparse-cu12\n Downloading nvidia-cublas-cu12\n Downloading nvidia-cudnn-cu12\n Downloading torch\nInstalled 45 packages in 157ms"
+    },
+    "ledger": {
+      "source": "multi_stage_sqlite_tree",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "build": 1
+      },
+      "parent_steps": 32,
+      "total_tree_steps": 32,
+      "first_turn_input_tokens": 6046,
+      "parent_max_context_tokens": 94134,
+      "tree_max_context_tokens": 94134,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 12,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 1,
+      "verify_calls_after_last_edit": 5,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 63286,
+        "output": 7405,
+        "reasoning": 28151,
+        "cache_read": 1560320,
+        "cache_write": 0
+      },
+      "total_tokens": 1659162,
+      "frontier_tokens": 0,
+      "flash_tokens": 1659162,
+      "offloaded_token_share_pct": 100.0,
+      "cache_hit_pct": 96.1,
+      "run_cost_usd": 0.035507,
+      "frontier_cost_usd": 0.0,
+      "flash_cost_usd": 0.035507,
+      "pre_final_review_cost_usd": 0.035507,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "execute": 0.035507
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "shell": 54,
+        "write": 1
+      },
+      "sessions": [
+        {
+          "session_id": "ses_d3946ba36ffe2eirNfHv770v9w",
+          "is_root": true,
+          "agent": "build",
+          "model": "opencode-go/deepseek-v4.1-flash",
+          "tier": "flash",
+          "time_created": 1798630360536,
+          "steps": 32,
+          "max_context_tokens": 94134,
+          "tokens": {
+            "input": 63286,
+            "output": 7405,
+            "reasoning": 28151,
+            "cache_read": 1560320,
+            "cache_write": 0
+          },
+          "total_tokens": 1659162,
+          "cost_usd": 0.035507,
+          "stage": "execute"
+        }
+      ]
+    },
+    "trace_summary": {
+      "total": 483.98,
+      "async_detached_count": 0
+    },
+    "trace_file": "bench/results/exp28-hard-deepseek-ah-vs-oc/traces/tb-torch-pp__oc-flash.trace.json"
+  },
+  {
+    "short": "ssb-prefect-race",
+    "task_id": "prefect-fix-resolve-race-condition",
+    "dataset": "senior_swebench",
+    "arm": "ah-flash",
+    "duration_sec": 590.223,
+    "returncode": 0,
+    "timed_out": false,
+    "stderr_tail": "",
+    "judge": {
+      "passed": true,
+      "details": {
+        "docker_image": "senior-swe-bench/prefect-fix-resolve-race-condition:bench",
+        "returncode": 0,
+        "tests_passed": 3,
+        "tests_total": 3,
+        "verifier_error": null
+      },
+      "output_tail": "PASSED [ 66%]\n../../tests/verify/verify.py::test_compound_trigger_any_mode_still_works PASSED [100%]\n\n=============================== warnings summary ===============================\n.venv/lib/python3.10/site-packages/_pytest/cacheprovider.py:475\n  /repo/prefect/.venv/lib/python3.10/site-packages/_pytest/cacheprovider.py:475: PytestCacheWarning: could not create cache path /tests/verify/.pytest_cache/v/cache/nodeids: [Errno 30] Read-only file system: '/tests/verify/pytest-cache-files-2ka_swgy'\n    config.cache.set(\"cache/nodeids\", sorted(self.cached_nodeids))\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n------------ generated xml file: /logs/verifier/pytest_results.xml -------------\n========================= 3 passed, 1 warning in 5.62s ========================="
+    },
+    "ledger": {
+      "source": "pi_json_stream",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "pi-lean": 1
+      },
+      "parent_steps": 102,
+      "total_tree_steps": 102,
+      "first_turn_input_tokens": 3282,
+      "parent_max_context_tokens": 111662,
+      "tree_max_context_tokens": 111662,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 8,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 3,
+      "verify_calls_after_last_edit": 2,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 170782,
+        "output": 16242,
+        "reasoning": 42425,
+        "cache_read": 5606912,
+        "cache_write": 0
+      },
+      "total_tokens": 5836361,
+      "frontier_tokens": 0,
+      "flash_tokens": 5836361,
+      "offloaded_token_share_pct": 100.0,
+      "cache_hit_pct": 97.04,
+      "run_cost_usd": 0.077638,
+      "frontier_cost_usd": 0.0,
+      "flash_cost_usd": 0.077638,
+      "pre_final_review_cost_usd": 0.077638,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.077638
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "apply_patch": 3,
+        "bash": 142,
+        "read": 6
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c6c6-055a-77fb-beb2-b2dc20e9c7fe",
+          "is_root": true,
+          "agent": "pi-lean",
+          "model": "opencode-go/deepseek-v4.1-flash",
+          "tier": "flash",
+          "steps": 102,
+          "max_context_tokens": 111662,
+          "tokens": {
+            "input": 170782,
+            "output": 16242,
+            "reasoning": 42425,
+            "cache_read": 5606912,
+            "cache_write": 0
+          },
+          "total_tokens": 5836361,
+          "cost_usd": 0.077638
+        }
+      ]
+    },
+    "trace_summary": {
+      "llm_ttft": 192.459,
+      "llm_decode": 294.809,
+      "llm_total": 487.268,
+      "tools_total": 102.821,
+      "tools_by_category": {
+        "other_shell": 13.221,
+        "read": 0.0,
+        "test_shell": 83.502,
+        "build_shell": 5.943,
+        "apply_patch": 0.155
+      },
+      "startup_gaps_shutdown": 0.134,
+      "shadow_launches": 0,
+      "shadow_coalesced_count": 0,
+      "async_detached_count": 4
+    },
+    "trace_file": "bench/results/exp28-hard-deepseek-ah-vs-oc/traces/ssb-prefect-race__ah-flash.trace.json"
+  },
+  {
+    "short": "ssb-prefect-race",
+    "task_id": "prefect-fix-resolve-race-condition",
+    "dataset": "senior_swebench",
+    "arm": "oc-flash",
+    "duration_sec": 672.899,
+    "returncode": 0,
+    "timed_out": false,
+    "stderr_tail": "",
+    "judge": {
+      "passed": false,
+      "details": {
+        "docker_image": "senior-swe-bench/prefect-fix-resolve-race-condition:bench",
+        "returncode": 0,
+        "tests_passed": 2,
+        "tests_total": 3,
+        "verifier_error": null
+      },
+      "output_tail": "_nodeids))\n\n.venv/lib/python3.10/site-packages/_pytest/cacheprovider.py:429\n  /repo/prefect/.venv/lib/python3.10/site-packages/_pytest/cacheprovider.py:429: PytestCacheWarning: could not create cache path /tests/verify/.pytest_cache/v/cache/lastfailed: [Errno 30] Read-only file system: '/tests/verify/pytest-cache-files-4ktgor1j'\n    config.cache.set(\"cache/lastfailed\", self.lastfailed)\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n------------ generated xml file: /logs/verifier/pytest_results.xml -------------\n=========================== short test summary info ============================\nFAILED ../../tests/verify/verify.py::test_compound_trigger_fires_exactly_once_under_concurrency\n=================== 1 failed, 2 passed, 2 warnings in 5.65s ===================="
+    },
+    "ledger": {
+      "source": "multi_stage_sqlite_tree",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "build": 1
+      },
+      "parent_steps": 53,
+      "total_tree_steps": 53,
+      "first_turn_input_tokens": 5875,
+      "parent_max_context_tokens": 140910,
+      "tree_max_context_tokens": 140910,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 29,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 2,
+      "verify_calls_after_last_edit": 5,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 110273,
+        "output": 11041,
+        "reasoning": 29257,
+        "cache_read": 4880384,
+        "cache_write": 0
+      },
+      "total_tokens": 5030955,
+      "frontier_tokens": 0,
+      "flash_tokens": 5030955,
+      "offloaded_token_share_pct": 100.0,
+      "cache_hit_pct": 97.79,
+      "run_cost_usd": 0.055361,
+      "frontier_cost_usd": 0.0,
+      "flash_cost_usd": 0.055361,
+      "pre_final_review_cost_usd": 0.055361,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "execute": 0.055361
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "edit": 2,
+        "grep": 2,
+        "read": 9,
+        "shell": 69
+      },
+      "sessions": [
+        {
+          "session_id": "ses_d3939eb10ffekoMn3pE8SoqgzF",
+          "is_root": true,
+          "agent": "build",
+          "model": "opencode-go/deepseek-v4.1-flash",
+          "tier": "flash",
+          "time_created": 1798631199988,
+          "steps": 53,
+          "max_context_tokens": 140910,
+          "tokens": {
+            "input": 110273,
+            "output": 11041,
+            "reasoning": 29257,
+            "cache_read": 4880384,
+            "cache_write": 0
+          },
+          "total_tokens": 5030955,
+          "cost_usd": 0.055361,
+          "stage": "execute"
+        }
+      ]
+    },
+    "trace_summary": {
+      "total": 672.899,
+      "async_detached_count": 0
+    },
+    "trace_file": "bench/results/exp28-hard-deepseek-ah-vs-oc/traces/ssb-prefect-race__oc-flash.trace.json"
+  },
+  {
+    "short": "ssb-prefect-race",
+    "task_id": "prefect-fix-resolve-race-condition",
+    "dataset": "senior_swebench",
+    "arm": "oc-flash-max",
+    "duration_sec": 720.041,
+    "returncode": -9,
+    "timed_out": true,
+    "stderr_tail": "",
+    "judge": {
+      "passed": true,
+      "details": {
+        "docker_image": "senior-swe-bench/prefect-fix-resolve-race-condition:bench",
+        "returncode": 0,
+        "tests_passed": 3,
+        "tests_total": 3,
+        "verifier_error": null
+      },
+      "output_tail": "PASSED [ 66%]\n../../tests/verify/verify.py::test_compound_trigger_any_mode_still_works PASSED [100%]\n\n=============================== warnings summary ===============================\n.venv/lib/python3.10/site-packages/_pytest/cacheprovider.py:475\n  /repo/prefect/.venv/lib/python3.10/site-packages/_pytest/cacheprovider.py:475: PytestCacheWarning: could not create cache path /tests/verify/.pytest_cache/v/cache/nodeids: [Errno 30] Read-only file system: '/tests/verify/pytest-cache-files-bds5ftfy'\n    config.cache.set(\"cache/nodeids\", sorted(self.cached_nodeids))\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n------------ generated xml file: /logs/verifier/pytest_results.xml -------------\n========================= 3 passed, 1 warning in 5.42s ========================="
+    },
+    "ledger": {
+      "source": "multi_stage_sqlite_tree",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "build": 1
+      },
+      "parent_steps": 56,
+      "total_tree_steps": 56,
+      "first_turn_input_tokens": 5877,
+      "parent_max_context_tokens": 192966,
+      "tree_max_context_tokens": 192966,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 29,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 6,
+      "verify_calls_after_last_edit": 4,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 153237,
+        "output": 15239,
+        "reasoning": 43334,
+        "cache_read": 6365440,
+        "cache_write": 0
+      },
+      "total_tokens": 6577250,
+      "frontier_tokens": 0,
+      "flash_tokens": 6577250,
+      "offloaded_token_share_pct": 100.0,
+      "cache_hit_pct": 97.65,
+      "run_cost_usd": 0.077226,
+      "frontier_cost_usd": 0.0,
+      "flash_cost_usd": 0.077226,
+      "pre_final_review_cost_usd": 0.077226,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "execute": 0.077226
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "edit": 4,
+        "grep": 1,
+        "read": 8,
+        "shell": 90,
+        "write": 2
+      },
+      "sessions": [
+        {
+          "session_id": "ses_d392eee6dffeFrU3y6CBzuyNWT",
+          "is_root": true,
+          "agent": "build",
+          "model": "opencode-go/deepseek-v4.1-flash",
+          "tier": "flash",
+          "time_created": 1798631920020,
+          "steps": 56,
+          "max_context_tokens": 192966,
+          "tokens": {
+            "input": 153237,
+            "output": 15239,
+            "reasoning": 43334,
+            "cache_read": 6365440,
+            "cache_write": 0
+          },
+          "total_tokens": 6577250,
+          "cost_usd": 0.077226,
+          "stage": "execute"
+        }
+      ]
+    },
+    "trace_summary": {
+      "total": 720.041,
+      "async_detached_count": 0
+    },
+    "trace_file": "bench/results/exp28-hard-deepseek-ah-vs-oc/traces/ssb-prefect-race__oc-flash-max.trace.json"
+  }
+]

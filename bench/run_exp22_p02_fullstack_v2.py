@@ -27,8 +27,11 @@ if str(BENCH_DIR) not in sys.path:
 from adapters import get_adapter
 from adapters.base import BENCH_CACHE_ROOT
 from core.ledger import load_price_sheet
+from core.models import ArmConfig, ArmOverrides, load_model_profiles
+from core.overrides import prepare_isolated_home
 from run_exp15_interleaved_latency_audit import run_codex_with_trace
 from run_exp18_rust_harness_vs_pi_and_codex import DEFAULT_RUST_BIN, run_rust_with_trace
+from run_l1_micro_eval import DOTFILES_REPO, run_opencode_vanilla_with_trace
 
 DEFAULT_ARMS = ("ah-flash", "ah-gpt62", "codex-cli-vanilla")
 
@@ -108,6 +111,25 @@ def main(argv: list[str] | None = None) -> int:
 
     work_parent = BENCH_CACHE_ROOT / "t"
     work_parent.mkdir(parents=True, exist_ok=True)
+    staging_cache = BENCH_CACHE_ROOT / "staging"
+    staging_cache.mkdir(parents=True, exist_ok=True)
+    if any(a.startswith("oc-") for a in arms):
+        with tempfile.TemporaryDirectory(prefix="exp22-oc-warm-", dir=str(work_parent)) as wtd:
+            profiles = load_model_profiles()
+            prepare_isolated_home(
+                ArmConfig(
+                    name="opencode-vanilla",
+                    description="Warm cache",
+                    execution_mode="single",
+                    agent="build",
+                    model_ref="opencode-go/deepseek-v4.1-flash#high",
+                    overrides=ArmOverrides(mode="vanilla"),
+                ),
+                profiles["openai-go"],
+                Path(wtd) / "home",
+                DOTFILES_REPO,
+                staging_cache,
+            )
     prepare_lock = threading.Lock()
 
     for base_task in tasks:
@@ -128,7 +150,8 @@ def main(argv: list[str] | None = None) -> int:
                 with prepare_lock:
                     ws = adapter.prepare_workspace(task, run_root, trial_home)
                 try:
-                    if arm_name == "ah-flash":
+                    if arm_name in {"ah-flash", "ah-flash-max"}:
+                        effort = "max" if arm_name.endswith("-max") else "high"
                         ex, tr = run_rust_with_trace(
                             rust_bin=rust_bin,
                             task=task,
@@ -136,12 +159,24 @@ def main(argv: list[str] | None = None) -> int:
                             trial_home=trial_home,
                             workspace=ws,
                             price_sheet=price_sheet,
-                            model_spec="opencode-go/deepseek-v4.1-flash#high",
+                            model_spec=f"opencode-go/deepseek-v4.1-flash#{effort}",
                             model_key="opencode-go/deepseek-v4.1-flash",
                             arm_name=arm_name,
                             async_bash=True,
                             shadow_verify=False,
                             transport="auto",
+                        )
+                    elif arm_name in {"oc-flash", "oc-flash-max"}:
+                        effort = "max" if arm_name.endswith("-max") else "high"
+                        ex, tr = run_opencode_vanilla_with_trace(
+                            task=task,
+                            run_root=run_root,
+                            trial_home=trial_home,
+                            workspace=ws,
+                            price_sheet=price_sheet,
+                            model_spec=f"opencode-go/deepseek-v4.1-flash#{effort}",
+                            model_key="opencode-go/deepseek-v4.1-flash",
+                            staging_cache=staging_cache,
                         )
                     elif arm_name == "ah-gpt62":
                         ex, tr = run_rust_with_trace(

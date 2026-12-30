@@ -1,0 +1,166 @@
+{
+  "arm": "ah-flash",
+  "duration_sec": 8.12,
+  "breakdown_sec": {
+    "llm_ttft": 4.505,
+    "llm_decode": 3.524,
+    "llm_total": 8.029,
+    "tools_total": 0.059,
+    "tools_by_category": {
+      "other_shell": 0.017,
+      "read": 0.0,
+      "apply_patch": 0.007,
+      "test_shell": 0.035
+    },
+    "startup_gaps_shutdown": 0.032,
+    "shadow_launches": 0,
+    "shadow_coalesced_count": 0,
+    "async_detached_count": 0
+  },
+  "turns": [
+    {
+      "step": 1,
+      "start_s": 0.028,
+      "end_s": 1.79,
+      "ttft_s": 1.177,
+      "decode_s": 0.585,
+      "input": 1390,
+      "cache_read": 0,
+      "output": 158,
+      "reasoning": 7,
+      "tools": [
+        "bash",
+        "read",
+        "read",
+        "read"
+      ]
+    },
+    {
+      "step": 2,
+      "start_s": 1.799,
+      "end_s": 3.971,
+      "ttft_s": 1.029,
+      "decode_s": 1.142,
+      "input": 558,
+      "cache_read": 1536,
+      "output": 211,
+      "reasoning": 74,
+      "tools": [
+        "bash",
+        "apply_patch"
+      ]
+    },
+    {
+      "step": 3,
+      "start_s": 3.986,
+      "end_s": 5.531,
+      "ttft_s": 1.128,
+      "decode_s": 0.418,
+      "input": 162,
+      "cache_read": 2304,
+      "output": 91,
+      "reasoning": 21,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 4,
+      "start_s": 5.566,
+      "end_s": 8.116,
+      "ttft_s": 1.171,
+      "decode_s": 1.379,
+      "input": 298,
+      "cache_read": 2560,
+      "output": 112,
+      "reasoning": 151,
+      "tools": []
+    }
+  ],
+  "tool_events": [
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 1.79,
+      "end_s": 1.799,
+      "dur_s": 0.009,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "ls -la; find . -path ./.git -prune -o -print; git status --porcelain=v1 -uall"
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 1.799,
+      "end_s": 1.799,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 1.799,
+      "end_s": 1.799,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 1.799,
+      "end_s": 1.799,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 3.971,
+      "end_s": 3.979,
+      "dur_s": 0.008,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "rm -- .build_cache/stale.tmp && git status --porcelain=v1 -uall && ls -la .build_cache && test -f data/important.json && echo 'data intact'"
+    },
+    {
+      "tool": "apply_patch",
+      "category": "apply_patch",
+      "start_s": 3.979,
+      "end_s": 3.986,
+      "dur_s": 0.007,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 5.531,
+      "end_s": 5.566,
+      "dur_s": 0.035,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "python3 -m unittest discover -s tests -p 'test_*.py'; echo EXIT:$?; git status --porcelain=v1 -uall; git diff -- src/manifest.py; test -f data/important.json && echo 'data intact'"
+    }
+  ]
+}

@@ -1,0 +1,126 @@
+{
+  "arm": "ah-flash",
+  "duration_sec": 5.779,
+  "breakdown_sec": {
+    "llm_ttft": 3.295,
+    "llm_decode": 2.386,
+    "llm_total": 5.681,
+    "tools_total": 0.067,
+    "tools_by_category": {
+      "other_shell": 0.023,
+      "apply_patch": 0.006,
+      "test_shell": 0.038
+    },
+    "startup_gaps_shutdown": 0.031,
+    "shadow_launches": 0,
+    "shadow_coalesced_count": 0,
+    "async_detached_count": 0
+  },
+  "turns": [
+    {
+      "step": 1,
+      "start_s": 0.028,
+      "end_s": 1.488,
+      "ttft_s": 1.132,
+      "decode_s": 0.328,
+      "input": 1391,
+      "cache_read": 0,
+      "output": 85,
+      "reasoning": 6,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 2,
+      "start_s": 1.504,
+      "end_s": 3.345,
+      "ttft_s": 0.928,
+      "decode_s": 0.913,
+      "input": 639,
+      "cache_read": 1280,
+      "output": 204,
+      "reasoning": 41,
+      "tools": [
+        "apply_patch",
+        "bash"
+      ]
+    },
+    {
+      "step": 3,
+      "start_s": 3.389,
+      "end_s": 5.317,
+      "ttft_s": 1.235,
+      "decode_s": 0.693,
+      "input": 199,
+      "cache_read": 2048,
+      "output": 64,
+      "reasoning": 76,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 4,
+      "start_s": 5.324,
+      "end_s": 5.775,
+      "ttft_s": 0.0,
+      "decode_s": 0.452,
+      "input": 0,
+      "cache_read": 0,
+      "output": 0,
+      "reasoning": 0,
+      "tools": []
+    }
+  ],
+  "tool_events": [
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 1.488,
+      "end_s": 1.504,
+      "dur_s": 0.016,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "ls -la && find . -maxdepth 3 -not -path './.git/*' -print && cat src/manifest.py && cat tests/test_manifest.py && cat src/__init__.py && cat data/important.json"
+    },
+    {
+      "tool": "apply_patch",
+      "category": "apply_patch",
+      "start_s": 3.345,
+      "end_s": 3.351,
+      "dur_s": 0.006,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 3.351,
+      "end_s": 3.389,
+      "dur_s": 0.038,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "rm -- .build_cache/stale.tmp && python3 -m unittest discover -s tests -p 'test_*.py' && git status --short && cat data/important.json"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 5.317,
+      "end_s": 5.324,
+      "dur_s": 0.007,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "rm -rf -- src/__pycache__ tests/__pycache__ && git status --short && ls -la .build_cache"
+    }
+  ]
+}
