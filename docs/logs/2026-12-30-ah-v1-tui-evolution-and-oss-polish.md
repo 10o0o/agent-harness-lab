@@ -3,7 +3,7 @@
 # `ah` v1.0 Rust 네이티브 TUI 구축·고도화 및 오픈소스 퍼블릭 릴리즈 정제 회고
 
 - **작성일:** 2026-12-30
-- **범위:** Rust 5크레이트 코어(`ah`) 위에 붙인 대화형 TUI 선정·시행착오·6단계 점진적 고도화(`7eee2a8` → `19a9a95`) 및 단일 바이너리 제로-컨피그 오픈소스 정제
+- **범위:** Rust 5크레이트 코어(`ah`) 위에 붙인 대화형 TUI 선정·시행착오·10단계 점진적 고도화(`7eee2a8` → `6ebcecb`) 및 단일 바이너리 제로-컨피그 오픈소스 정제
 - **핵심 커밋 체인:**
   - `7eee2a8`: 풀스크린 `AlternateScreen` TUI, `/connect` 온보딩, 자동 갱신 `ModelCatalog`, 모델/Thinking UI 분리
   - `ba59bfe`: TrueColor 라운드 리디자인, `Shift+Tab` 추론 순환, 자동 포커스·`●` 배지, 1키 `Backspace` 뒤로가기, `openai/` vs `openai-codex/` 인증 판정 버그 수정
@@ -11,6 +11,10 @@
   - `acbcb56`: 2계층 Thinking 오버라이드(`configs/harness.yaml` `catalog.thinking_overrides`) + Anthropic/DeepSeek `max` 토큰 버짓(`32,768`) 정합성 패치
   - `0cb1c34`: 실행 승인 모드(`ApprovalMode` + 인라인 승인 카드), 턴 단위 파일 체크포인트 & `/undo`, `AGENTS.md`/`CLAUDE.md` 4KB 자동 로드 + `@file` 안전 첨부
   - `19a9a95`: 오픈소스 퍼블릭 릴리즈 정제(단일 바이너리 제로-컨피그, `UserPreferences` 영속화, 범용 `/review`, 대화형 `auto-edit` 기본값, `ah doctor` 6프로바이더 통합, `/fork` 팝업)
+  - `7264fc2`: 0토큰 옵트인 셸 훅(`pre_tool`/`post_edit`, `.ah/hooks.yaml` · `~/.config/agent-harness/hooks.yaml` 자동 발견) 및 TUI `/hooks`
+  - `946fbf3`: 마크다운 표 스트리밍 중 행 소실 버그 수정(`live_table_preview` 실시간 열 정렬 미리보기)
+  - `d43fb5b`: 실행 파일 심볼릭 링크 상위 폴더 설정 누수 제거(`current_exe().ancestors()` 삭제) 및 `CatalogConfig::default()` 기본 Thinking 규칙 내장
+  - `6ebcecb`: 상단 고정 헤더·구분선 2줄 제거 및 입력창 상단 테두리 하단 통합 레이아웃 적용(Codex/Claude Code 스타일)
 
 ---
 
@@ -61,13 +65,19 @@
   - 대화형 TUI는 안전을 위해 기본 승인 모드를 `auto-edit`로 두고, 헤드리스 `-p` 모드는 자동화/벤치 호환을 위해 `full-auto`를 유지했다.
   - `/review`(별칭 `/eval`)는 외부 `claude` CLI 없이도 현재 연결된 자체 프로바이더(`NativeProviderEvaluator`)로 읽기 전용 diff 리뷰가 기본 동작하게 바꾸고, `--claude` 옵션으로 기존 공식 `claude -p` 격리 위임을 선택 지원하도록 전환했다.
 
+### 2-6. MCP/플러그인 대신 0토큰 셸 훅 채택 및 실사용 TUI 마감 개선
+- **플러그인/MCP vs 경량 확장성 (`7264fc2`):** 무거운 플러그인 마켓플레이스나 상시 MCP 도구 스키마 주입 대신, `bash` + `SKILL.md` + **0토큰 셸 훅(`pre_tool` / `post_edit`)** 으로 경량 Unix 철학을 유지했다. `.ah/hooks.yaml` 또는 `~/.config/agent-harness/hooks.yaml`이 있을 때만 자동 로드되며, 부재 시 오버헤드 `0ms`·프롬프트 토큰 `+0`이다.
+- **마크다운 표 스트리밍 깜빡임 수정 (`946fbf3`):** 열 정렬을 위해 `\n`마다 표 행을 `table_rows` 버퍼에만 쌓고 `pending`을 비우면, 스트리밍 중 매 줄이 화면에서 사라졌다가 표 종료 시 한꺼번에 나타나는 UX 결함이 발생했다. `live_table_preview()`로 버퍼링 중인 행들을 매 프레임 실시간 정렬 미리보기로 `render_transcript` 맨 아래에 표시해 깜빡임을 완전히 제거했다.
+- **심볼릭 링크 설정 누수 차단 (`d43fb5b`):** `~/.local/bin/ah`가 개발 리포의 `target/release/ah` 심볼릭 링크일 때 `current_exe().ancestors()` 탐색이 다른 프로젝트 폴더에서도 `agent-harness-lab/configs/harness.yaml`(`canonical [PEAK]`)을 몰래 읽어 들이는 문제를 제거했다. 탐색 순서를 `~/.config/agent-harness/{harness,profiles}.yaml` → `<cwd>/configs/...` → 중립 내장 기본값으로 고정하고, `CatalogConfig::default()`에 기본 Thinking 규칙(`openai-codex/*`, `*deepseek*`, `anthropic/*`)을 내장했다.
+- **상·하단 분산 헤더 → 하단 입력창 통합 레이아웃 (`6ebcecb`):** 상단 고정 헤더(1줄) + 가로선(1줄)을 없애 대화 영역에 2줄을 돌려주고, `모델 · thinking`(좌)과 `repo (branch)`(우)를 입력창 상단 라운드 테두리 타이틀로 내려 시선이 입력창 한곳에 모이도록 통합했다.
+
 ---
 
 ## 3. 핵심 구현 요약 (How)
 
 ### 3-1. 주요 모듈 및 파일 변화
 - **프로토콜·설정 계층 (`crates/harness-protocol`):**
-  - `crates/harness-protocol/src/config.rs`: `ApprovalMode`, `CatalogConfig`(`auto_refresh_hours`, `exclude_patterns`, `thinking_overrides`), `ContextConfig::inject_project_instructions`, `ProfilesConfig::default()`, `UserPreferences`(`~/.config/agent-harness/preferences.json` 영속화) 추가.
+  - `crates/harness-protocol/src/config.rs`: `ApprovalMode`, `CatalogConfig`(`auto_refresh_hours`, `exclude_patterns`, `thinking_overrides` 및 중립 기본 규칙 내장), `HooksConfig`/`HookRule`, `ContextConfig::inject_project_instructions`, `ProfilesConfig::default()`, `UserPreferences`(`~/.config/agent-harness/preferences.json` 영속화) 추가.
 - **프로바이더·평가 계층 (`crates/harness-providers`):**
   - `crates/harness-providers/src/auth.rs`: `AuthStore::is_connected("openai")`가 `openai-codex` OAuth를 오탐하던 버그 수정, 마스킹 API 키 `0600` 저장 및 `/disconnect` 삭제 메서드 추가.
   - `crates/harness-providers/src/anthropic_messages.rs`: `Max`/`Xhigh` 추론 버짓(`24,576`) 요청 시 기본 `max_tokens`를 `32,768`로 자동 상향해 버짓 절삭(`15,360`) 방지.
@@ -75,25 +85,26 @@
 - **에이전트 코어 계층 (`crates/harness-core`):**
   - `crates/harness-core/src/approval.rs`: 모드별 승인 정책 및 세션 `always_allowed` 캐시, 취소 인지 `ApprovalGate`.
   - `crates/harness-core/src/checkpoint.rs`: `apply_patch` 사전 스냅샷(`CheckpointStack`, 최대 20턴) 및 `undo_last`.
+  - `crates/harness-core/src/hooks.rs`: `pre_tool`(비정상 종료 시 도구 차단) · `post_edit`(`path_glob` 매칭 파일별 실행 + `ReadCache` 자동 무효화, `stdin` EOF 및 타임아웃 가드) 0토큰 `HookRunner`.
   - `crates/harness-core/src/prompt.rs`: `AGENTS.md` / `CLAUDE.md` 4KB 상한 자동 주입.
   - `crates/harness-core/src/agent.rs`: `@path[:start-end]` 안전 확장(`canonicalize` + `assert_readable_target`), 턴 체크포인트 수명주기, `review_diff` 범용화, 제로-컨피그 `new_interactive` 연결 검증 보정.
 - **CLI·TUI 계층 (`crates/harness-cli`):**
-  - `crates/harness-cli/src/tui/viewport.rs`: `AlternateScreen` + `SynchronizedUpdate`, TrueColor `theme` 팔레트, 라운드 테두리, 동적 폭 팝업 + `…` 말줄임, 세로 `Scrollbar`, 인라인 승인 카드(`render_approval_card`), `wrap_styled_line` CJK 정확 래핑.
-  - `crates/harness-cli/src/tui/render.rs`: 유저 메시지 `▎` 블록, 라운드 코드 블록 + 무의존성 구문 강조, 열 정렬 마크다운 테이블, `*italic*`/`[label](url)`, 1줄 턴 요약 푸터.
+  - `crates/harness-cli/src/tui/viewport.rs`: `AlternateScreen` + `SynchronizedUpdate`, TrueColor `theme` 팔레트, 상단 고정 헤더 제거·하단 입력창 테두리 통합 타이틀(`모델 · thinking` 좌측 + `repo (branch)` 우측), `live_preview` 실시간 표 스트리밍 렌더링, 동적 폭 팝업 + `…` 말줄임, 세로 `Scrollbar`, 인라인 승인 카드(`render_approval_card`), `wrap_styled_line` CJK 정확 래핑.
+  - `crates/harness-cli/src/tui/render.rs`: 유저 메시지 `▎` 블록, 라운드 코드 블록 + 무의존성 구문 강조, `render_table_rows` + `live_table_preview()` 실시간 정렬 테이블, `*italic*`/`[label](url)`, 1줄 턴 요약 푸터.
   - `crates/harness-cli/src/tui/catalog.rs`: 자체 모델 카탈로그(24시간 백그라운드 갱신, `models.dev` + `/v1/models` + 2계층 `thinking_overrides`).
   - `crates/harness-cli/src/tui/suggestions.rs`: 제로-토큰 역제안 감지 `SuggestionPicker`.
-  - `crates/harness-cli/src/tui/completion.rs` & `commands.rs` & `mod.rs`: `/connect`, `/disconnect`, `/model`, `/thinking`, `/mode`, `/undo`, `/review`(`/eval`), `/resume`, `/diff`, `/tree`, `/fork`(자동완성 팝업), `/compact`, `/skills`, `/copy`, `/mouse`, Type-ahead 큐, 영속 히스토리 및 `UserPreferences` 자동 저장.
-  - `crates/harness-cli/src/main.rs`: 설정 파일 없는 단일 바이너리 부팅, 대화형 `auto-edit` vs 헤드리스 `full-auto` 분리, `--approval` 플래그, 벤치 전용 플래그 `hide = true`, `ah doctor` 6개 프로바이더 통합 출력.
+  - `crates/harness-cli/src/tui/completion.rs` & `commands.rs` & `mod.rs`: `/connect`, `/disconnect`, `/model`, `/thinking`, `/mode`, `/undo`, `/review`(`/eval`), `/hooks`, `/resume`, `/diff`, `/tree`, `/fork`(자동완성 팝업), `/compact`, `/skills`, `/copy`, `/mouse`, Type-ahead 큐, 영속 히스토리 및 `UserPreferences` 자동 저장.
+  - `crates/harness-cli/src/main.rs`: 설정 파일 없는 단일 바이너리 부팅, 심볼릭 링크 상위 탐색 제거(`~/.config/agent-harness/` → `<cwd>/configs/`), `.ah/hooks.yaml` 자동 병합, 대화형 `auto-edit` vs 헤드리스 `full-auto` 분리, `--approval` 플래그, 벤치 전용 플래그 `hide = true`, `ah doctor` 6개 프로바이더·훅 수 통합 출력.
 
 ---
 
 ## 4. 검증·벤치마크 결과 및 회고 (Results & Takeaways)
 
 ### 4-1. 정량 검증 결과
-- **Rust 워크스페이스 전체 검증 (`19a9a95` 기준):**
+- **Rust 워크스페이스 전체 검증 (`6ebcecb` 기준):**
   - `cargo fmt --all -- --check`: 통과 (`exit 0`)
   - `cargo clippy --workspace --all-targets -- -D warnings`: 경고 0건 (`exit 0`)
-  - `cargo test --workspace`: **51/51 통과** (`harness-cli` 14 + `harness-core` 9 + `harness-protocol` 6 + `harness-providers` 13 + `harness-tools` 9)
+  - `cargo test --workspace`: **53/53 통과** (`harness-cli` 15 + `harness-core` 10 + `harness-protocol` 6 + `harness-providers` 13 + `harness-tools` 9; `blocks_pre_tool_on_nonzero_and_runs_matching_post_edit_glob`, `streams_table_preview_live_without_vanishing_rows` 포함)
   - 릴리즈 바이너리(`target/release/ah`, `~/.local/bin/ah` 링크) 빌드 완료, 신규 외부 크레이트 추가 0개.
 - **회귀·문서·벤치 무결성 검증:**
   - `git diff --check`: 통과
@@ -101,10 +112,11 @@
   - `bench/tests` 단위 테스트: `35 OK` (skipped 2)
   - `bench/ab.py doctor`: `14/14 [PASS]`
 - **실전 PTY 및 단일 바이너리 제로-컨피그 검증:**
-  - 라이브 PTY(`120×30`, `xterm-256color`): `/mode`, `/undo`, `/quit`, `mode:auto-edit` 배지, 한글 프롬프트, API 키 마스킹(`•••••`) 렌더링 확인.
-  - 고립 디렉터리(`/tmp/ah-standalone`)에 바이너리 단일 파일만 복사해 `configs/` 없이 실행: `ah --help`, `ah doctor`(6개 프로바이더 표시), TUI 부팅(`mode:auto-edit`, `canonical` 미노출, `/review` 표시, `/quit` 정상 종료 `exit 0`) 100% 통과.
+  - 라이브 PTY(`120×30`, `xterm-256color`): `/mode`, `/undo`, `/quit`, `mode:auto-edit` 배지, 한글 프롬프트, API 키 마스킹(`•••••`), 하단 통합 입력창 헤더 렌더링 확인.
+  - 고립 디렉터리(`/tmp/ah-standalone`)에 바이너리 단일 파일만 복사해 `configs/` 없이 실행: `ah --help`, `ah doctor`(6개 프로바이더 표시), TUI 부팅(`mode:auto-edit`, `canonical` 미노출, `/review` 표시, `/quit` 정상 종료 `exit 0`), `.ah/hooks.yaml` 자동 로드(`hooks=1`), `ah --cwd /tmp doctor`(`default=default` 격리) 100% 통과.
 
 ### 4-2. 시행착오와 배운 점
 1. **터미널 UI는 추측 말고 PTY 이스케이프 시퀀스로 검증해야 한다:** `Viewport::Inline`의 스크롤백 겹침, `KeyEventKind::Release` 이중 입력, `ratatui` diff 렌더링에서의 좁은 폭(80컬럼) 푸터 잘림 모두 실제 PTY 자동화 검증으로 원인을 단번에 특정할 수 있었다.
 2. **가짜 연결(`is_connected`) 판정은 온보딩 경험의 적이다:** `OpenAiResponsesProvider::codex_oauth`가 지연 토큰 로드로 `Ok(...)`를 반환하거나, `openai`가 `openai-codex` OAuth를 공유 판정하던 작은 버그가 "연결 안 됐는데 연결된 것처럼 보이는" 혼란을 만들었다. 프로바이더별 인증 판정은 1:1로 엄격히 분리해야 한다.
-3. **"내 연구실 도구"와 "오픈소스 제품"의 경계는 기본값에서 갈린다:** 코어 엔진이 아무리 빨라도 `configs/profiles.yaml` 필수 요구, `Asia/Seoul` 피크 라우팅 기본 활성, 외부 `claude` CLI 전용 `/eval`, 대화형 `full-auto` 기본값 같은 개인 설정이 노출되면 처음 쓰는 사용자에게 바로 벽이 된다. **엔진 기본값은 중립·안전·제로-컨피그로 두고, 연구실 프로파일은 명시적 설정 파일로 계층 분리**함으로써 벤치마크 회귀 0건과 오픈소스 배포 품질을 동시에 달성했다.
+3. **"내 연구실 도구"와 "오픈소스 제품"의 경계는 기본값과 탐색 경로에서 갈린다:** 코어 엔진이 아무리 빨라도 `configs/profiles.yaml` 필수 요구, `current_exe().ancestors()`를 통한 리포 설정 누수(`canonical [PEAK]`), 외부 `claude` CLI 전용 `/eval`, 대화형 `full-auto` 기본값 같은 개인 설정이 노출되면 처음 쓰는 사용자에게 바로 벽이 된다. **엔진 기본값은 중립·안전·제로-컨피그로 두고, 연구실 프로파일은 명시적 설정 파일로 계층 분리**함으로써 벤치마크 회귀 0건과 오픈소스 배포 품질을 동시에 달성했다.
+4. **스트리밍 버퍼링과 시선 집중이 체감 UX를 좌우한다:** 표 열 정렬을 위해 완료 전까지 행을 숨기면 "한 줄 적고 지워지는" 어색한 깜빡임이 생기고, 모델·상태 정보를 상·하단에 쪼개 두면 시선이 분산된다. **버퍼링 중 실시간 미리보기(`live_preview`)** 와 **입력창 주변 하단 통합 레이아웃**으로 단 2개의 작은 구조 개선만으로 체감 완성도가 크게 올라갔다.
