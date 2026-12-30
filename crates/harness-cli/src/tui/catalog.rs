@@ -3,7 +3,7 @@ use harness_protocol::{CatalogConfig, ThinkingLevel};
 use harness_providers::AuthStore;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
-use std::collections::HashSet;
+use std::collections::{BTreeMap, HashSet};
 use std::fs;
 use std::path::PathBuf;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
@@ -72,6 +72,7 @@ pub struct ModelCatalog {
     pub providers: Vec<CatalogProvider>,
     pub models: Vec<CatalogModel>,
     pub fetched_at_unix: u64,
+    thinking_overrides: BTreeMap<String, Vec<ThinkingLevel>>,
 }
 
 impl ModelCatalog {
@@ -83,6 +84,7 @@ impl ModelCatalog {
             disk.models,
             disk.fetched_at_unix,
             cfg.exclude_patterns.clone(),
+            cfg.thinking_overrides.clone(),
             include_local,
         )
     }
@@ -116,7 +118,9 @@ impl ModelCatalog {
         if let Some(m) = self.find_model(provider, model_id) {
             return m.thinking_levels.clone();
         }
-        infer_thinking_levels(provider, model_id, None)
+        let key = format!("{provider}/{model_id}");
+        let base = infer_thinking_levels(provider, model_id, None);
+        apply_thinking_override(&key, base, &self.thinking_overrides)
     }
 
     pub fn default_thinking_for(&self, provider: &str, model_id: &str) -> Option<ThinkingLevel> {
@@ -214,6 +218,7 @@ impl ModelCatalog {
             remote_models,
             now,
             cfg.exclude_patterns.clone(),
+            cfg.thinking_overrides.clone(),
             include_local,
         );
         Ok((catalog, fetched_count))
@@ -223,6 +228,7 @@ impl ModelCatalog {
         cached_remote: Vec<CatalogModel>,
         fetched_at_unix: u64,
         exclude_patterns: Vec<String>,
+        thinking_overrides: BTreeMap<String, Vec<ThinkingLevel>>,
         include_local: bool,
     ) -> Self {
         let mut providers = vec![
@@ -268,7 +274,7 @@ impl ModelCatalog {
         let mut models = Vec::new();
         let mut seen: HashSet<String> = HashSet::new();
 
-        let mut add_if_allowed = |m: CatalogModel| {
+        let mut add_if_allowed = |mut m: CatalogModel| {
             if !include_local && m.provider.starts_with("local") {
                 return;
             }
@@ -276,6 +282,11 @@ impl ModelCatalog {
             if is_excluded(&key, &exclude_patterns) {
                 return;
             }
+            let resolved_levels =
+                apply_thinking_override(&key, m.thinking_levels, &thinking_overrides);
+            m.default_thinking =
+                reconcile_default_thinking(&m.provider, m.default_thinking, &resolved_levels);
+            m.thinking_levels = resolved_levels;
             if seen.insert(key) {
                 models.push(m);
             }
@@ -301,6 +312,7 @@ impl ModelCatalog {
             providers,
             models,
             fetched_at_unix,
+            thinking_overrides,
         }
     }
 }
@@ -562,8 +574,8 @@ fn infer_thinking_levels(
         return vec![
             ThinkingLevel::Off,
             ThinkingLevel::Low,
-            ThinkingLevel::Medium,
             ThinkingLevel::High,
+            ThinkingLevel::Max,
         ];
     }
     if reasoning_flag == Some(true)
@@ -580,11 +592,66 @@ fn infer_thinking_levels(
         return vec![
             ThinkingLevel::Off,
             ThinkingLevel::Low,
-            ThinkingLevel::Medium,
             ThinkingLevel::High,
+            ThinkingLevel::Max,
         ];
     }
     Vec::new()
+}
+
+/// Layer 1 (exact YAML override) -> preserve explicit non-reasoning (`[]`) ->
+/// Layer 1 (most-specific wildcard YAML override) -> Layer 2 (wire fallback `base_levels`).
+fn apply_thinking_override(
+    canonical_key: &str,
+    base_levels: Vec<ThinkingLevel>,
+    overrides: &BTreeMap<String, Vec<ThinkingLevel>>,
+) -> Vec<ThinkingLevel> {
+    if overrides.is_empty() {
+        return base_levels;
+    }
+    let key_lower = canonical_key.to_ascii_lowercase();
+
+    for (pat, levels) in overrides {
+        if !pat.contains('*') && !pat.contains('?') && pat.to_ascii_lowercase() == key_lower {
+            return levels.clone();
+        }
+    }
+
+    if base_levels.is_empty() {
+        return base_levels;
+    }
+
+    let mut best: Option<(usize, &Vec<ThinkingLevel>)> = None;
+    for (pat, levels) in overrides {
+        if (pat.contains('*') || pat.contains('?'))
+            && glob_match(&pat.to_ascii_lowercase(), &key_lower)
+        {
+            let specificity = pat.chars().filter(|&c| c != '*' && c != '?').count();
+            if best.is_none_or(|(b_spec, _)| specificity > b_spec) {
+                best = Some((specificity, levels));
+            }
+        }
+    }
+    if let Some((_, levels)) = best {
+        return levels.clone();
+    }
+    base_levels
+}
+
+fn reconcile_default_thinking(
+    provider: &str,
+    current_default: Option<ThinkingLevel>,
+    levels: &[ThinkingLevel],
+) -> Option<ThinkingLevel> {
+    if levels.is_empty() {
+        return None;
+    }
+    if let Some(d) = current_default
+        && levels.contains(&d)
+    {
+        return Some(d);
+    }
+    pick_default_thinking(provider, levels)
 }
 
 fn pick_default_thinking(provider: &str, levels: &[ThinkingLevel]) -> Option<ThinkingLevel> {
@@ -661,8 +728,8 @@ fn builtin_models(include_local: bool) -> Vec<CatalogModel> {
     let flash_levels = vec![
         ThinkingLevel::Off,
         ThinkingLevel::Low,
-        ThinkingLevel::Medium,
         ThinkingLevel::High,
+        ThinkingLevel::Max,
     ];
     let mut out = vec![
         // openai-codex
@@ -936,10 +1003,25 @@ mod tests {
     use super::*;
 
     #[test]
-    fn glob_exclude_and_per_model_thinking_levels_work() {
+    fn glob_exclude_and_two_layer_thinking_overrides_work() {
+        let mut overrides = BTreeMap::new();
+        overrides.insert(
+            "*deepseek*".to_string(),
+            vec![
+                ThinkingLevel::Off,
+                ThinkingLevel::Low,
+                ThinkingLevel::High,
+                ThinkingLevel::Max,
+            ],
+        );
+        overrides.insert(
+            "opencode-go/kimi-k3.1-pro".to_string(),
+            vec![ThinkingLevel::Low, ThinkingLevel::High],
+        );
         let cfg = CatalogConfig {
             auto_refresh_hours: 24,
             exclude_patterns: vec!["vercel/anthropic/*".into(), "opencode-go/*claude*".into()],
+            thinking_overrides: overrides,
         };
         assert!(is_excluded(
             "vercel/anthropic/claude-opus-5.6",
@@ -956,11 +1038,19 @@ mod tests {
         assert!(!codex_lvls.contains(&ThinkingLevel::Off));
 
         let ds_lvls = cat.supported_thinking_levels("opencode-go", "deepseek-v4.1-flash");
-        assert!(ds_lvls.contains(&ThinkingLevel::Off));
-        assert!(ds_lvls.contains(&ThinkingLevel::High));
-        assert!(!ds_lvls.contains(&ThinkingLevel::Max));
+        assert_eq!(
+            ds_lvls,
+            vec![
+                ThinkingLevel::Off,
+                ThinkingLevel::Low,
+                ThinkingLevel::High,
+                ThinkingLevel::Max
+            ]
+        );
 
-        // Non-reasoning model has zero thinking levels
+        let kimi_lvls = cat.supported_thinking_levels("opencode-go", "kimi-k3.1-pro");
+        assert_eq!(kimi_lvls, vec![ThinkingLevel::Low, ThinkingLevel::High]);
+
         let non_r = cat.supported_thinking_levels("openrouter", "openai/gpt-4o-mini");
         assert!(non_r.is_empty());
     }

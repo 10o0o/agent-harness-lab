@@ -41,3 +41,7 @@ catalog:
   exclude_patterns:
     - "vercel/anthropic/*"
     - "opencode-go/*claude*"
+  thinking_overrides:
+    "openai-codex/*": ["low", "medium", "high", "xhigh", "max"]
+    "*deepseek*": ["off", "low", "high", "max"]
+    "anthropic/*": ["off", "low", "high", "max"]

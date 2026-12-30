@@ -255,6 +255,8 @@ pub struct CatalogConfig {
     pub auto_refresh_hours: u64,
     #[serde(default)]
     pub exclude_patterns: Vec<String>,
+    #[serde(default)]
+    pub thinking_overrides: BTreeMap<String, Vec<ThinkingLevel>>,
 }
 
 impl Default for CatalogConfig {
@@ -262,6 +264,7 @@ impl Default for CatalogConfig {
         Self {
             auto_refresh_hours: default_auto_refresh_hours(),
             exclude_patterns: Vec::new(),
+            thinking_overrides: BTreeMap::new(),
         }
     }
 }

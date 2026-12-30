@@ -43,7 +43,21 @@ impl AnthropicMessagesProvider {
     pub fn build_request_body(&self, req: &TurnRequest) -> Value {
         let messages = serialize_anthropic_messages(&req.messages);
         let tools = serialize_anthropic_tools(&req.tools);
-        let max_tokens = req.max_tokens.unwrap_or(16_384);
+
+        let thinking_budget = req.thinking.and_then(|thinking| match thinking {
+            ThinkingLevel::Off => None,
+            ThinkingLevel::Minimal => Some(1_024u32),
+            ThinkingLevel::Low => Some(2_048u32),
+            ThinkingLevel::Medium => Some(6_144u32),
+            ThinkingLevel::High => Some(12_288u32),
+            ThinkingLevel::Xhigh | ThinkingLevel::Max => Some(24_576u32),
+        });
+
+        let default_max_tokens = match thinking_budget {
+            Some(b) if b >= 16_384 => 32_768,
+            _ => 16_384,
+        };
+        let max_tokens = req.max_tokens.unwrap_or(default_max_tokens);
 
         let mut body = json!({
             "model": req.model_id,
@@ -61,17 +75,7 @@ impl AnthropicMessagesProvider {
         if !tools.is_empty() {
             body["tools"] = Value::Array(tools);
         }
-        if let Some(thinking) = req.thinking
-            && !matches!(thinking, ThinkingLevel::Off)
-        {
-            let budget = match thinking {
-                ThinkingLevel::Minimal => 1024,
-                ThinkingLevel::Low => 2048,
-                ThinkingLevel::Medium => 6144,
-                ThinkingLevel::High => 12288,
-                ThinkingLevel::Xhigh | ThinkingLevel::Max => 24576,
-                ThinkingLevel::Off => 0,
-            };
+        if let Some(budget) = thinking_budget {
             let capped_budget = budget.min(max_tokens.saturating_sub(1024).max(1024));
             body["thinking"] = json!({
                 "type": "enabled",
@@ -510,5 +514,24 @@ mod tests {
         assert_eq!(native.output, 55);
         assert_eq!(native.cache_read, 2048);
         assert_eq!(native.cache_write, 128);
+    }
+
+    #[test]
+    fn raises_default_max_tokens_when_max_thinking_budget_requested() {
+        let p =
+            AnthropicMessagesProvider::new("vercel", "https://ai-gateway.vercel.sh", "k", false);
+        let req = TurnRequest {
+            session_id: "s1".into(),
+            model_id: "deepseek/deepseek-v4.1-flash-1214".into(),
+            system_prompt: "sys".into(),
+            messages: vec![Message::user("hi")],
+            tools: vec![],
+            thinking: Some(ThinkingLevel::Max),
+            max_tokens: None,
+            transport: harness_protocol::TransportMode::Auto,
+        };
+        let body = p.build_request_body(&req);
+        assert_eq!(body["max_tokens"], 32_768);
+        assert_eq!(body["thinking"]["budget_tokens"], 24_576);
     }
 }
