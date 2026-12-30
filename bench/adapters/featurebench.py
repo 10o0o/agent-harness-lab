@@ -136,6 +136,32 @@ def grade_featurebench_output(
     }
 
 
+RUNTIME_BOILERPLATE_LINES: tuple[str, ...] = (
+    "- We've already installed all the environments and dependencies you need, you don't need to install any dependencies, just focus on writing the code!",
+    "All required dependencies are already installed; do not fetch or install additional packages.",
+)
+
+
+def strip_runtime_promises(statement: str) -> str:
+    """Remove upstream FeatureBench boilerplate lines that claim dependencies are pre-installed."""
+    kept = [ln for ln in statement.splitlines() if ln.strip() not in RUNTIME_BOILERPLATE_LINES]
+    return "\n".join(kept).strip()
+
+
+def format_featurebench_output_tail(
+    f2p_rc: int,
+    f2p_part: str,
+    p2p_part: str,
+    combined: str,
+) -> str:
+    """Preserve F2P failure tracebacks in output_tail instead of letting passing P2P logs push them out."""
+    if f2p_rc != 0 and f2p_part.strip():
+        f2p_tail = f2p_part.strip()[-1000:]
+        p2p_tail = p2p_part.strip()[-350:]
+        return f"=== F2P TAIL ===\n{f2p_tail}\n=== P2P TAIL ===\n{p2p_tail}".strip()
+    return combined[-1400:]
+
+
 def _row_to_task(row: dict[str, Any]) -> TaskInstance:
     iid = str(row["instance_id"])
     repo = str(row.get("repo") or "unknown/repo")
@@ -154,12 +180,11 @@ def _row_to_task(row: dict[str, Any]) -> TaskInstance:
     lv = iid.split(".")[-1]
     base_img = str(rs.get("base_image") or "python311")
     test_cmd = str(rs.get("test_cmd") or "pytest -rA --tb=short --color=no")
-    stmt = str(row.get("problem_statement") or "").strip()
+    stmt = strip_runtime_promises(str(row.get("problem_statement") or "").strip())
 
     prompt = (
         f"다음 오픈소스 저장소(`{repo}`)의 FeatureBench 신규 기능 구현 과제(`{iid}`)를 완수하라.\n"
-        "- 저장소 구조와 기존 코드를 직접 탐색하고, 아래 요구사항을 충족하는 기능과 인터페이스를 다중 파일에 걸쳐 구현하라.\n"
-        "- 호스트에 프로젝트 의존성이 모두 설치되어 있지 않다면 정적 분석·구문 검증(`python3 -m py_compile`) 및 가용 로컬 테스트로 검증하라.\n\n"
+        "- 저장소 구조와 기존 코드를 직접 탐색하고, 아래 요구사항을 충족하는 기능과 인터페이스를 다중 파일에 걸쳐 구현하라.\n\n"
         f"{stmt}\n"
     )
     return TaskInstance(
@@ -366,6 +391,7 @@ class FeatureBenchAdapter:
             err = proc.stderr or ""
             if proc.returncode in (101, 102, 103):
                 passed, ginfo = False, {"grade_mode": "patch_apply_failed", "returncode": proc.returncode}
+                f2p_rc, f2p_part, p2p_part = proc.returncode, "", ""
             else:
                 m_f2p_rc = re.search(r"===FB_F2P_RC=(\d+)===", out)
                 m_p2p_rc = re.search(r"===FB_P2P_RC=(\d+)===", out)
@@ -374,13 +400,15 @@ class FeatureBenchAdapter:
                 f2p_part = out.split("===FB_F2P_START===", 1)[-1].split("===FB_P2P_START===", 1)[0]
                 p2p_part = out.split("===FB_P2P_START===", 1)[-1] if "===FB_P2P_START===" in out else ""
                 passed, ginfo = grade_featurebench_output(f2p_rc, f2p_part, p2p_rc, p2p_part)
+                if f2p_rc != 0 and f2p_part.strip():
+                    ginfo["f2p_tail"] = f2p_part.strip()[-1000:]
 
             combined = (out + "\n" + err).strip()
             return JudgeVerdict(
                 passed=passed,
                 baseline_passed=passed,
                 oracle_passed=passed,
-                output_tail=combined[-1400:],
+                output_tail=format_featurebench_output_tail(f2p_rc, f2p_part, p2p_part, combined),
                 details={"docker_image": image, "returncode": proc.returncode, **ginfo},
             )
 

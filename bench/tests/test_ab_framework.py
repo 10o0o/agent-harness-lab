@@ -774,6 +774,38 @@ class AdaptersAndCliTests(unittest.TestCase):
             self.assertTrue(tasks[0].metadata["hard"])
             self.assertEqual(tasks[0].metadata["repo"], "flipt-io/flipt")
 
+    def test_featurebench_strips_runtime_boilerplate_and_preserves_f2p_failure_tail(self) -> None:
+        from adapters.featurebench import _row_to_task, format_featurebench_output_tail
+
+        row = {
+            "instance_id": "pydata__xarray.test.lv1",
+            "repo": "pydata/xarray",
+            "image_name": "example/xarray:latest",
+            "FAIL_TO_PASS": ["xarray/tests/test_backends_chunks.py"],
+            "PASS_TO_PASS": ["xarray/tests/test_assertions.py"],
+            "problem_statement": (
+                "## Task\n"
+                "- Implement chunk alignment.\n"
+                "- We've already installed all the environments and dependencies you need, "
+                "you don't need to install any dependencies, just focus on writing the code!\n"
+                "All required dependencies are already installed; do not fetch or install additional packages.\n"
+                "## Interface Descriptions\n"
+                "def grid_rechunk(): pass\n"
+            ),
+        }
+        task = _row_to_task(row)
+        self.assertNotIn("already installed", task.prompt)
+        self.assertNotIn("호스트에 프로젝트 의존성이 모두 설치되어 있지 않다면", task.prompt)
+        self.assertIn("Implement chunk alignment.", task.prompt)
+        self.assertIn("def grid_rechunk(): pass", task.prompt)
+
+        f2p_out = "E   NameError: name '_contains_cftime_datetimes' is not defined\n=== 9 failed, 9 passed ==="
+        p2p_out = "PASSED xarray/tests/test_assertions.py\n" * 80 + "=== 101 passed ==="
+        tail = format_featurebench_output_tail(1, f2p_out, p2p_out, f2p_out + "\n" + p2p_out)
+        self.assertIn("NameError: name '_contains_cftime_datetimes' is not defined", tail)
+        self.assertIn("=== F2P TAIL ===", tail)
+        self.assertIn("101 passed", tail)
+
 
 if __name__ == "__main__":
     unittest.main()
