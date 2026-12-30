@@ -47,11 +47,11 @@ profiles:
       - "vercel/zai/glm-5.3-flash#high"
 
   local-qwen:
-    description: "로컬 PolyStrata Qwen4-35B-A3B (127.0.0.1:8080/v1, Hashline 권장)"
-    worker_default: "local-polystrata/qwen4-35b-a3b#medium"
-    peak_worker: "local-polystrata/qwen4-35b-a3b#medium"
-    frontier_default: "local-polystrata/qwen4-35b-a3b#high"
+    description: "로컬 OpenAI 호환 서버 Qwen4-35B-A3B (BAEKJI_LOCAL_BASE_URL, 기본 127.0.0.1:8080/v1)"
+    worker_default: "local/qwen4-35b-a3b#medium"
+    peak_worker: "local/qwen4-35b-a3b#medium"
+    frontier_default: "local/qwen4-35b-a3b#high"
     evaluator_cmd: "claude"
     evaluator_model: "sonnet"
     fallback_chain:
-      - "local-polystrata/qwen4-35b-a3b#medium"
+      - "local/qwen4-35b-a3b#medium"

@@ -13,7 +13,7 @@
 
 - **배경:** `exp18`–`exp19` (`42`런)는 모두 `OpenAiResponses` (`openai-codex/gpt-6.2-sol#medium`) 한 경로만 검증했으며, `configs/profiles.yaml` `canonical` 프로필의 일상 기본 워커(`opencode-go/deepseek-v4.1-flash#high`)와 KST 피크 워커(`vercel/deepseek/deepseek-v4.1-flash-1214#high`)를 담당하는 2개 와이어는 실전 E2E 벤치가 `0`건이었습니다.
 - **범위 원칙:** 소비자 Claude 구독은 공식 `claude -p` 격리 심판 전용으로 유지하고, `Vercel Token Pass`와 `OpenCode Go`에서는 **Claude 모델을 일절 호출하지 않고 저가 `deepseek-v4.1-flash` 및 동급 초저가 대안 `glm-5.3-flash`만** 검증했습니다.
-- **Stage 0 스모크 포착 패치 ([anthropic_messages.rs](../../crates/harness-providers/src/anthropic_messages.rs)):**
+- **Stage 0 스모크 포착 패치 (`baekji`: `crates/baekji-providers/src/anthropic_messages.rs`):**
   - `opencode-go` 2모델은 첫 스모크에서 `5.5–6.6s` · `patched=True` · KV-Cache `85.8%`로 즉시 통과.
   - `vercel` 2모델은 동작은 성공했으나 `message_delta.usage`의 `input_tokens`/`cache_read_input_tokens`를 누락해 토큰이 `0`으로 찍히는 버그를 포착 → `apply_anthropic_usage` 헬퍼 병합 패치 및 회귀 단위 테스트(`merges_vercel_gateway_usage_from_message_delta`) 추가 후 재검증에서 `93.2%–97.8%` 캐시 정상 집계를 확정했습니다.
 - **실행 러너 및 원장:** [`bench/run_exp20_non_openai_wires.py`](../../bench/run_exp20_non_openai_wires.py), [`bench/results/exp20-non-openai-wires/summary.md`](../../bench/results/exp20-non-openai-wires/summary.md), [`bench/results/exp20-non-openai-wires/results.json`](../../bench/results/exp20-non-openai-wires/results.json).

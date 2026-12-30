@@ -84,7 +84,7 @@ flowchart TD
 
 ## 4. 구현 완료 워크스페이스 및 단계별 로드맵 (Milestones)
 
-`1,264`회 클린룸 벤치마크 교훈을 반영해 루트 `Cargo.toml` 5크레이트 워크스페이스(`crates/harness-protocol`, `crates/harness-providers`, `crates/harness-tools`, `crates/harness-core`, `crates/harness-cli` → 바이너리 `baekji` `v1.0.0`, 기존 코드명 `ah`)와 `configs/harness.yaml` · `configs/profiles.yaml` 2계층 설정으로 구현을 완료했다.
+`1,264`회 클린룸 벤치마크 교훈을 반영해 5크레이트 워크스페이스(`baekji-protocol`, `baekji-providers`, `baekji-tools`, `baekji-core`, `baekji` → 바이너리 `baekji`, 구 코드명 `ah`)로 구현을 완료하고, 제품 코드는 독립 저장소([10o0o/baekji](https://github.com/10o0o/baekji))로 분리했다. 이 저장소의 `configs/harness.yaml` · `configs/profiles.yaml`은 벤치마크 재현 설정으로 유지된다.
 
 1. **Milestone 1 (구현 완료) — 코어 커널, 3대 네이티브 와이어 프로바이더 & 단일 4툴**
    - `OpenAiResponses`(WebSocket `previous_response_id` + 0ms 즉시 소켓 종료 + SSE 폴백 + Lark Grammar), `OpenAiCompletions`(`x-opencode-session` + DeepSeek `reasoning_content`), `AnthropicMessages`(`Vercel Token Pass` `ephemeral` 캐시 브레이크포인트).

@@ -14,6 +14,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import replace as dc_replace
 import json
 import os
+import shutil
 import signal
 import subprocess
 import sys
@@ -47,11 +48,17 @@ from run_opencode_vs_pi_lean import (
     parse_pi_json_ledger,
 )
 
-DEFAULT_RUST_BIN = (
-    REPO_ROOT / "target/release/baekji"
-    if (REPO_ROOT / "target/release/baekji").exists()
-    else REPO_ROOT / "target/release/ah"
-)
+def _resolve_default_rust_bin() -> Path:
+    found = shutil.which("baekji")
+    if found:
+        return Path(found)
+    sibling = REPO_ROOT.parent / "baekji/target/release/baekji"
+    if sibling.exists():
+        return sibling
+    return HOST_HOME / ".local/bin/baekji"
+
+
+DEFAULT_RUST_BIN = _resolve_default_rust_bin()
 AH_HOST_AUTH = (
     HOST_HOME / ".config/baekji/auth.json"
     if (HOST_HOME / ".config/baekji/auth.json").exists()

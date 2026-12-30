@@ -2,7 +2,8 @@
 
 ## Purpose
 
-- 이 저장소는 코딩 에이전트 하네스(`OpenCode`, `Pi`, `Copilot Fusion`, `Factory Droid`, `Codex CLI` 등) 비교·정량 벤치마크 조사 기록과, `Cargo.toml` 5크레이트 워크스페이스로 구현한 **초경량 멀티-프로바이더 Rust 코딩 에이전트 `baekji` (v1.0.0, 구 코드명 `ah`)** 를 관리합니다.
+- 이 저장소는 코딩 에이전트 하네스(`OpenCode`, `Pi`, `Codex CLI`, `baekji` 등) 비교·정량 벤치마크 프레임워크(`bench/`), 27편 리서치 기록(`docs/research/`), 동결된 극경량 `Pi` 기준선(`prototypes/pi-lean/`)을 관리합니다.
+- 제품 구현체인 초경량 Rust 코딩 에이전트 **`baekji` (구 코드명 `ah`)** 는 독립 저장소(`../baekji`, `10o0o/baekji`)로 분리되어 관리됩니다.
 
 ## Hard Invariants
 
@@ -20,7 +21,7 @@
 
 ## Verification
 
-- Fast Check (Rust 단위 테스트·문서 무결성 감사·벤치 단위 테스트):
-  `cargo test --workspace && python3 ~/.gemini/config/skills/doc-gardening/scripts/audit_docs.py . --strict && python3 -m unittest discover -s bench/tests -p 'test_*.py'`
+- Fast Check (문서 무결성 감사·벤치 단위 테스트):
+  `python3 ~/.gemini/config/skills/doc-gardening/scripts/audit_docs.py . --strict && python3 -m unittest discover -s bench/tests -p 'test_*.py'`
 - Full Check:
-  `git diff --check && cargo fmt --all -- --check && cargo clippy --workspace --all-targets -- -D warnings && cargo test --workspace && python3 ~/.gemini/config/skills/doc-gardening/scripts/audit_docs.py . --strict && python3 -m unittest discover -s bench/tests -p 'test_*.py' && python3 bench/ab.py doctor`
+  `git diff --check && python3 ~/.gemini/config/skills/doc-gardening/scripts/audit_docs.py . --strict && python3 -m unittest discover -s bench/tests -p 'test_*.py' && python3 bench/ab.py doctor`

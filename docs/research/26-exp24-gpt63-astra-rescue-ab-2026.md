@@ -88,7 +88,7 @@
 
 ### 3.6. `exp25` `prompt.rs` `verify_line` 1줄 보정 카나리아 OFAT (`2/2 PASS` — `KEEP` 확정)
 
-- **배경:** `exp24c`·`exp24d` 트레이스 분석에서 [prompt.rs](../../crates/harness-core/src/prompt.rs)의 `"not just a single -k filter"` 문구 때문에 `ah`가 8,000줄짜리 `test_backends.py` 전체를 돌리려 무관한 `scipy`·`netCDF4`·`h5py`·`pyarrow`를 설치하고 `netCDF4` C 확장 충돌까지 겪으며 `+169–268초`를 낭비한 원인을 특정했다.
+- **배경:** `exp24c`·`exp24d` 트레이스 분석에서 `prompt.rs`(`baekji`: `crates/baekji-core/src/prompt.rs`)의 `"not just a single -k filter"` 문구 때문에 `ah`가 8,000줄짜리 `test_backends.py` 전체를 돌리려 무관한 `scipy`·`netCDF4`·`h5py`·`pyarrow`를 설치하고 `netCDF4` C 확장 충돌까지 겪으며 `+169–268초`를 낭비한 원인을 특정했다.
 - **단일 변인 수정:** 일반·중소형 파일의 전체 테스트 실행 가드는 유지하되 `"do not install unrelated optional backends/dependencies just to run unrelated suites in a giant monolithic test file (run the full test class/module covering your changes instead)"` 조건만 1줄 추가해 `HEAD` 기준 격리 빌드 후 경계 2과제(`gh-ralph` 회귀 가드 + `fb-xarray-chunks` 개선 타깃, `GPT-6.2 #medium`)를 카나리아 검증했다([`gh-ralph` 원장](../../bench/results/exp25-prompt-verify-canary/gh-ralph/summary.md) / [`fb-xarray-chunks` 원장](../../bench/results/exp25-prompt-verify-canary/fb-xarray-chunks/summary.md)).
 
 | 카나리아 과제 (`GPT-6.2 #medium`) | 당락 | 세부채점 | 총시간 | 도구 대기 | 스텝 | 피크 | `Async` | 비용 | 핵심 확인 |
@@ -101,7 +101,7 @@
 ### 3.7. `exp26` `ssb-prefect-rec` `GPT-6.3 Astra #xhigh` 대조 및 와이어 다운그레이드 버그 정정 (`0/2`)
 
 - **목적:** 유일한 정상 미해결 시니어 디버깅 과제 `ssb-prefect-rec`에서 추론 강도를 `#xhigh`까지 끌어올리면 조기 확증 편향(*"고유 키 충돌 = 격리할 독 이벤트"*)이 깨지고 `4/4` 돌파가 일어나는지 양쪽 하네스(`ah-astra` vs `codex-cli-astra`, `--workers 2`, `--timeout-sec 1500`)로 동시 검증했다([원장](../../bench/results/exp26-prefect-astra-xhigh/summary.md) / [`results.json`](../../bench/results/exp26-prefect-astra-xhigh/results.json)).
-- **정정 주석 (와이어 버그 발견·수정):** 실행 직후 `#max` 준비 과정에서 [openai_responses.rs](../../crates/harness-providers/src/openai_responses.rs)가 `ThinkingLevel::Xhigh | ThinkingLevel::Max => "high"`로 조용히 다운그레이드하고 있었음을 발견했다. 즉 `exp26`에서 **`codex-cli-astra`는 진짜 `"xhigh"`** 로 전송됐으나 **`ah-astra`는 실효 `"high"`** 로 전송된 비대칭 비교였다. 따라서 아래 표의 두 비교군 간 시간·비용 직접 비교(`-28.3%`/`-71.2%`)는 동일 강도 대조로 해석하면 안 되며, **`openai_responses.rs`는 즉시 `Xhigh => "xhigh"`, `Max => "max"` 패스스루 + 단위 테스트로 수정 완료**했다.
+- **정정 주석 (와이어 버그 발견·수정):** 실행 직후 `#max` 준비 과정에서 `openai_responses.rs`(`baekji`: `crates/baekji-providers/src/openai_responses.rs`)가 `ThinkingLevel::Xhigh | ThinkingLevel::Max => "high"`로 조용히 다운그레이드하고 있었음을 발견했다. 즉 `exp26`에서 **`codex-cli-astra`는 진짜 `"xhigh"`** 로 전송됐으나 **`ah-astra`는 실효 `"high"`** 로 전송된 비대칭 비교였다. 따라서 아래 표의 두 비교군 간 시간·비용 직접 비교(`-28.3%`/`-71.2%`)는 동일 강도 대조로 해석하면 안 되며, **`openai_responses.rs`는 즉시 `Xhigh => "xhigh"`, `Max => "max"` 패스스루 + 단위 테스트로 수정 완료**했다.
 
 | 비교군 (`ssb-prefect-rec`, `exp26`) | 실효 와이어 `effort` | 당락 | 세부채점 | 총시간 | LLM | 도구 | 오버헤드 | 스텝 | 피크 | 추론토큰 | `tok/s` | `Async` | 비용 |
 | :--- | :---: | :---: | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |

@@ -1,16 +1,8 @@
-# baekji (백지) — Agent Harness Lab
+# Agent Harness Lab
 
-> *"Start with a blank sheet (`baekji`). Four tools, zero bloat."*
+코딩 에이전트 하네스(`OpenCode`, `Pi`, `Codex CLI`, 자체 Rust 하네스) 비교·정량 벤치마크 프레임워크(`1,264`회 클린룸 실측 원장), 27편 리서치 기록, 동결된 극경량 `Pi` 기준선(`prototypes/pi-lean/`)을 관리하는 **벤치마크·리서치 저장소**입니다.
 
-**`baekji` (v1.0.0)** 는 `1,264`회 클린룸 벤치마크에서 살아남은 최소 코어(단일 4툴·`<1k` 프롬프트·`0.11s` 기동·3대 네이티브 와이어·`ratatui` TUI)만 남긴 **초경량 멀티-프로바이더 Rust 코딩 에이전트**이며, 이 저장소는 그 구현과 비교·정량 벤치마크 조사 기록을 함께 보관합니다.
-
-## 빠른 시작 (`baekji`)
-
-```bash
-cargo build --release --bin baekji
-./target/release/baekji            # 대화형 TUI 실행 (`/connect`로 프로바이더 연결)
-./target/release/baekji doctor     # 설정·연결 상태 점검
-```
+> **제품 코드 분리:** 이 연구의 최종 산출물인 초경량 멀티-프로바이더 Rust 코딩 에이전트 **`baekji` (구 코드명 `ah`)** 는 독립 오픈소스 저장소([10o0o/baekji](https://github.com/10o0o/baekji))로 분리되었습니다. 벤치마크 러너(`bench/`)는 `$PATH`에 설치된 `baekji` 바이너리를 참조합니다.
 
 ## 고민의 출발점과 핵심 결론
 
@@ -62,27 +54,22 @@ cargo build --release --bin baekji
 ```text
 .
 ├── AGENTS.md          # 저장소 불변식, 문서 소유권, 검증 게이트
-├── Cargo.toml         # 5크레이트 Rust 경량 코딩 에이전트 워크스페이스 (바이너리 `baekji`, v1.0.0)
 ├── README.md          # 프로젝트 개요, 결론 요약, 문서 진입점
-├── configs/           # 비시크릿 2계층 YAML 설정 (`harness.yaml`, `profiles.yaml`)
-├── crates/            # `harness-protocol`, `harness-providers`, `harness-tools`, `harness-core`, `harness-cli`
+├── configs/           # 벤치마크용 비시크릿 2계층 YAML 설정 (`harness.yaml`, `profiles.yaml`)
 ├── bench/             # 재사용형 A/B 벤치마크 엔진(ab.py), 9종 어댑터, 5대 스위트, 원장
 ├── prototypes/        # 벤치마크 검증 기반 극경량 Pi 확장 기준선(pi-lean v1.5)
 └── docs/
     ├── README.md      # 문서 카테고리 인덱스
-    ├── architecture.md# Rust 자체 하네스 4계층 설계도 및 마일스톤
+    ├── architecture.md# Rust 자체 하네스(baekji) 4계층 설계도 및 마일스톤
     └── research/      # 하네스 비교·정량 벤치마크·약관 조사·실측·분해 결산 리포트 27편
 ```
 
 ## 검증 명령
 
-Rust 워크스페이스 포맷·Clippy·단위 테스트, 문서 위생 감사, 벤치마크 단위 테스트를 기본 검증 게이트로 실행합니다.
+문서 위생 감사, 벤치마크 단위 테스트 및 어댑터 헬스체크를 기본 검증 게이트로 실행합니다. (`baekji` Rust 워크스페이스 검증은 독립 저장소 `baekji`에서 수행합니다.)
 
 ```bash
 git diff --check
-cargo fmt --all -- --check
-cargo clippy --workspace --all-targets -- -D warnings
-cargo test --workspace
 python3 ~/.gemini/config/skills/doc-gardening/scripts/audit_docs.py . --strict
 python3 -m unittest discover -s bench/tests -p 'test_*.py'
 python3 bench/ab.py doctor
