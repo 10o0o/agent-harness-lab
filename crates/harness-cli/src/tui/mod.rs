@@ -1965,7 +1965,7 @@ fn handle_idle_key(
                 input.delete_to_end();
                 return IdleAction::Continue;
             }
-            KeyCode::Char('w') => {
+            KeyCode::Char('w') | KeyCode::Char('h') | KeyCode::Backspace => {
                 input.delete_word_backward();
                 return IdleAction::Continue;
             }
@@ -1977,6 +1977,14 @@ fn handle_idle_key(
                 input.move_end();
                 return IdleAction::Continue;
             }
+            KeyCode::Char('b') => {
+                input.move_left();
+                return IdleAction::Continue;
+            }
+            KeyCode::Char('f') => {
+                input.move_right();
+                return IdleAction::Continue;
+            }
             KeyCode::Left => {
                 input.move_word_left();
                 return IdleAction::Continue;
@@ -1985,7 +1993,8 @@ fn handle_idle_key(
                 input.move_word_right();
                 return IdleAction::Continue;
             }
-            _ => {}
+            // Never fall through to `KeyCode::Char(c)` when Control is held (prevents stray chars).
+            _ => return IdleAction::Continue,
         }
     }
 
@@ -1999,6 +2008,10 @@ fn handle_idle_key(
                 input.move_word_right();
                 return IdleAction::Continue;
             }
+            KeyCode::Backspace => {
+                input.delete_word_backward();
+                return IdleAction::Continue;
+            }
             KeyCode::Char('v') | KeyCode::Char('V') => {
                 return IdleAction::PasteClipboardImage;
             }
@@ -2006,7 +2019,7 @@ fn handle_idle_key(
                 input.insert_char('\n');
                 return IdleAction::Continue;
             }
-            _ => {}
+            _ => return IdleAction::Continue,
         }
     }
 
@@ -2075,9 +2088,13 @@ fn handle_busy_input_key(input: &mut InputBuffer, key: KeyEvent) -> Option<Strin
             KeyCode::Char('j') => input.insert_char('\n'),
             KeyCode::Char('u') => input.clear(),
             KeyCode::Char('k') => input.delete_to_end(),
-            KeyCode::Char('w') => input.delete_word_backward(),
+            KeyCode::Char('w') | KeyCode::Char('h') | KeyCode::Backspace => {
+                input.delete_word_backward()
+            }
             KeyCode::Char('a') => input.move_home(),
             KeyCode::Char('e') => input.move_end(),
+            KeyCode::Char('b') => input.move_left(),
+            KeyCode::Char('f') => input.move_right(),
             KeyCode::Left => input.move_word_left(),
             KeyCode::Right => input.move_word_right(),
             _ => {}
@@ -2087,6 +2104,7 @@ fn handle_busy_input_key(input: &mut InputBuffer, key: KeyEvent) -> Option<Strin
     if key.modifiers.contains(KeyModifiers::ALT) {
         match key.code {
             KeyCode::Enter => input.insert_char('\n'),
+            KeyCode::Backspace => input.delete_word_backward(),
             KeyCode::Left | KeyCode::Char('b') => input.move_word_left(),
             KeyCode::Right | KeyCode::Char('f') => input.move_word_right(),
             _ => {}
@@ -2383,5 +2401,42 @@ mod tests {
         let wire = expand_pending_image_tokens("[Image #1] check this", &mut pending);
         assert!(pending.is_empty());
         assert_eq!(wire, "@/tmp/a.png check this");
+    }
+
+    #[test]
+    fn ctrl_backspace_deletes_word_and_ctrl_keys_never_insert_stray_chars() {
+        let mut input = InputBuffer::default();
+        let mut history = PromptHistory::default();
+        input.insert_str("hello world");
+
+        // Ctrl+Backspace deletes word backward
+        let _ = handle_idle_key(
+            &mut input,
+            &mut history,
+            KeyEvent::new(KeyCode::Backspace, KeyModifiers::CONTROL),
+        );
+        assert_eq!(input.text(), "hello ");
+
+        // Ctrl+H (what Windows Terminal / xterm often sends for Ctrl+Backspace) deletes word backward
+        let _ = handle_idle_key(
+            &mut input,
+            &mut history,
+            KeyEvent::new(KeyCode::Char('h'), KeyModifiers::CONTROL),
+        );
+        assert_eq!(input.text(), "");
+
+        // Unhandled Control/Alt key combos must NEVER fall through and insert stray characters
+        input.insert_str("abc");
+        let _ = handle_idle_key(
+            &mut input,
+            &mut history,
+            KeyEvent::new(KeyCode::Char('z'), KeyModifiers::CONTROL),
+        );
+        let _ = handle_idle_key(
+            &mut input,
+            &mut history,
+            KeyEvent::new(KeyCode::Char('q'), KeyModifiers::ALT),
+        );
+        assert_eq!(input.text(), "abc");
     }
 }
