@@ -298,10 +298,39 @@ pub struct CatalogConfig {
 
 impl Default for CatalogConfig {
     fn default() -> Self {
+        let mut thinking_overrides = BTreeMap::new();
+        thinking_overrides.insert(
+            "openai-codex/*".to_string(),
+            vec![
+                ThinkingLevel::Low,
+                ThinkingLevel::Medium,
+                ThinkingLevel::High,
+                ThinkingLevel::Xhigh,
+                ThinkingLevel::Max,
+            ],
+        );
+        thinking_overrides.insert(
+            "*deepseek*".to_string(),
+            vec![
+                ThinkingLevel::Off,
+                ThinkingLevel::Low,
+                ThinkingLevel::High,
+                ThinkingLevel::Max,
+            ],
+        );
+        thinking_overrides.insert(
+            "anthropic/*".to_string(),
+            vec![
+                ThinkingLevel::Off,
+                ThinkingLevel::Low,
+                ThinkingLevel::High,
+                ThinkingLevel::Max,
+            ],
+        );
         Self {
             auto_refresh_hours: default_auto_refresh_hours(),
             exclude_patterns: Vec::new(),
-            thinking_overrides: BTreeMap::new(),
+            thinking_overrides,
         }
     }
 }

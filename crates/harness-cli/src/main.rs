@@ -146,36 +146,33 @@ enum Commands {
     Doctor,
 }
 
-fn find_default_config_file(rel: &str) -> PathBuf {
-    let local = PathBuf::from(rel);
-    if local.is_file() {
-        return local;
-    }
-    if let Ok(exe) = std::env::current_exe() {
-        for anc in exe.ancestors().skip(1).take(4) {
-            let cand = anc.join(rel);
-            if cand.is_file() {
-                return cand;
-            }
+fn find_default_config_file(cwd: &Path, user_filename: &str, repo_rel: &str) -> Option<PathBuf> {
+    if let Some(cfg_dir) = dirs::config_dir() {
+        let user_path = cfg_dir.join("agent-harness").join(user_filename);
+        if user_path.is_file() {
+            return Some(user_path);
         }
     }
-    local
+    let local = cwd.join(repo_rel);
+    if local.is_file() {
+        return Some(local);
+    }
+    None
 }
 
 fn load_configs(cli: &Cli, cwd: &Path) -> Result<(HarnessConfig, ProfilesConfig)> {
     let h_path = cli
         .config_path
         .clone()
-        .unwrap_or_else(|| find_default_config_file("configs/harness.yaml"));
+        .or_else(|| find_default_config_file(cwd, "harness.yaml", "configs/harness.yaml"));
     let p_path = cli
         .profiles_path
         .clone()
-        .unwrap_or_else(|| find_default_config_file("configs/profiles.yaml"));
+        .or_else(|| find_default_config_file(cwd, "profiles.yaml", "configs/profiles.yaml"));
 
-    let mut h = if h_path.is_file() {
-        HarnessConfig::load(&h_path)?
-    } else {
-        HarnessConfig::default()
+    let mut h = match &h_path {
+        Some(path) if path.is_file() || cli.config_path.is_some() => HarnessConfig::load(path)?,
+        _ => HarnessConfig::default(),
     };
     if let Some(tr) = cli.transport {
         h.transport = tr.into();
@@ -203,18 +200,15 @@ fn load_configs(cli: &Cli, cwd: &Path) -> Result<(HarnessConfig, ProfilesConfig)
         h.hooks.merge(HooksConfig::load(&repo_hooks)?);
     }
 
-    let p = if p_path.is_file() {
-        ProfilesConfig::load(&p_path).with_context(|| {
+    let p = match &p_path {
+        Some(path) if path.is_file() || cli.profiles_path.is_some() => ProfilesConfig::load(path)
+            .with_context(|| {
             format!(
                 "failed to load profiles config from {} (pass --profiles <path>)",
-                p_path.display()
+                path.display()
             )
-        })?
-    } else if cli.profiles_path.is_some() {
-        ProfilesConfig::load(&p_path)
-            .with_context(|| format!("failed to load profiles config from {}", p_path.display()))?
-    } else {
-        ProfilesConfig::default()
+        })?,
+        _ => ProfilesConfig::default(),
     };
     if !p.profiles.contains_key(&h.default_profile)
         && let Some(first) = p.profiles.keys().next()
