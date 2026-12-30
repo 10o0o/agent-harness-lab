@@ -1,0 +1,110 @@
+> 과거 회고 기록이며 현재 규칙이 아닙니다. 사용자가 요청할 때만 열람하며 저장 후 수정하지 않습니다.
+
+# `ah` v1.0 Rust 네이티브 TUI 구축·고도화 및 오픈소스 퍼블릭 릴리즈 정제 회고
+
+- **작성일:** 2026-12-30
+- **범위:** Rust 5크레이트 코어(`ah`) 위에 붙인 대화형 TUI 선정·시행착오·6단계 점진적 고도화(`7eee2a8` → `19a9a95`) 및 단일 바이너리 제로-컨피그 오픈소스 정제
+- **핵심 커밋 체인:**
+  - `7eee2a8`: 풀스크린 `AlternateScreen` TUI, `/connect` 온보딩, 자동 갱신 `ModelCatalog`, 모델/Thinking UI 분리
+  - `ba59bfe`: TrueColor 라운드 리디자인, `Shift+Tab` 추론 순환, 자동 포커스·`●` 배지, 1키 `Backspace` 뒤로가기, `openai/` vs `openai-codex/` 인증 판정 버그 수정
+  - `4a5ba20`: 대화 가독성 R1–R5(`render.rs` 팔레트 통일, 유저 메시지 블록, 정렬 테이블·라운드 코드 블록) + 제로-토큰 역제안 피커(`SuggestionPicker`)
+  - `acbcb56`: 2계층 Thinking 오버라이드(`configs/harness.yaml` `catalog.thinking_overrides`) + Anthropic/DeepSeek `max` 토큰 버짓(`32,768`) 정합성 패치
+  - `0cb1c34`: 실행 승인 모드(`ApprovalMode` + 인라인 승인 카드), 턴 단위 파일 체크포인트 & `/undo`, `AGENTS.md`/`CLAUDE.md` 4KB 자동 로드 + `@file` 안전 첨부
+  - `19a9a95`: 오픈소스 퍼블릭 릴리즈 정제(단일 바이너리 제로-컨피그, `UserPreferences` 영속화, 범용 `/review`, 대화형 `auto-edit` 기본값, `ah doctor` 6프로바이더 통합, `/fork` 팝업)
+
+---
+
+## 1. 배경 및 문제 정의 (Why)
+
+1,238–1,258트라이얼에 걸친 코어 벤치마크 캠페인(`exp18`–`exp24d`)에서 자체 Rust 코어 하네스(`ah`)는 순정 `Codex CLI` 대비 비용 `-23%`–`-36%`, 피크 컨텍스트 `-42%`–`-56%`, 고정 오버헤드 `0.11s`(약 50–200배 축소)의 효율 우위를 실증했다. 이제 헤드리스 벤치마크용 엔진을 넘어 **사람이 매일 터미널에서 쓸 수 있고, 오픈소스로 공개해도 누구나 바로 설치해 쓸 수 있는 경량 대화형 TUI**를 완성해야 했다.
+
+하지만 초기 TUI 프로토타입(`ratatui` `Viewport::Inline` 기반)을 실제 터미널에서 실행해 보자 치명적인 사용성 결함들이 연달아 드러났다.
+
+1. **화면 겹침·깨짐:** `Viewport::Inline` + `insert_before`가 이전 셸 스크롤백과 충돌하며, 리사이즈나 한글(CJK 2셀 폭) 래핑 시 텍스트가 겹쳐 깨졌다.
+2. **슬래시 명령 무응답 및 팝업 체감 버그:** Kitty/모던 터미널의 `KeyEventKind::Release` 이벤트가 필터링되지 않아 `/` 입력이 `//`로 이중 입력되고, 팝업에서 `Enter`를 눌러도 실행·진입이 안 되며, 상태 표시줄 우측이 85컬럼 이후 잘려 나갔다.
+3. **개인 실험실 종속성:** `/model` 목록에 로컬 전용 `local-polystrata`가 기본 노출되고, `openai-codex` 모델이 2개만 하드코딩되어 있었으며, `configs/profiles.yaml` 파일이 없으면 아예 부팅이 실패하고, 마지막 선택 모델·추론 강도·승인 모드가 재시작 시 초기화됐다.
+4. **오픈소스 배포 기준 공백:** 모델별 실제 지원 Thinking 단계 불일치(DeepSeek은 `off/low/high/max`인데 `low/medium/high` 노출), 도구 실행 승인 게이트 부재, Git 없이 턴 단위로 되돌리는 `/undo` 부재, `/eval`의 외부 `claude` CLI 종속 및 한국어 강제 출력 등.
+
+---
+
+## 2. 검토한 대안과 설계 결정 (Trade-offs)
+
+### 2-1. TUI 아키텍처 선택: 외부 TUI 래핑 vs 자체 `ratatui` 내장 고도화
+- **검토 대안:**
+  - **A안 (채택):** 기존 `crates/harness-cli/src/tui/`의 순수 Rust `ratatui` TUI를 풀스크린 `AlternateScreen`으로 재설계하고 단일 바이너리에 통합.
+  - **B안 (기각):** OpenCode/Pi 등 Node/TS 외부 TUI 프론트엔드에 JSON-RPC로 `ah` 코어를 연결.
+  - **C안 (기각):** `ratatui` `Viewport::Inline` 유지하며 터미널별 스크롤백 우회 패치.
+- **결정 근거:** 실제 순정 `Codex CLI (0.180.0)`를 PTY로 실행해 이스케이프 시퀀스를 직접 포렌식한 결과, 모던 Codex 역시 `\x1b[?1049h`(AlternateScreen) + `\x1b[?2026h`(SynchronizedUpdate) + `\x1b[?1000h`(Mouse)를 사용함을 확인했다. 외부 런타임을 붙이면 `ah`의 핵심 자산인 `0.11s` 기동 속도와 단일 바이너리 배포 이점이 사라지므로 **A안(자체 Rust `AlternateScreen` + `SynchronizedUpdate`)** 을 확정했다.
+
+### 2-2. 모델 카탈로그와 Thinking 단계 관리: 하드코딩 vs 외부 API vs 2계층 오버라이드
+- **문제 발견:** `models.dev/api.json`과 각 프로바이더 `/v1/models` API는 `reasoning: bool`만 제공할 뿐, 모델별 정확한 추론 단계(예: DeepSeek `off/low/high/max` vs Codex `low/medium/high/xhigh/max`)를 표준 필드로 주지 않는다.
+- **채택 (2계층 설정 구조):**
+  1. **1층 (자동 갱신 카탈로그):** `~/.cache/agent-harness/models_cache.json`에 24시간 주기 백그라운드 동기화(`models.dev` + 연결된 프로바이더 `/v1/models` + 로컬 `~/.codex/models_cache.json` 보조 참조). 신모델 출시 시 코드 수정 없이 자동 반영.
+  2. **2층 (선언적 YAML 오버라이드):** `configs/harness.yaml`의 `catalog.thinking_overrides`를 `정확한 키 → 명시적 비추론 모델([]) 보존 → 가장 구체적인 와일드카드 → 와이어 기본 폴백` 순으로 해석. 모델 선택(`/model`)과 추론 조절(`/thinking` · `Shift+Tab`)을 UI에서 완전히 분리했다.
+
+### 2-3. 에이전트 역제안 선택창: `ask_user` 도구 추가 vs 제로-토큰 TUI 파서
+- **검토 대안:**
+  - **1안 (채택):** 코어 4도구(`read`, `grep`, `bash`, `apply_patch`)를 유지하고, 어시스턴트 응답 말미의 번호 선택지(`1안 / 2안`)나 확인 질문을 TUI 클라이언트 측 결정론적 파서(`SuggestionPicker`)로 감지해 입력창 위에 선택 카드 표시.
+  - **2안 (기각):** 모델 스키마에 `ask_user` 5번째 도구 추가.
+- **결정 근거:** `exp18`–`exp23`에서 검증된 핵심 4도구·`<1k` 시스템 프롬프트·`93%+` KV-Cache 적중률을 깨지 않으면서도, 1안은 **토큰 0 추가·프롬프트 변형 0·헤드리스 벤치 0 영향**으로 동일한 선택 UX를 제공한다.
+
+### 2-4. 경량 하네스 v1.0 마지막 3대 갭과 YAGNI 선긋기
+- **채택 (경량 코어 불변식 유지):**
+  1. **실행 승인 모드(`ApprovalMode`):** `suggest` / `auto-edit` / `full-auto` + 인라인 승인 카드(`y`/`a`/`n`).
+  2. **턴 단위 파일 체크포인트 & `/undo`:** `apply_patch` 직전 바이트 스냅샷(최대 20턴). Git 저장소가 아니거나 사용자의 기존 미커밋 변경이 섞여 있어도 직전 턴 수정만 정밀 복구.
+  3. **`AGENTS.md`/`CLAUDE.md` 자동 로드(4KB 캡) + `@file[:start-end]` 안전 첨부:** `canonicalize()` 워크스페이스 경계 검사와 `assert_readable_target`을 강제해 `.env*` 시크릿 및 경로 탈출 원천 차단.
+- **보류 (`YAGNI`):** 멀티모달 이미지 붙여넣기, 범용 MCP 클라이언트, `--acp` IDE 서버(코어 복잡도·의존성 대비 현 단계 실익 낮음).
+
+### 2-5. 오픈소스 퍼블릭 릴리즈 정제 기준
+- 개인 벤치마크 랩(`agent-harness-lab`)의 설정과 일반 오픈소스 사용자 경험을 분리했다.
+  - `HarnessConfig::default()`와 `ProfilesConfig::default()`는 중립적(`default` 프로파일, `peak_routing.enabled: false`, `exclude_patterns: []`)으로 두고, 리포지토리 내 `configs/harness.yaml` + `configs/profiles.yaml`을 명시적으로 로드할 때만 연구실 벤치마크 설정이 적용되도록 양립시켰다.
+  - 대화형 TUI는 안전을 위해 기본 승인 모드를 `auto-edit`로 두고, 헤드리스 `-p` 모드는 자동화/벤치 호환을 위해 `full-auto`를 유지했다.
+  - `/review`(별칭 `/eval`)는 외부 `claude` CLI 없이도 현재 연결된 자체 프로바이더(`NativeProviderEvaluator`)로 읽기 전용 diff 리뷰가 기본 동작하게 바꾸고, `--claude` 옵션으로 기존 공식 `claude -p` 격리 위임을 선택 지원하도록 전환했다.
+
+---
+
+## 3. 핵심 구현 요약 (How)
+
+### 3-1. 주요 모듈 및 파일 변화
+- **프로토콜·설정 계층 (`crates/harness-protocol`):**
+  - `crates/harness-protocol/src/config.rs`: `ApprovalMode`, `CatalogConfig`(`auto_refresh_hours`, `exclude_patterns`, `thinking_overrides`), `ContextConfig::inject_project_instructions`, `ProfilesConfig::default()`, `UserPreferences`(`~/.config/agent-harness/preferences.json` 영속화) 추가.
+- **프로바이더·평가 계층 (`crates/harness-providers`):**
+  - `crates/harness-providers/src/auth.rs`: `AuthStore::is_connected("openai")`가 `openai-codex` OAuth를 오탐하던 버그 수정, 마스킹 API 키 `0600` 저장 및 `/disconnect` 삭제 메서드 추가.
+  - `crates/harness-providers/src/anthropic_messages.rs`: `Max`/`Xhigh` 추론 버짓(`24,576`) 요청 시 기본 `max_tokens`를 `32,768`로 자동 상향해 버짓 절삭(`15,360`) 방지.
+  - `crates/harness-providers/src/claude_evaluator.rs`: 프롬프트 다국어 중립화 + 외부 CLI 없이 연결된 자체 프로바이더로 스트리밍 리뷰하는 `NativeProviderEvaluator` 추가.
+- **에이전트 코어 계층 (`crates/harness-core`):**
+  - `crates/harness-core/src/approval.rs`: 모드별 승인 정책 및 세션 `always_allowed` 캐시, 취소 인지 `ApprovalGate`.
+  - `crates/harness-core/src/checkpoint.rs`: `apply_patch` 사전 스냅샷(`CheckpointStack`, 최대 20턴) 및 `undo_last`.
+  - `crates/harness-core/src/prompt.rs`: `AGENTS.md` / `CLAUDE.md` 4KB 상한 자동 주입.
+  - `crates/harness-core/src/agent.rs`: `@path[:start-end]` 안전 확장(`canonicalize` + `assert_readable_target`), 턴 체크포인트 수명주기, `review_diff` 범용화, 제로-컨피그 `new_interactive` 연결 검증 보정.
+- **CLI·TUI 계층 (`crates/harness-cli`):**
+  - `crates/harness-cli/src/tui/viewport.rs`: `AlternateScreen` + `SynchronizedUpdate`, TrueColor `theme` 팔레트, 라운드 테두리, 동적 폭 팝업 + `…` 말줄임, 세로 `Scrollbar`, 인라인 승인 카드(`render_approval_card`), `wrap_styled_line` CJK 정확 래핑.
+  - `crates/harness-cli/src/tui/render.rs`: 유저 메시지 `▎` 블록, 라운드 코드 블록 + 무의존성 구문 강조, 열 정렬 마크다운 테이블, `*italic*`/`[label](url)`, 1줄 턴 요약 푸터.
+  - `crates/harness-cli/src/tui/catalog.rs`: 자체 모델 카탈로그(24시간 백그라운드 갱신, `models.dev` + `/v1/models` + 2계층 `thinking_overrides`).
+  - `crates/harness-cli/src/tui/suggestions.rs`: 제로-토큰 역제안 감지 `SuggestionPicker`.
+  - `crates/harness-cli/src/tui/completion.rs` & `commands.rs` & `mod.rs`: `/connect`, `/disconnect`, `/model`, `/thinking`, `/mode`, `/undo`, `/review`(`/eval`), `/resume`, `/diff`, `/tree`, `/fork`(자동완성 팝업), `/compact`, `/skills`, `/copy`, `/mouse`, Type-ahead 큐, 영속 히스토리 및 `UserPreferences` 자동 저장.
+  - `crates/harness-cli/src/main.rs`: 설정 파일 없는 단일 바이너리 부팅, 대화형 `auto-edit` vs 헤드리스 `full-auto` 분리, `--approval` 플래그, 벤치 전용 플래그 `hide = true`, `ah doctor` 6개 프로바이더 통합 출력.
+
+---
+
+## 4. 검증·벤치마크 결과 및 회고 (Results & Takeaways)
+
+### 4-1. 정량 검증 결과
+- **Rust 워크스페이스 전체 검증 (`19a9a95` 기준):**
+  - `cargo fmt --all -- --check`: 통과 (`exit 0`)
+  - `cargo clippy --workspace --all-targets -- -D warnings`: 경고 0건 (`exit 0`)
+  - `cargo test --workspace`: **51/51 통과** (`harness-cli` 14 + `harness-core` 9 + `harness-protocol` 6 + `harness-providers` 13 + `harness-tools` 9)
+  - 릴리즈 바이너리(`target/release/ah`, `~/.local/bin/ah` 링크) 빌드 완료, 신규 외부 크레이트 추가 0개.
+- **회귀·문서·벤치 무결성 검증:**
+  - `git diff --check`: 통과
+  - `audit_docs.py . --strict`: `ERROR 0건 / WARN 0건`
+  - `bench/tests` 단위 테스트: `35 OK` (skipped 2)
+  - `bench/ab.py doctor`: `14/14 [PASS]`
+- **실전 PTY 및 단일 바이너리 제로-컨피그 검증:**
+  - 라이브 PTY(`120×30`, `xterm-256color`): `/mode`, `/undo`, `/quit`, `mode:auto-edit` 배지, 한글 프롬프트, API 키 마스킹(`•••••`) 렌더링 확인.
+  - 고립 디렉터리(`/tmp/ah-standalone`)에 바이너리 단일 파일만 복사해 `configs/` 없이 실행: `ah --help`, `ah doctor`(6개 프로바이더 표시), TUI 부팅(`mode:auto-edit`, `canonical` 미노출, `/review` 표시, `/quit` 정상 종료 `exit 0`) 100% 통과.
+
+### 4-2. 시행착오와 배운 점
+1. **터미널 UI는 추측 말고 PTY 이스케이프 시퀀스로 검증해야 한다:** `Viewport::Inline`의 스크롤백 겹침, `KeyEventKind::Release` 이중 입력, `ratatui` diff 렌더링에서의 좁은 폭(80컬럼) 푸터 잘림 모두 실제 PTY 자동화 검증으로 원인을 단번에 특정할 수 있었다.
+2. **가짜 연결(`is_connected`) 판정은 온보딩 경험의 적이다:** `OpenAiResponsesProvider::codex_oauth`가 지연 토큰 로드로 `Ok(...)`를 반환하거나, `openai`가 `openai-codex` OAuth를 공유 판정하던 작은 버그가 "연결 안 됐는데 연결된 것처럼 보이는" 혼란을 만들었다. 프로바이더별 인증 판정은 1:1로 엄격히 분리해야 한다.
+3. **"내 연구실 도구"와 "오픈소스 제품"의 경계는 기본값에서 갈린다:** 코어 엔진이 아무리 빨라도 `configs/profiles.yaml` 필수 요구, `Asia/Seoul` 피크 라우팅 기본 활성, 외부 `claude` CLI 전용 `/eval`, 대화형 `full-auto` 기본값 같은 개인 설정이 노출되면 처음 쓰는 사용자에게 바로 벽이 된다. **엔진 기본값은 중립·안전·제로-컨피그로 두고, 연구실 프로파일은 명시적 설정 파일로 계층 분리**함으로써 벤치마크 회귀 0건과 오픈소스 배포 품질을 동시에 달성했다.
