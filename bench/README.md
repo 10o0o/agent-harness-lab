@@ -1,6 +1,6 @@
 # 재사용형 다중 데이터셋 · 3계층 하네스 A/B 벤치마크 프레임워크 (`bench/`)
 
-`baekji` (구 코드명 `ah`), `Codex CLI`, `@deepseek-ai/dsh`, `OpenCode`, `Pi` (`pi-lean v1.5`)를 동일 `bwrap` 클린룸과 100% 결정론적 오라클 위에서 정량 비교하는 벤치마크 프레임워크 및 **누적 `1,612`트라이얼 실측 원장**입니다. 제3자 재현을 위한 공식 `Harbor 0.32.0` 실전 검증 어댑터(`harbor_baekji_agent.py`, `3/3` 라이브 교차검증 완료)와 순수 파이썬 SVG 차트 생성기(`generate_oss_charts.py`)도 포함합니다.
+`baekji` (구 코드명 `ah`), `Codex CLI`, `@deepseek-ai/dsh`, `OpenCode`, `Pi` (`pi-lean v1.5`)를 동일 `bwrap` 클린룸과 100% 결정론적 오라클 위에서 정량 비교하는 벤치마크 프레임워크 및 **누적 `1,694`트라이얼 실측 원장**입니다. 제3자 재현을 위한 공식 `Harbor 0.32.0` 실전 검증 어댑터(`harbor_baekji_agent.py`, `3/3` 라이브 교차검증 완료)와 순수 파이썬 SVG 차트 생성기(`generate_oss_charts.py`)도 포함합니다.
 
 ---
 
@@ -20,9 +20,9 @@ bench/
 ├── adapters/                 # 11종 데이터셋 어댑터 (+ 루트 픽스처 fixtures/fullstack_*)
 ├── harbor/                   # Harbor 컨테이너용 정적 musl 설치 템플릿
 ├── experiments/              # 선언형 5대 실험 스위트 정의 JSON
-├── archive/                  # 과거 일회성 실험 스크립트 23종 보존 (1,612트라이얼 재현 근거)
+├── archive/                  # 과거 일회성 실험 스크립트 23종 보존 (1,694트라이얼 재현 근거)
 ├── tests/                    # 프레임워크·어댑터·Harbor 단위 테스트
-└── results/                  # 누적 1,612트라이얼 실측 원장 및 원시 트레이스
+└── results/                  # 누적 1,694트라이얼 실측 원장 및 원시 트레이스
 ```
 
 - **호스트 `bwrap` 클린룸 (`core/`):** 호스트 워크스페이스·설정을 완전히 격리한 임시 `$HOME`에서 에이전트 루프를 구동하며, 공용 러너(`baekji_runner.py`, `codex_runner.py`, `dsh_runner.py`), 3중 치팅 봉쇄(`cleanroom_net.py`), 디스크·이미지 위생(`runtime_hygiene.py`), 단일 변인 오버라이드(`overrides.py`), 스냅샷(`snapshots.py`), 원장 정산(`ledger.py`)을 통일 규격으로 제공합니다.
@@ -64,7 +64,7 @@ bench/
 
 ---
 
-## 4. 누적 `1,612`트라이얼 주요 벤치마크 결과 요약 (`baekji` 중심)
+## 4. 누적 `1,694`트라이얼 주요 벤치마크 결과 요약 (`baekji` 중심)
 
 | 실험 | 벤치셋 / 조건 | 비교군 | 핵심 실측 결과 | 상세 보고서 |
 | :--- | :--- | :--- | :--- | :--- |
@@ -76,7 +76,8 @@ bench/
 | **`exp28`** (`97`런) | L1 (`k=1`/`k=3`) · L3 (3턴) · `fullstack_v2` · Hard 3과제 (`DeepSeek v4.1 Flash`) | `baekji` vs `opencode-vanilla` | `L1 k=3`에서 `HTTP 429` 재시도 결함 적발·복구(`pass^3 66.7%→100.0%`) · L1 피크 `-65.2%`/비용 `-46.3%` · L3 시간 `-12.9%`/피크 `-27.2%` · **Hard 3과제 `3/3` 원샷 완승** vs `opencode-vanilla` `1/3` (`#max` 구제 후 `2/3`) | [27-exp28](../docs/research/27-exp28-l1-l3-and-deepseek-baekji-vs-opencode-2026.md) |
 | **`exp29`** (`31`런) | L1 · L3 · 극한 벤치 (`DeepSeek v4.1 Flash`, `OpenCode Go ↔ Vercel` 폴백) | **`baekji` vs 공식 `dsh`** | L1 시간 `-17.1%`/피크 `-63.5%`/비용 `-32.4%` · L3 시간 `-31.3%`/피크 `-35.5%`/비용 `-37.0%` · `FeatureBench Lv2` 위양성 버그 적발·패치 및 보상 해킹 포렌식 | [28-exp29](../docs/research/28-exp29-extreme-baekji-vs-dsh-2026.md) |
 | **`exp30`** (`10`런) | **3중 치팅 봉쇄** 후 청정 극한 7과제 통합 (`FeatureBench Lv2` · `Senior-SWE` · `SWE-bench Pro` · `TB-2.0`) | **`baekji` vs 공식 `dsh`** | **`baekji` `3/7 (42.9%)` vs `dsh` `2/7 (28.6%)`** (`fb-pandas-iceberg` Lv2 단독 PASS, `fb-xarray-tree` `32/34` vs `0/34`, `turborepo` `2/3` vs `1/3`) · 시간 **`-21.3%`** · 피크 **`-18.5%`** · 비용 **`-27.8%`** (`7/7` 전 과제 우세) | [29-exp30](../docs/research/29-exp30-anti-cheat-seal-and-clean-baekji-vs-dsh-2026.md) |
-| **OSS 캠페인** (`210`런) | 4자 기초 체급 · `Harbor 0.32.0` 라이브 `3/3` · `GPT-6.2` 직렬 L1/L3/극한 · **무편집 Full-Split 77과제** (`Senior SWE-25` · `SWE-Live-12` · `TB-2.0 40`) · L1 `k=3` (`36`런) | **`baekji` vs `Codex CLI` / 공식 `dsh`** | 기동 **`2.1 ms`** · RSS **`6.9 MB`** · 1턴 **`985`/`1,202` tok** · Harbor `3/3` 일치 · GPT-6.2 L1 비용 **`-62.2%`** · 무편집 77과제 **`41/77` vs `43/77`** (`TB-40` `29/40` 동률, 전 스위트 `p=1.0`, 피크 **`-25.9%`** · 시간 **`-3.4%`**) · L1 `k=3` **`pass^3 100%`** vs `dsh` `13/18` (`429` 5건 중단) | [30-oss-campaign](../docs/research/30-oss-launch-fullsplit-and-footprint-campaign-2026.md) |
+| **OSS 캠페인** (`210`런) | 4자 기초 체급 · `Harbor 0.32.0` 라이브 `3/3` · `GPT-6.2` 직렬 L1/L3/극한 · 무편집 Full-Split 77과제 (`v0.0.1` 기준선) · L1 `k=3` (`36`런) | **`baekji` vs `Codex CLI` / 공식 `dsh`** | 기동 **`2.1 ms`** · RSS **`6.9 MB`** · 1턴 **`985`/`1,202` tok** · Harbor `3/3` 일치 · GPT-6.2 L1 비용 **`-62.2%`** · `v0.0.1` 77과제 `41/77` vs `43/77` (`TB-40` `29/40` 동률) · L1 `k=3` **`pass^3 100%`** vs `dsh` `13/18` (`429` 5건 중단) | [30-oss-campaign](../docs/research/30-oss-launch-fullsplit-and-footprint-campaign-2026.md) |
+| **`exp34` (`v0.0.4`)** (`77`런) | **단일 동결 `baekji v0.0.4` (`240k` 캡)** 무편집 77과제 전수 재실측 + 1:1 프로바이더 매칭 (`Senior SWE-25` · `SWE-Live-12` · `TB-2.0 40`) | **`baekji v0.0.4` vs 공식 `dsh`** | **`44/77 (57.1%)` vs `43/77 (55.8%)`** (`p=1.000`, `SSB` **`11/25` vs `9/25`**, `Live` **`6/12` vs `5/12`**, `TB-40` `27/40` vs `29/40`) · 피크 **`-14.2%`** · 총비용 **`-38.1%`** (100% 프로바이더 일치 65과제 **`-36.3%`**) | [31-exp34](../docs/research/31-exp34-v004-fullsplit77-single-binary-vs-dsh-2026.md) |
 
 ---
 

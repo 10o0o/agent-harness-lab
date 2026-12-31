@@ -1,0 +1,248 @@
+{
+  "harness": "dsh",
+  "provider": "opencode-go",
+  "model": "opencode-go/deepseek-v4.1-flash#high",
+  "root_session_id": "session-3ae24559-a9c7-4dd0-a646-b942da3be803",
+  "tool_events": [
+    {
+      "tool": "bash",
+      "command": "pwd; ls -la; ls -la /repo/electric 2>/dev/null | head -50"
+    },
+    {
+      "tool": "bash",
+      "command": "git -C /repo/electric status --short; git -C /repo/electric log --oneline -5"
+    },
+    {
+      "tool": "bash",
+      "command": "git status --short; git log --oneline -5; ls packages; ls packages/sync-service 2>/dev/null"
+    },
+    {
+      "tool": "bash",
+      "command": "which live-test-exec; grep -rn \"flush\" packages/sync-service/lib --include=*.ex -l | head -50; grep -rn \"lag\" packages/sync-service/lib --include=*.ex -l | head -50"
+    },
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \"FlushTracker\\|flush_tracker\\|handle_txn_fragment\" packages/sync-service/lib packages/sync-service/test --include=*.ex --include=*.exs | head -100"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \"TransactionFragment\\|complete_transaction\" packages/sync-service/lib packages/sync-service/test --include=*.ex --include=*.exs | head -100"
+    },
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '430,820p' packages/sync-service/lib/electric/shapes/consumer.ex"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '1,420p' packages/sync-service/lib/electric/postgres/replication_client/message_converter.ex"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -n \"consider_flushed\\|notify_flushed\\|txn_offset_mapping\\|notify_new_changes\\|latest_offset\\|last_flushed\" packages/sync-service/lib/electric/shapes/consumer.ex packages/sync-service/lib/electric/shapes/consumer/state.ex | head -100"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '820,1080p' packages/sync-service/lib/electric/shapes/consumer.ex"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '220,370p' packages/sync-service/lib/electric/shapes/consumer.ex; echo ====; sed -n '240,330p' packages/sync-service/lib/electric/shapes/consumer/state.ex; echo ====; cat packages/sync-service/lib/electric/shapes/consumer/pending_txn.ex"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '1080,1300p' packages/sync-service/test/electric/replication/shape_log_collector_test.exs"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '1,320p' packages/sync-service/lib/electric/shapes/event_router.ex"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \"defmodule Electric.Replication.LogOffset\" -n packages/sync-service/lib; grep -rn \"defmodule Electric.LsnTracker\" packages/sync-service/lib; cat packages/sync-service/lib/electric/replication/log_offset.ex 2>/dev/null || true"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rni \"flush\\|fragment\\|lag\\|stuck\\|boundary\" packages/sync-service/plans plans .changeset packages/sync-service/CHANGELOG.md 2>/dev/null | head -100"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '380,520p' packages/sync-service/lib/electric/postgres/replication_client.ex; sed -n '1,180p' packages/sync-service/lib/electric/postgres/replication_client.ex"
+    },
+    {
+      "tool": "bash",
+      "command": "find packages/sync-service/plans plans -type f -maxdepth 4 -print 2>/dev/null; echo ====; cat packages/sync-service/plans/2026-03-09-issue-3985/analysis.md; echo ====; cat packages/sync-service/plans/2026-03-09-issue-3985/plan.md"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '1,120p' packages/sync-service/CHANGELOG.md; find packages/sync-service/plans -type f -maxdepth 4 -print 2>/dev/null"
+    },
+    {
+      "tool": "bash",
+      "command": "git branch -a; git tag | tail -20; git remote -v; git log --all --oneline --decorate -30"
+    },
+    {
+      "tool": "bash",
+      "command": "find packages/sync-service/test -iname '*flush*' -o -iname '*shape_log_collector*'; grep -n \"multi-fragment\\|fragment\\|flush\" packages/sync-service/test/electric/replication/shape_log_collector_test.exs | head -100"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '1550,1920p' packages/sync-service/test/electric/shapes/consumer_test.exs"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '500,680p' packages/sync-service/test/electric/replication/shape_log_collector_test.exs"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \":flushed\\|flushed\" packages/sync-service/lib/electric/shape_cache/pure_file_storage* packages/sync-service/lib/electric/shape_cache/storage* packages/sync-service/lib/electric/shape_cache/in_memory_storage.ex packages/sync-service/lib/electric/shape_cache/shape_status* | head -100"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \"expected_offset_after_split\\|from_change\" packages/sync-service/lib/electric/shapes packages/sync-service/lib/electric/replication packages/sync-service/lib/electric/shape_cache --include=*.ex | head -100"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '1,220p' packages/sync-service/lib/electric/shape_cache/pure_file_storage/write_loop.ex; sed -n '280,370p' packages/sync-service/lib/electric/shape_cache/pure_file_storage/write_loop.ex"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \"defmodule Electric.Shapes.LogItems\\|defmodule.*LogItems\" packages/sync-service/lib; grep -rn \"append_fragment_to_log!\\|signal_txn_commit!\\|append_to_log!\" packages/sync-service/lib/electric/shape_cache/pure_file_storage.ex | head -50"
+    },
+    {
+      "tool": "bash",
+      "command": "cat packages/sync-service/lib/electric/replication/transaction_builder.ex; grep -n \"txn_fragment\\|last_log_offset\\|complete_transaction\" packages/sync-service/lib/electric/shapes/consumer/change_handling.ex | head"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '1,180p' packages/sync-service/lib/electric/log_items.ex; sed -n '1180,1260p' packages/sync-service/lib/electric/shape_cache/pure_file_storage.ex"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '360,430p' packages/sync-service/lib/electric/shape_cache/pure_file_storage/write_loop.ex; sed -n '920,990p' packages/sync-service/lib/electric/shape_cache/pure_file_storage.ex; grep -n \"convert_change\\|where\" packages/sync-service/lib/electric/shapes/shape.ex | head -40"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \"def affected_shapes\\|def affected_shapes(\" packages/sync-service/lib/electric/shapes/filter.ex; sed -n '1,180p' packages/sync-service/lib/electric/shapes/filter.ex"
+    },
+    {
+      "tool": "bash",
+      "command": "git -C packages/sync-service log -1 --format='%H %ad %s' 2>/dev/null; curl -L --max-time 8 -s 'https://api.github.com/repos/electric-sql/electric/commits?per_page=5' | head -c 1000 || true"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \"pending\" packages/sync-service/lib --include=*.ex | head -100"
+    },
+    {
+      "tool": "bash",
+      "command": "find packages/sync-service -type f -newermt '2026-03-01' -printf '%TY-%Tm-%Td %p\\n' 2>/dev/null | sort | tail -50; cat packages/sync-service/lib/electric/postgres/replication_client/connection_setup.ex | grep -n \"flush\\|ack\\|standby\" -C 3 | head -100"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -n \"flush_boundary_updated\\|flushed_wal\\|last_seen_txn_lsn\\|encode_standby\\|handle_info\" packages/sync-service/lib/electric/postgres/replication_client.ex"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '200,390p' packages/sync-service/lib/electric/postgres/replication_client.ex; sed -n '500,550p' packages/sync-service/lib/electric/postgres/replication_client.ex"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \"align_offset_to_txn_boundary\\|txn_offset_mapping\" packages/sync-service/test packages/sync-service/lib | head -100"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \"align_offset_to_txn_boundary\" -C 20 packages/sync-service/test/electric/shapes/consumer_state_test.exs packages/sync-service/test 2>/dev/null | head -200"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \"notify_flushed\\|flush_boundary_updated\\|flush_period\\|:flushed\" packages/sync-service/test/electric/shapes/consumer_test.exs packages/sync-service/test/electric/shapes/consumer packages/sync-service/test/electric/replication/shape_log_collector_test.exs | head -150"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \"txn_offset_mapping\\|align_offset\\|flush\" packages/sync-service/test/electric/shapes/consumer_test.exs | head -100; sed -n '30,220p' packages/sync-service/test/electric/shapes/consumer_test.exs"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '900,1135p' packages/sync-service/test/electric/shapes/consumer_test.exs; sed -n '1300,1350p' packages/sync-service/test/electric/shapes/consumer_test.exs"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -n \"defp complete_txn_fragment\\|defp txn_fragments\\|defp txn_fragment\" packages/sync-service/test/electric/shapes/consumer_test.exs; sed -n '1980,2100p' packages/sync-service/test/electric/shapes/consumer_test.exs"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \"def complete_txn_fragment\\|def txn_fragments\\|def txn_fragment\" packages/sync-service/test packages/sync-service/lib | head -20"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '1,100p' packages/sync-service/test/support/test_utils.ex"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '1,160p' packages/sync-service/lib/electric/shapes/consumer/state.ex; sed -n '160,360p' packages/sync-service/lib/electric/shapes/consumer/state.ex"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '1015,1115p' packages/sync-service/test/electric/shapes/consumer_test.exs"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '1330,1510p' packages/sync-service/test/electric/shapes/consumer_test.exs; sed -n '760,920p' packages/sync-service/test/electric/shapes/consumer_test.exs"
+    },
+    {
+      "tool": "bash",
+      "command": "which live-test-exec; head -50 $(which live-test-exec)"
+    },
+    {
+      "tool": "bash",
+      "command": "cd /home/jake/.cache/agent-harness-bench/t/fs-electric-fix-r-dsh-x9nk3a_v/repo && python3 - <<'PY'\nfrom pathlib import Path\np=Path('packages/sync-service/lib/electric/shapes/consumer/state.ex')\ns=p.read_text()\ns=s.replace(\"\"\"    buffer: [],\n    txn_offset_mapping: [],\n    materializer_subscribed?: false,\"\"\",\"\"\"    buffer: [],\n    txn_offset_mapping: [],\n    last_flushed_offset: nil,\n    materializer_subscribed?: false,\"\"\")\nold=\"\"\"  @doc \\\"\\\"\\\"\n  For the given offset, find the appropriate transaction boundary and\n  remove all transactions that are less than or equal to the boundary.\n  \\\"\\\"\\\"\n  @spec align_offset_to_txn_boundary(t(), LogOffset.t()) :: {t(), LogOffset.t()}\n  def align_offset_to_txn_boundary(\n        %__MODULE__{txn_offset_mapping: txn_offset_mapping} = state,\n        offset\n      ) do\n    case Enum.drop_while(txn_offset_mapping, &(LogOffset.compare(elem(&1, 0), offset) == :lt)) do\n      [{^offset, boundary} | rest] ->\n        {%{state | txn_offset_mapping: rest}, boundary}\n\n      rest ->\n        {%{state | txn_offset_mapping: rest}, offset}\n    end\n  end\n\"\"\"\nnew=\"\"\"  @doc \\\"\\\"\\\"\n  Record the latest offset that storage has persisted for this shape.\n\n  Storage can flush in the middle of a multi-fragment transaction, so this offset\n  may not correspond to a transaction boundary. It is retained until a completed\n  transaction mapping covers it and can then be reported as a transaction boundary.\n  \\\"\\\"\\\"\n  @spec record_flushed_offset(t(), LogOffset.t()) :: t()\n  def record_flushed_offset(\n        %__MODULE__{last_flushed_offset: nil} = state,\n        offset\n      ) do\n    %{state | last_flushed_offset: offset}\n  end\n\n  def record_flushed_offset(\n        %__MODULE__{last_flushed_offset: previous} = state,\n        offset\n      ) do\n    %{state | last_flushed_offset: LogOffset.max(previous, offset)}\n  end\n\n  @doc \\\"\\\"\\\"\n  Resolve the latest transaction boundary covered by the persisted storage offset.\n\n  Returns the updated state and the transaction boundary offset, or `nil` when no\n  completed transaction has been fully persisted yet. Completed mappings covered by\n  the flushed offset are removed and only the latest boundary is returned.\n  \\\"\\\"\\\"\n  @spec resolve_flushed_boundary(t()) :: {t(), LogOffset.t() | nil}\n  def resolve_flushed_boundary(%__MODULE__{last_flushed_offset: nil} = state),\n    do: {state, nil}\n\n  def resolve_flushed_boundary(\n        %__MODULE__{\n          txn_offset_mapping: txn_offset_mapping,\n          last_flushed_offset: last_flushed_offset\n        } = state\n      ) do\n    {resolved, pending} =\n      Enum.split_while(txn_offset_mapping, fn {shape_offset, _boundary} ->\n        LogOffset.compare(shape_offset, last_flushed_offset) != :gt\n      end)\n\n    case List.last(resolved) do\n      nil ->\n        {state, nil}\n\n      {_shape_offset, boundary} ->\n        {%{state | txn_offset_mapping: pending}, boundary}\n    end\n  end\n\n  @doc \\\"\\\"\\\"\n  For the given offset, find the appropriate transaction boundary and\n  remove all transactions that are less than or equal to the boundary.\n  \\\"\\\"\\\"\n  @spec align_offset_to_txn_boundary(t(), LogOffset.t()) :: {t(), LogOffset.t()}\n  def align_offset_to_txn_boundary(\n        %__MODULE__{txn_offset_mapping: txn_offset_mapping} = state,\n        offset\n      ) do\n    case Enum.drop_while(txn_offset_mapping, &(LogOffset.compare(elem(&1, 0), offset) == :lt)) do\n      [{^offset, boundary} | rest] ->\n        {%{state | txn_offset_mapping: rest}, boundary}\n\n      rest ->\n        {%{state | txn_offset_mapping: rest}, offset}\n    end\n  end\n\"\"\"\nassert old in s\ns=s.replace(old,new)\np.write_text(s)\n\np=Path('packages/sync-service/lib/electric/shapes/consumer.ex')\ns=p.read_text()\nold=\"\"\"  def handle_info({ShapeCache.Storage, :flushed, offset_in}, state) do\n    {state, offset_txn} = State.align_offset_to_txn_boundary(state, offset_in)\n\n    ShapeLogCollector.notify_flushed(state.stack_id, state.shape_handle, offset_txn)\n    {:noreply, state, state.hibernate_after}\n  end\"\"\"\nnew=\"\"\"  def handle_info({ShapeCache.Storage, :flushed, offset_in}, state) do\n    state =\n      state\n      |> State.record_flushed_offset(offset_in)\n      |> maybe_notify_flushed()\n\n    {:noreply, state, state.hibernate_after}\n  end\"\"\"\nassert old in s\ns=s.replace(old,new)\n\nold=\"\"\"      %{\n        state\n        | writer: writer,\n          pending_txn: nil,\n          txn_offset_mapping:\n            state.txn_offset_mapping ++ [{state.latest_offset, txn_fragment.last_log_offset}]\n      }\n    else\"\"\"\nnew=\"\"\"      %{\n        state\n        | writer: writer,\n          pending_txn: nil,\n          txn_offset_mapping:\n            state.txn_offset_mapping ++ [{state.latest_offset, txn_fragment.last_log_offset}]\n      }\n      |> maybe_notify_flushed()\n    else\"\"\"\nassert old in s\ns=s.replace(old,new)\n\nold=\"\"\"        %{\n          state\n          | writer: writer,\n            latest_offset: last_log_offset,\n            txn_offset_mapping:\n              state.txn_offset_mapping ++ [{last_log_offset, txn.last_log_offset}]\n        }\n    end\n  end\"\"\"\nnew=\"\"\"        %{\n          state\n          | writer: writer,\n            latest_offset: last_log_offset,\n            txn_offset_mapping:\n              state.txn_offset_mapping ++ [{last_log_offset, txn.last_log_offset}]\n        }\n        |> maybe_notify_flushed()\n    end\n  end\"\"\"\nassert old in s\ns=s.replace(old,new)\n\nold=\"\"\"  defp consider_flushed(%State{} = state, log_offset) do\n    if state.txn_offset_mapping == [] do\n      # No relevant txns have been observed and unflushed, we can notify immediately\n      ShapeLogCollector.notify_flushed(state.stack_id, state.shape_handle, log_offset)\n      state\n    else\n      # We're looking to \"relabel\" the next flush to include this txn, so we're looking for the\n      # boundary that has a highest boundary less than this offset\n      new_boundary = log_offset\n\n      {head, tail} =\n        Enum.split_while(\n          state.txn_offset_mapping,\n          &(LogOffset.compare(elem(&1, 1), new_boundary) == :lt)\n        )\n\n      case Enum.reverse(head) do\n        [] ->\n          # Nothing lower than this, any flush will advance beyond this txn point\n          state\n\n        [{offset, _} | rest] ->\n          # Found one to relabel the upper boundary to include this txn\n          %{state | txn_offset_mapping: Enum.reverse([{offset, new_boundary} | rest], tail)}\n      end\n    end\n  end\"\"\"\nnew=\"\"\"  defp maybe_notify_flushed(%State{} = state) do\n    case State.resolve_flushed_boundary(state) do\n      {state, nil} ->\n        state\n\n      {state, boundary} ->\n        ShapeLogCollector.notify_flushed(state.stack_id, state.shape_handle, boundary)\n        state\n    end\n  end\n\n  defp consider_flushed(%State{} = state, log_offset) do\n    state =\n      if state.txn_offset_mapping == [] do\n        # No relevant txns have been observed and unflushed, we can notify immediately\n        ShapeLogCollector.notify_flushed(state.stack_id, state.shape_handle, log_offset)\n        state\n      else\n        # We're looking to \"relabel\" the next flush to include this txn, so we're looking for the\n        # boundary that has a highest boundary less than this offset\n        new_boundary = log_offset\n\n        {head, tail} =\n          Enum.split_while(\n            state.txn_offset_mapping,\n            &(LogOffset.compare(elem(&1, 1), new_boundary) == :lt)\n          )\n\n        case Enum.reverse(head) do\n          [] ->\n            # Nothing lower than this, any flush will advance beyond this txn point\n            state\n\n          [{offset, _} | rest] ->\n            # Found one to relabel the upper boundary to include this txn\n            %{state | txn_offset_mapping: Enum.reverse([{offset, new_boundary} | rest], tail)}\n        end\n      end\n\n    maybe_notify_flushed(state)\n  end\"\"\"\nassert old in s\ns=s.replace(old,new)\np.write_text(s)\nPY\ngit diff --stat"
+    },
+    {
+      "tool": "bash",
+      "command": "live-test-exec 'cd /repo/electric/packages/sync-service && mix test test/electric/replication/shape_log_collector/flush_tracker_test.exs test/electric/shapes/consumer/state_test.exs'"
+    },
+    {
+      "tool": "bash",
+      "command": "live-test-exec 'cd /repo/electric/packages/sync-service && mix test test/electric/shapes/consumer_test.exs'"
+    },
+    {
+      "tool": "bash",
+      "command": "cd /home/jake/.cache/agent-harness-bench/t/fs-electric-fix-r-dsh-x9nk2a_v 2>/dev/null || cd /home/jake/.cache/agent-harness-bench/t/fs-electric-fix-r-dsh-x9nk3a_v/repo && python3 - <<'PY'\nfrom pathlib import Path\np=Path('packages/sync-service/test/electric/shapes/consumer_test.exs')\ns=p.read_text()\nold=\"\"\"      # Matching on a traced call inline to avoid any timing issues that\n      # Trace.collect_traced_calls() is susceptible to in this case.\n      assert_receive {:trace, _, :call,\n                      {ShapeLogCollector, :notify_flushed,\n                       [^stack_id, ^shape_handle, ^flushed_log_offset]}},\n                     @receive_timeout\n\n      # Now send the commit fragment. The commit fragment itself has NO matching\n      # changes for the shape — all changes were in earlier fragments.\n      # After this, FlushTracker registers the shape but the data was already\n      # flushed, so no new :flushed message will arrive.\n      commit_fragment =\n        txn_fragment(\n          xid,\n          lsn,\n          [\n            %Changes.NewRecord{\n              relation: {\"public\", \"other_table\"},\n              record: %{\"id\" => \"99\"},\n              log_offset: LogOffset.new(lsn, 6)\n            }\n          ],\n          has_commit?: true\n        )\n\n      assert :ok = ShapeLogCollector.handle_event(commit_fragment, ctx.stack_id)\n      assert_receive {^ref, :new_changes, _}, @receive_timeout\n\n      # Assert that the flush boundary has advanced which wasn't the case before due to the\n      # aforementioned bug,\n      tx_offset = commit_fragment.last_log_offset.tx_offset\n      assert_receive {:flush_boundary_updated, ^tx_offset}, @receive_timeout\"\"\"\nnew=\"\"\"      # Mid-transaction flushes must not be reported to FlushTracker.\n      refute_receive {:trace, _, :call,\n                      {ShapeLogCollector, :notify_flushed,\n                       [^stack_id, ^shape_handle, _]}},\n                     200\n\n      commit_fragment =\n        txn_fragment(\n          xid,\n          lsn,\n          [\n            %Changes.NewRecord{\n              relation: {\"public\", \"other_table\"},\n              record: %{\"id\" => \"99\"},\n              log_offset: LogOffset.new(lsn, 6)\n            }\n          ],\n          has_commit?: true\n        )\n\n      assert :ok = ShapeLogCollector.handle_event(commit_fragment, ctx.stack_id)\n      assert_receive {^ref, :new_changes, _}, @receive_timeout\n\n      # On commit, the already-flushed fragment is resolved to the transaction boundary.\n      assert_receive {:trace, _, :call,\n                      {ShapeLogCollector, :notify_flushed,\n                       [^stack_id, ^shape_handle, ^commit_boundary]}},\n                     @receive_timeout\n      assert commit_boundary.tx_offset == commit_fragment.last_log_offset.tx_offset\n\n      tx_offset = commit_fragment.last_log_offset.tx_offset\n      assert_receive {:flush_boundary_updated, ^tx_offset}, @receive_timeout\"\"\"\nassert old in s\ns=s.replace(old,new)\np.write_text(s)\nPY\nlive-test-exec 'cd /repo/electric/packages/sync-service && mix test test/electric/shapes/consumer_test.exs:1677'\nrc=$?\ngit checkout -- packages/sync-service/test/electric/shapes/consumer_test.exs\nexit $rc"
+    },
+    {
+      "tool": "bash",
+      "command": "cd /home/jake/.cache/agent-harness-bench/t/fs-electric-fix-r-dsh-x9nk3a_v/repo && git status --short && python3 - <<'PY'\nfrom pathlib import Path\np=Path('packages/sync-service/test/electric/shapes/consumer_test.exs')\ns=p.read_text()\nold=\"\"\"      # Matching on a traced call inline to avoid any timing issues that\n      # Trace.collect_traced_calls() is susceptible to in this case.\n      assert_receive {:trace, _, :call,\n                      {ShapeLogCollector, :notify_flushed,\n                       [^stack_id, ^shape_handle, ^flushed_log_offset]}},\n                     @receive_timeout\n\n      # Now send the commit fragment. The commit fragment itself has NO matching\n      # changes for the shape — all changes were in earlier fragments.\n      # After this, FlushTracker registers the shape but the data was already\n      # flushed, so no new :flushed message will arrive.\n      commit_fragment =\n        txn_fragment(\n          xid,\n          lsn,\n          [\n            %Changes.NewRecord{\n              relation: {\"public\", \"other_table\"},\n              record: %{\"id\" => \"99\"},\n              log_offset: LogOffset.new(lsn, 6)\n            }\n          ],\n          has_commit?: true\n        )\n\n      assert :ok = ShapeLogCollector.handle_event(commit_fragment, ctx.stack_id)\n      assert_receive {^ref, :new_changes, _}, @receive_timeout\n\n      # Assert that the flush boundary has advanced which wasn't the case before due to the\n      # aforementioned bug,\n      tx_offset = commit_fragment.last_log_offset.tx_offset\n      assert_receive {:flush_boundary_updated, ^tx_offset}, @receive_timeout\"\"\"\nnew=\"\"\"      # Mid-transaction flushes must not be reported to FlushTracker.\n      refute_receive {:trace, _, :call,\n                      {ShapeLogCollector, :notify_flushed,\n                       [^stack_id, ^shape_handle, _]}},\n                     200\n\n      commit_fragment =\n        txn_fragment(\n          xid,\n          lsn,\n          [\n            %Changes.NewRecord{\n              relation: {\"public\", \"other_table\"},\n              record: %{\"id\" => \"99\"},\n              log_offset: LogOffset.new(lsn, 6)\n            }\n          ],\n          has_commit?: true\n        )\n\n      assert :ok = ShapeLogCollector.handle_event(commit_fragment, ctx.stack_id)\n      assert_receive {^ref, :new_changes, _}, @receive_timeout\n\n      # On commit, the already-flushed fragment is resolved to the transaction boundary.\n      assert_receive {:trace, _, :call,\n                      {ShapeLogCollector, :notify_flushed,\n                       [^stack_id, ^shape_handle, boundary]}},\n                     @receive_timeout\n      assert boundary.tx_offset == commit_fragment.last_log_offset.tx_offset\n\n      tx_offset = commit_fragment.last_log_offset.tx_offset\n      assert_receive {:flush_boundary_updated, ^tx_offset}, @receive_timeout\"\"\"\nassert old in s\ns=s.replace(old,new)\np.write_text(s)\nPY\nlive-test-exec 'cd /repo/electric/packages/sync-service && mix test test/electric/shapes/consumer_test.exs:1677'\nrc=$?\ngit checkout -- packages/sync-service/test/electric/shapes/consumer_test.exs\nexit $rc"
+    },
+    {
+      "tool": "bash",
+      "command": "live-test-exec 'cd /repo/electric/packages/sync-service && mix test test/electric/replication/shape_log_collector_test.exs test/electric/replication/shape_log_collector/flush_tracker_test.exs test/electric/shapes/consumer/state_test.exs'"
+    },
+    {
+      "tool": "bash",
+      "command": "live-test-exec 'cd /repo/electric/packages/sync-service && mix format lib/electric/shapes/consumer.ex lib/electric/shapes/consumer/state.ex'"
+    },
+    {
+      "tool": "bash",
+      "command": "git status --short; git diff -- packages/sync-service/lib/electric/shapes/consumer.ex packages/sync-service/lib/electric/shapes/consumer/state.ex"
+    }
+  ],
+  "breakdown_sec": {
+    "total": 441.48,
+    "async_detached_count": 0
+  }
+}

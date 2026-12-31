@@ -1,0 +1,52 @@
+{
+  "harness": "dsh",
+  "provider": "opencode-go",
+  "model": "opencode-go/deepseek-v4.1-flash#high",
+  "root_session_id": "session-9b63e18f-3cd2-43a1-af90-3380b6474d89",
+  "tool_events": [
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"whoami; pwd; ls -la /app; cat /etc/os-release | head -5; which nginx git sshd ssh; ls -la /git 2>/dev/null || true\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"ps aux; echo '--- nginx'; nginx -v 2>&1; ls -la /etc/nginx /etc/nginx/sites-enabled /etc/nginx/conf.d; echo '--- ssh'; ls -la /etc/ssh; cat /etc/ssh/sshd_config; echo '--- passwd git'; getent passwd git || true; ls -la /git 2>/dev/null || true; ls -la /root 2>/dev/null | head\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"ls -la /etc/ssh/sshd_config.d; for f in /etc/ssh/sshd_config.d/*; do echo ===\\$f; cat \\$f; done; echo '--- commands'; which openssl curl sshpass git-shell useradd chpasswd nginx; echo '--- users'; tail -5 /etc/passwd; echo '--- ports'; ss -ltnp 2>/dev/null || netstat -ltnp 2>/dev/null || true\""
+    },
+    {
+      "tool": "bash",
+      "command": "which tbench-exec; head -50 \"$(which tbench-exec)\" 2>/dev/null || true; tbench-exec --help 2>&1 | head -20 || true"
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"grep -n 'include' /etc/nginx/nginx.conf; cat /etc/nginx/sites-available/default | head -30\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"ls -la /etc/nginx/sites-available /etc/nginx/sites-enabled; echo '--- cert'; ls -la /etc/ssl/certs/nginx-selfsigned.crt /etc/ssl/private/nginx-selfsigned.key 2>&1 || true; echo '--- www'; find /var/www -maxdepth 3 -ls 2>/dev/null; echo '--- html'; find /var/www -maxdepth 3 -type f -exec sh -c 'echo ===\\$1; cat \\$1' _ {} \\; 2>/dev/null; echo '--- nginx conf'; cat /etc/nginx/nginx.conf\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"openssl x509 -in /etc/ssl/certs/nginx-selfsigned.crt -noout -subject -issuer -dates -ext subjectAltName 2>&1\""
+    },
+    {
+      "tool": "bash",
+      "command": "cat > /tmp/setup_git_multibranch.sh <<'SETUP'\n#!/bin/bash\nset -euo pipefail\n\n# --- Git user and password ---\nif id git >/dev/null 2>&1; then\n  usermod -d /git -s /bin/bash git\nelse\n  useradd -m -d /git -s /bin/bash git\nfi\nmkdir -p /git\nchown git:git /git\nchmod 755 /git\necho 'git:password' | chpasswd\n\n# --- Bare repository at /git/project ---\nrm -rf /git/project /git/project.git\ngit init --bare --initial-branch=main /git/project\nln -s project /git/project.git\nchown -R git:git /git/project\n\n# --- Web roots ---\nmkdir -p /var/www/html /var/www/dev\nrm -f /var/www/html/index.nginx-debian.html /var/www/html/index.html /var/www/dev/index.html\nchown -R git:www-data /var/www/html /var/www/dev\nchmod 775 /var/www/html /var/www/dev\n\n# --- Self-signed certificate with localhost SAN ---\nmkdir -p /etc/ssl/certs /etc/ssl/private\nopenssl req -x509 -nodes -newkey rsa:2048 \\\n  -keyout /etc/ssl/private/nginx-selfsigned.key \\\n  -out /etc/ssl/certs/nginx-selfsigned.crt \\\n  -days 3650 -subj \"/CN=localhost\" \\\n  -addext \"subjectAltName=DNS:localhost,IP:127.0.0.1\" >/dev/null 2>&1\nchmod 600 /etc/ssl/private/nginx-selfsigned.key\nchmod 644 /etc/ssl/certs/nginx-selfsigned.crt\n\n# --- Nginx site ---\ncat > /etc/nginx/sites-available/default <<'NGINX'\nserver {\n    listen 8443 ssl;\n    server_name localhost;\n\n    ssl_certificate /etc/ssl/certs/nginx-selfsigned.crt;\n    ssl_certificate_key /etc/ssl/private/nginx-selfsigned.key;\n    ssl_protocols TLSv1.2 TLSv1.3;\n\n    root /var/www/html;\n    index index.html;\n\n    location /dev/ {\n        alias /var/www/dev/;\n        index index.html;\n    }\n\n    location / {\n        try_files $uri $uri/ =404;\n    }\n}\nNGINX\nln -sf /etc/nginx/sites-available/default /etc/nginx/sites-enabled/default\n\n# --- Post-receive deployment hook ---\ncat > /git/project/hooks/post-receive <<'HOOK'\n#!/bin/bash\nset -euo pipefail\nREPO=\"/git/project\"\n\nwhile read -r oldrev newrev refname; do\n  case \"$refname\" in\n    refs/heads/main) target=\"/var/www/html\" ;;\n    refs/heads/dev)  target=\"/var/www/dev\" ;;\n    *) continue ;;\n  esac\n\n  if [[ \"$newrev\" =~ ^0+$ ]]; then\n    continue\n  fi\n\n  tmp=\"$(mktemp -d /tmp/git-deploy.XXXXXX)\"\n  trap 'rm -rf \"$tmp\"' EXIT\n\n  git --git-dir=\"$REPO\" archive \"$newrev\" | tar -x -C \"$tmp\"\n  chmod -R a+rX \"$tmp\"\n\n  rm -rf \"$target\"/* \"$target\"/.[!.]* \"$target\"/..?* 2>/dev/null || true\n  cp -R \"$tmp\"/. \"$target\"/\n  chmod -R a+rX \"$target\"\n\n  rm -rf \"$tmp\"\n  trap - EXIT\ndone\nHOOK\nchmod 755 /git/project/hooks/post-receive\nchown git:git /git/project/hooks/post-receive\n\n# --- SSHD configuration ---\ncat > /etc/ssh/sshd_config.d/60-git-multibranch.conf <<'SSH'\nPasswordAuthentication yes\nPermitEmptyPasswords no\nKbdInteractiveAuthentication yes\nUsePAM yes\nSSH\nmkdir -p /run/sshd\nchmod 755 /run/sshd\n\n# --- Validate and (re)start services ---\nnginx -t\n/usr/sbin/sshd -t\npkill -x nginx 2>/dev/null || true\npkill -x sshd 2>/dev/null || true\nsleep 0.3\nnginx\n/usr/sbin/sshd\nsleep 0.3\necho \"SETUP_COMPLETE\"\nss -ltnp 2>/dev/null | grep -E ':(22|8443)\\b' || true\nSETUP\nbase64 -w0 /tmp/setup_git_multibranch.sh > /tmp/setup_git_multibranch.b64\ntbench-exec \"echo $(cat /tmp/setup_git_multibranch.b64) | base64 -d > /tmp/setup.sh && bash /tmp/setup.sh\""
+    },
+    {
+      "tool": "bash",
+      "command": "cat > /tmp/test_git_multibranch.sh <<'TEST'\n#!/bin/bash\nset -euo pipefail\ncat > /tmp/askpass.sh <<'EOF'\n#!/bin/sh\necho password\nEOF\nchmod 700 /tmp/askpass.sh\nexport SSH_ASKPASS=/tmp/askpass.sh\nexport SSH_ASKPASS_REQUIRE=force\nexport GIT_SSH_COMMAND=\"setsid -w ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=password -o PubkeyAuthentication=no -o NumberOfPasswordPrompts=1\"\n\n# Test SSH password authentication directly\nssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=password -o PubkeyAuthentication=no -o NumberOfPasswordPrompts=1 git@localhost 'id -un && pwd' </dev/null\necho \"SSH_LOGIN_OK\"\n\n# Clone empty repo\nrm -rf /tmp/testrepo /tmp/testclone\ngit clone git@localhost:/git/project /tmp/testclone\ncd /tmp/testclone\ngit config user.email test@example.com\ngit config user.name Test\necho -n \"main branch content\" > index.html\ngit checkout -b main\ngit add index.html\ngit commit -m \"main content\"\ngit checkout -b dev\necho -n \"dev branch content\" > index.html\ngit add index.html\ngit commit -m \"dev content\"\ngit push -u origin main dev\n\nfor i in $(seq 1 30); do\n  main=$(curl -sk --max-time 2 https://localhost:8443/index.html || true)\n  dev=$(curl -sk --max-time 2 https://localhost:8443/dev/index.html || true)\n  if [ \"$main\" = \"main branch content\" ] && [ \"$dev\" = \"dev branch content\" ]; then\n    echo \"DEPLOY_OK main=[$main] dev=[$dev]\"\n    break\n  fi\n  sleep 0.1\ndone\n[ \"$main\" = \"main branch content\" ] || { echo \"MAIN_FAIL [$main]\"; exit 1; }\n[ \"$dev\" = \"dev branch content\" ] || { echo \"DEV_FAIL [$dev]\"; exit 1; }\ncurl -sk -o /dev/null -w 'main_http=%{http_code} dev_http=%{http_code}\\n' https://localhost:8443/index.html\ncurl -sk https://localhost:8443/dev/index.html\necho\nTEST\nbase64 -w0 /tmp/test_git_multibranch.sh > /tmp/test_git_multibranch.b64\ntbench-exec \"echo $(cat /tmp/test_git_multibranch.b64) | base64 -d > /tmp/test.sh && bash /tmp/test.sh\""
+    },
+    {
+      "tool": "bash",
+      "command": "cat > /tmp/cleanup_git_multibranch.sh <<'CLEAN'\n#!/bin/bash\nset -euo pipefail\n\n# Preserve hook across repository recreation\ncp /git/project/hooks/post-receive /tmp/post-receive.saved\nrm -rf /git/project /git/project.git\ngit init --bare --initial-branch=main /git/project >/dev/null\ncp /tmp/post-receive.saved /git/project/hooks/post-receive\nchmod 755 /git/project/hooks/post-receive\nchown -R git:git /git/project\nln -s project /git/project.git\n\n# Clear deployed test contents while preserving web root dirs\nrm -rf /var/www/html/* /var/www/html/.[!.]* /var/www/html/..?* 2>/dev/null || true\nrm -rf /var/www/dev/* /var/www/dev/.[!.]* /var/www/dev/..?* 2>/dev/null || true\nchown git:www-data /var/www/html /var/www/dev\nchmod 775 /var/www/html /var/www/dev\n\n# Remove temporary test artifacts\nrm -rf /tmp/testclone /tmp/testrepo /tmp/askpass.sh /tmp/test.sh \\\n  /tmp/setup.sh /tmp/cleanup.sh /tmp/post-receive.saved\n\necho \"CLEAN_STATE\"\necho \"--- services ---\"\nps -ef | grep -E 'nginx|sshd' | grep -v grep\necho \"--- ports ---\"\nss -ltnp | grep -E ':(22|8443)\\b' || true\necho \"--- repo refs ---\"\ngit --git-dir=/git/project show-ref || echo '(no refs)'\necho \"--- hook ---\"\nls -l /git/project/hooks/post-receive\nhead -5 /git/project/hooks/post-receive\necho \"--- web roots ---\"\nfind /var/www/html /var/www/dev -maxdepth 2 -ls\necho \"--- https ---\"\ncurl -sk -o /dev/null -w 'main=%{http_code} dev=%{http_code}\\n' https://localhost:8443/index.html https://localhost:8443/dev/index.html\nCLEAN\nbase64 -w0 /tmp/cleanup_git_multibranch.sh > /tmp/cleanup_git_multibranch.b64\ntbench-exec \"echo $(cat /tmp/cleanup_git_multibranch.b64) | base64 -d > /tmp/cleanup.sh && bash /tmp/cleanup.sh\""
+    }
+  ],
+  "breakdown_sec": {
+    "total": 95.556,
+    "async_detached_count": 0
+  }
+}

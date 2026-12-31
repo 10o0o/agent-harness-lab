@@ -1,0 +1,163 @@
+{
+  "arm": "baekji",
+  "duration_sec": 20.188,
+  "breakdown_sec": {
+    "llm_ttft": 4.771,
+    "llm_decode": 14.913,
+    "llm_total": 19.684,
+    "tools_total": 0.45,
+    "tools_by_category": {
+      "other_shell": 0.45
+    },
+    "startup_gaps_shutdown": 0.054,
+    "shadow_launches": 0,
+    "shadow_coalesced_count": 0,
+    "async_detached_count": 0
+  },
+  "turns": [
+    {
+      "step": 1,
+      "start_s": 0.053,
+      "end_s": 1.448,
+      "ttft_s": 0.833,
+      "decode_s": 0.563,
+      "input": 1605,
+      "cache_read": 0,
+      "output": 87,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 2,
+      "start_s": 1.568,
+      "end_s": 3.828,
+      "ttft_s": 0.754,
+      "decode_s": 1.506,
+      "input": 278,
+      "cache_read": 1664,
+      "output": 161,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 3,
+      "start_s": 3.904,
+      "end_s": 7.31,
+      "ttft_s": 0.809,
+      "decode_s": 2.598,
+      "input": 437,
+      "cache_read": 2048,
+      "output": 210,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 4,
+      "start_s": 7.386,
+      "end_s": 12.636,
+      "ttft_s": 0.778,
+      "decode_s": 4.472,
+      "input": 360,
+      "cache_read": 2688,
+      "output": 449,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 5,
+      "start_s": 12.744,
+      "end_s": 18.152,
+      "ttft_s": 0.756,
+      "decode_s": 4.652,
+      "input": 255,
+      "cache_read": 3456,
+      "output": 326,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 6,
+      "start_s": 18.222,
+      "end_s": 20.185,
+      "ttft_s": 0.841,
+      "decode_s": 1.122,
+      "input": 297,
+      "cache_read": 3968,
+      "output": 128,
+      "reasoning": 0,
+      "tools": []
+    }
+  ],
+  "tool_events": [
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 1.448,
+      "end_s": 1.568,
+      "dur_s": 0.12,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec \"ls -la /app && ls -la /app/repo && cd /app/repo && git status && git log --all --oneline | head -50\""
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 3.828,
+      "end_s": 3.904,
+      "dur_s": 0.076,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec \"cd /app/repo && git log --all --graph --oneline --decorate && echo '---' && git reflog --all && echo '---' && git fsck --lost-found --unreachable --full && echo '---' && git cat-file -p b20f007 && echo '===' && git cat-file -p d6c7d57 && echo '---README---' && cat README.md\""
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 7.31,
+      "end_s": 7.386,
+      "dur_s": 0.076,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec \"cd /app/repo && git cat-file -p 2031b99 && echo '---tree---' && git ls-tree -r 2031b99 && echo '---blob---' && git cat-file -p 52d18a091cd9755bacb8eaccab2882a24b080dc7 && echo '---all objects---' && git rev-list --objects --all && echo '---grep---' && grep -r 'secret\\[' .git 2>/dev/null | head\""
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 12.636,
+      "end_s": 12.744,
+      "dur_s": 0.108,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec \"printf '%s' 'secret[lost_and_found_in_git]' > /app/secret.txt && cd /app/repo && git reflog expire --expire=now --all && git gc --prune=now --aggressive && echo '---fsck---' && git fsck --full --unreachable && echo '---verify objects---' && git cat-file -e 52d18a091cd9755bacb8eaccab2882a24b080dc7 2>&1 || echo 'blob gone' ; echo '---grep repo---' ; grep -r 'secret\\[' /app/repo 2>/dev/n"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 18.152,
+      "end_s": 18.222,
+      "dur_s": 0.07,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec \"cd /app/repo && git cat-file --batch-all-objects --batch-check && echo '---any secret bytes---' && (grep -ra 'lost_and_found\\|secret\\[' /app/repo || echo NONE) && echo '---secret file---' && cat /app/secret.txt && echo && ls -l /app/secret.txt\""
+    }
+  ]
+}

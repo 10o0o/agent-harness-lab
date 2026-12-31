@@ -171,10 +171,10 @@ def _paired_metrics(path: Path, arm_a: str, arm_b: str) -> dict[str, Any]:
 
 
 def build_pareto_svg() -> str:
-    # Load verified ledgers from disk
-    ssb = _paired_metrics(BENCH_DIR / "results/exp30-senior-swebench-full25-baekji-vs-dsh/results.json", "baekji", "dsh")
-    live = _paired_metrics(BENCH_DIR / "results/exp31a-swebench-live-core12-baekji-vs-dsh/results.json", "baekji", "dsh")
-    tb = _paired_metrics(BENCH_DIR / "results/exp32-tbench-full88-baekji-vs-dsh/results.json", "baekji", "dsh")
+    # Load verified ledgers from disk (`exp34a/b/c`: single frozen baekji v0.0.4 binary vs sealed dsh)
+    ssb = _paired_metrics(BENCH_DIR / "results/exp34a-senior-swebench-full25-v004-vs-dsh/results.json", "baekji", "dsh")
+    live = _paired_metrics(BENCH_DIR / "results/exp34b-swebench-live-core12-v004-vs-dsh/results.json", "baekji", "dsh")
+    tb = _paired_metrics(BENCH_DIR / "results/exp34c-tbench-prefix40-v004-vs-dsh/results.json", "baekji", "dsh")
     l1_gpt = _load_json(BENCH_DIR / "results/l1-gpt62-baekji-vs-codex/results.json")
     l1_k3 = _load_json(BENCH_DIR / "results/exp31b-l1-k3-baekji-vs-dsh/results.json")
     l3_baekji_ds = _load_json(BENCH_DIR / "results/l3-deepseek-ah-high/results.json")

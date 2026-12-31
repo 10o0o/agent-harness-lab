@@ -317,7 +317,9 @@ def main(argv: list[str] | None = None) -> int:
                     src_traces / f"{rec.get('short', '')}__{arm}.trace.json",
                 ):
                     if cand.is_file():
-                        shutil.copy2(cand, traces_dir / f"{tid}__{arm}.trace.json")
+                        dst = traces_dir / f"{tid}__{arm}.trace.json"
+                        if cand.resolve() != dst.resolve():
+                            shutil.copy2(cand, dst)
                         break
 
     _ingest_json(out_dir / "results.json", mark_reused=False)

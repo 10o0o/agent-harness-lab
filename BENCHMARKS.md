@@ -1,6 +1,6 @@
 # Benchmark Scorecard
 
-Cumulative 1,617 controlled trials: 1,612 trials from the public launch campaign plus 5 before/after core-fix verification trials.
+Cumulative 1,694 controlled trials: 1,617 trials through the public launch and core-fix campaigns plus 77 single-binary `baekji` 0.0.4 uncurated full-split runs against sealed official `dsh`.
 
 Product repository: [10o0o/baekji](https://github.com/10o0o/baekji) (historical ledger directories created before the rename keep the former `ah` prefix).
 Methodology and anti-cheat controls: [METHODOLOGY.md](METHODOLOGY.md).
@@ -49,18 +49,18 @@ Verified with a static `x86_64-unknown-linux-musl` binary (12 MB, 0 external `.s
 
 ---
 
-## 3. Uncurated Full-Split Benchmarks: `baekji` vs Official `dsh` (DeepSeek V4.1 Flash, high)
+## 3. Uncurated Full-Split Benchmarks: `baekji` 0.0.4 vs Official `dsh` (DeepSeek V4.1 Flash, high)
 
-All three public suites ran without task selection (**77 paired tasks, 154 sealed trials**) under the 3-layer anti-cheat seal ([METHODOLOGY.md](METHODOLOGY.md#2-three-layer-anti-reward-hacking-seal)).
+All three public suites ran without task selection (**77 paired tasks, 154 sealed trials**) using a single frozen `baekji` 0.0.4 binary (200-step default, 240k automatic compaction ceiling, synchronous `bash` `wait: true`) against sealed official `dsh` 0.4.0-rc.2 records under the identical 3-layer anti-cheat seal ([METHODOLOGY.md](METHODOLOGY.md#2-three-layer-anti-reward-hacking-seal)).
 
-| Suite / Split | Paired Tasks (Runs) | `baekji` Pass | Official `dsh` Pass | Exact McNemar `p` | Wall Time (`baekji` vs `dsh`, Δ%) | Avg Peak Context (`baekji` vs `dsh`, Δ%) | Total Cost (`baekji` vs `dsh`, Δ%) | Ledger |
+| Suite / Split | Paired Tasks (Runs) | `baekji` 0.0.4 Pass | Official `dsh` Pass | Exact McNemar `p` | Wall Time (`baekji` vs `dsh`, Δ%) | Avg Peak Context (`baekji` vs `dsh`, Δ%) | Total Cost (`baekji` vs `dsh`, Δ%) | Ledger |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
-| Senior SWE-bench Full-25 | 25 (50) | 8/25 (32.0%) | 9/25 (36.0%) | 1.000 | **11,820.8s** vs 13,448.3s (**-12.1%**) | **104,689** vs 165,779 (**-36.9%**) | $3.1736 vs $3.0588 (+3.8%*) | [senior-swe-25](bench/results/exp30-senior-swebench-full25-baekji-vs-dsh/summary.md) |
-| SWE-bench-Live Core-12 | 12 (24) | 4/12 (33.3%) | 5/12 (41.7%) | 1.000 | 2,379.9s vs **1,678.6s** (+41.8%) | **54,603** vs 55,870 (**-2.3%**) | $0.5792 vs **$0.4788** (+21.0%) | [swe-live-12](bench/results/exp31a-swebench-live-core12-baekji-vs-dsh/summary.md) |
-| Terminal-Bench 2.0 40/88 (7h cap) | 40 (80) | **29/40 (72.5%)** | 29/40 (72.5%) | 1.000 | 9,744.8s vs 9,672.1s (+0.8%) | **39,561** vs 43,347 (**-8.7%**) | **$1.2438** vs $1.2958 (**-4.0%**) | [tb2-40](bench/results/exp32-tbench-full88-baekji-vs-dsh/summary.md) |
-| **Pooled Uncurated Total** | **77 (154)** | **41/77 (53.2%)** | **43/77 (55.8%)** | All 1.000 | **23,945.5s** vs 24,799.0s (**-3.4%**) | **63,051** vs 85,049 (**-25.9%**) | $4.9966 vs $4.8335 (+3.4%) | [Report 30](docs/research/30-oss-launch-fullsplit-and-footprint-campaign-2026.md) |
+| Senior SWE-bench Full-25 | 25 (50) | **11/25 (44.0%)** | 9/25 (36.0%) | 0.625 | 15,305.7s vs **13,448.3s** (+13.8%) | **141,246** vs 165,779 (**-14.8%**) | **$1.8433** vs $3.0588 (**-39.7%**) | [senior-swe-25](bench/results/exp34a-senior-swebench-full25-v004-vs-dsh/summary.md) |
+| SWE-bench-Live Core-12 | 12 (24) | **6/12 (50.0%)** | 5/12 (41.7%) | 1.000 | 1,945.3s vs **1,678.6s** (+15.9%) | **49,299** vs 55,870 (**-11.8%**) | **$0.2221** vs $0.4788 (**-53.6%***) | [swe-live-12](bench/results/exp34b-swebench-live-core12-v004-vs-dsh/summary.md) |
+| Terminal-Bench 2.0 40/88 (600s cap) | 40 (80) | 27/40 (67.5%) | **29/40 (72.5%)** | 0.727 | 13,156.4s vs **9,672.1s** (+36.0%) | **37,457** vs 43,347 (**-13.6%**) | **$0.9287** vs $1.2958 (**-28.3%**) | [tb2-40](bench/results/exp34c-tbench-prefix40-v004-vs-dsh/summary.md) |
+| **Pooled Uncurated Total** | **77 (154)** | **44/77 (57.1%)** | **43/77 (55.8%)** | **1.000** | 30,407.5s vs **24,799.0s** (+22.6%) | **73,000** vs 85,049 (**-14.2%**) | **$2.9940** vs $4.8335 (**-38.1%**) | [Report 31](docs/research/31-exp34-v004-fullsplit77-single-binary-vs-dsh-2026.md) |
 
-*In Senior SWE-bench, one PostHog re-run for `baekji` routed to Vercel (approx. 2x unit price; 14 vs 13 Vercel runs), lifting nominal cost slightly despite -36.9% lower peak context.*
+*Provider routing matched 73/77 tasks (94.8%): 25/25 (100%) on Senior SWE-bench and 40/40 (100%) on Terminal-Bench 2.0. On strictly 100%-provider-matched 65 tasks (Senior SWE-bench 25 + Terminal-Bench 2.0 40), total cost was **$2.7719** vs $4.3546 (**-36.3%**). On SWE-bench-Live, 4 tasks fell back from Vercel to OpenCode Go after a transient Vercel transport error. The earlier `baekji` 0.0.1 baseline (41/77 vs 43/77, peak -25.9%, time -3.4%) is preserved in [Report 30](docs/research/30-oss-launch-fullsplit-and-footprint-campaign-2026.md).*
 
 ---
 
@@ -134,8 +134,8 @@ One-Factor-At-a-Time (OFAT) component decisions that shaped `baekji`, documented
 
 ## 8. Limitations, Failure Forensics, and Mid-Campaign Fixes
 
-1. **Why `dsh` finished 2 tasks ahead on the 77-task uncurated split (43/77 vs 41/77, `p = 1.0`):** On all 4 Senior SWE-bench tasks where `dsh` passed exclusively (`electric`, `plausible`, `posthog`, `turborepo`), `baekji` stopped at its default `--max-steps 120` cap while keeping peak context near 105k (compared with 179k–217k for `dsh`). Lifting the cap and fixing compaction memory loss recovered 3/3 of the tested Senior SWE-bench tasks plus `git-multibranch` (4/5 total).
-2. **Where `baekji` trailed on wall time:** On 3-turn sessions and extreme 3-task GPT-6.2 Sol runs, Codex CLI finished 17%–27% faster through native `unified_exec` overlapping tool and model turns. Pass and subtest outcomes matched while `baekji` used 11.0%–32.5% less cost and 36.2%–51.6% lower peak context.
+1. **Single-binary full-split rerun vs partial patching (41/77 to 44/77, pooled `p = 1.000`):** In the initial `baekji` 0.0.1 run (Report 30), all 4 Senior SWE-bench tasks solved exclusively by `dsh` (`electric`, `plausible`, `posthog`, `turborepo`) stopped at the old `--max-steps 120` cap and compaction amnesia bug. Rather than cherry-picking only the 4/5 patched tasks into the headline table, all 77 tasks were re-measured from scratch on a single frozen `baekji` 0.0.4 binary with the 240k automatic compaction ceiling (Report 31). Senior SWE-bench rose from 8/25 to 11/25 (recovering all 4 previously `dsh`-only tasks with max peak capped at 240,946 tokens), SWE-bench-Live rose from 4/12 to 6/12, and pooled cost fell -38.1% (-36.3% on 65 strictly provider-matched tasks).
+2. **Where `baekji` trailed on wall time and parallel container contention:** Pooled wall time on the 77-task `0.0.4` run was +22.6% higher than `dsh` (30,407.5s vs 24,799.0s): deeper monorepo completions extended Senior SWE-bench runtime (+13.8%), and running 6 concurrent Docker lanes triggered 600s timeouts on several CPU/build-heavy Terminal-Bench 2.0 tasks (27/40 vs `dsh` 29/40, `p = 0.727`, compared with an exact 29/40 tie under 2-lane load in `0.0.1`). On 3-turn sessions and extreme 3-task GPT-6.2 Sol runs, Codex CLI also finished 17%–27% faster through native `unified_exec` overlapping tool and model turns while `baekji` matched pass/subtest outcomes at 11.0%–32.5% lower cost and 36.2%–51.6% lower peak context.
 3. **Mid-campaign benchmark issues found and fixed cleanly:**
    - FeatureBench Lv2 false positive: missing `test_patch` application caused false passes. Patched and re-run cleanly.
    - Reward hacking by DeepSeek V4.1 Flash: run logs exposed `urllib`, `git clone https://...`, and container `curl` lookups against upstream repositories. Sealed permanently in `bench/core/cleanroom_net.py`.

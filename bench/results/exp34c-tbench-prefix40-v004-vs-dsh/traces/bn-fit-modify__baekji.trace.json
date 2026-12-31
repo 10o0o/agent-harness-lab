@@ -1,0 +1,319 @@
+{
+  "arm": "baekji",
+  "duration_sec": 153.843,
+  "breakdown_sec": {
+    "llm_ttft": 11.041,
+    "llm_decode": 135.797,
+    "llm_total": 146.838,
+    "tools_total": 6.952,
+    "tools_by_category": {
+      "other_shell": 6.952
+    },
+    "startup_gaps_shutdown": 0.053,
+    "shadow_launches": 0,
+    "shadow_coalesced_count": 0,
+    "async_detached_count": 0
+  },
+  "turns": [
+    {
+      "step": 1,
+      "start_s": 0.048,
+      "end_s": 1.681,
+      "ttft_s": 0.919,
+      "decode_s": 0.714,
+      "input": 1813,
+      "cache_read": 0,
+      "output": 81,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 2,
+      "start_s": 1.786,
+      "end_s": 6.733,
+      "ttft_s": 0.789,
+      "decode_s": 4.158,
+      "input": 367,
+      "cache_read": 1792,
+      "output": 221,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 3,
+      "start_s": 6.836,
+      "end_s": 8.984,
+      "ttft_s": 0.934,
+      "decode_s": 1.214,
+      "input": 289,
+      "cache_read": 2304,
+      "output": 99,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 4,
+      "start_s": 9.316,
+      "end_s": 11.141,
+      "ttft_s": 1.056,
+      "decode_s": 0.769,
+      "input": 60,
+      "cache_read": 2688,
+      "output": 69,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 5,
+      "start_s": 11.573,
+      "end_s": 18.292,
+      "ttft_s": 0.848,
+      "decode_s": 5.872,
+      "input": 171,
+      "cache_read": 2816,
+      "output": 390,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 6,
+      "start_s": 18.501,
+      "end_s": 34.418,
+      "ttft_s": 0.916,
+      "decode_s": 15.001,
+      "input": 419,
+      "cache_read": 3328,
+      "output": 754,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 7,
+      "start_s": 34.617,
+      "end_s": 89.524,
+      "ttft_s": 0.826,
+      "decode_s": 54.081,
+      "input": 385,
+      "cache_read": 4480,
+      "output": 2950,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 8,
+      "start_s": 93.402,
+      "end_s": 109.371,
+      "ttft_s": 0.956,
+      "decode_s": 15.013,
+      "input": 114,
+      "cache_read": 7808,
+      "output": 731,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 9,
+      "start_s": 110.315,
+      "end_s": 123.819,
+      "ttft_s": 0.936,
+      "decode_s": 12.568,
+      "input": 520,
+      "cache_read": 8576,
+      "output": 774,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 10,
+      "start_s": 124.001,
+      "end_s": 140.908,
+      "ttft_s": 0.966,
+      "decode_s": 15.941,
+      "input": 423,
+      "cache_read": 9600,
+      "output": 1015,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 11,
+      "start_s": 141.284,
+      "end_s": 147.114,
+      "ttft_s": 0.913,
+      "decode_s": 4.917,
+      "input": 231,
+      "cache_read": 11008,
+      "output": 355,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 12,
+      "start_s": 147.309,
+      "end_s": 153.841,
+      "ttft_s": 0.982,
+      "decode_s": 5.549,
+      "input": 255,
+      "cache_read": 11520,
+      "output": 336,
+      "reasoning": 0,
+      "tools": []
+    }
+  ],
+  "tool_events": [
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 1.681,
+      "end_s": 1.786,
+      "dur_s": 0.105,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec \"ls -la /app && head -5 /app/bn_sample_10k.csv && wc -l /app/bn_sample_10k.csv\""
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 6.733,
+      "end_s": 6.836,
+      "dur_s": 0.103,
+      "is_error": false,
+      "exit_code": 1,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec \"python3 -c 'import sys; print(sys.version); import pandas, numpy, scipy; print(pandas.__version__, numpy.__version__, scipy.__version__)'; python3 -c 'import sklearn; print(\\\"sklearn\\\", sklearn.__version__)' 2>&1; python3 -c 'import pgmpy; print(\\\"pgmpy\\\", pgmpy.__version__)' 2>&1; python3 -c 'import bnlearn; print(\\\"bnlearn\\\")' 2>&1; python3 -c 'import networkx; print(\\\"nx\\\", network"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 8.984,
+      "end_s": 9.316,
+      "dur_s": 0.332,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec \"pip3 list 2>/dev/null | head -50; which R Rscript; ls /opt\""
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 11.141,
+      "end_s": 11.573,
+      "dur_s": 0.432,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec \"Rscript -e 'ip <- rownames(installed.packages()); print(ip)'\""
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 18.293,
+      "end_s": 18.501,
+      "dur_s": 0.208,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec \"Rscript -e 'd<-read.csv(\\\"/app/bn_sample_10k.csv\\\"); print(names(d)); print(summary(d)); print(round(cor(d),3)); print(round(cov(d),3))'\""
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 34.418,
+      "end_s": 34.617,
+      "dur_s": 0.199,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec \"Rscript - <<'EOF'\nd <- read.csv('/app/bn_sample_10k.csv')\nn <- nrow(d); pcor <- function(x,y,S,d) {\n  vars <- c(x,y,S)\n  C <- cov(d[,vars])\n  P <- solve(C)\n  -P[1,2]/sqrt(P[1,1]*P[2,2])\n}\nvars <- names(d)\nfor (i in 1:4) for (j in (i+1):5) {\n  x<-vars[i]; y<-vars[j]\n  rest <- setdiff(vars,c(x,y))\n  cat(sprintf('%s-%s r=%.3f  p|single: ',x,y,cor(d[[x]],d[[y]])))\n  for (z in rest) cat(sp"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 89.524,
+      "end_s": 93.402,
+      "dur_s": 3.877,
+      "is_error": false,
+      "exit_code": 1,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec \"Rscript - <<'EOF'\nd <- read.csv('/app/bn_sample_10k.csv')\nn <- nrow(d); vars <- names(d)\n# score node y given parents ps: n*log(RSS/n) + (length(ps)+1)*log(n) (lower better)\nscore <- function(y, ps) {\n  f <- if(length(ps)==0) as.formula(paste0('`',y,'`~1')) else as.formula(paste('`',y,'`~',paste0('`',ps,'`',collapse='+')))\n  rss <- sum(resid(lm(f,data=d))^2)\n  n*log(rss/n) + (length(p"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 109.371,
+      "end_s": 110.315,
+      "dur_s": 0.943,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec 'Rscript - <<\"EOF\"\nd <- read.csv(\"/app/bn_sample_10k.csv\")\nn <- nrow(d); vars <- names(d)\nscore <- function(y, ps) {\n  f <- if(length(ps)==0) as.formula(paste0(y,\"~1\")) else as.formula(paste(y,\"~\",paste(ps,collapse=\"+\")))\n  rss <- sum(resid(lm(f,data=d))^2)\n  n*log(rss/n) + (length(ps)+1)*log(n)\n}\nothers <- setdiff(vars,\"U\")\nperms <- as.matrix(expand.grid(rep(list(others),4)))\nperms <-"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 123.819,
+      "end_s": 124.001,
+      "dur_s": 0.182,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec 'Rscript - <<\"EOF\"\nd <- read.csv(\"/app/bn_sample_10k.csv\")\nmU <- lm(U~1,d); mR <- lm(R~U,d); mY <- lm(Y~U,d); mD <- lm(D~U+Y,d); mM <- lm(M~U+R,d)\nfor (nm in c(\"mU\",\"mR\",\"mY\",\"mD\",\"mM\")) {\n  m <- get(nm); cat(nm,\" coef:\", round(coef(m),4), \" sigma:\", round(sigma(m),4), \"\\n\")\n}\ncat(\"Residual correlations D,Y model:\", round(cor(resid(mD), d$Y),3), \"\\n\")\nEOF'"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 140.908,
+      "end_s": 141.284,
+      "dur_s": 0.376,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec 'Rscript - <<\"EOF\"\nd <- read.csv(\"/app/bn_sample_10k.csv\")\n\n# Recovered DAG (alphabetical tie-break for Markov-equivalent Y-D and R-M edges)\nlearned <- data.frame(\n  to   = c(\"Y\",\"R\",\"D\",\"M\",\"D\",\"M\"),\n  from = c(\"U\",\"U\",\"U\",\"U\",\"Y\",\"R\"),\n  stringsAsFactors = FALSE\n)\nwrite.csv(learned, \"/app/learned_dag.csv\", row.names = FALSE, quote = FALSE)\n\n# Intervened DAG: incoming edges to Y remov"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 147.114,
+      "end_s": 147.309,
+      "dur_s": 0.195,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec 'Rscript - <<\"EOF\"\nd <- read.csv(\"/app/bn_sample_10k.csv\")\nf <- read.csv(\"/app/final_bn_sample.csv\")\ncat(\"cols match:\", identical(names(d), names(f)), \"rows:\", nrow(f), \"\\n\")\nprint(round(colMeans(f),3)); print(round(apply(f,2,sd),3))\ncat(\"Y range:\", range(f$Y), \"\\n\")\n# check structural regression recovery from final sample\ncat(\"D~U coef:\", round(coef(lm(D~U,f)),4), \"sd resid\", round(si"
+    }
+  ]
+}

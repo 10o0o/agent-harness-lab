@@ -1,6 +1,6 @@
 # Documentation and Research Catalog
 
-Top-level showcase docs ([README.md](../README.md), [BENCHMARKS.md](../BENCHMARKS.md), [METHODOLOGY.md](../METHODOLOGY.md), [CONTRIBUTING.md](../CONTRIBUTING.md)) and report templates (`docs/templates/`) are maintained in English, with a Korean mirror at [README.ko.md](../README.ko.md). The 31 primary research reports under `docs/research/` are preserved verbatim in Korean as the chronological engineering record.
+Top-level showcase docs ([README.md](../README.md), [BENCHMARKS.md](../BENCHMARKS.md), [METHODOLOGY.md](../METHODOLOGY.md), [CONTRIBUTING.md](../CONTRIBUTING.md)) and report templates (`docs/templates/`) are maintained in English, with a Korean mirror at [README.ko.md](../README.ko.md). The 32 primary research reports under `docs/research/` are preserved verbatim in Korean as the chronological engineering record.
 
 ---
 
@@ -12,9 +12,9 @@ Top-level showcase docs ([README.md](../README.md), [BENCHMARKS.md](../BENCHMARK
 
 ---
 
-## Primary Research Archive (`docs/research/`, 31 Reports)
+## Primary Research Archive (`docs/research/`, 32 Reports)
 
-Organized into 5 chronological phases from initial harness evaluation (01) through the 1,612-trial public launch campaign (30).
+Organized into 5 chronological phases from initial harness evaluation (01) through the 1,694-trial single-binary full-split rerun (31).
 
 ### Phase 1: Motivation, Ecosystem, and Initial Cleanroom Baseline (01–04)
 
@@ -63,11 +63,12 @@ Organized into 5 chronological phases from initial harness evaluation (01) throu
 | 25 | [25-exp23-rust-target-mini-validation-2026.md](research/25-exp23-rust-target-mini-validation-2026.md) | Rust target workload (`FFI`, `unsafe`, lifetimes, 9/9 PASS, 1,238 cumulative): cost -23.0%, peak -56.3% vs Codex CLI. |
 | 26 | [26-exp24-gpt63-astra-rescue-ab-2026.md](research/26-exp24-gpt63-astra-rescue-ab-2026.md) | GPT-6.3 Astra (medium to max reasoning, 1,264 cumulative): 1-line prompt fix KEEP; max cost -49.8%, peak -54.8% vs Codex CLI. |
 
-### Phase 5: 3-Tier Evals, Anti-Cheat Seal, and Public Launch Defense (27–30)
+### Phase 5: 3-Tier Evals, Anti-Cheat Seal, and Public Launch Defense (27–31)
 
 | # | Report | Focus and Key Outcome |
 | :---: | :--- | :--- |
 | 27 | [27-exp28-l1-l3-and-deepseek-baekji-vs-opencode-2026.md](research/27-exp28-l1-l3-and-deepseek-baekji-vs-opencode-2026.md) | Docker 0 GB L1/L2/L3 stack and `baekji` vs OpenCode (1,361 cumulative): fixed HTTP 429 retry (`pass^3` 100%), Hard 3/3 vs 1/3. |
 | 28 | [28-exp29-extreme-baekji-vs-dsh-2026.md](research/28-exp29-extreme-baekji-vs-dsh-2026.md) | First `baekji` vs official `dsh` showdown (1,392 cumulative): L1/L3 wins plus caught FeatureBench Lv2 bug and reward hacking. |
 | 29 | [29-exp30-anti-cheat-seal-and-clean-baekji-vs-dsh-2026.md](research/29-exp30-anti-cheat-seal-and-clean-baekji-vs-dsh-2026.md) | **3-layer anti-cheat seal** plus clean extreme 7-task (1,402 cumulative): `baekji` **3/7 vs 2/7**, time -21.3%, cost -27.8%. |
-| 30 | [30-oss-launch-fullsplit-and-footprint-campaign-2026.md](research/30-oss-launch-fullsplit-and-footprint-campaign-2026.md) | **Public Launch 6-Stage Campaign (1,612 cumulative):** 4-way footprint, Harbor 3/3 parity, GPT-6.2 Sol serial A/B, uncurated 77-task full-split (41/77 vs 43/77, all `p = 1.0`, peak -25.9%), L1 `k=3`. |
+| 30 | [30-oss-launch-fullsplit-and-footprint-campaign-2026.md](research/30-oss-launch-fullsplit-and-footprint-campaign-2026.md) | **Public Launch 6-Stage Campaign (1,612 cumulative):** 4-way footprint, Harbor 3/3 parity, GPT-6.2 Sol serial A/B, initial `0.0.1` 77-task full-split (41/77 vs 43/77, all `p = 1.0`, peak -25.9%), L1 `k=3`. |
+| 31 | [31-exp34-v004-fullsplit77-single-binary-vs-dsh-2026.md](research/31-exp34-v004-fullsplit77-single-binary-vs-dsh-2026.md) | **Single Frozen `baekji` 0.0.4 Full-Split 77-Task Rerun (1,694 cumulative):** 240k auto-compaction ceiling plus 1:1 provider matching, **44/77 vs 43/77** (pooled `p = 1.000`), Senior SWE-bench 11/25 vs 9/25, peak -14.2%, cost -38.1% (-36.3% matched 65). |

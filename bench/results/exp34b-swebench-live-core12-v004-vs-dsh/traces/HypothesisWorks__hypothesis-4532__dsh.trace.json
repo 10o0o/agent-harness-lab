@@ -1,0 +1,36 @@
+{
+  "harness": "dsh",
+  "provider": "opencode-go",
+  "model": "opencode-go/deepseek-v4.1-flash#high",
+  "root_session_id": "session-a935965d-2c88-459d-a94f-f50b19bb8199",
+  "tool_events": [
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "edit",
+      "command": ""
+    },
+    {
+      "tool": "bash",
+      "command": "python -V; grep -rn \"_function_key\\|bounded_size\\|lambda_description\" hypothesis-python/tests | head -40"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '745,800p' hypothesis-python/tests/cover/test_reflection.py; command -v python3 || true; ls /usr/bin/python* 2>/dev/null || true"
+    },
+    {
+      "tool": "bash",
+      "command": "cd hypothesis-python && PYTHONPATH=src python3 -c \"\nfrom hypothesis.internal import lambda_sources\n\ndef f(x='a'*100): return x\nprint(lambda_sources._function_key(f, bounded_size=True))\n\" && PYTHONPATH=src python3 -m pytest tests/cover/test_reflection.py -k 'cache_key_size_is_bounded or function_key' -q"
+    },
+    {
+      "tool": "bash",
+      "command": "python3 -m py_compile hypothesis-python/src/hypothesis/internal/lambda_sources.py && git diff --check && git diff"
+    }
+  ],
+  "breakdown_sec": {
+    "total": 16.62,
+    "async_detached_count": 0
+  }
+}

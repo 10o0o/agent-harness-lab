@@ -1,0 +1,204 @@
+{
+  "harness": "dsh",
+  "provider": "opencode-go",
+  "model": "opencode-go/deepseek-v4.1-flash#high",
+  "root_session_id": "session-7f98424c-780d-4e1f-bb7b-aed3c4b7d50f",
+  "tool_events": [
+    {
+      "tool": "bash",
+      "command": "pwd && ls -la && git status && git log --oneline -5"
+    },
+    {
+      "tool": "glob",
+      "command": ""
+    },
+    {
+      "tool": "glob",
+      "command": ""
+    },
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \"secondaryStorage\\|SecondaryStorage\\|customStorage\" packages/better-auth/src packages/core/src packages/api-key/src --include=*.ts | head -100"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \"secondary-storage\\|customStorage\\|secondaryStorage\\|fallbackToDatabase\" packages/api-key/src/*.test.ts packages/api-key/src/routes/*.ts | head -120"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \"interface SecondaryStorage\\|type SecondaryStorage\" packages -n --include=*.ts | head -20"
+    },
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \"api-key:by-ref\\|api-key:by-id\\|api-key:\" packages docs test --include=*.ts --include=*.mdx --include=*.md | head -100"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \"secondaryStorage\" docs/content/docs/plugins/api-key* docs/content/docs -l | head -30"
+    },
+    {
+      "tool": "bash",
+      "command": "cat packages/api-key/package.json && sed -n '1,260p' packages/api-key/src/routes/index.ts"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '1,260p' docs/content/docs/plugins/api-key/advanced.mdx | grep -n -A120 -B10 \"storage\\|Storage\" | head -200; echo ====; sed -n '120,220p' docs/content/docs/plugins/api-key/reference.mdx"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '1,260p' packages/api-key/src/routes/delete-api-key.ts; echo ====; sed -n '1,260p' packages/api-key/src/routes/get-api-key.ts; echo ====; sed -n '1,520p' packages/api-key/src/routes/update-api-key.ts"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \"Mutex\\|mutex\\|lock(\\|Lock\\|withLock\\|acquire\" packages/better-auth/src packages/core/src packages/api-key/src --include=*.ts | head -100"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \"listApiKeys\\|getApiKeyById\\|setApiKey\\|deleteApiKey\\|listApiKeysFromStorage\\|adapter\" packages/api-key/src --include=*.ts | grep -v \"api-key.test\" | head -100"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \"by-ref\\|refKey\\|refList\" packages/api-key/src packages --include=*.ts | head -100"
+    },
+    {
+      "tool": "bash",
+      "command": "git remote -v; timeout 10 curl -sS https://api.github.com/repos/better-auth/better-auth/commits?per_page=1 | head -c 500 || true"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \"mget\\|setIfAbsent\\|incr\\|atomic\\|compareAndSwap\\|cas\\|scan\" packages --include=*.ts | head -100"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '1,300p' packages/api-key/src/types.ts; echo ====; cat packages/api-key/src/schema.ts"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \"Map<string, Promise\\|new Promise((resolve).*queue\\|serialize\\|serializ.*lock\\|promiseQueue\\|chainPromise\\|inFlight\\|in-flight\" packages --include=*.ts | head -100"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \"async-mutex\\|p-limit\\|p-queue\\|mutex\\|semaphore\" package.json packages/*/package.json pnpm-lock.yaml | head -60"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \"secondaryStorage\" packages/api-key/src/*.test.ts | head -40; grep -rn \"getCalled\\|callCount\\|spyOn.*storage\\|getSpy\\|storageCalls\" packages/api-key/src/*.test.ts"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -n \"secondary\\|storage\\|list\" packages/api-key/src/org-api-key.test.ts | head -80"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -n \"test\\|vitest\\|typecheck\" package.json packages/api-key/vitest.config.ts vitest.config.ts"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '1,230p' packages/api-key/src/routes/verify-api-key.ts"
+    },
+    {
+      "tool": "bash",
+      "command": "command -v live-test-exec || type live-test-exec || ls -la /usr/local/bin | head -30; which pnpm node || true; node --version || true; pnpm --version || true"
+    },
+    {
+      "tool": "bash",
+      "command": "ls -d node_modules packages/api-key/node_modules 2>/dev/null || echo \"no node_modules\"; ls /repo 2>/dev/null || echo \"no /repo\""
+    },
+    {
+      "tool": "bash",
+      "command": "live-test-exec \"pwd && ls -d node_modules 2>/dev/null || echo no_modules && pnpm --version\""
+    },
+    {
+      "tool": "bash",
+      "command": "ls -la .changeset && for f in .changeset/*.md; do echo ==== $f; head -50 \"$f\"; done | head -200"
+    },
+    {
+      "tool": "bash",
+      "command": "cat packages/api-key/vitest.config.ts; cat vitest.config.ts"
+    },
+    {
+      "tool": "apply_patch",
+      "command": ""
+    },
+    {
+      "tool": "bash",
+      "command": "live-test-exec \"pnpm vitest run packages/api-key/src/api-key.test.ts -t 'secondary storage' --reporter=dot\""
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '1,80p' packages/api-key/src/api-key.test.ts"
+    },
+    {
+      "tool": "apply_patch",
+      "command": ""
+    },
+    {
+      "tool": "bash",
+      "command": "live-test-exec \"pnpm vitest run packages/api-key/src/api-key.test.ts -t 'concurrently\\|burst\\|secondary storage' --reporter=dot\""
+    },
+    {
+      "tool": "bash",
+      "command": "live-test-exec \"pnpm vitest run packages/api-key/src/api-key.test.ts -t 'storage' --reporter=dot\""
+    },
+    {
+      "tool": "bash",
+      "command": "live-test-exec \"pnpm vitest run packages/api-key/src/api-key.test.ts packages/api-key/src/org-api-key.test.ts --reporter=dot\""
+    },
+    {
+      "tool": "bash",
+      "command": "live-test-exec \"pnpm --filter @better-auth/api-key typecheck\""
+    },
+    {
+      "tool": "bash",
+      "command": "git diff --stat && git diff -- packages/api-key/src/adapter.ts packages/api-key/src/api-key.test.ts"
+    },
+    {
+      "tool": "bash",
+      "command": "live-test-exec \"pnpm exec biome check packages/api-key/src/adapter.ts packages/api-key/src/api-key.test.ts\""
+    },
+    {
+      "tool": "apply_patch",
+      "command": ""
+    },
+    {
+      "tool": "bash",
+      "command": "live-test-exec \"pnpm exec biome check packages/api-key/src/adapter.ts packages/api-key/src/api-key.test.ts && pnpm vitest run packages/api-key/src/api-key.test.ts -t 'storage' --reporter=dot\""
+    },
+    {
+      "tool": "bash",
+      "command": "git status --short"
+    }
+  ],
+  "breakdown_sec": {
+    "total": 280.344,
+    "async_detached_count": 0
+  }
+}

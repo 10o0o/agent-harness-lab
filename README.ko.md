@@ -5,18 +5,24 @@
 
 **[English](README.md)** | **한국어**
 
-코딩 에이전트 하네스(`baekji`, Codex CLI, `@deepseek-ai/dsh`, OpenCode, Pi)를 동일 `bwrap` 3중 치팅 차단 클린룸에서 정량 비교하는 벤치마크 프레임워크입니다. 누적 1,617회 통제 실측 원장, 공식 Harbor 0.32.0 라이브 교차검증 어댑터, 31편의 1차 리서치 기록을 관리합니다.
+코딩 에이전트 하네스(`baekji`, Codex CLI, `@deepseek-ai/dsh`, OpenCode, Pi)를 동일 `bwrap` 3중 치팅 차단 클린룸에서 정량 비교하는 벤치마크 프레임워크입니다. 누적 1,694회 통제 실측 원장, 공식 Harbor 0.32.0 라이브 교차검증 어댑터, 32편의 1차 리서치 기록을 관리합니다.
 
 > **제품 저장소 분리:** 이 연구의 결과물인 초경량 Rust 코딩 에이전트 [`baekji`](https://github.com/10o0o/baekji)는 별도 오픈소스 저장소에서 관리합니다. `bench/` 러너는 `$PATH`에 설치된 `baekji` 바이너리를 실행합니다.
 
-[핵심 결과](#핵심-실측-결과-누적-1617회) · [성적표](#주요-성적표-요약) · [5분 재현](#5분-빠른-재현) · [문서 지도](#문서와-저장소-지도) · [BENCHMARKS.md](BENCHMARKS.md) · [METHODOLOGY.md](METHODOLOGY.md)
+**빠른 검증 안내**
+- 공식 Harbor 0.32.0 재현: `PYTHONPATH=. harbor run --dataset terminal-bench@2.0 --agent bench.harbor_baekji_agent:BaekjiAgent --model opencode-go/deepseek-v4.1-flash#high`
+- 원본 실행 원장과 JSON 트레이스: [`bench/results/`](bench/results/README.md) (누적 1,694회)
+- 4종 하네스 기초 체급과 1턴 고정 비용 측정: [`bench/run_footprint_bench.py`](bench/run_footprint_bench.py)
+- 전체 성적표와 치팅 차단 규약: [`BENCHMARKS.md`](BENCHMARKS.md), [`METHODOLOGY.md`](METHODOLOGY.md)
+
+[핵심 결과](#핵심-실측-결과-누적-1694회) · [성적표](#주요-성적표-요약) · [5분 재현](#5분-빠른-재현) · [문서 지도](#문서와-저장소-지도) · [BENCHMARKS.md](BENCHMARKS.md) · [METHODOLOGY.md](METHODOLOGY.md)
 
 ---
 
-## 핵심 실측 결과 (누적 1,617회)
+## 핵심 실측 결과 (누적 1,694회)
 
 - **경량 Rust 체급과 1/4–1/12 프롬프트 고정 비용:** `baekji`는 콜드 기동 **2.1 ms**, 최대 RSS **6.9 MB**, 단일 바이너리 **10.9 MB** (npm 0개)로 기존 CLI(48.9–117.9 ms, 59.1–84.5 MB, 258.7–738.8 MB)보다 가볍습니다. 1턴 입력 토큰도 **985–1,202 tok**으로 다른 하네스(5,063–12,067 tok, 4.21x–12.25x)보다 적습니다.
-- **무편집 공개 벤치마크 77과제 통계적 동률과 피크 컨텍스트 -25.9%:** 선별 없이 실행한 Senior SWE-bench(25), SWE-bench-Live(12), Terminal-Bench 2.0(40) 총 **77과제(154 봉쇄 런)**에서 DeepSeek 공식 `dsh`와 모든 스위트에서 통계적 동률(41/77 vs 43/77, 전 스위트 Exact McNemar `p = 1.0`, Terminal-Bench 2.0 29/40 동률)을 기록했습니다. 평균 피크 컨텍스트는 **-25.9%**, 총 소요 시간은 **-3.4%** 줄었습니다.
+- **무편집 공개 벤치마크 77과제 통계적 동률과 비용 -38.1%:** 선별 없이 실행한 Senior SWE-bench(25), SWE-bench-Live(12), Terminal-Bench 2.0(40) 총 **77과제(154 봉쇄 런)**에서 단일 동결 `baekji` 0.0.4 바이너리가 DeepSeek 공식 `dsh`와 통계적 동률을 기록했습니다(**44/77 vs 43/77**, 통합 Exact McNemar `p = 1.000`, Senior SWE-bench 11/25 vs 9/25). 평균 피크 컨텍스트는 **-14.2%**(최대 240k대 제어), 총비용은 **-38.1%**(동일 프로바이더 일치 65과제 기준 -36.3%) 줄었습니다.
 - **GPT-6.2 Sol 기준 Codex CLI 대비 비용 -11.0%–-62.2%:** 직렬(`workers=1`) 대조에서 행동 마이크로 검사, 3턴 세션 연속성, 3계층 풀스택, 고난도 9과제, 극한 과제 모두 통과율과 서브테스트 결과가 같았습니다. 같은 결과에서 비용은 **-11.0%–-62.2%**, 피크 컨텍스트는 **-36.2%–-86.5%** 절감했습니다.
 - **단일 변인 분해 실험에서 확인한 설계 원칙:** 결정론적 안전 가드, 치명 구문 전용 편집 린트, 15.0초 단일 기준 비동기 `bash` 분리, HTTP 429 재시도 복구(`pass^3` 100%)는 실측 이득이 있었습니다. 반면 상시 주입 스킬 목록(완료 시간 중앙값 +51.3%), 단일 과제 `build`의 미사용 `subagent` 스키마(통과율 -12.5%p), 자동 `/plan`, 백그라운드 사후 검증은 효율을 떨어뜨려 제외했습니다.
 
@@ -32,7 +38,7 @@
 | :--- | :--- | :--- | :---: | :--- | :--- |
 | 기초 체급 | 콜드 기동 15회 + 1턴 고정 비용 | `baekji` vs OpenCode, Codex CLI, `dsh` | 100% | **2.1 ms**, **6.9 MB**, **985 / 1,202 tok** (4.21x–12.25x 절감) | [footprint](bench/results/footprint-4way/summary.md) |
 | Harbor 교차검증 | 공식 Harbor 0.32.0 (TB-2.0 3과제) | 정적 `musl` `baekji` vs 자체 `bench/` | **3/3 (100% 일치)** | Mean 1.000, 예외 0건, 3m 58s | [harbor](bench/results/harbor-parity-check/summary.md) |
-| 무편집 전체 분할 | 77과제 (154 봉쇄 런, DeepSeek V4.1 Flash) | `baekji` vs 공식 `dsh` | 41/77 vs 43/77 (전 스위트 `p = 1.0`) | 피크 **-25.9%**, 시간 **-3.4%** (TB-2.0 29/40 동률) | [리포트 30](docs/research/30-oss-launch-fullsplit-and-footprint-campaign-2026.md) |
+| 무편집 전체 분할 | 77과제 (154 봉쇄 런, DeepSeek V4.1 Flash) | `baekji` 0.0.4 vs 공식 `dsh` | **44/77 vs 43/77** (통합 `p = 1.000`) | 비용 **-38.1%** (65과제 일치 -36.3%), 피크 **-14.2%**, 시간 +22.6% | [리포트 31](docs/research/31-exp34-v004-fullsplit77-single-binary-vs-dsh-2026.md) |
 | 봉쇄 극한 7과제 | 비포화 극한 7과제 (14런) | `baekji` vs 공식 `dsh` | **3/7 vs 2/7** (+14.3%p) | 시간 **-21.3%**, 피크 **-18.5%**, 비용 **-27.8%** (7/7 우세) | [sealed-extreme](bench/results/exp30-sealed-cleanroom-baekji-vs-dsh/summary.md) |
 | L1 `k=3` 반복성 | 6개 자동 검사 x 3반복 (36런) | `baekji` vs 공식 `dsh` | **`pass^3` 100%** vs 16.7% | 피크 **-59.1%**, `dsh` HTTP 429 중단 5건 | [l1-k3](bench/results/exp31b-l1-k3-baekji-vs-dsh/summary.md) |
 | GPT-6.2 Sol 대조 | L1(12), L3(6), 극한(6), 고난도 9과제(30) | `baekji` vs Codex CLI | 통과율과 서브테스트 동률 | 비용 **-11.0%–-62.2%**, 피크 **-36.2%–-86.5%** | [BENCHMARKS.md](BENCHMARKS.md#5-frontier-head-to-head-baekji-vs-official-codex-cli-gpt-62-sol-medium) |
@@ -68,7 +74,7 @@ PYTHONPATH=. harbor run --dataset terminal-bench@2.0 \
 - [BENCHMARKS.md](BENCHMARKS.md): 표준 Eval Card 규격 통합 성적표, 차트, 단일 변인 판정표, 실패 원인 분석 (영문).
 - [METHODOLOGY.md](METHODOLOGY.md): 호스트와 컨테이너 클린룸 분리, 3중 치팅 차단, L1/L2/L3 평가 계층, 통계와 과금 규약, 타당성 한계 (영문).
 - [CONTRIBUTING.md](CONTRIBUTING.md): 신규 하네스 어댑터, 데이터셋 어댑터, 벤치마크 결과 PR 제출 가이드 (영문).
-- [docs/README.md](docs/README.md): 31편 한국어 1차 리서치 아카이브 5단계 카탈로그, 표준 템플릿(`docs/templates/`), Rust 아키텍처([docs/architecture.md](docs/architecture.md)).
+- [docs/README.md](docs/README.md): 32편 한국어 1차 리서치 아카이브 5단계 카탈로그, 표준 템플릿(`docs/templates/`), Rust 아키텍처([docs/architecture.md](docs/architecture.md)).
 - [bench/README.md](bench/README.md)와 [bench/results/README.md](bench/results/README.md): 벤치마크 러너, 11종 데이터셋 어댑터, 핵심 원본 원장 안내.
 - [prototypes/pi-lean/README.md](prototypes/pi-lean/README.md): 동결된 경량 Pi 확장 프로토타입.
 
@@ -79,13 +85,13 @@ PYTHONPATH=. harbor run --dataset terminal-bench@2.0 \
 ├── METHODOLOGY.md             # 클린룸, 3중 치팅 차단, 통계 규약
 ├── CONTRIBUTING.md            # 재현 가능한 벤치마크 기여 가이드
 ├── configs/                   # 비시크릿 YAML 설정 (harness.yaml, profiles.yaml)
-├── bench/                     # 러너, 11종 어댑터, Harbor 어댑터, 테스트, 1,617회 원장
+├── bench/                     # 러너, 11종 어댑터, Harbor 어댑터, 테스트, 1,694회 원장
 ├── prototypes/pi-lean/        # 동결된 경량 Pi 확장 프로토타입
 └── docs/
-    ├── README.md              # 31편 연구 아카이브 5단계 카탈로그
+    ├── README.md              # 32편 연구 아카이브 5단계 카탈로그
     ├── architecture.md        # Rust 4계층 자체 하네스 설계도
     ├── templates/             # 표준 템플릿 (EXPERIMENT_BRIEF.md, BENCHMARK_REPORT.md)
-    └── research/              # 31편 한국어 1차 리서치 기록 (원본 보존)
+    └── research/              # 32편 한국어 1차 리서치 기록 (원본 보존)
 ```
 
 ---

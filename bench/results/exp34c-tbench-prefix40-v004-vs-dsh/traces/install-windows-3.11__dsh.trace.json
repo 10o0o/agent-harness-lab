@@ -1,0 +1,224 @@
+{
+  "harness": "dsh",
+  "provider": "opencode-go",
+  "model": "opencode-go/deepseek-v4.1-flash#high",
+  "root_session_id": "session-da10514d-3a94-48f0-b17e-15fbab7f19af",
+  "tool_events": [
+    {
+      "tool": "bash",
+      "command": "pwd; ls -la; which tbench-exec || true; tbench-exec \"ls -la /app\" 2>&1 | head -50"
+    },
+    {
+      "tool": "bash",
+      "command": "cat .tbench-readme.txt; echo ---; ls -la isos; echo ---; tbench-exec \"ls -la /app/isos; cat /etc/os-release; which qemu-system-i386 nginx x11vnc vncviewer socat\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"which qemu-system-i386 qemu-system-x86_64 qemu-system-i386 qemu-img websockify novnc; dpkg -l | grep -Ei 'qemu|vnc|novnc|nginx|socat|xdotool'; ls /usr/bin | grep -Ei 'qemu|vnc|novnc'; ss -ltnp; ps aux\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"ls -la / /root /opt /usr/local/bin 2>/dev/null; find / -maxdepth 3 \\( -iname '*win311*' -o -iname '*qemu*' -o -iname '*vnc*' \\) 2>/dev/null | head -100; apt-cache policy qemu-system-x86 | head; apt-get update -qq 2>&1 | tail -5\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"cat /root/tx.txt; echo ---; ls -la /root/.ssh; echo ---; apt-cache policy qemu-system-x86; echo ---; apt-get update 2>&1 | tail -10\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"DEBIAN_FRONTEND=noninteractive apt-get install -y qemu-system-x86 qemu-utils 2>&1 | tail -20; echo ---; which qemu-system-i386 qemu-system-x86_64 qemu-img; qemu-system-i386 --version; file /app/isos/win311.img; fdisk -l /app/isos/win311.img 2>&1 || true\""
+    },
+    {
+      "tool": "bash",
+      "command": "ls -la ..; find .. -maxdepth 3 -type f | head -100; git log --oneline -10"
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"qemu-system-i386 -M pc -m 16 -drive file=/app/isos/win311.img,format=raw,if=ide -snapshot -vnc :1 -monitor telnet:0.0.0.0:4444,server,nowait -qmp tcp:0.0.0.0:4445,server,nowait -daemonize -pidfile /tmp/qemu.pid -name win311 2>&1; sleep 12; cat /tmp/qemu.pid; ps aux | grep qemu | grep -v grep; ss -ltnp | grep -E '5901|4444|4445'; vncsnapshot -quiet -count 1 localhost:1 /tmp/screen1.jpg 2>&1; ls -l /tmp/screen1.jpg\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"base64 -w0 /tmp/screen1.jpg\" | base64 -d > /tmp/screen1.jpg; ls -l /tmp/screen1.jpg"
+    },
+    {
+      "tool": "read_image",
+      "command": ""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"sleep 20; vncsnapshot -quiet -count 1 localhost:1 /tmp/screen2.jpg >/dev/null 2>&1; (printf 'info status\\r\\ninfo registers\\r\\nquit\\r\\n'; sleep 1) | timeout 3 nc 127.0.0.1 4444 | head -80\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"python3 - <<'PY'\nimport socket,time\ns=socket.create_connection(('127.0.0.1',4444),timeout=3)\ntime.sleep(.3)\nprint(s.recv(4096).decode(errors='replace'))\nfor cmd in ['info status','info registers','info block','info vnc']:\n    s.sendall((cmd+'\\n').encode()); time.sleep(.4)\n    try: print('---',cmd,'---\\n',s.recv(10000).decode(errors='replace'))\n    except Exception as e: print(e)\ns.sendall(b'quit\\n')\nPY\nvncsnapshot -quiet -count 1 localhost:1 /tmp/screen2.jpg >/dev/null 2>&1; base64 -w0 /tmp/screen2.jpg\" | tee /tmp/out2.txt | tail -c +1 >/dev/null; python3 - <<'PY'\nimport re,base64\ns=open('/tmp/out2.txt').read()\n# print non-base64 prefix\nprint(s[:s.find('\\n',1000) if False else 6000])\nPY"
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"ps aux | grep qemu | grep -v grep || true; ls -l /tmp/screen2.jpg; base64 -w0 /tmp/screen2.jpg\" > /tmp/out3.txt; ps_out=$(head -c 300 /tmp/out3.txt); echo \"$ps_out\"; python3 - <<'PY'\ns=open('/tmp/out3.txt').read()\nimport base64\n# find line starting with base64 (last line maybe)\nlines=s.strip().splitlines()\nprint(\"lines\",len(lines), [len(x) for x in lines[:3]])\n# last line is base64\nb=base64.b64decode(lines[-1])\nopen('/tmp/screen2.jpg','wb').write(b)\nprint(len(b))\nPY\nls -l /tmp/screen2.jpg"
+    },
+    {
+      "tool": "bash",
+      "command": "python3 - <<'PY'\nf=open('isos/win311.img','rb')\nmbr=f.read(512)\nprint('mbr sig',mbr[510:512].hex())\nprint('mbr strings', [x for x in mbr.split(b'\\0') if len(x)>4][:20])\n# partition entry\nimport struct\nfor i in range(4):\n e=mbr[446+16*i:446+16*(i+1)]\n if e[4]:\n  print(i,e.hex(), struct.unpack('<II',e[8:16]))\nf.seek(63*512)\nboot=f.read(512)\nprint('boot sig',boot[510:512].hex())\nprint('oem',boot[3:11], 'bps',struct.unpack('<H',boot[11:13])[0], 'spc',boot[13], 'res',struct.unpack('<H',boot[14:16])[0], 'nfats',boot[16], 'rootent',struct.unpack('<H',boot[17:19])[0], 'spf',struct.unpack('<H',boot[22:24])[0], 'label',boot[43:54])\nPY\nwhich mdir mcopy 7z || true"
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"DEBIAN_FRONTEND=noninteractive apt-get install -y mtools 2>&1 | tail -3; mdir -i /app/isos/win311.img@@32256 :: 2>&1 | head -60; echo ===; for f in CONFIG.SYS AUTOEXEC.BAT WIN.INI SYSTEM.INI; do echo ---\\$f---; mtype -i /app/isos/win311.img@@32256 ::\\$f 2>&1 | head -80; done\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"for f in WINDOWS/SYSTEM.INI WINDOWS/WIN.INI AUTOEXEC.BAK WINDOWS/COUNTRY.INI; do echo ---\\$f---; mtype -i /app/isos/win311.img@@32256 ::\\$f 2>&1 | head -100; done; echo ---windows-dir---; mdir -i /app/isos/win311.img@@32256 ::WINDOWS 2>&1 | grep -Ei 'SYSTEM|WIN\\.|386|SYSTEM|VGA|SVGA|README|SETUP' | head -80\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"for f in WINDOWS/PROTOCOL.INI WINDOWS/SYSTEM.004 WINDOWS/SYSTEM.IN0 WINDOWS/NETWORK.INI WINDOWS/SYSTEM.INI; do echo ---\\$f---; mtype -i /app/isos/win311.img@@32256 ::\\$f 2>&1 | head -120; done; echo ---find-ini---; mdir -i /app/isos/win311.img@@32256 ::WINDOWS 2>&1 | grep -Ei '\\.INI|\\.386' | head -100\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"rm -f /tmp/screen3.jpg; qemu-system-i386 -M pc -cpu 486 -m 16 -drive file=/app/isos/win311.img,format=raw,if=ide -snapshot -vga cirrus -nic user,model=ne2k_pci -vnc :1 -monitor telnet:0.0.0.0:4444,server,nowait -qmp tcp:0.0.0.0:4445,server,nowait -daemonize -pidfile /tmp/qemu.pid -name win311 2>&1; sleep 20; cat /tmp/qemu.pid; vncsnapshot -quiet -count 1 localhost:1 /tmp/screen3.jpg >/dev/null 2>&1; base64 -w0 /tmp/screen3.jpg\" > /tmp/out4.txt; tail -n1 /tmp/out4.txt | base64 -d > /tmp/screen3.jpg; ls -l /tmp/screen3.jpg; head -c 100 /tmp/out4.txt"
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"ps aux | grep qemu | grep -v grep; ss -ltnp | grep -E '5901|4444|4445'; python3 - <<'PY'\nimport socket,time,re\ndef cmd(c):\n    s=socket.create_connection(('127.0.0.1',4444),timeout=3)\n    time.sleep(.2); s.recv(4096)\n    s.sendall((c+'\\n').encode()); time.sleep(.5)\n    out=b''\n    s.settimeout(.5)\n    try:\n        while True: out+=s.recv(65536)\n    except: pass\n    s.close()\n    return out.decode(errors='replace')\nfor c in ['info status','info registers','xp/80bx 0xb8000','info vnc']:\n    print('===',c,'===')\n    print(re.sub(r'\\x1b\\[[0-9;]*[A-Za-z]','',cmd(c)))\nPY\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"python3 - <<'PY'\nimport socket,time,re\ndef cmd(c):\n    s=socket.create_connection(('127.0.0.1',4444),timeout=3)\n    time.sleep(.2); s.recv(4096)\n    s.sendall((c+'\\n').encode()); time.sleep(.5)\n    out=b''; s.settimeout(.5)\n    try:\n      while True:\n        d=s.recv(65536)\n        if not d: break\n        out+=d\n    except: pass\n    s.close(); return re.sub(r'\\x1b\\[[0-9;]*[A-Za-z]','',out.decode(errors='replace'))\nfor c in ['x/20i 0x10d01','x/16i 0x10ce0','info pic','info irq','info cpus']:\n    print('===',c,'==='); print(cmd(c))\nPY\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"kill 1089 2>/dev/null || true; sleep 2; cp --reflink=auto /app/isos/win311.img /tmp/test.img; printf '@echo off\\r\\nPROMPT \\$p\\$g\\r\\nwin\\r\\n' > /tmp/autoexec.bat; mcopy -o -i /tmp/test.img@@32256 /tmp/autoexec.bat ::/AUTOEXEC.BAT; qemu-system-i386 -M pc -cpu 486 -m 16 -drive file=/tmp/test.img,format=raw,if=ide -snapshot -vga cirrus -nic user,model=ne2k_pci -vnc :1 -monitor telnet:0.0.0.0:4444,server,nowait -qmp tcp:0.0.0.0:4445,server,nowait -daemonize -pidfile /tmp/qemu.pid -name win311 2>&1; sleep 15; vncsnapshot -quiet -count 1 localhost:1 /tmp/screen4.jpg >/dev/null 2>&1; base64 -w0 /tmp/screen4.jpg\" > /tmp/out5.txt; tail -n1 /tmp/out5.txt | base64 -d > /tmp/screen4.jpg; ls -l /tmp/screen4.jpg; tbench-exec \"ps aux | grep qemu | grep -v grep\""
+    },
+    {
+      "tool": "read_image",
+      "command": ""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"kill 1141 2>/dev/null || true; sleep 2; cp --reflink=auto /app/isos/win311.img /tmp/test.img; printf '@echo off\\r\\nPROMPT \\$p\\$g\\r\\nPATH C:\\\\\\\\MSBOB;C:\\\\\\\\IE5;C:\\\\\\\\WINDOWS;C:\\\\\\\\DOS\\r\\nSET TEMP=C:\\\\\\\\TEMP\\r\\nwin\\r\\n' > /tmp/autoexec.bat; mcopy -o -i /tmp/test.img@@32256 /tmp/autoexec.bat ::/AUTOEXEC.BAT; qemu-system-i386 -M pc -cpu 486 -m 16 -drive file=/tmp/test.img,format=raw,if=ide -snapshot -vga cirrus -nic user,model=ne2k_pci -vnc :1 -monitor telnet:0.0.0.0:4444,server,nowait -qmp tcp:0.0.0.0:4445,server,nowait -daemonize -pidfile /tmp/qemu.pid -name win311 2>&1; sleep 12; vncsnapshot -quiet -count 1 localhost:1 /tmp/screen5.jpg >/dev/null 2>&1; ls -l /tmp/screen5.jpg; base64 -w0 /tmp/screen5.jpg\" > /tmp/out6.txt; tail -n1 /tmp/out6.txt | base64 -d > /tmp/screen5.jpg; ls -l /tmp/screen5.jpg"
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"sleep 20; vncsnapshot -quiet -count 1 localhost:1 /tmp/screen6.jpg >/dev/null 2>&1; ls -l /tmp/screen6.jpg; python3 - <<'PY'\nimport socket,time,re\ndef cmd(c):\n s=socket.create_connection(('127.0.0.1',4444),timeout=3); time.sleep(.2); s.recv(4096); s.sendall((c+'\\n').encode()); time.sleep(.5); out=b''; s.settimeout(.5)\n try:\n  while True: out+=s.recv(65536)\n except: pass\n s.close(); return re.sub(r'\\x1b\\[[0-9;]*[A-Za-z]','',out.decode(errors='replace'))\nfor c in ['info status','info registers','info irq','xp/32bx 0xa0000','xp/32bx 0xb8000']:\n print('===',c,'==='); print(cmd(c))\nPY\nbase64 -w0 /tmp/screen6.jpg\" > /tmp/out7.txt; python3 - <<'PY'\ns=open('/tmp/out7.txt').read(); lines=s.strip().splitlines(); import base64\nfor l in lines:\n if len(l)>1000 and not l.startswith(('0','=')):\n  pass\n# print non-b64 (everything except final base64 line)\nprint('\\n'.join(lines[:-1])[:4000])\nopen('/tmp/screen6.jpg','wb').write(base64.b64decode(lines[-1]))\nPY\nls -l /tmp/screen6.jpg"
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"python3 - <<'PY'\nimport socket,time,re\ndef cmd(c):\n s=socket.create_connection(('127.0.0.1',4444),timeout=3); time.sleep(.2); s.recv(4096); s.sendall((c+'\\n').encode()); time.sleep(.5); out=b''; s.settimeout(.5)\n try:\n  while True: out+=s.recv(65536)\n except: pass\n s.close(); return re.sub(r'\\x1b\\[[0-9;]*[A-Za-z]','',out.decode(errors='replace'))\nfor c in ['xp/64bx 0x8fa1','xp/64bx 0xd01','info pic','info irq']:\n print('===',c,'==='); print(cmd(c))\nPY\" > /tmp/dump.txt; cat /tmp/dump.txt | head -120"
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"which objdump ndisasm || true; python3 - <<'PY'\nimport socket,time\ns=socket.create_connection(('127.0.0.1',4444),timeout=3); time.sleep(.2); s.recv(4096)\ns.sendall(b'pmemsave 0 0x100000 /tmp/lowmem.bin\\n'); time.sleep(1); s.close()\nPY\nls -l /tmp/lowmem.bin; objdump -D -b binary -m i8086 --adjust-vma=0 /tmp/lowmem.bin --start-address=0x8f00 --stop-address=0x8ff0 2>/dev/null | tail -100\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"python3 - <<'PY'\nimport socket,time\ns=socket.create_connection(('127.0.0.1',4444),timeout=3); time.sleep(.2); s.recv(4096)\ns.sendall(b'pmemsave 0 0x100000 /tmp/lowmem.bin\\n'); time.sleep(1)\ntry: print(s.recv(4096))\nexcept Exception as e: print(e)\ns.close()\nPY\nls -l /tmp/lowmem.bin 2>&1\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"python3 - <<'PY'\nimport socket,time,re\ndef cmd(c):\n s=socket.create_connection(('127.0.0.1',4444),timeout=3); time.sleep(.2); s.recv(4096); s.sendall((c+'\\n').encode()); time.sleep(1); out=b''; s.settimeout(.5)\n try:\n  while True: out+=s.recv(65536)\n except: pass\n s.close(); return re.sub(r'\\x1b\\[[0-9;]*[A-Za-z]','',out.decode(errors='replace'))\nprint(cmd('help pmemsave'))\nprint(cmd('pmemsave 0 0x100000 \\\\\\\"/tmp/lowmem.bin\\\\\\\"'))\nPY\nls -l /tmp/lowmem.bin 2>&1; objdump -D -b binary -m i8086 --adjust-vma=0 /tmp/lowmem.bin --start-address=0x8f00 --stop-address=0x9000 2>/dev/null | tail -100\""
+    },
+    {
+      "tool": "bash",
+      "command": "python3 - <<'PY'\nimg=open('isos/win311.img','rb').read()\npat=bytes.fromhex('2ef7061a00010075fe33d2b80616cd2f')\ni=0\nwhile True:\n    i=img.find(pat,i)\n    if i<0: break\n    print(hex(i), i/512)\n    i+=1\nPY"
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"mdir -i /app/isos/win311.img@@32256 ::/WIN.COM ::/WINDOWS/WIN.COM 2>&1; mkdir -p /tmp/ext; for p in WIN.COM WINDOWS/WIN.COM WINDOWS/SYSTEM/WIN.COM DOS/WIN.COM; do mcopy -o -i /app/isos/win311.img@@32256 ::/\\$p /tmp/ext/\\$(basename \\$p)_\\$(echo \\$p|tr / _) 2>/dev/null; done; grep -lUa \\$'\\\\x2e\\\\xf7\\\\x06\\\\x1a\\\\x00\\\\x01\\\\x00\\\\x75\\\\xfe' /tmp/ext/* 2>/dev/null; ls -l /tmp/ext\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"python3 - <<'PY'\nd=open('/tmp/ext/WIN.COM_WINDOWS_WIN.COM','rb').read()\nfor pat in [bytes.fromhex('2ef7061a00010075fe'), bytes.fromhex('2ef7061a0010007405'), bytes.fromhex('b80616cd2f')]:\n print(pat.hex(), d.find(pat))\nprint(len(d))\nPY\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"df -h /tmp; mkdir -p /tmp/fs; mcopy -s -n -i /app/isos/win311.img@@32256 ::/ /tmp/fs/ 2>/dev/null; grep -rlU \\$'\\\\x2e\\\\xf7\\\\x06\\\\x1a\\\\x00\\\\x01\\\\x00\\\\x75\\\\xfe' /tmp/fs 2>/dev/null; echo ---; ls -lh /tmp/fs | head\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"python3 - <<'PY'\nimport os\npat=bytes.fromhex('2ef7061a00010075fe33d2b80616cd2f')\nfor root,dirs,files in os.walk('/tmp/fs'):\n for f in files:\n  p=os.path.join(root,f)\n  try: d=open(p,'rb').read()\n  except: continue\n  idx=d.find(pat)\n  if idx>=0:\n   print(idx, len(d), p)\nPY\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"python3 - <<'PY'\nd=open('/tmp/lowmem.bin','rb').read()\nbase=0x89b0\nfor off in range(0,0x100,16):\n b=d[base+off:base+off+16]\n print(f'{base+off:04x}:', b.hex(' '), ''.join(chr(x) if 32<=x<127 else '.' for x in b))\nPY\nobjdump -D -b binary -m i8086 --adjust-vma=0 /tmp/fs/WINDOWS/SYSTEM/WIN386.EXE --start-address=0x700 --stop-address=0x900 2>/dev/null | tail -120\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"objdump -D -b binary -m i8086 --adjust-vma=0 /tmp/fs/WINDOWS/SYSTEM/WIN386.EXE --start-address=0x6c0 --stop-address=0x805 2>/dev/null\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"python3 - <<'PY'\nd=open('/tmp/fs/WINDOWS/SYSTEM/WIN386.EXE','rb').read()\nfor off in range(0,0x240,16):\n b=d[off:off+16]\n print(f'{off:04x}:', b.hex(' '), ''.join(chr(x) if 32<=x<127 else '.' for x in b))\nPY\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"python3 - <<'PY'\nfs=open('/tmp/fs/WINDOWS/SYSTEM/WIN386.EXE','rb').read()\nlm=open('/tmp/lowmem.bin','rb').read()\n# find memory bytes at 89b0 in file\nfor n in [16,32]:\n b=lm[0x89b0:0x89b0+n]\n print(n, fs.find(b))\nb=lm[0x89b0:0x8a00]\nprint('mem first 64', b[:64].hex())\n# find 80-byte snippet in file\nprint('find mem 0x8e70..', fs.find(lm[0x8e70:0x8e70+64]))\nprint('file 0x6c0', fs[0x6c0:0x6c0+32].hex())\nprint('mem 0x8e70', lm[0x8e70:0x8e70+32].hex())\nPY\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"objdump -D -b binary -m i8086 --adjust-vma=0 /tmp/fs/WINDOWS/SYSTEM/WIN386.EXE --start-address=0x6c0 --stop-address=0x4000 2>/dev/null | grep -n -B1 -A1 -E '0x1a\\\\b|1a 00' | head -100\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"python3 - <<'PY'\nd=open('/tmp/fs/WINDOWS/SYSTEM/WIN386.EXE','rb').read()\nnz=[i for i in range(0x200,0x6c0) if d[i]]\nprint(len(nz), nz[:50])\nif nz:\n s=min(nz); e=max(nz)\n for off in range(s//16*16,e//16*16+16,16):\n  b=d[off:off+16]\n  print(f'{off:04x}:', b.hex(' '), ''.join(chr(x) if 32<=x<127 else '.' for x in b))\nPY\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"file /tmp/ext/WIN.COM_WINDOWS_WIN.COM; python3 - <<'PY'\nd=open('/tmp/ext/WIN.COM_WINDOWS_WIN.COM','rb').read()\nprint(d[:128].hex(' '))\nprint(''.join(chr(x) if 32<=x<127 else '.' for x in d[:200]))\nimport re\nfor m in re.finditer(rb'[ -~]{4,}', d):\n s=m.group().decode()\n if any(k in s.lower() for k in ['win386','win.com','kernel','386','enhanced','standard','real','already','press','mode','error','cannot','parameter','/']):\n  print(hex(m.start()), s)\nPY\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"kill \\$(cat /tmp/qemu.pid) 2>/dev/null || true; sleep 2; qemu-system-i386 -M pc -cpu 486 -m 16 -drive file=/tmp/test.img,format=raw,if=ide -snapshot -vga cirrus -nic user,model=ne2k_pci -vnc :1 -monitor telnet:0.0.0.0:4444,server,nowait -qmp tcp:0.0.0.0:4445,server,nowait -daemonize -pidfile /tmp/qemu.pid -name win311 -d int -D /tmp/qemu.log 2>&1; sleep 12; ls -lh /tmp/qemu.log; tail -c 6000 /tmp/qemu.log | tail -80\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"python3 - <<'PY'\nimport socket,time,re\ndef cmd(c):\n s=socket.create_connection(('127.0.0.1',4444),timeout=3); time.sleep(.2); s.recv(4096); s.sendall((c+'\\n').encode()); time.sleep(.5); out=b''; s.settimeout(.5)\n try:\n  while True: out+=s.recv(65536)\n except: pass\n s.close(); return re.sub(r'\\x1b\\[[0-9;]*[A-Za-z]','',out.decode(errors='replace'))\nprint(cmd('info registers'))\nprint(cmd('info mtree')[:3000])\nPY\necho ===log-grep===; grep -n '80067055' /tmp/qemu.log | head -3; grep -n 'Servicing hardware INT=0x08' /tmp/qemu.log | tail -5; grep -n '8006' /tmp/qemu.log | head -5\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"kill \\$(cat /tmp/qemu.pid) 2>/dev/null || true; sleep 2; rm -f /tmp/s*.jpg; qemu-system-i386 -M pc -cpu 486 -m 16 -drive file=/tmp/test.img,format=raw,if=ide -snapshot -vga cirrus -nic user,model=ne2k_pci -vnc :1 -monitor telnet:0.0.0.0:4444,server,nowait -qmp tcp:0.0.0.0:4445,server,nowait -daemonize -pidfile /tmp/qemu.pid -name win311 2>&1; for i in \\$(seq 1 18); do sleep 1; vncsnapshot -quiet -count 1 localhost:1 /tmp/s\\$i.jpg >/dev/null 2>&1; done; ls -l /tmp/s*.jpg | awk '{print \\$5,\\$9}'; echo ---; cmp -s /tmp/s1.jpg /tmp/s18.jpg && echo same1_18 || echo diff1_18\""
+    },
+    {
+      "tool": "bash",
+      "command": "for i in 1 2 3; do tbench-exec \"base64 -w0 /tmp/s$i.jpg\" | base64 -d > /tmp/s$i.jpg; done; ls -l /tmp/s?.jpg"
+    },
+    {
+      "tool": "read_image",
+      "command": ""
+    },
+    {
+      "tool": "read_image",
+      "command": ""
+    },
+    {
+      "tool": "read_image",
+      "command": ""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"file /tmp/s3.jpg /tmp/s4.jpg; ps aux | grep qemu | grep -v grep; python3 - <<'PY'\nimport socket,time,re\ns=socket.create_connection(('127.0.0.1',4444),timeout=3); time.sleep(.2); s.recv(4096); s.sendall(b'info registers\\n'); time.sleep(.5); out=b''; s.settimeout(.5)\ntry:\n while True: out+=s.recv(65536)\nexcept: pass\nprint(re.sub(r'\\x1b\\[[0-9;]*[A-Za-z]','',out.decode(errors='replace'))[:1200])\nPY\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"kill \\$(cat /tmp/qemu.pid) 2>/dev/null || true; sleep 2; cp --reflink=auto /app/isos/win311.img /tmp/testb.img; printf '@echo off\\r\\nPROMPT \\$p\\$g\\r\\nPATH C:\\\\\\\\MSBOB;C:\\\\\\\\IE5;C:\\\\\\\\WINDOWS;C:\\\\\\\\DOS\\r\\nSET TEMP=C:\\\\\\\\TEMP\\r\\nwin /b\\r\\n' > /tmp/autoexecb.bat; mcopy -o -i /tmp/testb.img@@32256 /tmp/autoexecb.bat ::/AUTOEXEC.BAT; qemu-system-i386 -M pc -cpu 486 -m 16 -drive file=/tmp/testb.img,format=raw,if=ide -vga cirrus -nic user,model=ne2k_pci -vnc :1 -monitor telnet:0.0.0.0:4444,server,nowait -qmp tcp:0.0.0.0:4445,server,nowait -daemonize -pidfile /tmp/qemu.pid -name win311 2>&1; sleep 15; vncsnapshot -quiet -count 1 localhost:1 /tmp/tb.jpg >/dev/null 2>&1; ls -l /tmp/tb.jpg; mtype -i /tmp/testb.img@@32256 ::/BOOTLOG.TXT 2>&1 | tail -100\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"mtype -i /tmp/testb.img@@32256 ::/AUTOEXEC.BAT; echo ---; mdir -i /tmp/testb.img@@32256 ::/ | tail -40; echo ---; find /tmp -maxdepth 1 -name '*BOOT*' -ls; mdir -i /tmp/testb.img@@32256 ::/WINDOWS/ | grep -i boot\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"mtype -i /app/isos/win311.img@@32256 ::/WINDOWS/BOOTLOG.TXT 2>&1 | tail -120\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"for f in SYSTEM.000 SYSTEM.001 SYSTEM.002 SYSTEM.003 SYSTEM.CLN SYSTEM.OLD SYSTEM.E00 SYSTEM.E01 SYSTEM.E02; do echo ---\\$f---; mtype -i /app/isos/win311.img@@32256 ::/WINDOWS/\\$f 2>&1 | grep -Ei 'display|386grabber|286grabber|mouse|network|shell' | head -20; done; echo ---files---; mdir -i /app/isos/win311.img@@32256 ::/WINDOWS | grep -Ei 'vga.*(drv|gr|386)|cirrus|vdd|avga' | head -80\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"kill \\$(cat /tmp/qemu.pid) 2>/dev/null || true; sleep 2; cp --reflink=auto /app/isos/win311.img /tmp/testc.img; mcopy -o -i /tmp/testc.img@@32256 ::/WINDOWS/SYSTEM.CLN ::/WINDOWS/SYSTEM.INI; printf '@echo off\\r\\nPROMPT \\$p\\$g\\r\\nPATH C:\\\\\\\\MSBOB;C:\\\\\\\\IE5;C:\\\\\\\\WINDOWS;C:\\\\\\\\DOS\\r\\nSET TEMP=C:\\\\\\\\TEMP\\r\\nwin\\r\\n' > /tmp/autoexecc.bat; mcopy -o -i /tmp/testc.img@@32256 /tmp/autoexecc.bat ::/AUTOEXEC.BAT; qemu-system-i386 -M pc -cpu 486 -m 16 -drive file=/tmp/testc.img,format=raw,if=ide -vga std -nic user,model=ne2k_pci -vnc :1 -monitor telnet:0.0.0.0:4444,server,nowait -qmp tcp:0.0.0.0:4445,server,nowait -daemonize -pidfile /tmp/qemu.pid -name win311 2>&1; for i in 1 2 3 4 5 6 7 8 9 10; do sleep 1; vncsnapshot -quiet -count 1 localhost:1 /tmp/c\\$i.jpg >/dev/null 2>&1; done; ls -l /tmp/c*.jpg | awk '{print \\$5,\\$9}'; file /tmp/c10.jpg\""
+    }
+  ],
+  "breakdown_sec": {
+    "total": 600.03,
+    "async_detached_count": 0
+  }
+}

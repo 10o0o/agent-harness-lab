@@ -2,7 +2,7 @@
 
 ## Purpose
 
-- 이 저장소는 코딩 에이전트 하네스(`OpenCode`, `Pi`, `Codex CLI`, `dsh`, `baekji` 등) 비교·정량 벤치마크 프레임워크(`bench/`), 31편 리서치 기록(`docs/research/`), 동결된 극경량 `Pi` 기준선(`prototypes/pi-lean/`)을 관리합니다.
+- 이 저장소는 코딩 에이전트 하네스(`OpenCode`, `Pi`, `Codex CLI`, `dsh`, `baekji` 등) 비교·정량 벤치마크 프레임워크(`bench/`), 32편 리서치 기록(`docs/research/`), 동결된 극경량 `Pi` 기준선(`prototypes/pi-lean/`)을 관리합니다.
 - 제품 구현체인 초경량 Rust 코딩 에이전트 **`baekji` (구 코드명 `ah`)** 는 독립 저장소(`../baekji`, `10o0o/baekji`)로 분리되어 관리됩니다.
 
 ## Hard Invariants
@@ -17,10 +17,10 @@
 - `BENCHMARKS.md`: 표준 Eval Card 규격 통합 성적표, 차트, 단일 변인 판정표, 정직한 한계 및 실패 포렌식을 관리합니다.
 - `METHODOLOGY.md`: 호스트/컨테이너 클린룸 분리, 3중 치팅 봉쇄, L1/L2/L3 스택, 통계·과금 규약 및 타당성 위협을 관리합니다.
 - `CONTRIBUTING.md`: 신규 하네스·어댑터·벤치마크 결과 PR 제출 규약과 필수 템플릿 절차를 관리합니다.
-- `docs/README.md`: `docs/` 하위 문서(아키텍처, 템플릿 2종, 31편 리서치 5-Phase 카탈로그) 색인을 유지합니다.
+- `docs/README.md`: `docs/` 하위 문서(아키텍처, 템플릿 2종, 32편 리서치 5-Phase 카탈로그) 색인을 유지합니다.
 - `docs/templates/`: 신규 실험 설계서(`EXPERIMENT_BRIEF.md`)와 결과 보고서(`BENCHMARK_REPORT.md`) 표준 템플릿을 보관합니다.
 - `docs/architecture.md`: 직접 구현할 Rust 4계층 에이전트 하네스 구조, 모듈 경계, 5종 구독 합법 연동 계약, 마일스톤을 관리합니다.
-- `docs/research/`: 하네스 전환 검토 동기부터 OSS 출시 검증까지 31편의 한국어 1차 리서치 기록을 원본 보존합니다.
+- `docs/research/`: 하네스 전환 검토 동기부터 OSS 출시 검증까지 32편의 한국어 1차 리서치 기록을 원본 보존합니다.
 - `bench/`: 재사용형 다중 데이터셋·부품 분해 A/B 벤치마크 프레임워크(`ab.py`, `core/`, `adapters/`, `experiments/`, `harbor/`, `results/README.md`), 단위 테스트 및 실측 결과 원장을 보관합니다.
 
 ## Verification

@@ -1,0 +1,190 @@
+{
+  "arm": "baekji",
+  "duration_sec": 58.558,
+  "breakdown_sec": {
+    "llm_ttft": 6.984,
+    "llm_decode": 38.929,
+    "llm_total": 45.913,
+    "tools_total": 12.471,
+    "tools_by_category": {
+      "other_shell": 5.296,
+      "build_shell": 7.175
+    },
+    "startup_gaps_shutdown": 0.174,
+    "shadow_launches": 0,
+    "shadow_coalesced_count": 0,
+    "async_detached_count": 0
+  },
+  "turns": [
+    {
+      "step": 1,
+      "start_s": 0.153,
+      "end_s": 1.77,
+      "ttft_s": 1.04,
+      "decode_s": 0.576,
+      "input": 1776,
+      "cache_read": 0,
+      "output": 70,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 2,
+      "start_s": 2.967,
+      "end_s": 4.696,
+      "ttft_s": 0.819,
+      "decode_s": 0.91,
+      "input": 165,
+      "cache_read": 1792,
+      "output": 125,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 3,
+      "start_s": 11.872,
+      "end_s": 23.289,
+      "ttft_s": 1.356,
+      "decode_s": 10.061,
+      "input": 755,
+      "cache_read": 2048,
+      "output": 869,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 4,
+      "start_s": 23.498,
+      "end_s": 37.115,
+      "ttft_s": 1.108,
+      "decode_s": 12.508,
+      "input": 229,
+      "cache_read": 3584,
+      "output": 821,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 5,
+      "start_s": 40.217,
+      "end_s": 51.442,
+      "ttft_s": 1.006,
+      "decode_s": 10.219,
+      "input": 52,
+      "cache_read": 4608,
+      "output": 266,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 6,
+      "start_s": 51.9,
+      "end_s": 54.43,
+      "ttft_s": 0.838,
+      "decode_s": 1.691,
+      "input": 441,
+      "cache_read": 4864,
+      "output": 156,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 7,
+      "start_s": 54.762,
+      "end_s": 58.543,
+      "ttft_s": 0.817,
+      "decode_s": 2.964,
+      "input": 319,
+      "cache_read": 5376,
+      "output": 254,
+      "reasoning": 0,
+      "tools": []
+    }
+  ],
+  "tool_events": [
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 1.771,
+      "end_s": 2.967,
+      "dur_s": 1.196,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec \"ls -la /app; python3 --version; pip --version; which python3 pip\""
+    },
+    {
+      "tool": "bash",
+      "category": "build_shell",
+      "start_s": 4.696,
+      "end_s": 11.871,
+      "dur_s": 7.175,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec \"pip install --no-cache-dir grpcio==1.73.0 grpcio-tools==1.73.0\""
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 23.289,
+      "end_s": 23.498,
+      "dur_s": 0.209,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec 'cat > /app/kv-store.proto <<EOF\nsyntax = \"proto3\";\n\nservice KVStore {\n  rpc GetVal (GetValRequest) returns (GetValResponse);\n  rpc SetVal (SetValRequest) returns (SetValResponse);\n}\n\nmessage GetValRequest {\n  string key = 1;\n}\n\nmessage GetValResponse {\n  int32 val = 1;\n}\n\nmessage SetValRequest {\n  string key = 1;\n  int32 value = 2;\n}\n\nmessage SetValResponse {\n  int32 val = 1;\n}\nEOF\ncd"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 37.115,
+      "end_s": 40.216,
+      "dur_s": 3.102,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec 'cat > /app/server.py <<EOF\nfrom concurrent import futures\n\nimport grpc\n\nimport kv_store_pb2\nimport kv_store_pb2_grpc\n\n\nclass Server(kv_store_pb2_grpc.KVStoreServicer):\n    def __init__(self, port=5328):\n        self.port = port\n        self.store = {}\n        self.server = None\n\n    def GetVal(self, request, context):\n        return kv_store_pb2.GetValResponse(val=self.store.get(reque"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 51.442,
+      "end_s": 51.9,
+      "dur_s": 0.458,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec 'cd /app && python3 - <<EOF\nimport grpc, kv_store_pb2, kv_store_pb2_grpc\nch = grpc.insecure_channel(\"localhost:5328\")\ngrpc.channel_ready_future(ch).result(timeout=5)\nstub = kv_store_pb2_grpc.KVStoreStub(ch)\nprint(\"initial\", stub.GetVal(kv_store_pb2.GetValRequest(key=\"foo\")).val)\nprint(\"set\", stub.SetVal(kv_store_pb2.SetValRequest(key=\"foo\", value=42)).val)\nprint(\"get\", stub.GetVal(kv_s"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 54.431,
+      "end_s": 54.762,
+      "dur_s": 0.331,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "grep -E \"^(initial|set|get) \" /tmp/baekji-logs/bash-03444fb6330d40af9e940cb594a33e12.log; tbench-exec 'python3 -c \"import grpc, grpc_tools, importlib.metadata as m; print(m.version(\\\"grpcio\\\"), m.version(\\\"grpcio-tools\\\"))\"; ls -la /app'"
+    }
+  ]
+}

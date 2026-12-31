@@ -1,0 +1,111 @@
+{
+  "arm": "baekji",
+  "duration_sec": 47.77,
+  "breakdown_sec": {
+    "llm_ttft": 4.2,
+    "llm_decode": 42.656,
+    "llm_total": 46.856,
+    "tools_total": 0.861,
+    "tools_by_category": {
+      "other_shell": 0.861
+    },
+    "startup_gaps_shutdown": 0.053,
+    "shadow_launches": 0,
+    "shadow_coalesced_count": 0,
+    "async_detached_count": 0
+  },
+  "turns": [
+    {
+      "step": 1,
+      "start_s": 0.049,
+      "end_s": 1.503,
+      "ttft_s": 1.22,
+      "decode_s": 0.234,
+      "input": 1619,
+      "cache_read": 0,
+      "output": 52,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 2,
+      "start_s": 1.607,
+      "end_s": 33.258,
+      "ttft_s": 0.844,
+      "decode_s": 30.807,
+      "input": 75,
+      "cache_read": 1664,
+      "output": 1909,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 3,
+      "start_s": 33.41,
+      "end_s": 43.74,
+      "ttft_s": 1.165,
+      "decode_s": 9.165,
+      "input": 3663,
+      "cache_read": 0,
+      "output": 684,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 4,
+      "start_s": 44.347,
+      "end_s": 47.767,
+      "ttft_s": 0.971,
+      "decode_s": 2.45,
+      "input": 141,
+      "cache_read": 4224,
+      "output": 170,
+      "reasoning": 0,
+      "tools": []
+    }
+  ],
+  "tool_events": [
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 1.503,
+      "end_s": 1.607,
+      "dur_s": 0.104,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec \"ls -la /app; python3 --version\""
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 33.258,
+      "end_s": 33.409,
+      "dur_s": 0.151,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec \"cat > /app/run.py <<'PY'\nimport asyncio\nfrom typing import Awaitable, Callable\n\n\nasync def run_tasks(\n    tasks: list[Callable[[], Awaitable[None]]], max_concurrent: int\n) -> None:\n    \\\"\\\"\\\"Run async task factories with at most ``max_concurrent`` active at once.\n\n    If the run is interrupted (for example by a KeyboardInterrupt/SIGINT), all\n    in-flight tasks are cancelled and we wa"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 43.74,
+      "end_s": 44.347,
+      "dur_s": 0.606,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec \"cd /app && python3 - <<'PY'\nimport asyncio, os, signal, sys, threading, time\nfrom run import run_tasks\n\nasync def main():\n    active = 0\n    peak = 0\n    lock = asyncio.Lock()\n    done = []\n    async def task(i):\n        nonlocal active, peak\n        async with lock:\n            active += 1\n            peak = max(peak, active)\n        await asyncio.sleep(0.02)\n        async with lock:"
+    }
+  ]
+}

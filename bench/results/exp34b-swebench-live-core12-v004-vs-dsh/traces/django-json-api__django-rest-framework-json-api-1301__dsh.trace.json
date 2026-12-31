@@ -1,0 +1,80 @@
+{
+  "harness": "dsh",
+  "provider": "vercel",
+  "model": "vercel/deepseek/deepseek-v4.1-flash-1214#high",
+  "root_session_id": "session-c1efb466-85e7-4eb9-8517-3d9e930a3e7a",
+  "tool_events": [
+    {
+      "tool": "bash",
+      "command": "ls -la && git log --oneline -5 && git status"
+    },
+    {
+      "tool": "grep",
+      "command": ""
+    },
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn 'included' tests/ | head -80"
+    },
+    {
+      "tool": "bash",
+      "command": "ls tests/ && git log --all --oneline -10"
+    },
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "bash",
+      "command": "python -c \"import django, rest_framework, pytest; print(django.get_version(), rest_framework.VERSION, pytest.__version__)\""
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '1,90p' rest_framework_json_api/renderers.py && grep -rn \"query_params.get(\\\"include\\\"\\|include parameter\\|included_resources\" rest_framework_json_api tests/ --exclude-dir=__pycache__"
+    },
+    {
+      "tool": "bash",
+      "command": "which python3; python3 -c \"import django, rest_framework, pytest; print(django.get_version(), rest_framework.VERSION, pytest.__version__)\""
+    },
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "bash",
+      "command": "ls -la /home/jake/.cache/agent-harness-bench/t/fs-django-json-ap-dsh-_a1rx3gc/; find / -maxdepth 4 -name 'pytest' -type f 2>/dev/null | head; ls /usr/local/bin 2>/dev/null | head"
+    },
+    {
+      "tool": "bash",
+      "command": "cat tox.ini; cat setup.cfg; cat requirements.txt"
+    },
+    {
+      "tool": "bash",
+      "command": "find /home/jake/.cache/agent-harness-bench/t/fs-django-json-ap-dsh-_a1rx3gc/home -maxdepth 3 -type f -o -type l 2>/dev/null | head -30; ls -la /home/jake/.cache/agent-harness-bench/t/fs-django-json-ap-dsh-_a1rx3gc/home"
+    },
+    {
+      "tool": "edit",
+      "command": ""
+    },
+    {
+      "tool": "bash",
+      "command": "python3 -m py_compile rest_framework_json_api/renderers.py && git diff --check && git diff"
+    }
+  ],
+  "breakdown_sec": {
+    "total": 40.604,
+    "async_detached_count": 0
+  }
+}

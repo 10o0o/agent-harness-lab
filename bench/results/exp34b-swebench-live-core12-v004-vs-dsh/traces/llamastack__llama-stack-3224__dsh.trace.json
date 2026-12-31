@@ -1,0 +1,76 @@
+{
+  "harness": "dsh",
+  "provider": "opencode-go",
+  "model": "opencode-go/deepseek-v4.1-flash#high",
+  "root_session_id": "session-e24a4318-98e9-4666-bad4-2fc2d176e054",
+  "tool_events": [
+    {
+      "tool": "bash",
+      "command": "git status && git log --oneline -5 && ls"
+    },
+    {
+      "tool": "glob",
+      "command": ""
+    },
+    {
+      "tool": "grep",
+      "command": ""
+    },
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "read",
+      "command": ""
+    },
+    {
+      "tool": "apply_patch",
+      "command": ""
+    },
+    {
+      "tool": "bash",
+      "command": "python -m pytest tests/unit/providers/agents/meta_reference/test_response_conversion_utils.py tests/unit/providers/agents/meta_reference/test_openai_responses.py -q 2>&1 | tail -40"
+    },
+    {
+      "tool": "bash",
+      "command": "which python3 uv pytest || true; python3 --version || true; ls -a | head"
+    },
+    {
+      "tool": "bash",
+      "command": "python3 -c \"import pydantic, pytest; print(pydantic.__version__)\" 2>&1; ls /opt 2>/dev/null; find / -maxdepth 3 -name 'pytest' -type f 2>/dev/null | head"
+    },
+    {
+      "tool": "bash",
+      "command": "python3 -m py_compile llama_stack/providers/inline/agents/meta_reference/responses/utils.py && git diff --check && git diff"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -n \"class OpenAIChatCompletionToolCall\" -A 25 llama_stack/apis/inference/inference.py"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '500,570p' llama_stack/providers/utils/inference/openai_compat.py; sed -n '630,670p' llama_stack/providers/utils/inference/openai_compat.py"
+    }
+  ],
+  "breakdown_sec": {
+    "total": 50.976,
+    "async_detached_count": 0
+  }
+}

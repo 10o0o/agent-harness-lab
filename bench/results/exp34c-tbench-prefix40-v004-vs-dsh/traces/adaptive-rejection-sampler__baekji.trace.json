@@ -1,0 +1,320 @@
+{
+  "arm": "baekji",
+  "duration_sec": 250.035,
+  "breakdown_sec": {
+    "llm_ttft": 16.907,
+    "llm_decode": 208.423,
+    "llm_total": 225.33,
+    "tools_total": 23.751,
+    "tools_by_category": {
+      "other_shell": 23.75,
+      "apply_patch": 0.001
+    },
+    "startup_gaps_shutdown": 0.954,
+    "shadow_launches": 0,
+    "shadow_coalesced_count": 0,
+    "async_detached_count": 1
+  },
+  "turns": [
+    {
+      "step": 1,
+      "start_s": 0.046,
+      "end_s": 1.851,
+      "ttft_s": 1.165,
+      "decode_s": 0.641,
+      "input": 2053,
+      "cache_read": 0,
+      "output": 94,
+      "reasoning": 39,
+      "tools": [
+        "bash",
+        "bash"
+      ]
+    },
+    {
+      "step": 2,
+      "start_s": 1.971,
+      "end_s": 3.654,
+      "ttft_s": 1.115,
+      "decode_s": 0.567,
+      "input": 348,
+      "cache_read": 2048,
+      "output": 125,
+      "reasoning": 14,
+      "tools": [
+        "bash",
+        "bash"
+      ]
+    },
+    {
+      "step": 3,
+      "start_s": 3.793,
+      "end_s": 5.594,
+      "ttft_s": 1.326,
+      "decode_s": 0.475,
+      "input": 896,
+      "cache_read": 2304,
+      "output": 96,
+      "reasoning": 21,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 4,
+      "start_s": 20.595,
+      "end_s": 207.75,
+      "ttft_s": 1.122,
+      "decode_s": 186.034,
+      "input": 354,
+      "cache_read": 3072,
+      "output": 9034,
+      "reasoning": 23768,
+      "tools": [
+        "apply_patch"
+      ]
+    },
+    {
+      "step": 5,
+      "start_s": 207.752,
+      "end_s": 210.213,
+      "ttft_s": 1.875,
+      "decode_s": 0.587,
+      "input": 680,
+      "cache_read": 36096,
+      "output": 104,
+      "reasoning": 33,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 6,
+      "start_s": 210.401,
+      "end_s": 213.131,
+      "ttft_s": 1.698,
+      "decode_s": 1.033,
+      "input": 364,
+      "cache_read": 36608,
+      "output": 116,
+      "reasoning": 99,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 7,
+      "start_s": 213.487,
+      "end_s": 217.587,
+      "ttft_s": 1.896,
+      "decode_s": 2.204,
+      "input": 174,
+      "cache_read": 37120,
+      "output": 256,
+      "reasoning": 226,
+      "tools": [
+        "apply_patch"
+      ]
+    },
+    {
+      "step": 8,
+      "start_s": 217.588,
+      "end_s": 219.992,
+      "ttft_s": 2.018,
+      "decode_s": 0.386,
+      "input": 421,
+      "cache_read": 37376,
+      "output": 107,
+      "reasoning": 6,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 9,
+      "start_s": 224.388,
+      "end_s": 234.328,
+      "ttft_s": 1.389,
+      "decode_s": 8.55,
+      "input": 358,
+      "cache_read": 37888,
+      "output": 433,
+      "reasoning": 1121,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 10,
+      "start_s": 236.478,
+      "end_s": 243.926,
+      "ttft_s": 1.692,
+      "decode_s": 5.756,
+      "input": 483,
+      "cache_read": 39680,
+      "output": 107,
+      "reasoning": 1005,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 11,
+      "start_s": 246.23,
+      "end_s": 250.031,
+      "ttft_s": 1.611,
+      "decode_s": 2.19,
+      "input": 1372,
+      "cache_read": 39936,
+      "output": 363,
+      "reasoning": 58,
+      "tools": []
+    }
+  ],
+  "tool_events": [
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 1.851,
+      "end_s": 1.892,
+      "dur_s": 0.041,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "ls -la && cat .tbench-readme.txt"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 1.892,
+      "end_s": 1.971,
+      "dur_s": 0.079,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec \"ls -la /app && which R || true && R --version || true\""
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 3.654,
+      "end_s": 3.729,
+      "dur_s": 0.074,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec \"cat /etc/os-release; which apt-get || true; which apk || true; which dnf || true; which micromamba || true; which conda || true; id\""
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 3.729,
+      "end_s": 3.793,
+      "dur_s": 0.064,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec \"ls -la /; ls -la /usr/local/bin | head -50\""
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 5.595,
+      "end_s": 20.595,
+      "dur_s": 15.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": "backgrounded",
+      "command": "tbench-exec \"apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends r-base-core && R --version | head -2\""
+    },
+    {
+      "tool": "apply_patch",
+      "category": "apply_patch",
+      "start_s": 207.751,
+      "end_s": 207.752,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 210.214,
+      "end_s": 210.4,
+      "dur_s": 0.187,
+      "is_error": false,
+      "exit_code": 1,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "base64 -w0 ars.R | tbench-exec \"base64 -d > /app/ars.R && ls -l /app/ars.R && Rscript -e 'source(\\\"/app/ars.R\\\"); print(test())'\""
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 213.132,
+      "end_s": 213.487,
+      "dur_s": 0.356,
+      "is_error": false,
+      "exit_code": 1,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "B64=$(base64 -w0 ars.R); tbench-exec \"printf '%s' '$B64' | base64 -d > /app/ars.R && ls -l /app/ars.R && Rscript -e 'source(\\\"/app/ars.R\\\"); print(test())'\""
+    },
+    {
+      "tool": "apply_patch",
+      "category": "apply_patch",
+      "start_s": 217.587,
+      "end_s": 217.587,
+      "dur_s": 0.001,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 219.992,
+      "end_s": 224.388,
+      "dur_s": 4.396,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "B64=$(base64 -w0 ars.R); tbench-exec \"printf '%s' '$B64' | base64 -d > /app/ars.R && Rscript -e 'source(\\\"/app/ars.R\\\"); print(test())'\""
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 234.328,
+      "end_s": 236.478,
+      "dur_s": 2.15,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec \"Rscript -e '\nsource(\\\"/app/ars.R\\\")\ncheck <- function(name, expr) { r <- tryCatch(expr, error=function(e)e); if (inherits(r,\\\"error\\\")) cat(name, \\\"ERROR:\\\", conditionMessage(r), \\\"\\n\\\") else cat(name, length(r), mean(r), sd(r), \\\"; min\\\", min(r), \\\"max\\\", max(r), \\\"\\n\\\") }\ncheck(\\\"logistic\\\", ars(dlogis, 5000))\ncheck(\\\"gamma2\\\", ars(function(x) dgamma(x, shape=2), 5000))\ncheck(\\\"beta"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 244.827,
+      "end_s": 246.23,
+      "dur_s": 1.403,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec \"Rscript -e 'source(\\\"/app/ars.R\\\"); x <- ars(dnorm, 10000, lower=0, upper=Inf); cat(mean(x), sd(x), min(x), \\\"\\n\\\")'\""
+    }
+  ]
+}

@@ -1,0 +1,524 @@
+{
+  "harness": "dsh",
+  "provider": "opencode-go",
+  "model": "opencode-go/deepseek-v4.1-flash#high",
+  "root_session_id": "session-d35dbf4e-b874-4917-9469-489b22485cbb",
+  "tool_events": [
+    {
+      "tool": "bash",
+      "command": "pwd && ls -la && git status && git log -5 --oneline"
+    },
+    {
+      "tool": "bash",
+      "command": "which live-test-exec || true; ls /repo/better-auth 2>/dev/null | head || true"
+    },
+    {
+      "tool": "bash",
+      "command": "find packages/better-auth/src -path '*oauth*' -o -path '*oidc*' | sort | head -100"
+    },
+    {
+      "tool": "bash",
+      "command": "find packages/better-auth/src -maxdepth 3 -type d | sort | head -100 && find packages/better-auth/src -maxdepth 2 -name '*test*' | head"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \"token_type_hint\" packages test | head -100"
+    },
+    {
+      "tool": "bash",
+      "command": "find packages/oauth-provider -maxdepth 3 -type f | sort"
+    },
+    {
+      "tool": "bash",
+      "command": "cat packages/oauth-provider/package.json"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \"oauth.*error\\|invalid_request\\|token_type_hint\\|error_description\\|error_uri\" packages/oauth-provider/src | head -150"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '1,260p' packages/oauth-provider/src/oauth.ts"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '260,620p' packages/oauth-provider/src/oauth.ts"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '620,1040p' packages/oauth-provider/src/oauth.ts"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '1,260p' packages/oauth-provider/src/authorize.ts"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '260,700p' packages/oauth-provider/src/authorize.ts"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '1,560p' packages/oauth-provider/src/introspect.ts"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '1,420p' packages/oauth-provider/src/revoke.ts"
+    },
+    {
+      "tool": "bash",
+      "command": "cat packages/oauth-provider/src/types/zod.ts && printf '\\n---INDEX---\\n' && cat packages/oauth-provider/src/index.ts"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '1,680p' packages/oauth-provider/src/utils/index.ts"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -n \"error\\|token_type_hint\\|response_type\\|invalid_request\\|redirect_uri\\|code_challenge\" packages/oauth-provider/src/authorize.test.ts | head -200"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -n \"error\\|token_type_hint\\|BAD_REQUEST\\|INVALID\\|invalid_request\\|error_description\\|status\" packages/oauth-provider/src/introspect.test.ts | head -200"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -n \"error\\|token_type_hint\\|BAD_REQUEST\\|INVALID\\|invalid_request\\|error_description\\|status\" packages/oauth-provider/src/revoke.test.ts packages/oauth-provider/src/token.test.ts | head -220"
+    },
+    {
+      "tool": "bash",
+      "command": "git remote -v; git branch -a; git tag --list | tail -5"
+    },
+    {
+      "tool": "bash",
+      "command": "curl -L --max-time 8 -s 'https://api.github.com/search/issues?q=repo%3Abetter-auth%2Fbetter-auth+oauth+provider+token_type_hint' | head -c 1000 || true"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '1,140p' packages/oauth-provider/src/introspect.test.ts && sed -n '1,140p' packages/oauth-provider/src/revoke.test.ts"
+    },
+    {
+      "tool": "bash",
+      "command": "ls node_modules >/dev/null 2>&1 && echo root_node_modules || echo no_root_node_modules; find . -maxdepth 3 -name node_modules -type d | head; grep -n \"better-call\" pnpm-lock.yaml | head"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \"invalid_request\\|oauth.*error\\|error_description\" packages/oauth-provider/src/oauth.ts packages/oauth-provider/src/token.ts packages/oauth-provider/src/middleware/index.ts packages/oauth-provider/src/types/index.ts | head -100"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \"validation\\|onAPIError\\|APIError\" packages/better-auth/src packages/core/src | grep -i \"invalid\\|zod\\|schema\\|BAD_REQUEST\\|validation\" | head -120"
+    },
+    {
+      "tool": "bash",
+      "command": "which live-test-exec; head -100 $(which live-test-exec)"
+    },
+    {
+      "tool": "bash",
+      "command": "live-test-exec \"pwd; ls -la | head; ls node_modules >/dev/null 2>&1 && echo has_node_modules || echo no_node_modules\""
+    },
+    {
+      "tool": "bash",
+      "command": "live-test-exec \"find node_modules -path '*better-call*' -maxdepth 4 -type f | head -30; ls packages/oauth-provider/node_modules 2>/dev/null | head\""
+    },
+    {
+      "tool": "bash",
+      "command": "live-test-exec \"pnpm --filter @better-auth/oauth-provider exec vitest run src/authorize.test.ts --reporter=dot\""
+    },
+    {
+      "tool": "bash",
+      "command": "live-test-exec \"find packages/oauth-provider/node_modules/better-call -maxdepth 3 -type f | sort | head -50\""
+    },
+    {
+      "tool": "bash",
+      "command": "live-test-exec \"grep -rn 'VALIDATION\\|validation\\|BAD_REQUEST\\|query.*parse\\|safeParse' packages/oauth-provider/node_modules/better-call/dist | head -100\""
+    },
+    {
+      "tool": "bash",
+      "command": "live-test-exec \"grep -rn 'onValidationError\\|onAPIError' packages/oauth-provider/node_modules/better-call/dist/*.d.mts | head -40\""
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \"onValidationError\" packages/oauth-provider/src packages/better-auth/src | head -50"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '1,240p' packages/oauth-provider/src/middleware/index.ts && sed -n '1,260p' packages/oauth-provider/src/types/oauth.ts"
+    },
+    {
+      "tool": "bash",
+      "command": "live-test-exec \"sed -n '145,205p' packages/oauth-provider/node_modules/better-call/dist/endpoint.d.mts\""
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \"malformed\\|OAuth.*error\\|error.*envelope\\|invalid_request\" packages/oauth-provider/src/*.test.ts packages/oauth-provider/src/**/*.test.ts | head -150"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '1,220p' packages/oauth-provider/src/token.ts && sed -n '560,760p' packages/oauth-provider/src/token.ts"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \"VALIDATION_ERROR\\|invalid_request\\|unsupported_grant_type\\|invalid_client\\|INVALID_\" packages/oauth-provider/src/*.test.ts | head -200"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \"missing\\|malformed\\|invalid.*request\\|without.*grant_type\\|response_type\" packages/oauth-provider/src/token.test.ts packages/oauth-provider/src/authorize.test.ts packages/oauth-provider/src/introspect.test.ts packages/oauth-provider/src/revoke.test.ts | head -200"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '1,520p' packages/oauth-provider/src/types/index.ts"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '1040,1320p' packages/oauth-provider/src/oauth.ts && wc -l packages/oauth-provider/src/oauth.ts"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -n \"createAuthEndpoint\\|body: z\\|query: z\\|method:\" packages/oauth-provider/src/*.ts packages/oauth-provider/src/**/*.ts | head -200"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \"oauth2/\\|\\.test\\.ts\" packages/oauth-provider/src/*.test.ts | head -5; for f in packages/oauth-provider/src/*.test.ts; do echo \"--- $f\"; grep -n \"describe(\\|it(\" \"$f\" | head -60; done"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \"function createAuthEndpoint\\|const createAuthEndpoint\\|createAuthEndpoint =\" packages/better-auth/src packages/core/src | head -20"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \"onValidationError\" packages/better-auth/src packages/core/src test | head -50; sed -n '1,240p' packages/better-auth/src/api/index.ts"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \"VALIDATION_ERROR\\|APIError\" packages/better-auth/src/api/to-auth-endpoints.ts packages/better-auth/src/api/*.ts | head -100"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '1,180p' packages/core/src/api/index.ts"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '200,450p' packages/better-auth/src/api/to-auth-endpoints.ts"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '300,430p' packages/better-auth/src/api/index.ts"
+    },
+    {
+      "tool": "bash",
+      "command": "ls .changeset && for f in .changeset/*; do echo ---$f; cat \"$f\"; done | head -200; ls .postmortem && find .postmortem -type f -maxdepth 2 -print -exec sed -n '1,120p' {} \\;"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '1,180p' packages/oauth-provider/CHANGELOG.md"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \"oauth.*error\\|error.*oauth\\|RFC\\|invalid_request\" .changeset | head -100"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \"VALIDATION_ERROR\\|validation error\\|Invalid input\\|invalid_request\" packages/oauth-provider/src/*.test.ts packages/oauth-provider/src/**/*.test.ts | head -100"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '1680,1810p' packages/oauth-provider/src/token.test.ts && sed -n '680,840p' packages/oauth-provider/src/oauth.test.ts && sed -n '140,330p' packages/oauth-provider/src/introspect.test.ts"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '140,360p' packages/oauth-provider/src/revoke.test.ts"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '70,480p' packages/oauth-provider/src/authorize.test.ts"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \"\\.error\\b\\|error\\.\\|toMatchObject({\\|code:\\|VALIDATION\" packages/oauth-provider/src/*.test.ts packages/oauth-provider/src/**/*.test.ts | head -250"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '1,140p' packages/oauth-provider/src/register.test.ts && sed -n '140,270p' packages/oauth-provider/src/register.test.ts && sed -n '580,640p' packages/oauth-provider/src/register.test.ts"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '1,180p' packages/oauth-provider/src/consent.ts && sed -n '1,180p' packages/oauth-provider/src/continue.ts"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -n \"oauth2Token\\|oauth2Introspect\\|oauth2Revoke\\|oauth2Authorize\\|token_type_hint\" -n packages/oauth-provider/src/client.ts packages/oauth-provider/src/oauthClient/*.ts packages/oauth-provider/src/oauthClient/endpoints.ts | head -80 && sed -n '1,260p' packages/oauth-provider/src/client.ts"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '1,240p' packages/oauth-provider/src/logout.ts && sed -n '1,260p' packages/oauth-provider/src/utils/index.ts | tail -20"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '1,240p' packages/oauth-provider/src/logout.test.ts"
+    },
+    {
+      "tool": "bash",
+      "command": "cat packages/oauth-provider/src/utils/prompt.ts && cat packages/oauth-provider/src/utils/prompt.test.ts"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \"prompt\" packages/oauth-provider/src/*.test.ts | head -120"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '1,260p' packages/oauth-provider/src/types/index.ts | tail -20; grep -rn \"OAuthAuthorizationQuery\\|AuthorizePrompt\\|interface OAuthAuthorization\" packages/oauth-provider/src/types/index.ts packages/oauth-provider/src/types/*.ts; sed -n '520,760p' packages/oauth-provider/src/types/index.ts"
+    },
+    {
+      "tool": "bash",
+      "command": "cat packages/oauth-provider/src/utils.ts && cat packages/oauth-provider/src/utils/prompt.test.ts; sed -n '780,960p' packages/oauth-provider/src/types/index.ts"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '680,980p' packages/oauth-provider/src/utils/index.ts"
+    },
+    {
+      "tool": "bash",
+      "command": "cat packages/oauth-provider/src/utils/prompt.test.ts"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -n \"parsePrompt\" packages/oauth-provider/src/utils/index.ts && sed -n '640,700p' packages/oauth-provider/src/utils/index.ts"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \"redirect: true\\|redirect === true\\|\\.redirect\" packages/better-auth/src/api packages/better-auth/src | grep -v test | head -80"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \"isBrowserFetchRequest\" packages/core/src packages/better-auth/src | head -30 && grep -rn \"function isBrowserFetchRequest\\|const isBrowserFetchRequest\" packages/core/src -n"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '380,470p' packages/oauth-provider/src/oauth.test.ts"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \"redirect === true\\|\\.redirect &&\\|redirect: true\\|data?.redirect\\|body.redirect\\|context.response.headers.set(\\\"location\\\"\\|headers.set(\\\"location\\\"\" packages/better-auth/src packages/core/src | head -100"
+    },
+    {
+      "tool": "bash",
+      "command": "cat packages/core/src/utils/fetch-metadata.ts; grep -rn \"redirect\" packages/better-auth/src/api/to-auth-endpoints.ts | head -50"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \"redirect\" packages/better-auth/src/utils/*.ts packages/better-auth/src/api/*.ts | head -80"
+    },
+    {
+      "tool": "bash",
+      "command": "live-test-exec \"grep -rn 'redirect' packages/oauth-provider/node_modules/better-call/dist/*.mjs | head -80\""
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \"redirect\" packages/better-auth/src/api/to-auth-endpoints.ts | head -80; sed -n '1,180p' packages/better-auth/src/api/to-auth-endpoints.ts"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \"unsupported_prompt_select_account\\|select_account.*page\\|prompt.*invalid\\|invalid.*prompt\" packages/oauth-provider/src docs | head -80"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \"error=invalid\\|invalid_request\\|invalid_scope\\|unsupported_response_type\\|invalid_redirect\" packages/oauth-provider/README.md docs/content/docs/plugins/oauth-provider* docs/content/docs -g '*.mdx' -g '*.md' | head -100"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -n \"APIError\\|error:\" packages/oauth-provider/src/register.ts | head -80 && sed -n '1,160p' packages/oauth-provider/src/register.ts"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -n \"APIError\\|error:\" packages/oauth-provider/src/oauthConsent/endpoints.ts packages/oauth-provider/src/oauthClient/endpoints.ts | head -100; sed -n '120,190p' packages/oauth-provider/src/oauthConsent/endpoints.test.ts"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '1320,1455p' packages/oauth-provider/src/oauth.ts"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '370,420p' packages/oauth-provider/src/oauth.ts; sed -n '505,540p' packages/oauth-provider/src/oauth.ts; sed -n '555,590p' packages/oauth-provider/src/oauth.ts; sed -n '605,635p' packages/oauth-provider/src/oauth.ts; sed -n '755,785p' packages/oauth-provider/src/oauth.ts; sed -n '900,925p' packages/oauth-provider/src/oauth.ts; sed -n '1100,1125p' packages/oauth-provider/src/oauth.ts; sed -n '1148,1170p' packages/oauth-provider/src/oauth.ts"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '200,390p' packages/oauth-provider/src/authorize.ts"
+    },
+    {
+      "tool": "bash",
+      "command": "python3 - <<'PY'\nfrom pathlib import Path\np = Path('packages/oauth-provider/src/oauth.ts')\ns = p.read_text()\n\n# Insert validation error helper after getOAuthProviderState export\nneedle = '''export const getOAuthProviderState = oAuthState.get;\n'''\nreplacement = '''export const getOAuthProviderState = oAuthState.get;\n\nconst onOAuthValidationError = ({ message }: { message: string }): never => {\n\tthrow new APIError(\"BAD_REQUEST\", {\n\t\terror: \"invalid_request\",\n\t\terror_description: message,\n\t});\n};\n'''\nassert needle in s\ns = s.replace(needle, replacement, 1)\n\n# authorize query schema\nold = '''\t\t\t\t\tquery: z.object({\n\t\t\t\t\t\tresponse_type: z.enum([\"code\"]).optional(),\n\t\t\t\t\t\tclient_id: z.string(),\n\t\t\t\t\t\tredirect_uri: SafeUrlSchema.optional(),\n\t\t\t\t\t\tscope: z.string().optional(),\n\t\t\t\t\t\tstate: z.string().optional(),\n\t\t\t\t\t\trequest_uri: z.string().optional(),\n\t\t\t\t\t\tcode_challenge: z.string().optional(),\n\t\t\t\t\t\tcode_challenge_method: z.enum([\"S256\"]).optional(),\n\t\t\t\t\t\tnonce: z.string().optional(),\n\t\t\t\t\t\tprompt: z\n\t\t\t\t\t\t\t.enum([\n\t\t\t\t\t\t\t\t\"none\",\n\t\t\t\t\t\t\t\t\"consent\",\n\t\t\t\t\t\t\t\t\"login\",\n\t\t\t\t\t\t\t\t\"create\",\n\t\t\t\t\t\t\t\t\"select_account\",\n\t\t\t\t\t\t\t\t\"login consent\",\n\t\t\t\t\t\t\t\t\"select_account consent\",\n\t\t\t\t\t\t\t])\n\t\t\t\t\t\t\t.optional(),\n\t\t\t\t\t}),\n'''\nnew = '''\t\t\t\t\tquery: z.object({\n\t\t\t\t\t\tresponse_type: z.string().optional(),\n\t\t\t\t\t\tclient_id: z.string().optional(),\n\t\t\t\t\t\tredirect_uri: z.string().optional(),\n\t\t\t\t\t\tscope: z.string().optional(),\n\t\t\t\t\t\tstate: z.string().optional(),\n\t\t\t\t\t\trequest_uri: z.string().optional(),\n\t\t\t\t\t\tcode_challenge: z.string().optional(),\n\t\t\t\t\t\tcode_challenge_method: z.string().optional(),\n\t\t\t\t\t\tnonce: z.string().optional(),\n\t\t\t\t\t\tprompt: z.string().optional(),\n\t\t\t\t\t}),\n\t\t\t\t\tonValidationError: onOAuthValidationError,\n'''\nassert old in s\ns = s.replace(old, new, 1)\n\n# consent/continue add onValidationError after body schema before use\nold = '''\t\t\t\t\t\toauth_query: z.string().optional().meta({\n\t\t\t\t\t\t\tdescription: \"The redirected page's query parameters\",\n\t\t\t\t\t\t}),\n\t\t\t\t\t}),\n\t\t\t\t\tuse: [sessionMiddleware],\n\t\t\t\t\tmetadata: {\n\t\t\t\t\t\topenapi: {\n\t\t\t\t\t\t\tdescription: \"Handle OAuth2 consent\",\n'''\nnew = '''\t\t\t\t\t\toauth_query: z.string().optional().meta({\n\t\t\t\t\t\t\tdescription: \"The redirected page's query parameters\",\n\t\t\t\t\t\t}),\n\t\t\t\t\t}),\n\t\t\t\t\tonValidationError: onOAuthValidationError,\n\t\t\t\t\tuse: [sessionMiddleware],\n\t\t\t\t\tmetadata: {\n\t\t\t\t\t\topenapi: {\n\t\t\t\t\t\t\tdescription: \"Handle OAuth2 consent\",\n'''\nassert old in s\ns = s.replace(old, new, 1)\n\nold = '''\t\t\t\t\t\toauth_query: z.string().optional().meta({\n\t\t\t\t\t\t\tdescription: \"The redirected page's query parameters\",\n\t\t\t\t\t\t}),\n\t\t\t\t\t}),\n\t\t\t\t\tuse: [sessionMiddleware],\n\t\t\t\t\tmetadata: {\n\t\t\t\t\t\topenapi: {\n\t\t\t\t\t\t\tdescription: \"Continues OAuth2 authorization flow\",\n'''\nnew = '''\t\t\t\t\t\toauth_query: z.string().optional().meta({\n\t\t\t\t\t\t\tdescription: \"The redirected page's query parameters\",\n\t\t\t\t\t\t}),\n\t\t\t\t\t}),\n\t\t\t\t\tonValidationError: onOAuthValidationError,\n\t\t\t\t\tuse: [sessionMiddleware],\n\t\t\t\t\tmetadata: {\n\t\t\t\t\t\topenapi: {\n\t\t\t\t\t\t\tdescription: \"Continues OAuth2 authorization flow\",\n'''\nassert old in s\ns = s.replace(old, new, 1)\n\n# token body schema grant_type string optional and onValidationError\nold = '''\t\t\t\t\tbody: z.object({\n\t\t\t\t\t\tgrant_type: z.enum([\n\t\t\t\t\t\t\t\"authorization_code\",\n\t\t\t\t\t\t\t\"client_credentials\",\n\t\t\t\t\t\t\t\"refresh_token\",\n\t\t\t\t\t\t]),\n\t\t\t\t\t\tclient_id: z.string().optional(),\n'''\nnew = '''\t\t\t\t\tbody: z.object({\n\t\t\t\t\t\tgrant_type: z.string().optional(),\n\t\t\t\t\t\tclient_id: z.string().optional(),\n'''\nassert old in s\ns = s.replace(old, new, 1)\nold = '''\t\t\t\t\t\tresource: z.string().optional(),\n\t\t\t\t\t\tscope: z.string().optional(),\n\t\t\t\t\t}),\n\t\t\t\t\tmetadata: {\n\t\t\t\t\t\tallowedMediaTypes: [\"application/x-www-form-urlencoded\"],\n\t\t\t\t\t\topenapi: {\n\t\t\t\t\t\t\tdescription: \"Obtain an OAuth2.1 access token\",\n'''\nnew = '''\t\t\t\t\t\tresource: z.string().optional(),\n\t\t\t\t\t\tscope: z.string().optional(),\n\t\t\t\t\t}),\n\t\t\t\t\tonValidationError: onOAuthValidationError,\n\t\t\t\t\tmetadata: {\n\t\t\t\t\t\tallowedMediaTypes: [\"application/x-www-form-urlencoded\"],\n\t\t\t\t\t\topenapi: {\n\t\t\t\t\t\t\tdescription: \"Obtain an OAuth2.1 access token\",\n'''\nassert old in s\ns = s.replace(old, new, 1)\n\n# introspect token_type_hint and onValidationError\nold = '''\t\t\t\t\t\ttoken: z.string(),\n\t\t\t\t\t\ttoken_type_hint: z\n\t\t\t\t\t\t\t.enum([\"access_token\", \"refresh_token\"])\n\t\t\t\t\t\t\t.optional(),\n\t\t\t\t\t}),\n\t\t\t\t\tmetadata: {\n\t\t\t\t\t\tallowedMediaTypes: [\"application/x-www-form-urlencoded\"],\n\t\t\t\t\t\topenapi: {\n\t\t\t\t\t\t\tdescription: \"Introspect an OAuth2 access or refresh token\",\n'''\nnew = '''\t\t\t\t\t\ttoken: z.string(),\n\t\t\t\t\t\ttoken_type_hint: z.string().optional(),\n\t\t\t\t\t}),\n\t\t\t\t\tonValidationError: onOAuthValidationError,\n\t\t\t\t\tmetadata: {\n\t\t\t\t\t\tallowedMediaTypes: [\"application/x-www-form-urlencoded\"],\n\t\t\t\t\t\topenapi: {\n\t\t\t\t\t\t\tdescription: \"Introspect an OAuth2 access or refresh token\",\n'''\nassert old in s\ns = s.replace(old, new, 1)\n\n# revoke token_type_hint and onValidationError\nold = '''\t\t\t\t\t\ttoken: z.string(),\n\t\t\t\t\t\ttoken_type_hint: z\n\t\t\t\t\t\t\t.enum([\"access_token\", \"refresh_token\"])\n\t\t\t\t\t\t\t.optional(),\n\t\t\t\t\t}),\n\t\t\t\t\tmetadata: {\n\t\t\t\t\t\tallowedMediaTypes: [\"application/x-www-form-urlencoded\"],\n\t\t\t\t\t\topenapi: {\n\t\t\t\t\t\t\tdescription: \"Revoke an OAuth2 access or refresh token\",\n'''\nnew = '''\t\t\t\t\t\ttoken: z.string(),\n\t\t\t\t\t\ttoken_type_hint: z.string().optional(),\n\t\t\t\t\t}),\n\t\t\t\t\tonValidationError: onOAuthValidationError,\n\t\t\t\t\tmetadata: {\n\t\t\t\t\t\tallowedMediaTypes: [\"application/x-www-form-urlencoded\"],\n\t\t\t\t\t\topenapi: {\n\t\t\t\t\t\t\tdescription: \"Revoke an OAuth2 access or refresh token\",\n'''\nassert old in s\ns = s.replace(old, new, 1)\n\n# end session onValidationError\nold = '''\t\t\t\t\t\tpost_logout_redirect_uri: SafeUrlSchema.optional(),\n\t\t\t\t\t\tstate: z.string().optional(),\n\t\t\t\t\t}),\n\t\t\t\t\tmetadata: {\n\t\t\t\t\t\topenapi: {\n\t\t\t\t\t\t\tdescription:\n\t\t\t\t\t\t\t\t\"RP-Initiated Logout endpoint. Allows clients to notify the OP that the End-User has logged out.\",\n'''\nnew = '''\t\t\t\t\t\tpost_logout_redirect_uri: SafeUrlSchema.optional(),\n\t\t\t\t\t\tstate: z.string().optional(),\n\t\t\t\t\t}),\n\t\t\t\t\tonValidationError: onOAuthValidationError,\n\t\t\t\t\tmetadata: {\n\t\t\t\t\t\topenapi: {\n\t\t\t\t\t\t\tdescription:\n\t\t\t\t\t\t\t\t\"RP-Initiated Logout endpoint. Allows clients to notify the OP that the End-User has logged out.\",\n'''\nassert old in s\ns = s.replace(old, new, 1)\n\n# register onValidationError with RFC 7591 codes\nold = '''\t\t\t\t\t\tskip_consent: z\n\t\t\t\t\t\t\t.never({\n\t\t\t\t\t\t\t\terror:\n\t\t\t\t\t\t\t\t\t\"skip_consent cannot be set during dynamic client registration\",\n\t\t\t\t\t\t\t})\n\t\t\t\t\t\t\t.optional(),\n\t\t\t\t\t}),\n\t\t\t\t\tmetadata: {\n\t\t\t\t\t\topenapi: {\n\t\t\t\t\t\t\tdescription: \"Register an OAuth2 application\",\n'''\nnew = '''\t\t\t\t\t\tskip_consent: z\n\t\t\t\t\t\t\t.never({\n\t\t\t\t\t\t\t\terror:\n\t\t\t\t\t\t\t\t\t\"skip_consent cannot be set during dynamic client registration\",\n\t\t\t\t\t\t\t})\n\t\t\t\t\t\t\t.optional(),\n\t\t\t\t\t}),\n\t\t\t\t\tonValidationError: ({ message, issues }) => {\n\t\t\t\t\t\tconst isRedirectUriIssue = issues.some((issue) =>\n\t\t\t\t\t\t\tissue.path?.some((segment) => {\n\t\t\t\t\t\t\t\tconst key =\n\t\t\t\t\t\t\t\t\ttypeof segment === \"object\" ? segment.key : segment;\n\t\t\t\t\t\t\t\treturn (\n\t\t\t\t\t\t\t\t\tkey === \"redirect_uris\" ||\n\t\t\t\t\t\t\t\t\tkey === \"post_logout_redirect_uris\"\n\t\t\t\t\t\t\t\t);\n\t\t\t\t\t\t\t}),\n\t\t\t\t\t\t);\n\t\t\t\t\t\tthrow new APIError(\"BAD_REQUEST\", {\n\t\t\t\t\t\t\terror: isRedirectUriIssue\n\t\t\t\t\t\t\t\t? \"invalid_redirect_uri\"\n\t\t\t\t\t\t\t\t: \"invalid_client_metadata\",\n\t\t\t\t\t\t\terror_description: message,\n\t\t\t\t\t\t});\n\t\t\t\t\t},\n\t\t\t\t\tmetadata: {\n\t\t\t\t\t\topenapi: {\n\t\t\t\t\t\t\tdescription: \"Register an OAuth2 application\",\n'''\nassert old in s\ns = s.replace(old, new, 1)\n\np.write_text(s)\n\n# Patch authorize.ts\np = Path('packages/oauth-provider/src/authorize.ts')\ns = p.read_text()\nold = '''\tif (!query.client_id) {\n\t\treturn handleRedirect(\n\t\t\tctx,\n\t\t\tgetErrorURL(ctx, \"invalid_client\", \"client_id is required\"),\n\t\t);\n\t}\n\n\tif (!query.response_type) {\n\t\treturn handleRedirect(\n\t\t\tctx,\n\t\t\tgetErrorURL(ctx, \"invalid_request\", \"response_type is required\"),\n\t\t);\n\t}\n\n\tconst promptSet = ctx.query?.prompt\n\t\t? parsePrompt(ctx.query?.prompt)\n\t\t: undefined;\n\tconst promptNone = promptSet?.has(\"none\") ?? false;\n\tif (promptSet?.has(\"select_account\") && !opts.selectAccount?.page) {\n\t\treturn handleRedirect(\n\t\t\tctx,\n\t\t\tgetErrorURL(\n\t\t\t\tctx,\n\t\t\t\t`unsupported_prompt_select_account`,\n\t\t\t\t\"unsupported prompt type\",\n\t\t\t),\n\t\t);\n\t}\n\n\tif (!(query.response_type === \"code\")) {\n\t\treturn handleRedirect(\n\t\t\tctx,\n\t\t\tgetErrorURL(\n\t\t\t\tctx,\n\t\t\t\t\"un"
+    },
+    {
+      "tool": "bash",
+      "command": "live-test-exec \"pnpm --filter @better-auth/oauth-provider typecheck\""
+    },
+    {
+      "tool": "bash",
+      "command": "live-test-exec \"pnpm --filter @better-auth/oauth-provider exec vitest run --reporter=dot\""
+    },
+    {
+      "tool": "bash",
+      "command": "live-test-exec \"pnpm --filter @better-auth/oauth-provider typecheck 2>&1 | grep -E '^src/' | grep -v '\\\\.test\\\\.ts' | head -120\""
+    },
+    {
+      "tool": "bash",
+      "command": "live-test-exec \"pnpm --filter @better-auth/oauth-provider typecheck 2>&1 | grep -E 'error TS' | head -60\""
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '365,380p' packages/oauth-provider/src/oauth.test.ts; sed -n '190,220p' packages/oauth-provider/src/oauth.test.ts"
+    },
+    {
+      "tool": "bash",
+      "command": "live-test-exec \"pnpm --filter @better-auth/oauth-provider typecheck 2>&1 | grep -E '^src/.*\\\\.ts\\\\([0-9]+,[0-9]+\\\\): error TS' | sed -E 's/^([^:]+).*/\\\\1/' | sort | uniq -c\""
+    },
+    {
+      "tool": "bash",
+      "command": "git diff --stat && git diff -- packages/oauth-provider/src/oauth.ts packages/oauth-provider/src/authorize.ts packages/oauth-provider/src/token.ts packages/oauth-provider/src/introspect.ts packages/oauth-provider/src/revoke.ts"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '1,180p' packages/oauth-provider/src/oauth.ts; sed -n '380,470p' packages/oauth-provider/src/oauth.ts"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '1,420p' packages/oauth-provider/src/authorize.ts"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -n \"code_challenge_method\\|response_type\\|prompt\\|max_age\\|request_uri\" packages/oauth-provider/src/authorize.ts"
+    },
+    {
+      "tool": "bash",
+      "command": "git log --oneline -15"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \"oauth2/authorize\" packages/oauth-provider/src/*.test.ts | head -80; grep -rn \"authorize\" packages/oauth-provider/src/oauth.test.ts | head -60"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -n \"createAuthEndpoint\\|onValidationError\" packages/oauth-provider/src/oauth.ts"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '600,820p' packages/oauth-provider/src/oauth.ts; sed -n '900,1130p' packages/oauth-provider/src/oauth.ts"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '1800,2000p' packages/oauth-provider/src/oauth.test.ts"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \"prompt=\" packages/oauth-provider/src/*.test.ts"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '40,176p' packages/oauth-provider/src/introspect.test.ts; sed -n '1,145p' packages/oauth-provider/src/revoke.test.ts"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '1,180p' packages/oauth-provider/src/token.test.ts; grep -n \"customFetchImpl\\|/api/auth/oauth2/token\\|grant_type\" packages/oauth-provider/src/token.test.ts | head -80"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \"customFetchImpl(\" packages/oauth-provider/src/*.test.ts | head -40; grep -rn \"auth.handler(\" packages/oauth-provider/src/*.test.ts | head -40"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \"function getTestInstance\\|export const getTestInstance\\|const getTestInstance\" packages/better-auth/src test | head -20; grep -rn \"return {\" packages/better-auth/src/test-utils/test-instance.ts | tail -10"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '2940,3050p' packages/oauth-provider/src/oauth.test.ts; sed -n '480,530p' packages/oauth-provider/src/register.test.ts"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '270,370p' packages/better-auth/src/test-utils/test-instance.ts"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \"customFetchImpl\" packages/better-auth/src/test-utils/test-instance.ts | head -20; sed -n '33,100p' packages/better-auth/src/test-utils/test-instance.ts"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '100,160p' packages/oauth-provider/src/authorize.test.ts; sed -n '74,130p' packages/oauth-provider/src/authorize.test.ts"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '195,265p' packages/better-auth/src/test-utils/test-instance.ts"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '1,160p' packages/oauth-provider/src/register.ts"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '1140,1245p' packages/oauth-provider/src/oauth.ts"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '1,180p' packages/oauth-provider/src/types/zod.ts"
+    },
+    {
+      "tool": "apply_patch",
+      "command": ""
+    },
+    {
+      "tool": "bash",
+      "command": "live-test-exec \"pnpm --filter @better-auth/oauth-provider exec vitest run src/oauth-errors.test.ts --reporter=verbose\""
+    },
+    {
+      "tool": "apply_patch",
+      "command": ""
+    },
+    {
+      "tool": "apply_patch",
+      "command": ""
+    },
+    {
+      "tool": "bash",
+      "command": "live-test-exec \"pnpm --filter @better-auth/oauth-provider exec vitest run src/oauth-errors.test.ts --reporter=verbose\""
+    },
+    {
+      "tool": "bash",
+      "command": "live-test-exec \"pnpm --filter @better-auth/oauth-provider exec vitest run --reporter=dot\""
+    },
+    {
+      "tool": "bash",
+      "command": "live-test-exec \"pnpm --filter @better-auth/oauth-provider typecheck 2>&1 | grep -E '^src/(oauth|authorize|token|introspect|revoke|oauth-errors).*\\\\.ts\\\\([0-9]+,[0-9]+\\\\): error TS' | head -60\""
+    },
+    {
+      "tool": "bash",
+      "command": "live-test-exec \"pnpm --filter @better-auth/oauth-provider typecheck 2>&1 | grep -E '^src/.*\\\\.ts\\\\([0-9]+,[0-9]+\\\\): error TS' | grep -v '\\\\.test\\\\.ts' | head -60\""
+    },
+    {
+      "tool": "bash",
+      "command": "live-test-exec \"pnpm --filter @better-auth/oauth-provider typecheck 2>&1 | grep -E '^src/oauth-errors\\\\.test\\\\.ts' | head -40\""
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \"unsupported_grant_type\\|invalid_request\" packages/oauth-provider/src/token.test.ts packages/oauth-provider/src/oauth.test.ts docs/content/docs/plugins/oauth-provider* 2>/dev/null | head -80"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '35,90p' packages/oauth-provider/src/token.ts"
+    },
+    {
+      "tool": "bash",
+      "command": "git status --short && git diff --stat"
+    },
+    {
+      "tool": "bash",
+      "command": "git diff -- packages/oauth-provider/src/oauth.ts packages/oauth-provider/src/authorize.ts packages/oauth-provider/src/token.ts packages/oauth-provider/src/introspect.ts packages/oauth-provider/src/revoke.ts | sed -n '1,260p'"
+    },
+    {
+      "tool": "bash",
+      "command": "nl -ba packages/oauth-provider/src/oauth.test.ts | sed -n '366,376p'; nl -ba packages/oauth-provider/src/oauth.test.ts | sed -n '1190,1198p'"
+    }
+  ],
+  "breakdown_sec": {
+    "total": 478.823,
+    "async_detached_count": 0
+  }
+}

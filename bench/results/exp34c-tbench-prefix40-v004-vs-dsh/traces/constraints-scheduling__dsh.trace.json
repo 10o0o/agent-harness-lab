@@ -1,0 +1,20 @@
+{
+  "harness": "dsh",
+  "provider": "vercel",
+  "model": "vercel/deepseek/deepseek-v4.1-flash-1214#high",
+  "root_session_id": "session-a0ca3e89-491b-4519-a857-174b28031c33",
+  "tool_events": [
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"ls -la /app && echo '---ALICE---' && cat /app/alice_calendar.ics && echo '---BOB---' && cat /app/bob_calendar.ics && echo '---CAROL---' && cat /app/carol_calendar.ics\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"cat > /app/meeting_scheduled.ics <<'EOF'\nBEGIN:VCALENDAR\nVERSION:2.0\nPRODID:-//Terminal-Bench//Meeting Scheduler//EN\nCALSCALE:GREGORIAN\nMETHOD:PUBLISH\nBEGIN:VEVENT\nUID:team-planning-meeting-20240117@example.com\nDTSTART:20240117T110000Z\nDTEND:20240117T120000Z\nSUMMARY:Team Planning Meeting\nDESCRIPTION:1-hour team planning meeting for Alice, Bob, and Carol.\nATTENDEE;CN=Alice;ROLE=REQ-PARTICIPANT;PARTSTAT=NEEDS-ACTION;RSVP=TRUE:mailto:alice@example.com\nATTENDEE;CN=Bob;ROLE=REQ-PARTICIPANT;PARTSTAT=NEEDS-ACTION;RSVP=TRUE:mailto:bob@example.com\nATTENDEE;CN=Carol;ROLE=REQ-PARTICIPANT;PARTSTAT=NEEDS-ACTION;RSVP=TRUE:mailto:carol@example.com\nEND:VEVENT\nEND:VCALENDAR\nEOF\necho '---'; cat /app/meeting_scheduled.ics; echo '---HASHES---'; sha256sum /app/alice_calendar.ics /app/bob_calendar.ics /app/carol_calendar.ics\""
+    }
+  ],
+  "breakdown_sec": {
+    "total": 15.702,
+    "async_detached_count": 0
+  }
+}

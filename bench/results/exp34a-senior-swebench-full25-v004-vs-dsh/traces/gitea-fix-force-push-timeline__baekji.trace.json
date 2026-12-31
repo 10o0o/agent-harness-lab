@@ -1,0 +1,765 @@
+{
+  "arm": "baekji",
+  "duration_sec": 149.38,
+  "breakdown_sec": {
+    "llm_ttft": 31.305,
+    "llm_decode": 80.96,
+    "llm_total": 112.265,
+    "tools_total": 36.22,
+    "tools_by_category": {
+      "other_shell": 6.485,
+      "grep": 0.134,
+      "read": 0.0,
+      "apply_patch": 0.0,
+      "test_shell": 29.601
+    },
+    "startup_gaps_shutdown": 0.895,
+    "shadow_launches": 0,
+    "shadow_coalesced_count": 0,
+    "async_detached_count": 0
+  },
+  "turns": [
+    {
+      "step": 1,
+      "start_s": 0.15,
+      "end_s": 2.437,
+      "ttft_s": 1.248,
+      "decode_s": 1.038,
+      "input": 2940,
+      "cache_read": 0,
+      "output": 179,
+      "reasoning": 66,
+      "tools": [
+        "bash",
+        "grep",
+        "grep"
+      ]
+    },
+    {
+      "step": 2,
+      "start_s": 2.832,
+      "end_s": 5.302,
+      "ttft_s": 1.335,
+      "decode_s": 1.135,
+      "input": 8888,
+      "cache_read": 3072,
+      "output": 253,
+      "reasoning": 45,
+      "tools": [
+        "read",
+        "grep",
+        "grep",
+        "grep"
+      ]
+    },
+    {
+      "step": 3,
+      "start_s": 5.315,
+      "end_s": 7.727,
+      "ttft_s": 1.502,
+      "decode_s": 0.909,
+      "input": 5501,
+      "cache_read": 12032,
+      "output": 164,
+      "reasoning": 30,
+      "tools": [
+        "read",
+        "read",
+        "bash"
+      ]
+    },
+    {
+      "step": 4,
+      "start_s": 7.756,
+      "end_s": 12.207,
+      "ttft_s": 1.645,
+      "decode_s": 2.806,
+      "input": 5365,
+      "cache_read": 17664,
+      "output": 202,
+      "reasoning": 336,
+      "tools": [
+        "bash",
+        "bash",
+        "bash"
+      ]
+    },
+    {
+      "step": 5,
+      "start_s": 12.278,
+      "end_s": 15.192,
+      "ttft_s": 1.665,
+      "decode_s": 1.248,
+      "input": 2771,
+      "cache_read": 23552,
+      "output": 216,
+      "reasoning": 61,
+      "tools": [
+        "bash",
+        "bash",
+        "bash"
+      ]
+    },
+    {
+      "step": 6,
+      "start_s": 15.225,
+      "end_s": 18.231,
+      "ttft_s": 1.518,
+      "decode_s": 1.488,
+      "input": 5557,
+      "cache_read": 26368,
+      "output": 245,
+      "reasoning": 89,
+      "tools": [
+        "bash",
+        "bash",
+        "bash"
+      ]
+    },
+    {
+      "step": 7,
+      "start_s": 18.281,
+      "end_s": 21.773,
+      "ttft_s": 1.729,
+      "decode_s": 1.763,
+      "input": 8850,
+      "cache_read": 32256,
+      "output": 256,
+      "reasoning": 128,
+      "tools": [
+        "bash",
+        "bash",
+        "bash"
+      ]
+    },
+    {
+      "step": 8,
+      "start_s": 21.81,
+      "end_s": 53.808,
+      "ttft_s": 1.877,
+      "decode_s": 30.121,
+      "input": 4821,
+      "cache_read": 41472,
+      "output": 261,
+      "reasoning": 5105,
+      "tools": [
+        "bash",
+        "bash",
+        "bash"
+      ]
+    },
+    {
+      "step": 9,
+      "start_s": 54.368,
+      "end_s": 57.578,
+      "ttft_s": 1.362,
+      "decode_s": 1.849,
+      "input": 2250,
+      "cache_read": 51456,
+      "output": 257,
+      "reasoning": 143,
+      "tools": [
+        "bash",
+        "bash",
+        "bash"
+      ]
+    },
+    {
+      "step": 10,
+      "start_s": 59.118,
+      "end_s": 67.403,
+      "ttft_s": 1.988,
+      "decode_s": 6.297,
+      "input": 2694,
+      "cache_read": 54016,
+      "output": 144,
+      "reasoning": 911,
+      "tools": [
+        "bash",
+        "bash"
+      ]
+    },
+    {
+      "step": 11,
+      "start_s": 67.952,
+      "end_s": 73.719,
+      "ttft_s": 1.92,
+      "decode_s": 3.846,
+      "input": 3267,
+      "cache_read": 57600,
+      "output": 381,
+      "reasoning": 457,
+      "tools": [
+        "apply_patch"
+      ]
+    },
+    {
+      "step": 12,
+      "start_s": 73.72,
+      "end_s": 76.116,
+      "ttft_s": 1.835,
+      "decode_s": 0.562,
+      "input": 290,
+      "cache_read": 61440,
+      "output": 109,
+      "reasoning": 25,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 13,
+      "start_s": 93.966,
+      "end_s": 96.1,
+      "ttft_s": 1.633,
+      "decode_s": 0.501,
+      "input": 241,
+      "cache_read": 61696,
+      "output": 109,
+      "reasoning": 34,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 14,
+      "start_s": 100.277,
+      "end_s": 111.377,
+      "ttft_s": 2.222,
+      "decode_s": 8.879,
+      "input": 162,
+      "cache_read": 61952,
+      "output": 181,
+      "reasoning": 1530,
+      "tools": [
+        "bash",
+        "bash"
+      ]
+    },
+    {
+      "step": 15,
+      "start_s": 111.4,
+      "end_s": 118.062,
+      "ttft_s": 2.197,
+      "decode_s": 4.465,
+      "input": 728,
+      "cache_read": 63744,
+      "output": 166,
+      "reasoning": 625,
+      "tools": [
+        "bash",
+        "bash"
+      ]
+    },
+    {
+      "step": 16,
+      "start_s": 125.189,
+      "end_s": 137.235,
+      "ttft_s": 1.87,
+      "decode_s": 10.176,
+      "input": 1610,
+      "cache_read": 65024,
+      "output": 551,
+      "reasoning": 1406,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 17,
+      "start_s": 139.682,
+      "end_s": 143.895,
+      "ttft_s": 2.096,
+      "decode_s": 2.116,
+      "input": 273,
+      "cache_read": 68352,
+      "output": 121,
+      "reasoning": 257,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 18,
+      "start_s": 145.954,
+      "end_s": 149.377,
+      "ttft_s": 1.663,
+      "decode_s": 1.761,
+      "input": 181,
+      "cache_read": 68864,
+      "output": 267,
+      "reasoning": 49,
+      "tools": []
+    }
+  ],
+  "tool_events": [
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 2.438,
+      "end_s": 2.645,
+      "dur_s": 0.207,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cd /repo/gitea 2>/dev/null || cd .; pwd; git status --short; git log --oneline -3"
+    },
+    {
+      "tool": "grep",
+      "category": "grep",
+      "start_s": 2.661,
+      "end_s": 2.718,
+      "dur_s": 0.057,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "grep",
+      "category": "grep",
+      "start_s": 2.756,
+      "end_s": 2.832,
+      "dur_s": 0.076,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 5.312,
+      "end_s": 5.312,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "grep",
+      "category": "grep",
+      "start_s": 5.313,
+      "end_s": 5.313,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "grep",
+      "category": "grep",
+      "start_s": 5.313,
+      "end_s": 5.313,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "grep",
+      "category": "grep",
+      "start_s": 5.313,
+      "end_s": 5.314,
+      "dur_s": 0.001,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 7.728,
+      "end_s": 7.728,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 7.728,
+      "end_s": 7.729,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 7.729,
+      "end_s": 7.756,
+      "dur_s": 0.027,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "sed -n '300,448p' services/repository/push.go; echo '--- pull.go ---'; sed -n '330,470p' services/pull/pull.go; echo '--- issue/comments.go ---'; sed -n '130,230p' services/issue/comments.go"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 12.207,
+      "end_s": 12.242,
+      "dur_s": 0.036,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cd /repo/gitea; grep -rn \"CreatePushPullComment\\|getCommitIDsFromRepo\\|IsForcePush\" --include='*.go' | head -100"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 12.243,
+      "end_s": 12.278,
+      "dur_s": 0.035,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cd /repo/gitea; grep -rn \"CommitsBetweenNotBase\\|func (.*IsForcePush\\|CommitsBetween\" modules/git services models --include='*.go' | head -100"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 12.278,
+      "end_s": 12.278,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cd /repo/gitea; grep -rn \"force_push\\|force-push\\|ForcePush\" tests/integration --include='*.go' | head -100"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 15.192,
+      "end_s": 15.196,
+      "dur_s": 0.004,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "sed -n '110,180p' modules/git/commit.go; sed -n '290,420p' modules/git/repo_commit.go"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 15.196,
+      "end_s": 15.201,
+      "dur_s": 0.005,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cat tests/integration/pull_comment_test.go; echo '--- services/pull/pull.go 100-160, 320-430 ---'; sed -n '100,160p' services/pull/pull.go; sed -n '320,440p' services/pull/pull.go"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 15.203,
+      "end_s": 15.224,
+      "dur_s": 0.021,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "grep -rn \"CommentTypePullRequestPush\\|LoadCommentPushCommits\\|PushActionContent\" --include='*.go' . | head -120"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 18.231,
+      "end_s": 18.258,
+      "dur_s": 0.027,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "grep -rn \"IsForcePush\\|IsForcePush\\|OldCommit\\|NewCommit\\|CommitsNum\\|PushActionContent\" templates web_src routers models services --include='*.tmpl' --include='*.go' --include='*.ts' --include='*.vue' | head -160"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 18.258,
+      "end_s": 18.271,
+      "dur_s": 0.013,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "sed -n '740,830p' routers/web/repo/issue_view.go; echo '--- comment model ---'; sed -n '300,370p' models/issues/comment.go; sed -n '820,880p' models/issues/comment.go; sed -n '1000,1040p' models/issues/comment.go"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 18.273,
+      "end_s": 18.281,
+      "dur_s": 0.008,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "grep -rn \"force_push\\|ForcePush\" templates --include='*.tmpl' | head -100"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 21.773,
+      "end_s": 21.781,
+      "dur_s": 0.008,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "sed -n '510,590p' templates/repo/issue/view_content/comments.tmpl; echo '--- mail ---'; sed -n '1,60p' templates/mail/repo/issue/default.tmpl; echo '--- locale en push ---'; grep -n 'repo.issues.push\\|pushed_commits\\|push_commits\\|force_push' options/locale/locale_en-US.json | head -40"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 21.781,
+      "end_s": 21.785,
+      "dur_s": 0.004,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "sed -n '250,330p' services/agit/agit.go; echo '--- pull.go 1-180 ---'; sed -n '1,180p' services/pull/pull.go"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 21.786,
+      "end_s": 21.809,
+      "dur_s": 0.024,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "git log --oneline --all -- services/pull/comment.go services/pull/comment_test.go | head -20; git status --short; ls"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 54.258,
+      "end_s": 54.258,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "which live-test-exec || true; go version || true; cat go.mod | head -5; ls -la /repo 2>/dev/null || true; pwd"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 54.258,
+      "end_s": 54.258,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "grep -rn \"func (.*GetCommit(\" modules/git --include='*.go' | head; grep -rn \"func (.*CommitsBetweenNotBase\" -n modules/git/repo_commit.go; grep -rn \"func (.*GetGitHeadRefName\\|GetGitHeadRefName\" models/issues --include='*.go' | head"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 54.258,
+      "end_s": 54.368,
+      "dur_s": 0.11,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "sed -n '1,100p' models/fixtures/pull_request.yml; grep -n \"id: 2\" -A20 models/fixtures/pull_request.yml; grep -n \"id: 2\" -A20 models/fixtures/repository.yml | head -40"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 57.578,
+      "end_s": 57.588,
+      "dur_s": 0.01,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "ls tests/gitea-repositories-meta/user2/ 2>/dev/null; git --git-dir=tests/gitea-repositories-meta/user2/repo1.git log --oneline --all --decorate -20 2>/dev/null || true; sed -n '1,70p' modules/git/repo_commit.go"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 57.588,
+      "end_s": 58.138,
+      "dur_s": 0.55,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "grep -rn \"func (.*GetCommit\" modules/git/repo_commit.go modules/git/repo.go modules/git/*.go | head -20; grep -n \"BranchPrefix\" modules/git/*.go | head"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 58.139,
+      "end_s": 59.118,
+      "dur_s": 0.979,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "sed -n '1,120p' tests/integration/pull_comment_test.go | tail -20; sed -n '60,180p' tests/integration/pull_comment_test.go"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 67.403,
+      "end_s": 67.743,
+      "dur_s": 0.34,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "grep -rn \"func (repo \\*Repository) ConvertToGitID\" -A80 modules/git --include='*.go' | head -100"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 67.952,
+      "end_s": 67.952,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "sed -n '1,80p' modules/git/repo_commit.go; grep -rn \"func (repo \\*Repository) CommitsBetweenNotBase\" -B5 -A35 modules/git/repo_commit.go"
+    },
+    {
+      "tool": "apply_patch",
+      "category": "apply_patch",
+      "start_s": 73.719,
+      "end_s": 73.719,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 76.116,
+      "end_s": 93.965,
+      "dur_s": 17.849,
+      "is_error": false,
+      "exit_code": 1,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "live-test-exec \"gofmt -w services/pull/comment.go && go test ./services/pull -run TestCreatePushPullCommentForcePushDeletesOldComments -count=1\""
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 96.1,
+      "end_s": 100.276,
+      "dur_s": 4.176,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "live-test-exec \"go test -tags 'sqlite sqlite_unlock_notify' ./services/pull -run TestCreatePushPullCommentForcePushDeletesOldComments -count=1\""
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 111.377,
+      "end_s": 111.383,
+      "dur_s": 0.006,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "git --git-dir=tests/gitea-repositories-meta/user2/repo1.git log --graph --oneline --all --decorate -30; echo '--- count master..branch2 ---'; git --git-dir=tests/gitea-repositories-meta/user2/repo1.git rev-list --count branch2 --not master; git --git-dir=tests/gitea-repositories-meta/user2/repo1.git rev-list --oneline branch2 --not master"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 111.383,
+      "end_s": 111.4,
+      "dur_s": 0.016,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "git diff -- services/pull/comment.go; git status --short"
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 118.062,
+      "end_s": 121.133,
+      "dur_s": 3.071,
+      "is_error": false,
+      "exit_code": 1,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "live-test-exec \"go test -tags 'sqlite sqlite_unlock_notify' ./services/pull -count=1\""
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 121.133,
+      "end_s": 125.188,
+      "dur_s": 4.055,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "live-test-exec \"go vet ./services/pull\""
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 137.236,
+      "end_s": 139.682,
+      "dur_s": 2.446,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cat > services/pull/tmp_force_test.go <<'EOF'\npackage pull\n\nimport (\n\t\"testing\"\n\n\tissues_model \"code.gitea.io/gitea/models/issues\"\n\t\"code.gitea.io/gitea/models/unittest\"\n\tuser_model \"code.gitea.io/gitea/models/user\"\n\t\"code.gitea.io/gitea/modules/gitrepo\"\n\t\"code.gitea.io/gitea/modules/json\"\n\n\t\"github.com/stretchr/testify/assert\"\n)\n\nfunc TestTmpForcePushIncludesAllBranchCommits(t *testing.T) {\n\tasse"
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 143.895,
+      "end_s": 145.954,
+      "dur_s": 2.059,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "git status --short; git diff --check; live-test-exec \"go test -tags 'sqlite sqlite_unlock_notify' ./services/pull -run 'TestCreatePushPullCommentForcePushDeletesOldComments' -count=1\""
+    }
+  ]
+}

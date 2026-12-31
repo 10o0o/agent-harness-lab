@@ -1,0 +1,150 @@
+{
+  "arm": "baekji",
+  "duration_sec": 29.326,
+  "breakdown_sec": {
+    "llm_ttft": 4.43,
+    "llm_decode": 23.69,
+    "llm_total": 28.12,
+    "tools_total": 1.152,
+    "tools_by_category": {
+      "other_shell": 1.152
+    },
+    "startup_gaps_shutdown": 0.054,
+    "shadow_launches": 0,
+    "shadow_coalesced_count": 0,
+    "async_detached_count": 0
+  },
+  "turns": [
+    {
+      "step": 1,
+      "start_s": 0.047,
+      "end_s": 4.309,
+      "ttft_s": 0.878,
+      "decode_s": 3.384,
+      "input": 2117,
+      "cache_read": 0,
+      "output": 181,
+      "reasoning": 0,
+      "tools": [
+        "bash",
+        "bash"
+      ]
+    },
+    {
+      "step": 2,
+      "start_s": 4.42,
+      "end_s": 7.502,
+      "ttft_s": 0.675,
+      "decode_s": 2.407,
+      "input": 1807,
+      "cache_read": 2176,
+      "output": 210,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 3,
+      "start_s": 8.199,
+      "end_s": 22.815,
+      "ttft_s": 0.879,
+      "decode_s": 13.736,
+      "input": 192,
+      "cache_read": 4096,
+      "output": 1072,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 4,
+      "start_s": 22.89,
+      "end_s": 25.61,
+      "ttft_s": 1.004,
+      "decode_s": 1.716,
+      "input": 291,
+      "cache_read": 5248,
+      "output": 141,
+      "reasoning": 0,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 5,
+      "start_s": 25.88,
+      "end_s": 29.321,
+      "ttft_s": 0.994,
+      "decode_s": 2.447,
+      "input": 103,
+      "cache_read": 5632,
+      "output": 189,
+      "reasoning": 0,
+      "tools": []
+    }
+  ],
+  "tool_events": [
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 4.309,
+      "end_s": 4.353,
+      "dur_s": 0.045,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cd /home/jake/.cache/agent-harness-bench/t/fs-constraints-sc-baekji-d31ge6qx/repo && cat .tbench-readme.txt && echo \"=== ALICE ===\" && cat alice_calendar.ics && echo \"=== BOB ===\" && cat bob_calendar.ics && echo \"=== CAROL ===\" && cat carol_calendar.ics"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 4.353,
+      "end_s": 4.42,
+      "dur_s": 0.067,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec \"ls -la /app && echo '---' && cat /app/*.ics\""
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 7.502,
+      "end_s": 8.199,
+      "dur_s": 0.696,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cd /home/jake/.cache/agent-harness-bench/t/fs-constraints-sc-baekji-d31ge6qx/repo && grep -A6 'alice-007' alice_calendar.ics && echo \"---diff---\" && for f in alice bob carol; do docker diff $(tbench-exec \"hostname\" 2>/dev/null | tr -d '\\r') >/dev/null 2>&1; done; tbench-exec \"for f in alice bob carol; do diff /app/\\${f}_calendar.ics /dev/null >/dev/null 2>&1; done; ls /app\""
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 22.815,
+      "end_s": 22.89,
+      "dur_s": 0.075,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec 'cat > /app/meeting_scheduled.ics <<\"EOF\"\nBEGIN:VCALENDAR\nVERSION:2.0\nPRODID:-//Terminal-Bench//Scheduled Meeting//EN\nCALSCALE:GREGORIAN\nMETHOD:PUBLISH\n\nBEGIN:VEVENT\nUID:team-planning-meeting@example.com\nDTSTAMP:20240101T000000Z\nDTSTART:20240117T110000Z\nDTEND:20240117T120000Z\nSUMMARY:Team Planning Meeting\nDESCRIPTION:1-hour team planning meeting for Alice, Bob, and Carol\nATTENDEE:mailt"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 25.611,
+      "end_s": 25.879,
+      "dur_s": 0.269,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "for f in alice bob carol; do diff -q /home/jake/.cache/agent-harness-bench/t/fs-constraints-sc-baekji-d31ge6qx/repo/${f}_calendar.ics <(tbench-exec \"cat /app/${f}_calendar.ics\") && echo \"$f ok\"; done; tbench-exec \"ls -l /app/meeting_scheduled.ics\""
+    }
+  ]
+}

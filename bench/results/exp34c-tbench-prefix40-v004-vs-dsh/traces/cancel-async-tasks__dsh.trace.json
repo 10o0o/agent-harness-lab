@@ -1,0 +1,100 @@
+{
+  "harness": "dsh",
+  "provider": "vercel",
+  "model": "vercel/deepseek/deepseek-v4.1-flash-1214#high",
+  "root_session_id": "session-65ffdfe1-2bdf-4271-89e2-a94d4bc1c722",
+  "tool_events": [
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"ls -la /app && python3 --version\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"cat > /app/run.py <<'PY'\nimport asyncio\nfrom collections.abc import Awaitable, Callable\n\n\nasync def run_tasks(\n    tasks: list[Callable[[], Awaitable[None]]],\n    max_concurrent: int,\n) -> None:\n    \\\"\\\"\\\"Run async tasks with at most max_concurrent tasks running at once.\n\n    If the run is interrupted (e.g., by KeyboardInterrupt or task\n    cancellation), running tasks are cancelled and awaited so that their\n    cleanup/finally code still runs before the interruption propagates.\n    \\\"\\\"\\\"\n    if max_concurrent <= 0:\n        raise ValueError(\\\"max_concurrent must be a positive integer\\\")\n\n    if not tasks:\n        return\n\n    semaphore = asyncio.Semaphore(max_concurrent)\n\n    async def worker(task: Callable[[], Awaitable[None]]) -> None:\n        async with semaphore:\n            await task()\n\n    running = [asyncio.create_task(worker(task)) for task in tasks]\n\n    try:\n        await asyncio.gather(*running)\n    except BaseException:\n        for task in running:\n            if not task.done() and getattr(task, \\\"cancelling\\\", lambda: 0)() == 0:\n                task.cancel()\n        # Wait for cancellation and cleanup without masking the original\n        # exception/interruption with cancellation errors from the children.\n        await asyncio.gather(*running, return_exceptions=True)\n        raise\nPY\npython3 -m py_compile /app/run.py && ls -l /app/run.py\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"cd /app && python3 - <<'PY'\nimport asyncio\nfrom run import run_tasks\n\nasync def main():\n    active = 0\n    peak = 0\n    done = []\n    async def task(i):\n        nonlocal active, peak\n        active += 1\n        peak = max(peak, active)\n        try:\n            await asyncio.sleep(0.05)\n            done.append(i)\n        finally:\n            active -= 1\n    await run_tasks([lambda i=i: task(i) for i in range(10)], max_concurrent=3)\n    assert peak == 3, peak\n    assert sorted(done) == list(range(10)), done\n    await run_tasks([], 2)\n    print('basic ok', peak)\n\nasyncio.run(main())\n\n# exception propagation + cleanup of siblings\nasync def main2():\n    cleaned = []\n    async def task(i):\n        try:\n            await asyncio.sleep(10 if i else 0.01)\n        finally:\n            cleaned.append(i)\n    async def bad():\n        await asyncio.sleep(0.02)\n        raise RuntimeError('boom')\n    tasks = [lambda: bad()] + [lambda i=i: task(i) for i in range(1, 4)]\n    try:\n        await asyncio.run(run_tasks(tasks, 2)) if False else await run_tasks(tasks, 2)\n    except RuntimeError as e:\n        assert str(e) == 'boom'\n    else:\n        raise AssertionError('no raise')\n    print('exception cleaned', sorted(cleaned))\n\nasyncio.run(main2())\nPY\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"cd /app && cat > /tmp/sigint_test.py <<'PY'\nimport asyncio, time\nfrom run import run_tasks\n\ncleaned = []\nstarted = []\n\nasync def job(i):\n    started.append(i)\n    try:\n        await asyncio.sleep(100)\n    finally:\n        cleaned.append(('enter', i))\n        await asyncio.sleep(0.2)\n        cleaned.append(('exit', i))\n\nasync def main():\n    await run_tasks([lambda i=i: job(i) for i in range(5)], 3)\n\nt0 = time.monotonic()\ntry:\n    asyncio.run(main())\nexcept KeyboardInterrupt:\n    print('caught KeyboardInterrupt after', round(time.monotonic()-t0, 2), 's')\n    print('started', started)\n    print('cleaned', cleaned)\n    assert sorted(started) == [0, 1, 2], started\n    assert sorted(x[1] for x in cleaned if x[0]=='enter') == [0, 1, 2], cleaned\n    assert sorted(x[1] for x in cleaned if x[0]=='exit') == [0, 1, 2], cleaned\n    print('SIGINT cleanup OK')\nelse:\n    raise AssertionError('KeyboardInterrupt was not propagated')\nPY\npython3 - <<'PY'\nimport subprocess, time, signal, sys\np = subprocess.Popen([sys.executable, '/tmp/sigint_test.py'], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)\ntime.sleep(0.5)\np.send_signal(signal.SIGINT)\nout, err = p.communicate(timeout=10)\nprint('rc:', p.returncode)\nprint('stdout:', out)\nprint('stderr:', err)\nassert p.returncode == 0\nPY\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"cd /app && python3 - <<'PY'\nimport subprocess, time, signal, sys, os\nenv = dict(os.environ, PYTHONPATH='/app')\np = subprocess.Popen([sys.executable, '/tmp/sigint_test.py'], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, env=env)\ntime.sleep(0.5)\np.send_signal(signal.SIGINT)\nout, err = p.communicate(timeout=10)\nprint('rc:', p.returncode)\nprint('stdout:', out)\nprint('stderr:', err)\nassert p.returncode == 0\nPY\""
+    },
+    {
+      "tool": "bash",
+      "command": "ls -la"
+    },
+    {
+      "tool": "bash",
+      "command": "cat .tbench-readme.txt && git log --oneline -5 && git status"
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"cd /app && python3 - <<'PY'\nimport asyncio\nfrom run import run_tasks\n\ncleaned = []\nasync def job(i):\n    try:\n        await asyncio.sleep(10)\n    finally:\n        cleaned.append(('enter', i))\n        await asyncio.sleep(0.1)\n        cleaned.append(('exit', i))\n\nasync def bad():\n    await asyncio.sleep(0.05)\n    raise KeyboardInterrupt\n\nasync def main():\n    tasks = [lambda: bad()] + [lambda i=i: job(i) for i in range(1, 4)]\n    try:\n        await run_tasks(tasks, 3)\n    except KeyboardInterrupt:\n        print('caught KI from task; cleaned =', cleaned)\n    else:\n        print('NOT CAUGHT')\n\nasyncio.run(main())\nassert sorted(x[1] for x in cleaned if x[0]=='exit') == [1,2], cleaned\nprint('task KI OK')\nPY\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"python3 - <<'PY'\nimport inspect, asyncio.tasks, asyncio.runners\nsrc = inspect.getsource(asyncio.tasks.Task.__step)\nfor i, line in enumerate(src.splitlines(), 1):\n    if 'KeyboardInterrupt' in line or 'BaseException' in line or 'set_exception' in line or 'raise' in line:\n        print(i, line)\nprint('--- runners ---')\nsrc2 = inspect.getsource(asyncio.runners.Runner)\nfor i, line in enumerate(src2.splitlines(), 1):\n    if 'KeyboardInterrupt' in line or 'cancel' in line or 'interrupt' in line:\n        print(i, line)\nPY\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"python3 - <<'PY'\nimport inspect, asyncio.runners, asyncio.tasks\nprint('--- Runner ---')\nsrc = inspect.getsource(asyncio.runners.Runner)\nfor i, line in enumerate(src.splitlines(), 1):\n    if any(k in line for k in ('KeyboardInterrupt','cancel','interrupt','CancelledError')):\n        print(i, line)\nprint('--- Task Python source matches ---')\nsrc2 = inspect.getsource(asyncio.tasks.Task)\nfor i, line in enumerate(src2.splitlines(), 1):\n    if any(k in line for k in ('KeyboardInterrupt','BaseException','set_exception','__step')):\n        print(i, line)\nPY\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"python3 - <<'PY'\nimport inspect, asyncio.runners\nlines = inspect.getsource(asyncio.runners.Runner).splitlines()\nfor i in range(115, min(150, len(lines))):\n    print(f'{i+1:4}: {lines[i]}')\nPY\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"python3 - <<'PY'\nimport asyncio\nasync def main():\n    raise KeyboardInterrupt('inside')\ntry:\n    asyncio.run(main())\nexcept BaseException as e:\n    print('caught', type(e), e)\nprint('after')\nPY\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"python3 - <<'PY'\nimport asyncio\nasync def bad():\n    await asyncio.sleep(0)\n    raise KeyboardInterrupt('child')\nasync def main():\n    await asyncio.gather(asyncio.create_task(bad()))\ntry:\n    asyncio.run(main())\nexcept BaseException as e:\n    print('caught', type(e), e)\nprint('after')\nPY\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"cd /app && python3 - <<'PY'\nimport asyncio, traceback\nfrom run import run_tasks\n\ncleaned = []\nasync def job(i):\n    try:\n        await asyncio.sleep(10)\n    finally:\n        cleaned.append(('enter', i))\n        await asyncio.sleep(0.1)\n        cleaned.append(('exit', i))\nasync def bad():\n    await asyncio.sleep(0.05)\n    raise KeyboardInterrupt('child-bad')\n\nasync def main():\n    tasks = [lambda: bad()] + [lambda i=i: job(i) for i in range(1, 4)]\n    try:\n        await run_tasks(tasks, 3)\n    except KeyboardInterrupt as e:\n        print('caught KI from task; cleaned =', cleaned, 'e=', repr(e))\n    else:\n        print('NOT CAUGHT')\n    print('main returning')\n\ntry:\n    asyncio.run(main())\nexcept BaseException as e:\n    print('OUTER caught:', type(e), repr(e))\n    traceback.print_exc()\nprint('script end; cleaned', cleaned)\nPY\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"python3 - <<'PY'\nimport inspect, asyncio\nprint(inspect.getsource(asyncio.gather))\nPY\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"cd /app && python3 - <<'PY'\nimport asyncio, traceback\ncleaned=[]\nasync def job(i):\n    try: await asyncio.sleep(10)\n    finally:\n        await asyncio.sleep(0.05)\n        cleaned.append(i)\nasync def bad():\n    await asyncio.sleep(0.05)\n    raise KeyboardInterrupt('child-bad')\nasync def run2(tasks, mc):\n    running=[asyncio.create_task(t()) for t in tasks]\n    print('A before gather')\n    try:\n        await asyncio.gather(*running)\n    except BaseException as e:\n        print('B caught in run2', id(e), type(e), repr(e))\n        for t in running:\n            if not t.done() and t.cancelling()==0:\n                t.cancel()\n        print('C before second gather')\n        r = await asyncio.gather(*running, return_exceptions=True)\n        print('D second gather returned', [type(x).__name__ for x in r])\n        raise\nasync def main():\n    try:\n        await run2([lambda: bad(), lambda: job(1), lambda: job(2)], 3)\n    except BaseException as e:\n        print('E caught in main', id(e), type(e), repr(e))\n    print('F main returning')\ntry:\n    asyncio.run(main())\nexcept BaseException as e:\n    print('G outer caught', id(e), type(e), repr(e))\nprint('H end')\nPY\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"python3 - <<'PY'\nimport asyncio\nasync def bad():\n    await asyncio.sleep(0.01)\n    raise KeyboardInterrupt('child-bad')\nasync def run2():\n    t=asyncio.create_task(bad())\n    try:\n        await t\n    except BaseException as e:\n        print('B caught', id(e))\n    print('C returning')\nasync def main():\n    try:\n        await run2()\n    except BaseException as e:\n        print('E caught', id(e))\n    print('F main returning')\ntry:\n    asyncio.run(main())\nexcept BaseException as e:\n    print('G outer caught', id(e))\nprint('H end')\nPY\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"python3 - <<'PY'\nimport asyncio, traceback, sys\nasync def bad():\n    await asyncio.sleep(0.01)\n    raise KeyboardInterrupt('child-bad')\nasync def run2():\n    t=asyncio.create_task(bad())\n    try:\n        await t\n    except BaseException as e:\n        print('B caught', id(e), file=sys.stderr)\n    print('C returning', file=sys.stderr)\nasync def main():\n    try:\n        await run2()\n    except BaseException as e:\n        print('E caught', id(e), file=sys.stderr)\n    print('F main returning', file=sys.stderr)\ntry:\n    asyncio.run(main())\nexcept BaseException as e:\n    print('G outer caught', id(e), file=sys.stderr)\n    traceback.print_exc()\nprint('H end', file=sys.stderr)\nPY\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"cat > /app/run.py <<'PY'\nimport asyncio\nfrom collections.abc import Awaitable, Callable\n\n\nclass _TaskInterrupted(Exception):\n    \\\"\\\"\\\"Internal wrapper so a child task's KeyboardInterrupt is propagated\n    from the calling coroutine rather than escaping the event loop directly.\\\"\\\"\\\"\n\n    def __init__(self, original: KeyboardInterrupt) -> None:\n        super().__init__(str(original))\n        self.original = original\n\n\nasync def _cancel_and_wait(tasks: list[asyncio.Task[None]]) -> None:\n    for task in tasks:\n        if not task.done() and getattr(task, \\\"cancelling\\\", lambda: 0)() == 0:\n            task.cancel()\n    # Await every task so cancellation handlers and finally blocks run to\n    # completion; ignore their cancellation results here.\n    await asyncio.gather(*tasks, return_exceptions=True)\n\n\nasync def run_tasks(\n    tasks: list[Callable[[], Awaitable[None]]],\n    max_concurrent: int,\n) -> None:\n    \\\"\\\"\\\"Run async tasks with at most max_concurrent tasks running at once.\n\n    If the run is interrupted (e.g., by KeyboardInterrupt or task\n    cancellation), running tasks are cancelled and awaited so that their\n    cleanup/finally code still runs before the interruption propagates.\n    \\\"\\\"\\\"\n    if max_concurrent <= 0:\n        raise ValueError(\\\"max_concurrent must be a positive integer\\\")\n\n    if not tasks:\n        return\n\n    semaphore = asyncio.Semaphore(max_concurrent)\n\n    async def worker(task: Callable[[], Awaitable[None]]) -> None:\n        async with semaphore:\n            try:\n                await task()\n            except KeyboardInterrupt as exc:\n                raise _TaskInterrupted(exc) from None\n\n    running = [asyncio.create_task(worker(task)) for task in tasks]\n\n    try:\n        await asyncio.gather(*running)\n    except _TaskInterrupted as exc:\n        await _cancel_and_wait(running)\n        raise exc.original from None\n    except BaseException:\n        await _cancel_and_wait(running)\n        raise\nPY\npython3 -m py_compile /app/run.py && echo compiled\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"cd /app && python3 - <<'PY'\nimport asyncio, os, signal, subprocess, sys, time\nfrom run import run_tasks\n\n# 1. concurrency + all tasks run\nasync def test_basic():\n    active = peak = 0\n    seen = []\n    async def job(i):\n        nonlocal active, peak\n        active += 1; peak = max(peak, active)\n        try:\n            await asyncio.sleep(0.02)\n            seen.append(i)\n        finally:\n            active -= 1\n    await run_tasks([lambda i=i: job(i) for i in range(12)], 4)\n    assert peak == 4, peak\n    assert sorted(seen) == list(range(12)), seen\n    await run_tasks([], 1)\n    try:\n        await run_tasks([], 0)\n    except ValueError:\n        pass\n    else:\n        raise AssertionError('expected ValueError')\n\nasyncio.run(test_basic())\nprint('basic ok')\n\n# 2. exception cancels siblings and cleanup runs\nasync def test_error():\n    cleaned = []\n    async def job(i):\n        try:\n            await asyncio.sleep(10)\n        finally:\n            await asyncio.sleep(0.05)\n            cleaned.append(i)\n    async def bad():\n        await asyncio.sleep(0.02)\n        raise ValueError('bad')\n    try:\n        await run_tasks([lambda: bad(), lambda: job(1), lambda: job(2)], 3)\n    except ValueError:\n        pass\n    else:\n        raise AssertionError('expected ValueError')\n    assert sorted(cleaned) == [1, 2], cleaned\n\nasyncio.run(test_error())\nprint('error cleanup ok')\n\n# 3. child task raises KeyboardInterrupt; siblings still cleaned; caller catches cleanly\nasync def test_child_ki():\n    cleaned = []\n    async def job(i):\n        try:\n            await asyncio.sleep(10)\n        finally:\n            await asyncio.sleep(0.05)\n            cleaned.append(i)\n    async def bad():\n        await asyncio.sleep(0.02)\n        raise KeyboardInterrupt('from child')\n    try:\n        await run_tasks([lambda: bad(), lambda: job(1), lambda: job(2)], 3)\n    except KeyboardInterrupt as e:\n        assert str(e) == 'from child'\n    else:\n        raise AssertionError('expected KeyboardInterrupt')\n    assert sorted(cleaned) == [1, 2], cleaned\n\nasyncio.run(test_child_ki())\nprint('child KI cleanup ok')\n\n# 4. external cancellation of run_tasks cleans up children\nasync def test_external_cancel():\n    cleaned = []\n    async def job(i):\n        try:\n            await asyncio.sleep(10)\n        finally:\n            await asyncio.sleep(0.05)\n            cleaned.append(i)\n    async def runner():\n        await run_tasks([lambda i=i: job(i) for i in range(3)], 2)\n    t = asyncio.create_task(runner())\n    await asyncio.sleep(0.05)\n    t.cancel()\n    try:\n        await t\n    except asyncio.CancelledError:\n        pass\n    else:\n        raise AssertionError('expected CancelledError')\n    assert sorted(cleaned) == [0, 1], cleaned\n\nasyncio.run(test_external_cancel())\nprint('external cancel cleanup ok')\nPY\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"cd /app && python3 - <<'PY'\nimport subprocess, time, signal, sys, os\nenv = dict(os.environ, PYTHONPATH='/app')\np = subprocess.Popen([sys.executable, '/tmp/sigint_test.py'], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, env=env)\ntime.sleep(0.5)\np.send_signal(signal.SIGINT)\nout, err = p.communicate(timeout=10)\nprint('rc:', p.returncode)\nprint(out)\nprint(err)\nassert p.returncode == 0\nassert 'SIGINT cleanup OK' in out\nPY\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"cd /app && python3 -c 'from run import run_tasks; import inspect; print(inspect.signature(run_tasks)); print(inspect.iscoroutinefunction(run_tasks))' && ls -la /app\""
+    }
+  ],
+  "breakdown_sec": {
+    "total": 217.732,
+    "async_detached_count": 0
+  }
+}

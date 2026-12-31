@@ -1,0 +1,108 @@
+{
+  "harness": "dsh",
+  "provider": "vercel",
+  "model": "vercel/deepseek/deepseek-v4.1-flash-1214#high",
+  "root_session_id": "session-54d16dfe-1c2e-4b81-a5ee-f63e61ba904b",
+  "tool_events": [
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"ls -la /app && cd /app && git status && git log --oneline -5\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"cd /app/ocaml && ls -la && git status && git log --oneline -5 && git diff --stat\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"cd /app/ocaml && grep -rn -iE 'run.?length|compress|sweep' runtime/ | head -100\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"cd /app/ocaml && ls -la runtime/shared_heap.c runtime/*.c | head -30 && sed -n '1,200p' runtime/shared_heap.c\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"cd /app/ocaml && grep -n 'sweep\\|free\\|run\\|compress' runtime/shared_heap.c | head -120\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"cd /app/ocaml && sed -n '280,780p' runtime/shared_heap.c\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"cd /app/ocaml && grep -n 'Whsize_hd\\|Wosize_hd\\|Make_header\\|POOL_FREE_HEADER\\|Whsize_whsize\\|wsize_sizeclass' runtime/caml/mlvalues.h runtime/caml/memory.h runtime/caml/sizeclasses.h | head -100\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"cd /app/ocaml && sed -n '140,240p' runtime/caml/mlvalues.h && grep -n 'Whsize_wosize\\|Make_header' runtime/caml/mlvalues.h | head -30\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"find / -name 'shared_heap.c' 2>/dev/null | head -20; ls /app/ocaml/runtime/caml/shared_heap.h; grep -n 'POOL_\\|Wosize_hp\\|next_obj\\|FREE' /app/ocaml/runtime/shared_heap.c\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"cd /app/ocaml && sed -n '760,1650p' runtime/shared_heap.c\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"cd /app/ocaml && sed -n '200,280p' runtime/shared_heap.c && grep -rn 'POOL_BLOCK_FREE\\|POOL_FREE_HEADER\\|Wosize_hp' runtime/ --exclude=shared_heap.c\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"cat /app/ocaml/VERSION; head -20 /app/ocaml/runtime/caml/sizeclasses.h\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"cd /app/ocaml && ls -la Makefile.config config.status runtime/ocamlruns 2>/dev/null; grep -n 'make\\\\|configure' HACKING.adoc | head -40\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"cd /app/ocaml && nl -ba runtime/shared_heap.c | sed -n '600,665p'\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"cd /app/ocaml && python3 - <<'PY'\nfrom pathlib import Path\np=Path('runtime/shared_heap.c')\ns=p.read_text()\nold='''        release_to_global_pool = 0;\n      }\n      p += Whsize_hd(hd);\n    } while (p + wh <= end);'''\nnew='''        release_to_global_pool = 0;\n      }\n      p += wh;\n    } while (p + wh <= end);'''\nassert s.count(old)==1, s.count(old)\np.write_text(s.replace(old,new))\nprint('patched')\nPY\nnl -ba runtime/shared_heap.c | sed -n '642,655p'\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"which perl sed awk patch ed 2>/dev/null\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"cd /app/ocaml && perl -0pi -e 's/      p \\+= Whsize_hd\\(hd\\);\\n    \\} while \\(p \\+ wh <= end\\);/      p += wh;\\n    } while (p + wh <= end);/' runtime/shared_heap.c && nl -ba runtime/shared_heap.c | sed -n '643,653p'\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"cd /app/ocaml && nproc && ./configure\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"cd /app/ocaml && make -j24 2>&1 | tail -80\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"cd /app/ocaml && make -j24 >/tmp/make.log 2>&1; echo MAKE_EXIT:\\$?; tail -5 /tmp/make.log; make -C testsuite one DIR=tests/basic\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"ls /app/ocaml/testsuite/tests | head -80\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"ls /app/ocaml/testsuite/tests | grep -E 'gc|comp|weak|ephe|final|parallel|domain|memprof' | tr '\\n' ' '\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"cd /app/ocaml && grep -rn 'verify_heap' runtime/ | head -20\""
+    },
+    {
+      "tool": "bash",
+      "command": "tbench-exec \"cd /app/ocaml && make -C testsuite one DIR=tests/compaction && make -C testsuite one DIR=tests/gc-roots && make -C testsuite one DIR=tests/weak-ephe-final\""
+    }
+  ],
+  "breakdown_sec": {
+    "total": 235.953,
+    "async_detached_count": 0
+  }
+}

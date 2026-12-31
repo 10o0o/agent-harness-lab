@@ -1,0 +1,257 @@
+{
+  "arm": "baekji",
+  "duration_sec": 16.994,
+  "breakdown_sec": {
+    "llm_ttft": 10.296,
+    "llm_decode": 6.426,
+    "llm_total": 16.722,
+    "tools_total": 0.223,
+    "tools_by_category": {
+      "read": 0.0,
+      "other_shell": 0.188,
+      "apply_patch": 0.021,
+      "test_shell": 0.014
+    },
+    "startup_gaps_shutdown": 0.049,
+    "shadow_launches": 0,
+    "shadow_coalesced_count": 0,
+    "async_detached_count": 0
+  },
+  "turns": [
+    {
+      "step": 1,
+      "start_s": 0.044,
+      "end_s": 1.607,
+      "ttft_s": 1.155,
+      "decode_s": 0.407,
+      "input": 2499,
+      "cache_read": 0,
+      "output": 136,
+      "reasoning": 7,
+      "tools": [
+        "read",
+        "bash"
+      ]
+    },
+    {
+      "step": 2,
+      "start_s": 1.654,
+      "end_s": 3.335,
+      "ttft_s": 1.045,
+      "decode_s": 0.636,
+      "input": 1901,
+      "cache_read": 2304,
+      "output": 80,
+      "reasoning": 70,
+      "tools": [
+        "read"
+      ]
+    },
+    {
+      "step": 3,
+      "start_s": 3.335,
+      "end_s": 6.089,
+      "ttft_s": 1.03,
+      "decode_s": 1.724,
+      "input": 965,
+      "cache_read": 4096,
+      "output": 428,
+      "reasoning": 66,
+      "tools": [
+        "apply_patch"
+      ]
+    },
+    {
+      "step": 4,
+      "start_s": 6.11,
+      "end_s": 7.523,
+      "ttft_s": 1.121,
+      "decode_s": 0.291,
+      "input": 227,
+      "cache_read": 5376,
+      "output": 75,
+      "reasoning": 5,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 5,
+      "start_s": 7.527,
+      "end_s": 8.942,
+      "ttft_s": 1.2,
+      "decode_s": 0.215,
+      "input": 333,
+      "cache_read": 5376,
+      "output": 80,
+      "reasoning": 1,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 6,
+      "start_s": 8.952,
+      "end_s": 10.785,
+      "ttft_s": 1.229,
+      "decode_s": 0.604,
+      "input": 183,
+      "cache_read": 5632,
+      "output": 180,
+      "reasoning": 14,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 7,
+      "start_s": 10.899,
+      "end_s": 12.385,
+      "ttft_s": 1.154,
+      "decode_s": 0.333,
+      "input": 386,
+      "cache_read": 5888,
+      "output": 66,
+      "reasoning": 20,
+      "tools": [
+        "read"
+      ]
+    },
+    {
+      "step": 8,
+      "start_s": 12.386,
+      "end_s": 15.165,
+      "ttft_s": 1.096,
+      "decode_s": 1.684,
+      "input": 814,
+      "cache_read": 6144,
+      "output": 321,
+      "reasoning": 50,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 9,
+      "start_s": 15.193,
+      "end_s": 16.991,
+      "ttft_s": 1.266,
+      "decode_s": 0.532,
+      "input": 177,
+      "cache_read": 7168,
+      "output": 154,
+      "reasoning": 6,
+      "tools": []
+    }
+  ],
+  "tool_events": [
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 1.607,
+      "end_s": 1.607,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 1.607,
+      "end_s": 1.654,
+      "dur_s": 0.047,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cd hypothesis-python && grep -rn \"lambda_sources\\|defaults_repr\\|from_lambda\" tests src | head -50"
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 3.335,
+      "end_s": 3.335,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "apply_patch",
+      "category": "apply_patch",
+      "start_s": 6.089,
+      "end_s": 6.11,
+      "dur_s": 0.021,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 7.523,
+      "end_s": 7.527,
+      "dur_s": 0.004,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cd hypothesis-python && python -m pytest tests/cover/test_reflection.py -q -k \"cache_key_size_is_bounded or function_key\" 2>&1 | tail -20"
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 8.942,
+      "end_s": 8.952,
+      "dur_s": 0.01,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cd hypothesis-python && python3 -m pytest tests/cover/test_reflection.py -q -k \"cache_key_size_is_bounded or function_key or code_normalization\" 2>&1 | tail -30"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 10.785,
+      "end_s": 10.899,
+      "dur_s": 0.114,
+      "is_error": false,
+      "exit_code": 1,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cd hypothesis-python && python3 -m py_compile src/hypothesis/internal/lambda_sources.py tests/cover/test_reflection.py && PYTHONPATH=src python3 - <<'EOF'\nfrom hypothesis.internal import lambda_sources as ls\nf = lambda x=\"a\"*1000: x\nf.__code__ = f.__code__.replace(co_consts=tuple(c*1000 if c==\"a\" else c for c in f.__code__.co_consts))\nassert len(repr(ls._function_key(f))) > 1000\nassert len(repr(ls"
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 12.386,
+      "end_s": 12.386,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 15.165,
+      "end_s": 15.193,
+      "dur_s": 0.027,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cd hypothesis-python && python3 - <<'EOF'\nimport sys, types, importlib.util\nh = types.ModuleType(\"hypothesis\"); h.__path__=[]\nhi = types.ModuleType(\"hypothesis.internal\"); hi.__path__=[]\nr = types.ModuleType(\"hypothesis.internal.reflection\")\nc = types.ModuleType(\"hypothesis.internal.cache\")\nclass LRUCache:\n    def __init__(self, *a, **k): pass\nc.LRUCache = LRUCache\nsys.modules.update({\"hypothesis\""
+    }
+  ]
+}

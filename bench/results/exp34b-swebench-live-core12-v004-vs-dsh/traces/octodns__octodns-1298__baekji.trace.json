@@ -1,0 +1,986 @@
+{
+  "arm": "baekji",
+  "duration_sec": 110.46,
+  "breakdown_sec": {
+    "llm_ttft": 41.49,
+    "llm_decode": 59.184,
+    "llm_total": 100.674,
+    "tools_total": 9.517,
+    "tools_by_category": {
+      "read": 0.001,
+      "grep": 0.001,
+      "other_shell": 3.597,
+      "apply_patch": 2.683,
+      "test_shell": 3.235
+    },
+    "startup_gaps_shutdown": 0.269,
+    "shadow_launches": 0,
+    "shadow_coalesced_count": 0,
+    "async_detached_count": 0
+  },
+  "turns": [
+    {
+      "step": 1,
+      "start_s": 0.056,
+      "end_s": 1.874,
+      "ttft_s": 1.187,
+      "decode_s": 0.631,
+      "input": 3586,
+      "cache_read": 0,
+      "output": 166,
+      "reasoning": 14,
+      "tools": [
+        "read",
+        "read",
+        "grep",
+        "bash"
+      ]
+    },
+    {
+      "step": 2,
+      "start_s": 1.913,
+      "end_s": 4.293,
+      "ttft_s": 1.105,
+      "decode_s": 1.275,
+      "input": 1992,
+      "cache_read": 3584,
+      "output": 239,
+      "reasoning": 25,
+      "tools": [
+        "read",
+        "read",
+        "read",
+        "read"
+      ]
+    },
+    {
+      "step": 3,
+      "start_s": 4.293,
+      "end_s": 6.71,
+      "ttft_s": 1.125,
+      "decode_s": 1.292,
+      "input": 5898,
+      "cache_read": 5632,
+      "output": 139,
+      "reasoning": 139,
+      "tools": [
+        "read",
+        "read"
+      ]
+    },
+    {
+      "step": 4,
+      "start_s": 6.712,
+      "end_s": 10.908,
+      "ttft_s": 1.203,
+      "decode_s": 2.993,
+      "input": 1886,
+      "cache_read": 11776,
+      "output": 149,
+      "reasoning": 419,
+      "tools": [
+        "bash",
+        "read",
+        "bash"
+      ]
+    },
+    {
+      "step": 5,
+      "start_s": 10.925,
+      "end_s": 15.671,
+      "ttft_s": 1.469,
+      "decode_s": 3.277,
+      "input": 1604,
+      "cache_read": 14080,
+      "output": 130,
+      "reasoning": 441,
+      "tools": [
+        "bash",
+        "bash"
+      ]
+    },
+    {
+      "step": 6,
+      "start_s": 15.691,
+      "end_s": 17.812,
+      "ttft_s": 1.517,
+      "decode_s": 0.604,
+      "input": 1402,
+      "cache_read": 16128,
+      "output": 123,
+      "reasoning": 30,
+      "tools": [
+        "read",
+        "bash"
+      ]
+    },
+    {
+      "step": 7,
+      "start_s": 17.819,
+      "end_s": 21.786,
+      "ttft_s": 1.349,
+      "decode_s": 2.619,
+      "input": 3580,
+      "cache_read": 17664,
+      "output": 112,
+      "reasoning": 342,
+      "tools": [
+        "bash",
+        "bash"
+      ]
+    },
+    {
+      "step": 8,
+      "start_s": 24.163,
+      "end_s": 31.56,
+      "ttft_s": 1.427,
+      "decode_s": 5.97,
+      "input": 1335,
+      "cache_read": 21504,
+      "output": 128,
+      "reasoning": 976,
+      "tools": [
+        "read",
+        "bash"
+      ]
+    },
+    {
+      "step": 9,
+      "start_s": 31.566,
+      "end_s": 41.615,
+      "ttft_s": 1.682,
+      "decode_s": 8.367,
+      "input": 1563,
+      "cache_read": 23808,
+      "output": 372,
+      "reasoning": 1241,
+      "tools": [
+        "apply_patch"
+      ]
+    },
+    {
+      "step": 10,
+      "start_s": 44.291,
+      "end_s": 47.166,
+      "ttft_s": 1.396,
+      "decode_s": 1.478,
+      "input": 131,
+      "cache_read": 26880,
+      "output": 369,
+      "reasoning": 31,
+      "tools": [
+        "bash",
+        "bash"
+      ]
+    },
+    {
+      "step": 11,
+      "start_s": 47.168,
+      "end_s": 48.617,
+      "ttft_s": 1.132,
+      "decode_s": 0.316,
+      "input": 324,
+      "cache_read": 27136,
+      "output": 62,
+      "reasoning": 12,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 12,
+      "start_s": 48.623,
+      "end_s": 51.373,
+      "ttft_s": 1.525,
+      "decode_s": 1.225,
+      "input": 303,
+      "cache_read": 27392,
+      "output": 361,
+      "reasoning": 19,
+      "tools": [
+        "bash",
+        "bash"
+      ]
+    },
+    {
+      "step": 13,
+      "start_s": 51.512,
+      "end_s": 54.214,
+      "ttft_s": 1.506,
+      "decode_s": 1.196,
+      "input": 504,
+      "cache_read": 27904,
+      "output": 126,
+      "reasoning": 105,
+      "tools": [
+        "bash",
+        "bash"
+      ]
+    },
+    {
+      "step": 14,
+      "start_s": 54.478,
+      "end_s": 57.404,
+      "ttft_s": 1.714,
+      "decode_s": 1.211,
+      "input": 948,
+      "cache_read": 28416,
+      "output": 363,
+      "reasoning": 13,
+      "tools": [
+        "bash",
+        "bash"
+      ]
+    },
+    {
+      "step": 15,
+      "start_s": 57.415,
+      "end_s": 60.32,
+      "ttft_s": 2.903,
+      "decode_s": 0.002,
+      "input": 613,
+      "cache_read": 29184,
+      "output": 52,
+      "reasoning": 5,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 16,
+      "start_s": 60.533,
+      "end_s": 63.044,
+      "ttft_s": 1.961,
+      "decode_s": 0.55,
+      "input": 1687,
+      "cache_read": 29696,
+      "output": 119,
+      "reasoning": 21,
+      "tools": [
+        "bash",
+        "bash"
+      ]
+    },
+    {
+      "step": 17,
+      "start_s": 63.255,
+      "end_s": 66.777,
+      "ttft_s": 1.685,
+      "decode_s": 1.838,
+      "input": 392,
+      "cache_read": 31488,
+      "output": 389,
+      "reasoning": 86,
+      "tools": [
+        "bash",
+        "bash"
+      ]
+    },
+    {
+      "step": 18,
+      "start_s": 67.986,
+      "end_s": 71.313,
+      "ttft_s": 1.533,
+      "decode_s": 1.793,
+      "input": 351,
+      "cache_read": 32256,
+      "output": 241,
+      "reasoning": 175,
+      "tools": [
+        "bash",
+        "bash"
+      ]
+    },
+    {
+      "step": 19,
+      "start_s": 71.357,
+      "end_s": 77.7,
+      "ttft_s": 1.641,
+      "decode_s": 4.702,
+      "input": 755,
+      "cache_read": 32768,
+      "output": 266,
+      "reasoning": 581,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 20,
+      "start_s": 77.737,
+      "end_s": 81.638,
+      "ttft_s": 1.737,
+      "decode_s": 2.164,
+      "input": 168,
+      "cache_read": 34304,
+      "output": 80,
+      "reasoning": 315,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 21,
+      "start_s": 81.645,
+      "end_s": 84.122,
+      "ttft_s": 1.572,
+      "decode_s": 0.906,
+      "input": 768,
+      "cache_read": 34816,
+      "output": 43,
+      "reasoning": 129,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 22,
+      "start_s": 84.127,
+      "end_s": 88.774,
+      "ttft_s": 1.912,
+      "decode_s": 2.736,
+      "input": 816,
+      "cache_read": 35584,
+      "output": 221,
+      "reasoning": 338,
+      "tools": [
+        "apply_patch"
+      ]
+    },
+    {
+      "step": 23,
+      "start_s": 88.782,
+      "end_s": 91.89,
+      "ttft_s": 1.933,
+      "decode_s": 1.175,
+      "input": 378,
+      "cache_read": 36608,
+      "output": 397,
+      "reasoning": 10,
+      "tools": [
+        "bash",
+        "bash"
+      ]
+    },
+    {
+      "step": 24,
+      "start_s": 92.807,
+      "end_s": 96.845,
+      "ttft_s": 1.745,
+      "decode_s": 2.293,
+      "input": 376,
+      "cache_read": 37120,
+      "output": 453,
+      "reasoning": 128,
+      "tools": [
+        "bash",
+        "bash"
+      ]
+    },
+    {
+      "step": 25,
+      "start_s": 98.282,
+      "end_s": 101.989,
+      "ttft_s": 1.749,
+      "decode_s": 1.958,
+      "input": 300,
+      "cache_read": 37888,
+      "output": 406,
+      "reasoning": 88,
+      "tools": [
+        "bash",
+        "bash"
+      ]
+    },
+    {
+      "step": 26,
+      "start_s": 102.062,
+      "end_s": 110.457,
+      "ttft_s": 1.782,
+      "decode_s": 6.613,
+      "input": 379,
+      "cache_read": 38656,
+      "output": 179,
+      "reasoning": 919,
+      "tools": []
+    }
+  ],
+  "tool_events": [
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 1.874,
+      "end_s": 1.874,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 1.875,
+      "end_s": 1.875,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "grep",
+      "category": "grep",
+      "start_s": 1.875,
+      "end_s": 1.876,
+      "dur_s": 0.001,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 1.876,
+      "end_s": 1.913,
+      "dur_s": 0.038,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "ls tests/ | grep -i -E 'own|alias|manager'"
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 4.293,
+      "end_s": 4.293,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 4.293,
+      "end_s": 4.293,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 4.293,
+      "end_s": 4.293,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 4.293,
+      "end_s": 4.293,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 6.71,
+      "end_s": 6.71,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 6.71,
+      "end_s": 6.712,
+      "dur_s": 0.001,
+      "is_error": true,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 10.908,
+      "end_s": 10.916,
+      "dur_s": 0.008,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "git log --oneline -15 && grep -n \"alias\" tests/test_octodns_manager.py | head -60"
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 10.916,
+      "end_s": 10.916,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 10.916,
+      "end_s": 10.925,
+      "dur_s": 0.009,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "sed -n '1,180p' tests/config/alias-zone.yaml 2>/dev/null; ls tests/config | grep alias"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 15.671,
+      "end_s": 15.682,
+      "dur_s": 0.011,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "grep -rn \"alias\" docs README.md CHANGELOG.md | head -40; sed -n '280,340p' tests/test_octodns_manager.py; cat tests/config/simple-alias-zone.yaml"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 15.683,
+      "end_s": 15.691,
+      "dur_s": 0.008,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "grep -rn \"OwnershipProcessor\\|ownership\" docs README.md | head -40"
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 17.812,
+      "end_s": 17.812,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 17.812,
+      "end_s": 17.819,
+      "dur_s": 0.007,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "grep -rn \"alias\" tests/test_octodns_processor* octodns/processor*; sed -n '1,80p' CHANGELOG.md; sed -n '1,90p' docs/configuration.rst"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 21.786,
+      "end_s": 21.792,
+      "dur_s": 0.005,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "grep -n \"def __hash__\\|def __eq__\\|def copy\" -A18 octodns/record/base.py | head -90"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 21.792,
+      "end_s": 24.163,
+      "dur_s": 2.371,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "grep -rn \"process_source_zone\" tests octodns | head -30"
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 31.56,
+      "end_s": 31.56,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 31.56,
+      "end_s": 31.566,
+      "dur_s": 0.006,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cat tests/config/simple.yaml | head -120; grep -n \"processors\" tests/config/*.yaml | head -30"
+    },
+    {
+      "tool": "apply_patch",
+      "category": "apply_patch",
+      "start_s": 41.615,
+      "end_s": 44.291,
+      "dur_s": 2.676,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 47.166,
+      "end_s": 47.167,
+      "dur_s": 0.001,
+      "is_error": false,
+      "exit_code": 127,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "python -m pytest tests/test_octodns_processor_ownership.py tests/test_octodns_manager.py -q"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 47.167,
+      "end_s": 47.168,
+      "dur_s": 0.001,
+      "is_error": false,
+      "exit_code": 127,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "python - <<'PY'\nfrom octodns.processor.ownership import OwnershipProcessor\nfrom octodns.zone import Zone\nfrom octodns.record import Record\n\nzone = Zone('example.com.', [])\nns = Record.new(zone, '', {'ttl': 300, 'type': 'NS', 'values': ['dns1.example.com.']})\nzone.add_record(ns)\np = OwnershipProcessor('ownership')\nonce = p.process_source_zone(zone.copy())\nprint(sorted((r.name, r._type) for r in onc"
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 48.617,
+      "end_s": 48.623,
+      "dur_s": 0.006,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "which python3 pytest uv || true; ls -a | head -30; python3 --version 2>&1 || true"
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 51.373,
+      "end_s": 51.385,
+      "dur_s": 0.012,
+      "is_error": false,
+      "exit_code": 1,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "python3 -m pytest tests/test_octodns_processor_ownership.py tests/test_octodns_manager.py -q"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 51.385,
+      "end_s": 51.511,
+      "dur_s": 0.126,
+      "is_error": false,
+      "exit_code": 1,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "python3 - <<'PY'\nfrom octodns.processor.ownership import OwnershipProcessor\nfrom octodns.zone import Zone\nfrom octodns.record import Record\n\nzone = Zone('example.com.', [])\nns = Record.new(zone, '', {'ttl': 300, 'type': 'NS', 'values': ['dns1.example.com.']})\nzone.add_record(ns)\np = OwnershipProcessor('ownership')\nonce = p.process_source_zone(zone.copy())\nprint(sorted((r.name, r._type) for r in on"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 54.214,
+      "end_s": 54.415,
+      "dur_s": 0.201,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "ls -la env 2>/dev/null | head; ls /usr/bin/python* 2>/dev/null; python3 -m pip --version 2>&1 || true; cat requirements.txt"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 54.415,
+      "end_s": 54.478,
+      "dur_s": 0.063,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "python3 -m py_compile octodns/processor/ownership.py && git diff --check && git diff"
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 57.404,
+      "end_s": 57.41,
+      "dur_s": 0.006,
+      "is_error": false,
+      "exit_code": 127,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "env/bin/python -m pytest tests/test_octodns_processor_ownership.py tests/test_octodns_manager.py -q"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 57.41,
+      "end_s": 57.415,
+      "dur_s": 0.005,
+      "is_error": false,
+      "exit_code": 127,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "env/bin/python - <<'PY'\nfrom octodns.processor.ownership import OwnershipProcessor\nfrom octodns.zone import Zone\nfrom octodns.record import Record\n\nzone = Zone('example.com.', [])\nns = Record.new(zone, '', {'ttl': 300, 'type': 'NS', 'values': ['dns1.example.com.']})\nzone.add_record(ns)\np = OwnershipProcessor('ownership')\nonce = p.process_source_zone(zone.copy())\nprint(sorted((r.name, r._type) for "
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 60.518,
+      "end_s": 60.533,
+      "dur_s": 0.015,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "ls -la env/bin env/lib; cat env/pyvenv.cfg"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 63.044,
+      "end_s": 63.239,
+      "dur_s": 0.195,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "ls -l /usr/local/bin/python* 2>/dev/null || true; find / -maxdepth 4 -name 'python3.9' -type f 2>/dev/null | head"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 63.239,
+      "end_s": 63.255,
+      "dur_s": 0.016,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "ls env/lib/python3.9/site-packages | head -40"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 66.778,
+      "end_s": 66.967,
+      "dur_s": 0.19,
+      "is_error": false,
+      "exit_code": 1,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "PYTHONPATH=\"env/lib/python3.9/site-packages:.\" python3 - <<'PY'\nfrom octodns.processor.ownership import OwnershipProcessor\nfrom octodns.zone import Zone\nfrom octodns.record import Record\n\nzone = Zone('example.com.', [])\nns = Record.new(zone, '', {'ttl': 300, 'type': 'NS', 'values': ['dns1.example.com.']})\nzone.add_record(ns)\np = OwnershipProcessor('ownership')\nonce = p.process_source_zone(zone.cop"
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 66.971,
+      "end_s": 67.986,
+      "dur_s": 1.015,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "PYTHONPATH=\"env/lib/python3.9/site-packages:.;tests\" python3 -m pytest tests/test_octodns_processor_ownership.py -q"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 71.313,
+      "end_s": 71.316,
+      "dur_s": 0.003,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "sed -n '20,65p' octodns/processor/ownership.py"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 71.316,
+      "end_s": 71.357,
+      "dur_s": 0.041,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "PYTHONPATH=\"env/lib/python3.9/site-packages:.\" python3 - <<'PY'\nfrom octodns.processor.ownership import OwnershipProcessor\nfrom octodns.zone import Zone\nfrom octodns.record import Record\nzone = Zone('example.com.', [])\nns = Record.new(zone, '', {'ttl': 300, 'type': 'NS', 'values': ['dns1.example.com.']})\nzone.add_record(ns)\np = OwnershipProcessor('ownership')\nonce = p.process_source_zone(zone.copy"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 77.7,
+      "end_s": 77.737,
+      "dur_s": 0.037,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "PYTHONPATH=\"env/lib/python3.9/site-packages:.\" python3 - <<'PY'\nimport octodns.processor.ownership as m\nprint(m.__file__)\nfrom octodns.processor.ownership import OwnershipProcessor\nfrom octodns.zone import Zone\nfrom octodns.record import Record\nzone = Zone('example.com.', [])\nns = Record.new(zone, '', {'ttl': 300, 'type': 'NS', 'values': ['dns1.example.com.']})\nzone.add_record(ns)\np = OwnershipPro"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 81.639,
+      "end_s": 81.645,
+      "dur_s": 0.006,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "grep -n \"self._name\\|self.name\\|name = name\" octodns/record/base.py | head -40; sed -n '75,145p' octodns/record/base.py"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 84.123,
+      "end_s": 84.126,
+      "dur_s": 0.004,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "cat octodns/idna.py"
+    },
+    {
+      "tool": "apply_patch",
+      "category": "apply_patch",
+      "start_s": 88.775,
+      "end_s": 88.782,
+      "dur_s": 0.007,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 91.89,
+      "end_s": 91.931,
+      "dur_s": 0.041,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "PYTHONPATH=\"env/lib/python3.9/site-packages:.\" python3 - <<'PY'\nfrom octodns.processor.ownership import OwnershipProcessor\nfrom octodns.zone import Zone\nfrom octodns.record import Record\n\nzone = Zone('example.com.', [])\nns = Record.new(zone, '', {'ttl': 300, 'type': 'NS', 'values': ['dns1.example.com.']})\nzone.add_record(ns)\np = OwnershipProcessor('ownership')\nonce = p.process_source_zone(zone.cop"
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 91.931,
+      "end_s": 92.807,
+      "dur_s": 0.876,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "PYTHONPATH=\"env/lib/python3.9/site-packages:.;tests\" python3 -m pytest tests/test_octodns_processor_ownership.py tests/test_octodns_manager.py -q"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 96.845,
+      "end_s": 96.962,
+      "dur_s": 0.117,
+      "is_error": false,
+      "exit_code": 1,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "PYTHONPATH=\"env/lib/python3.9/site-packages:.\" python3 - <<'PY'\nimport os, tempfile\nfrom octodns.manager import Manager\n\nwith tempfile.TemporaryDirectory() as d:\n    os.makedirs(os.path.join(d, 'config'))\n    os.makedirs(os.path.join(d, 'target'))\n    with open(os.path.join(d, 'config', 'example.com.yaml'), 'w') as f:\n        f.write(\"---\\n? ''\\n: - ttl: 300\\n    type: NS\\n    values:\\n    - dns1."
+    },
+    {
+      "tool": "bash",
+      "category": "test_shell",
+      "start_s": 96.962,
+      "end_s": 98.282,
+      "dur_s": 1.319,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "PYTHONPATH=\"env/lib/python3.9/site-packages:.;tests\" python3 -m pytest tests -q"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 101.989,
+      "end_s": 101.992,
+      "dur_s": 0.003,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "sed -n '835,872p' octodns/manager.py"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 101.992,
+      "end_s": 102.061,
+      "dur_s": 0.07,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "PYTHONPATH=\"env/lib/python3.9/site-packages:.\" python3 - <<'PY'\nimport os, tempfile\nfrom octodns.manager import Manager\n\nwith tempfile.TemporaryDirectory() as d:\n    os.makedirs(os.path.join(d, 'config'))\n    os.makedirs(os.path.join(d, 'target'))\n    with open(os.path.join(d, 'config', 'example.com.yaml'), 'w') as f:\n        f.write(\"---\\n? ''\\n: - ttl: 300\\n    type: NS\\n    values:\\n    - dns1."
+    }
+  ]
+}
