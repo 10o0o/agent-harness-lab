@@ -21,3 +21,8 @@ Homepage = "https://github.com/10o0o/baekji"
 [tool.setuptools.packages.find]
 include = ["bench*"]
 exclude = ["bench.results*", "bench.tests*", "bench.archive*", "bench.assets*"]
+
+[tool.setuptools.package-data]
+bench = ["*.json", "harbor/*.j2", "experiments/*.json"]
+"bench.harbor" = ["*.j2"]
+"bench.experiments" = ["*.json"]
