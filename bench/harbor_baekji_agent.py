@@ -166,7 +166,7 @@ def convert_baekji_jsonl_to_atif(
     resolved_model = model_name
     steps: list[dict[str, Any]] = []
     tool_step_by_call_id: dict[str, dict[str, Any]] = {}
-    bg_calls: dict[int, tuple[dict[str, Any], str]] = {}
+    bg_call_ids: dict[int, str] = {}
     total_prompt = 0
     total_completion = 0
     total_cached = 0
@@ -211,37 +211,25 @@ def convert_baekji_jsonl_to_atif(
                         ):
                             exit_by_bg_id[bg_raw] = code_raw
                 sections = [c.strip() for c in _BG_SECTION_SPLIT_RE.split(notice_text) if c.strip()]
-                unmatched: list[str] = []
                 for section in sections:
                     m_exit = _BG_EXIT_RE.match(section)
-                    if m_exit is None:
-                        unmatched.append(section)
-                        continue
-                    bg_id = int(m_exit.group(1))
-                    exit_code = exit_by_bg_id.get(bg_id, int(m_exit.group(2)))
-                    linked = bg_calls.get(bg_id)
-                    if linked is None:
-                        unmatched.append(section)
-                        continue
-                    orig_step, orig_call_id = linked
-                    obs = orig_step.setdefault("observation", {"results": []})
-                    extra_obs: dict[str, Any] = {"background_job_id": bg_id, "exit_code": exit_code}
-                    if exit_code != 0:
-                        extra_obs["is_error"] = True
-                    obs["results"].append(
-                        {
-                            "source_call_id": orig_call_id or None,
-                            "content": section,
-                            "extra": extra_obs,
-                        }
-                    )
-                if unmatched:
+                    step_extra: dict[str, Any] = {"custom_type": "ah-bg-bash"}
+                    if m_exit is not None:
+                        bg_id = int(m_exit.group(1))
+                        exit_code = exit_by_bg_id.get(bg_id, int(m_exit.group(2)))
+                        step_extra["background_job_id"] = bg_id
+                        step_extra["exit_code"] = exit_code
+                        if exit_code != 0:
+                            step_extra["is_error"] = True
+                        origin_call_id = bg_call_ids.get(bg_id)
+                        if origin_call_id:
+                            step_extra["origin_tool_call_id"] = origin_call_id
                     steps.append(
                         {
                             "step_id": len(steps) + 1,
                             "source": "system",
-                            "message": "\n\n".join(unmatched),
-                            "extra": {"custom_type": "ah-bg-bash"},
+                            "message": section,
+                            "extra": step_extra,
                         }
                     )
         elif etype in {"message_end", "turn_end"}:
@@ -336,7 +324,7 @@ def convert_baekji_jsonl_to_atif(
                 if res_text is not None:
                     m_bg = _BG_RUNNING_RE.match(res_text.lstrip())
                     if m_bg is not None:
-                        bg_calls[int(m_bg.group(1))] = (target_step, call_id)
+                        bg_call_ids[int(m_bg.group(1))] = call_id
                 res_entry: dict[str, Any] = {
                     "source_call_id": call_id or None,
                     "content": res_text,

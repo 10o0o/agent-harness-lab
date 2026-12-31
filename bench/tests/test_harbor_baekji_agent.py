@@ -225,6 +225,14 @@ class HarborBaekjiAgentTests(unittest.TestCase):
                     "result": {"content": "[bg-1 running (>15.0s)] $ cargo test\ncompiling..."},
                 },
                 {
+                    "type": "message_end",
+                    "message": {
+                        "role": "assistant",
+                        "content": [{"type": "text", "text": "Checking src/lib.rs while tests run."}],
+                        "usage": {"input": 600, "cacheRead": 0, "cacheWrite": 0, "output": 20, "reasoning": 0},
+                    },
+                },
+                {
                     "type": "message_start",
                     "message": {
                         "role": "custom",
@@ -240,12 +248,21 @@ class HarborBaekjiAgentTests(unittest.TestCase):
             traj = convert_baekji_jsonl_to_atif(log_dir / AGENT_LOG_FILENAME, model_name="openai/gpt-5")
             self.assertIsNotNone(traj)
             assert traj is not None
-            self.assertEqual(len(traj["steps"]), 1)
+            self.assertEqual(len(traj["steps"]), 3)
             self.assertEqual(traj["steps"][0]["message"], "Part 1\u2028Part 2")
-            results = traj["steps"][0]["observation"]["results"]
-            self.assertEqual(len(results), 2)
-            self.assertEqual(results[1]["source_call_id"], "call_bg")
-            self.assertEqual(results[1]["extra"], {"background_job_id": 1, "exit_code": 1, "is_error": True})
+            self.assertEqual(len(traj["steps"][0]["observation"]["results"]), 1)
+            self.assertEqual(traj["steps"][1]["source"], "agent")
+            self.assertEqual(traj["steps"][2]["source"], "system")
+            self.assertEqual(
+                traj["steps"][2]["extra"],
+                {
+                    "custom_type": "ah-bg-bash",
+                    "background_job_id": 1,
+                    "exit_code": 1,
+                    "is_error": True,
+                    "origin_tool_call_id": "call_bg",
+                },
+            )
 
 
 if __name__ == "__main__":
