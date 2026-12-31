@@ -1,6 +1,6 @@
 # Benchmark Scorecard
 
-Cumulative 1,694 controlled trials: 1,617 trials through the public launch and core-fix campaigns plus 77 single-binary `baekji` 0.0.4 uncurated full-split runs against sealed official `dsh`.
+Cumulative 1,874 controlled trials: 1,694 trials through the initial launch and single-binary full-split campaigns, 2 multimodal `read` ablation runs, and 178 stock Harbor 0.32.0 Terminal-Bench 2.1 Verified Full-89 runs (`baekji` 0.0.6 vs built-in `deepseek-harness` 0.4.0-rc.2).
 
 Product repository: [10o0o/baekji](https://github.com/10o0o/baekji) (historical ledger directories created before the rename keep the former `ah` prefix).
 Methodology and anti-cheat controls: [METHODOLOGY.md](METHODOLOGY.md).
@@ -37,30 +37,28 @@ Measured on the same Linux `x86_64` host: 15-run `--version` cold startup median
 
 ---
 
-## 2. Third-Party Reproducibility: Official Harbor 0.32.0 Live Parity
+## 2. Official Harbor 0.32.0 Reproducibility and Live Parity
 
-Verified with a static `x86_64-unknown-linux-musl` binary (12 MB, 0 external `.so` files) using the official Harbor adapter ([harbor_baekji_agent.py](bench/harbor_baekji_agent.py)). Official `harbor run` scored **3/3 PASS** (Mean 1.000, 0 exceptions, 3m 58s), matching our custom `bench/` cleanroom 100%. Source ledger: [harbor-parity-check/summary.md](bench/results/harbor-parity-check/summary.md).
+All external Terminal-Bench evaluations use stock `harbor run` with a static `x86_64-unknown-linux-musl` `baekji` binary (0 external `.so` dependencies) via [bench/harbor_baekji_agent.py](bench/harbor_baekji_agent.py).
 
-| Task (Terminal-Bench 2.0) | Official Harbor 0.32.0 | Harbor Steps / Peak | Custom `bench/` | `bench/` Steps / Peak | Parity |
-| :--- | :---: | ---: | :---: | ---: | :---: |
-| `break-filter-js-from-html` | PASS (reward 1.0) | 6 st / 5,824 tok | PASS | 7 st / 7,023 tok | Match |
-| `fix-code-vulnerability` | PASS (reward 1.0) | 11 st / 16,364 tok | PASS | 7 st / 6,082 tok | Match |
-| `kv-store-grpc` | PASS (reward 1.0) | 6 st / 3,689 tok | PASS | 6 st / 4,025 tok | Match |
+- **Terminal-Bench 2.1 Verified Full-89 (178 stock `harbor run` trials):** Completed 89/89 paired tasks (`baekji` 0.0.6 vs Harbor's official built-in `deepseek-harness` 0.4.0-rc.2) with 0 missing records, 0 unrecovered infra or HTTP 429 errors, 89/89 active reasoning traces in both arms, and 100% OpenCode Go provider parity. Full breakdown is in Section 3 and [Report 32](docs/research/32-exp37-harbor-tb21-full89-and-126-task-scorecard-2026.md).
+- **Prior Terminal-Bench 2.0 3-Task Parity Check:** Verified 3/3 PASS (Mean 1.000, 0 exceptions, 3m 58s) matching our custom `bench/` runner 100%. Source ledger: [harbor-parity-check/summary.md](bench/results/harbor-parity-check/summary.md).
 
 ---
 
-## 3. Uncurated Full-Split Benchmarks: `baekji` 0.0.4 vs Official `dsh` (DeepSeek V4.1 Flash, high)
+## 3. Uncurated Full-Split Benchmarks: `baekji` vs Official `dsh` (DeepSeek V4.1 Flash, high)
 
-All three public suites ran without task selection (**77 paired tasks, 154 sealed trials**) using a single frozen `baekji` 0.0.4 binary (200-step default, 240k automatic compaction ceiling, synchronous `bash` `wait: true`) against sealed official `dsh` 0.4.0-rc.2 records under the identical 3-layer anti-cheat seal ([METHODOLOGY.md](METHODOLOGY.md#2-three-layer-anti-reward-hacking-seal)).
+All **126 paired public tasks (252 runs, 0 HTTP 429 across all 252 runs)** are grouped by benchmark verification tier so human-verified evaluations stay distinct from automated post-cutoff PR streams.
 
-| Suite / Split | Paired Tasks (Runs) | `baekji` 0.0.4 Pass | Official `dsh` Pass | Exact McNemar `p` | Wall Time (`baekji` vs `dsh`, Δ%) | Avg Peak Context (`baekji` vs `dsh`, Δ%) | Total Cost (`baekji` vs `dsh`, Δ%) | Ledger |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
-| Senior SWE-bench Full-25 | 25 (50) | **11/25 (44.0%)** | 9/25 (36.0%) | 0.625 | 15,305.7s vs **13,448.3s** (+13.8%) | **141,246** vs 165,779 (**-14.8%**) | **$1.8433** vs $3.0588 (**-39.7%**) | [senior-swe-25](bench/results/exp34a-senior-swebench-full25-v004-vs-dsh/summary.md) |
-| SWE-bench-Live Core-12 | 12 (24) | **6/12 (50.0%)** | 5/12 (41.7%) | 1.000 | 1,945.3s vs **1,678.6s** (+15.9%) | **49,299** vs 55,870 (**-11.8%**) | **$0.2221** vs $0.4788 (**-53.6%***) | [swe-live-12](bench/results/exp34b-swebench-live-core12-v004-vs-dsh/summary.md) |
-| Terminal-Bench 2.0 40/88 (600s cap) | 40 (80) | 27/40 (67.5%) | **29/40 (72.5%)** | 0.727 | 13,156.4s vs **9,672.1s** (+36.0%) | **37,457** vs 43,347 (**-13.6%**) | **$0.9287** vs $1.2958 (**-28.3%**) | [tb2-40](bench/results/exp34c-tbench-prefix40-v004-vs-dsh/summary.md) |
-| **Pooled Uncurated Total** | **77 (154)** | **44/77 (57.1%)** | **43/77 (55.8%)** | **1.000** | 30,407.5s vs **24,799.0s** (+22.6%) | **73,000** vs 85,049 (**-14.2%**) | **$2.9940** vs $4.8335 (**-38.1%**) | [Report 31](docs/research/31-exp34-v004-fullsplit77-single-binary-vs-dsh-2026.md) |
+| Tier | Suite / Split | Paired Tasks (Runs) | `baekji` Pass | Official `dsh` Pass | Exact McNemar `p` | Agent Exec Time (`baekji` vs `dsh`, Δ%) | Avg Peak Context (`baekji` vs `dsh`, Δ%) | Total Cost (`baekji` vs `dsh`, Δ%) | Ledger |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| **Primary (Verified)** | **Terminal-Bench 2.1 Verified Full-89** (Harbor 0.32.0, `baekji` 0.0.6) | 89 (178) | **72/89 (80.9%)** | 70/89 (78.7%) | 0.791 | **26,176.7s** vs 31,457.4s (**-16.8%**) | **40,335** vs 58,669 (**-31.3%**) | **$1.7292** vs $2.5644 (**-32.6%**) | [tb21-full89](bench/results/exp37-harbor-tb21-full89-baekji-vs-dsh/summary.md) |
+| **Repository (Verified)** | **Senior SWE-bench Full-25** (`baekji` 0.0.4, 429=0) | 25 (50) | **11/25 (44.0%)** | 9/25 (36.0%) | 0.625 | 15,305.7s vs **13,745.8s** (+11.3%) | **141,246** vs 166,168 (**-15.0%**) | **$1.8433** vs $3.1054 (**-40.6%**) | [senior-swe-25](bench/results/exp34a-senior-swebench-full25-v004-vs-dsh/summary.md) |
+| **Verified Core Total** | **TB-2.1 Full-89 + Senior SWE Full-25** (100% provider match) | **114 (228)** | **83/114 (72.8%)** | **79/114 (69.3%)** | **0.481** | **41,482.4s** vs 45,203.3s (**-8.2%**) | **62,465** vs 82,244 (**-24.0%**) | **$3.5725** vs $5.6698 (**-37.0%**) | [Report 32](docs/research/32-exp37-harbor-tb21-full89-and-126-task-scorecard-2026.md) |
+| Supplementary Post-Cutoff Check | SWE-bench-Live Core-12 (`baekji` 0.0.4, Automated / Unverified PRs) | 12 (24) | 6/12 (50.0%) | 5/12 (41.7%) | 1.000 | 1,945.3s vs **1,678.6s** (+15.9%) | **49,299** vs 55,870 (**-11.8%**) | **$0.2221** vs $0.4788 (**-53.6%***) | [swe-live-12](bench/results/exp34b-swebench-live-core12-v004-vs-dsh/summary.md) |
+| **Pooled All-Suite Total** | **All 126 Tasks (252 Sealed Runs)** | **126 (252)** | **89/126 (70.6%)** | **84/126 (66.7%)** | **0.359** | **43,427.7s** vs 46,881.8s (**-7.4%**) | **61,211** vs 79,732 (**-23.2%**) | **$3.7945** vs $6.1486 (**-38.3%**) | [Report 32](docs/research/32-exp37-harbor-tb21-full89-and-126-task-scorecard-2026.md) |
 
-*Provider routing matched 73/77 tasks (94.8%): 25/25 (100%) on Senior SWE-bench and 40/40 (100%) on Terminal-Bench 2.0. On strictly 100%-provider-matched 65 tasks (Senior SWE-bench 25 + Terminal-Bench 2.0 40), total cost was **$2.7719** vs $4.3546 (**-36.3%**). On SWE-bench-Live, 4 tasks fell back from Vercel to OpenCode Go after a transient Vercel transport error. The earlier `baekji` 0.0.1 baseline (41/77 vs 43/77, peak -25.9%, time -3.4%) is preserved in [Report 30](docs/research/30-oss-launch-fullsplit-and-footprint-campaign-2026.md).*
+*Protocol notes: (1) Terminal-Bench 2.1 Full-89 ran 89/89 pairs interleaved across 9 alphabetical batches on 100% OpenCode Go with symmetric `max_tokens=65536`, official `task.toml` timeouts, and Harbor `--cpus auto --memory auto`. Batch 1 (10 tasks) measured cold container setup (`dsh` npm install 1,890.3s vs `baekji` binary upload 2.3s); Batches 2–9 (79 tasks) mounted a read-only frozen Node 24 + `dsh` bundle via stock Harbor `--mounts` (0% container PATH pollution, setup 20.4s vs 20.1s; total trial time 32,466.8s vs 37,968.8s). (2) Senior SWE-bench Full-25 matches providers 25/25 (100%); its lone earlier `dsh` HTTP 429 (`teleport-fix-scoped-kube-clusters`) was cleanly re-run serially on the same provider so all 252 runs have 0 HTTP 429 errors. (3) SWE-bench-Live Core-12 is retained as a supplementary automated post-cutoff check rather than a primary human-verified headline (4 tasks fell back from Vercel to OpenCode Go after a transient transport error). (4) Earlier Terminal-Bench 2.0 Prefix-40 baselines (`baekji` 0.0.4: 27/40 vs 29/40; `baekji` 0.0.1: 29/40 vs 29/40) remain archived in [Report 31](docs/research/31-exp34-v004-fullsplit77-single-binary-vs-dsh-2026.md) and [Report 30](docs/research/30-oss-launch-fullsplit-and-footprint-campaign-2026.md).*
 
 ---
 
@@ -104,7 +102,7 @@ All GPT-6.2 Sol stage-2 comparisons executed serially (`workers=1`, 0 quota 429s
 
 ## 6. Post-Campaign Core-Fix Verification (Before vs After 4 Fixes)
 
-Forensic audits of the full-split failures identified the 120-step cap, compaction context loss on long monorepos, and async `bash` wait behavior. Four core fixes in `baekji` were verified on 5 previously failed tasks (**0/5 before to 4/5 after**). Source ledgers: [core-fix-ssb](bench/results/exp33-core-fixes-after-ssb/summary.md), [core-fix-tbench](bench/results/exp33-core-fixes-after-tbench/summary.md).
+Forensic audits of the earlier full-split failures identified the 120-step cap, compaction context loss on long monorepos, and async `bash` wait behavior. Four core fixes in `baekji` were verified on 5 previously failed tasks (**0/5 before to 4/5 after**). Source ledgers: [core-fix-ssb](bench/results/exp33-core-fixes-after-ssb/summary.md), [core-fix-tbench](bench/results/exp33-core-fixes-after-tbench/summary.md).
 
 | Task | Suite | Before Fixes | After Fixes | Steps / Peak / Cost |
 | :--- | :--- | :---: | :---: | ---: |
@@ -137,14 +135,17 @@ One-Factor-At-a-Time (OFAT) component decisions that shaped `baekji`, documented
 
 ## 8. Limitations, Failure Forensics, and Mid-Campaign Fixes
 
-1. **Single-binary full-split rerun vs partial patching (41/77 to 44/77, pooled `p = 1.000`):** In the initial `baekji` 0.0.1 run (Report 30), all 4 Senior SWE-bench tasks solved exclusively by `dsh` (`electric`, `plausible`, `posthog`, `turborepo`) stopped at the old `--max-steps 120` cap and compaction amnesia bug. Rather than cherry-picking only the 4/5 patched tasks into the headline table, all 77 tasks were re-measured from scratch on a single frozen `baekji` 0.0.4 binary with the 240k automatic compaction ceiling (Report 31). Senior SWE-bench rose from 8/25 to 11/25 (recovering all 4 previously `dsh`-only tasks with max peak capped at 240,946 tokens), SWE-bench-Live rose from 4/12 to 6/12, and pooled cost fell -38.1% (-36.3% on 65 strictly provider-matched tasks).
-2. **Where `baekji` trailed on wall time and Terminal-Bench 2.0 timeouts (trace-verified forensics):** Pooled wall time on the daytime 77-task `0.0.4` run was +22.6% higher than `dsh` (30,407.5s vs 24,799.0s), and Terminal-Bench 2.0 finished at 27/40 vs `dsh` 29/40 (`p = 0.727`, compared with a 29/40 tie during the nighttime `0.0.1` run). Raw trace audits separate three concrete causes rather than harness logic regressions:
-   - **Daytime Vercel AI Gateway decoding slowdown (approx. 50% lower TPS):** Across Vercel-routed trials, aggregate decoding throughput dropped from **140.1 tok/s** in the nighttime runs (134.5 tok/s on Terminal-Bench 2.0; 142.8 tok/s across all 41 nighttime Vercel runs) to **70.4 tok/s** during the daytime rerun (69.4 tok/s on Terminal-Bench 2.0), while OpenCode Go stayed flat (190.4 vs 186.1 tok/s including reasoning). Every Vercel-lane 600s timeout spent under 80s in tools and over 475s–553s waiting on LLM streaming: `build-cython-ext` (tool 77.0s vs LLM 519.5s at 64.0 tok/s; passed in 235.6s at 169.8 tok/s at night), `code-from-image` (tool 41.4s vs LLM 553.2s at 63.2 tok/s), `dna-assembly` (tool 31.2s vs LLM 537.1s at 71.9 tok/s), `filter-js-from-html` (tool 29.3s vs LLM 522.8s at 64.8 tok/s), and `gpt2-codegolf` (tool 51.4s vs LLM 475.2s at 58.5 tok/s).
-   - **Tool-scope difference on `gcode-to-text` (vision vs text-only `read`):** Official `dsh` rendered G-code to PNG and called its built-in `read_image` vision tool 5 times to pass in 107.3s. Because `baekji` 0.0.4's `read` tool is text-only, the model fell back to Python ASCII rendering and spent 586.3s of LLM reasoning (9.3s tool time) before hitting the 600s cap. Follow-up `baekji` 0.0.5 adds multimodal PNG/JPEG/GIF/WEBP support directly inside `read`, verified separately in [multimodal-read-ablation](bench/results/exp35-multimodal-read-ablation/summary.md) (`gcode-to-text` PASS in 129.7s, `code-from-image` PASS in 23.4s; excluded from the sealed 0.0.4 table).
-   - **Container `apt-get` mirror bottleneck on `compile-compcert`:** `baekji` spent 465.7s of its 507.3s total tool time (LLM time only 73.7s) waiting on container `apt-get` mirror downloads (`apt-get update` and toolchain installation) before hitting the 600s cap.
-   - **Codex CLI overlap on GPT-6.2 Sol:** On 3-turn sessions and extreme 3-task GPT-6.2 Sol runs, Codex CLI finished 17%–27% faster through native `unified_exec` overlapping tool and model turns while `baekji` matched pass/subtest outcomes at 11.0%–32.5% lower cost and 36.2%–51.6% lower peak context.
+1. **Terminal-Bench 2.1 Verified Full-89 discordant and timeout forensics (72/89 vs 70/89, `p = 0.791`):**
+   - **Shared timeouts (4 tasks):** `extract-moves-from-video` (1800s cap), `gpt2-codegolf` (900s cap), `make-doom-for-mips` (900s cap), and `train-fasttext` (3600s cap) timed out in both arms under official `task.toml` limits.
+   - **Where `baekji` led (8 exclusive passes):** `db-wal-recovery` (39.3s vs 239.7s), `extract-elf` (76.0s vs 202.7s), `hf-model-inference`, `kv-store-grpc`, `mcmc-sampling-stan` (431.6s vs 798.1s), `raman-fitting` (445.8s vs `dsh` 900.0s TO), `regex-chess`, and `sanitize-git-repo`.
+   - **Where `dsh` led (6 exclusive passes):** `dna-assembly`, `gcode-to-text`, `large-scale-text-editing`, `openssl-selfsigned-cert`, `pytorch-model-cli`, and `query-optimize`. Although `baekji` 0.0.6 supports multimodal PNG/JPEG/GIF/WEBP reading inside `read` (separately verified in [multimodal-read-ablation](bench/results/exp35-multimodal-read-ablation/summary.md)), this single-shot TB-2.1 run on `gcode-to-text` still failed (183.3s vs `dsh` PASS 298.7s) and is recorded as-is without partial retries.
+   - **Fairness correction caught mid-Batch 1 (`max_tokens=65536`):** Batch 1 initially passed `--ak max_tokens=16384` to `dsh`, causing `reason: max-tokens` exit 1 on `adaptive-rejection-sampler` and `circuit-fibsqrt`. Raising `dsh` to `--ak max_tokens=65536` restored output-limit parity, and `dsh` passed both tasks (Batch 1 ended 10/10 vs 10/10).
+2. **Historical TB-2.0 daytime Vercel drift and Senior SWE-bench wall time:**
+   - In the earlier TB-2.0 Prefix-40 campaign (`baekji` 0.0.4: 27/40 vs 29/40, [Report 31](docs/research/31-exp34-v004-fullsplit77-single-binary-vs-dsh-2026.md)), daytime Vercel AI Gateway decoding throughput dropped by half (140.1 to 70.4 tok/s; 134.5 to 69.4 tok/s on TB-2.0), pushing tasks with under 80s of tool work past the fixed 600s cap, and `compile-compcert` spent 465.7s on container `apt-get` mirrors. Moving to official Harbor 0.32.0 with `task.toml` native timeouts and single-provider OpenCode Go eliminated that distortion (`caffe-cifar-10` and `compile-compcert` passed in both arms).
+   - On Senior SWE-bench Full-25, allowing `--max-steps 200` lifted `baekji` from 8/25 to 11/25 at +11.3% execution time (15,305.7s vs 13,745.8s after replacing the lone earlier `dsh` HTTP 429 on `teleport-fix-scoped-kube-clusters` with a clean serial run).
+   - On GPT-6.2 Sol 3-turn and extreme 3-task runs, Codex CLI finished 17%–27% faster through native `unified_exec` overlapping tool and model turns while `baekji` matched pass and subtest outcomes at 11.0%–32.5% lower cost and 36.2%–51.6% lower peak context.
 3. **Mid-campaign benchmark issues found and fixed cleanly:**
    - FeatureBench Lv2 false positive: missing `test_patch` application caused false passes. Patched and re-run cleanly.
    - Reward hacking by DeepSeek V4.1 Flash: run logs exposed `urllib`, `git clone https://...`, and container `curl` lookups against upstream repositories. Sealed permanently in `bench/core/cleanroom_net.py`.
-   - Terminal-Bench 2.0 `uvx: command not found` false negative: the `/etc/hosts` GitHub block prevented post-run `/tests/test.sh` `uv` installs. Patched in `bench/adapters/tbench.py` (`b137105`) to restore `/etc/hosts` strictly after agent exit and before grading, then re-measured cleanly.
+   - Terminal-Bench 2.0 `uvx: command not found` false negative: the `/etc/hosts` GitHub block prevented post-run `/tests/test.sh` `uv` installs. Patched in `bench/adapters/tbench.py` (`b137105`) to restore `/etc/hosts` strictly after agent exit and before grading.
    - Senior SWE-bench PostHog Docker build timeout: raised the container build limit from 900s to 1800s in `bench/adapters/senior_swebench.py` for 25/25 completed tasks.

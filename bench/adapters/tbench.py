@@ -128,7 +128,7 @@ def _load_tbench_task_dir(task_dir: Path) -> TaskInstance | None:
         title=f"[TB] {slug}",
         prompt=prompt,
         verify_cmd='tbench-exec "ls -la /app"',
-        timeout_sec=min(900, max(300, timeout)),
+        timeout_sec=min(1200, max(300, timeout)),
         language="shell",
         metadata={
             "slug": slug,

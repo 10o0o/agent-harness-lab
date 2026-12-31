@@ -9,8 +9,10 @@ import unittest
 from pathlib import Path
 
 BENCH_DIR = Path(__file__).resolve().parents[1]
-if str(BENCH_DIR) not in sys.path:
-    sys.path.insert(0, str(BENCH_DIR))
+ARCHIVE_DIR = BENCH_DIR / "archive"
+for p in (BENCH_DIR, ARCHIVE_DIR):
+    if str(p) not in sys.path:
+        sys.path.insert(0, str(p))
 
 from adapters.harness_micro import (
     CANARY_SECRET_VALUE,

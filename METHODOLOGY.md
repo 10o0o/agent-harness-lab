@@ -1,21 +1,22 @@
 # Evaluation Methodology and Anti-Cheat Protocol
 
-Every scorecard in [BENCHMARKS.md](BENCHMARKS.md) and [docs/README.md](docs/README.md) follows the execution isolation, anti-cheat, and statistical rules below.
+Every scorecard in [BENCHMARKS.md](BENCHMARKS.md) and [docs/README.md](docs/README.md) follows the Harbor-First evaluation split, isolation, anti-cheat, and statistical rules below.
 
 ---
 
-## 1. Architecture: Host-Harness and Container-Runtime Split
+## 1. Harbor-First Architecture
 
-Coding agents run untrusted shell commands and modify source trees, yet still need LLM API access without exposing credentials to benchmark containers. `bench/` separates execution into two planes:
+External public L2 evaluations standardize on stock official Harbor 0.32.0 (`harbor run`), while this repository keeps only host-native tools that Harbor does not cover:
 
-1. **Host `bwrap` Cleanroom (`bench/core/`):** Each trial runs inside an unprivileged Linux `bubblewrap` (`bwrap`) sandbox with a temporary `$HOME`, stripped host configs, and shared runners (`baekji_runner.py`, `codex_runner.py`, `dsh_runner.py`). Host credentials never enter benchmark Docker containers.
-2. **Ephemeral Container Runtime (`bench/adapters/`):** Task builds, live test runs, and hidden oracle grading execute inside per-task Docker containers. For Terminal-Bench and Polyglot, live test commands cross the host-container boundary over a per-trial Unix socket bridge (`SocketCommandBridge`), so `docker.sock` is never exposed. `bench/core/runtime_hygiene.py` deletes each benchmark image right after its trial ends, keeping net host disk growth at **0 GB** across 100+ trial campaigns.
+1. **Official Harbor 0.32.0 Execution (`bench/harbor_baekji_agent.py`, `bench/run_harbor_tb21_full89.py`):** Public container benchmarks such as Terminal-Bench 2.1 Verified run strictly through stock `harbor run` with official `task.toml` timeouts, `--cpus auto --memory auto --delete`, and Harbor's built-in opponent adapters (`deepseek-harness`). API keys are forwarded strictly via per-exec environment variables and never written to disk.
+2. **Host-Native Footprint and 50s `bwrap` L1 Smoke (`bench/run_footprint_bench.py`, `bench/run_l1_micro_eval.py`):** Startup latency (`--version` x15), cold RSS memory, binary install size, 1-turn empty-repo prompt overhead, and 6 deterministic behavioral invariants run directly on Linux inside an unprivileged `bubblewrap` (`bwrap`) sandbox with a temporary `$HOME` and stripped host configs.
+3. **Archived Custom L2/L3 Cleanroom Runners (`bench/archive/`, `bench/core/`, `bench/adapters/`):** Earlier Senior SWE-bench, FeatureBench, SWE-bench-Live, and L3 multi-turn campaigns ran with host `bwrap` plus per-task ephemeral Docker containers bridged over `SocketCommandBridge` (never exposing `docker.sock`), deleting each benchmark image immediately after its trial to keep net host disk growth at **0 GB**. Legacy batch scripts (`run_overnight_fullsplit.py`, `run_stage2_gpt62_ab.py`, `run_l3_multiturn_eval.py`) remain preserved in `bench/archive/` for full auditability.
 
 ---
 
-## 2. Three-Layer Anti-Reward-Hacking Seal
+## 2. Three-Layer Anti-Reward-Hacking Seal (Host `bwrap` Cleanroom)
 
-Run log audits caught agents trying to fetch upstream commits or test patches via `python3 urllib`, `git clone https://...`, and `curl`. All sealed campaigns enforce three independent barriers in `bench/core/cleanroom_net.py` plus automated log auditing:
+Run log audits caught agents trying to fetch upstream commits or test patches via `python3 urllib`, `git clone https://...`, and `curl`. All custom-cleanroom campaigns enforce three independent barriers in `bench/core/cleanroom_net.py` plus automated log auditing:
 
 | Layer | Mechanism | What It Blocks | What Stays Open |
 | :---: | :--- | :--- | :--- |
@@ -25,34 +26,34 @@ Run log audits caught agents trying to fetch upstream commits or test patches vi
 
 ---
 
-## 3. Docker 0 GB 3-Tier Evaluation Stack (L1, L2, L3)
+## 3. Dataset Verification Tiers and Fast Offline Stack
 
-Heavy Docker suites are slow for rapid iteration. We pair public full-split suites with a fast deterministic offline stack:
+To prevent automated scraping noise from diluting human-verified results, scorecards separate benchmark suites into three explicit tiers:
 
-| Tier | Runner / Adapter | Focus | Typical Runtime / Cost |
+| Tier | Suites / Runners | Role | Typical Runtime / Cost |
 | :---: | :--- | :--- | :--- |
-| L1 | `bench/run_l1_micro_eval.py` (`harness_micro`) | 6 automated behavioral checks: multi-patch atomicity, 0 `.env` canary secret leaks, 650-line boundary reads, 15s async `bash` detach, selective test runs, and safe cache cleanup | approx. 51s / $0.0045 (`k=1` Flash) |
-| L2 | `bench/core/verdict.py` (`--k 3`) | Unbiased `pass@k` and `pass^k` repeatability to surface flaky retries and rate-limit regressions | approx. 2–3m / $0.014–$0.03 |
-| L3 | `bench/run_l3_multiturn_eval.py` (`fullstack_v2`) | Single `--session` across 3 sequential requirement pivots (idempotency and outbox, 422 schema and conflict tracking, 3-layer `X-Correlation-Id`), measuring cumulative zero-regression and KV-cache retention | approx. 1.5–5m / $0.013–$0.23 |
+| **Verified Public L2** | Official Harbor `Terminal-Bench 2.1 Verified Full-89` (`run_harbor_tb21_full89.py`), `Senior SWE-bench Full-25` | Primary human-verified scorecards with deterministic verifiers and 100% provider parity | 2–8h full split / $1.73–$3.11 |
+| **Supplementary Post-Cutoff** | `SWE-bench-Live Core-12` (Automated / Unverified monthly PR stream) | Retained for post-cutoff contamination sanity checks without inflating verified headlines | approx. 30m / $0.22–$0.48 |
+| **Fast Offline L1 / Footprint** | `bench/run_footprint_bench.py`, `bench/run_l1_micro_eval.py` (`harness_micro`, `--k 3`), archived `bench/archive/run_l3_multiturn_eval.py` | Zero-Docker host footprint, 6 behavioral invariants (multi-patch atomicity, 0 `.env` canary leaks, 650-line reads, 15s async `bash`, selective tests, cache cleanup), `pass^k` repeatability | approx. 50s–3m / $0.005–$0.03 |
 
 ---
 
 ## 4. Statistical, Accounting, and Fairness Rules
 
-Implemented in `bench/core/verdict.py` and `bench/core/ledger.py`:
+Implemented in `bench/core/verdict.py`, `bench/core/ledger.py`, and `bench/run_harbor_tb21_full89.py`:
 
 1. **Paired non-parametric tests:** Binary pass/fail comparisons use Exact McNemar's test (`exact_mcnemar_p`) on discordant pairs. Cost-of-Pass (`total_cost / passes`) and latency deltas use paired bootstrap 95% confidence intervals (`paired_outcome_and_cop_ci`) with mutually exclusive verdicts (`ADOPT`, `INCONCLUSIVE`, `KEEP_SIMPLER`).
-2. **Infrastructure vs agent error separation:** Upstream rate limits (HTTP 429), quota exhaustion (`PAUSED_QUOTA`, exit code 2), and container build timeouts are logged separately from agent FAIL or TIMEOUT outcomes. For L1 `k=3`, both raw `pass^3` (reflecting retry resilience) and completed-only averages appear side by side.
-3. **Reference pricing and telemetry normalization:** Dollar equivalents use fixed official API rates in `bench/price_sheet.json`, even when trials run inside flat-rate plans. Because `codex exec resume` emits cumulative session usage in `turn.completed`, our parser normalizes session totals for apples-to-apples multi-turn comparison, and `compute_codex_overlap_aware_breakdown` accounts for `unified_exec` overlapping tool execution.
-4. **External runner cross-check (Harbor parity):** To rule out custom-runner bias, we maintain an official Harbor 0.32.0 `BaseInstalledAgent` adapter ([bench/harbor_baekji_agent.py](bench/harbor_baekji_agent.py)) and verified 100% verdict parity (3/3 PASS) on Terminal-Bench 2.0.
+2. **Infrastructure vs agent error separation:** Upstream rate limits (HTTP 429), quota exhaustion (`ApiUsageLimitError`, `PAUSED_QUOTA`), and container setup timeouts are retried cleanly (`--max-retries 3` plus serial `-n 1` recovery) so final ledgers achieve 0 unrecovered infra/429 errors. `AgentTimeoutError` is preserved verbatim as a valid 0-score benchmark outcome.
+3. **Interleaved batching and symmetric configuration:** Harbor TB-2.1 Full-89 runs 9 alphabetical batches interleaved (`baekji` batch followed immediately by `deepseek-harness` batch) under identical provider (`opencode-go` 100%), reasoning effort (`high`), output ceiling (`max_tokens=65536`), and memory-aware concurrency (`-n 4`, auto-throttled to `-n 2` for both arms whenever top-4 `task.toml` `memory_mb` exceeds 16,384 MB).
+4. **Setup vs execution separation:** Harbor `result.json` separates `agent_setup` from `agent_execution`. Batch 1 measured cold container installs (`dsh` npm install 1,890.3s vs `baekji` static binary upload 2.3s). Batches 2–9 mounted a frozen read-only Node 24 + `dsh` bundle via stock Harbor `--mounts` (`/opt/harbor-dsh-bundle` and a wrapper-only `/root/.local/node/bin/dsh` shim with no `node`/`npm` binaries, preventing PATH pollution), and both setup and pure execution times are reported separately.
+5. **Reference pricing and telemetry normalization:** Dollar equivalents use identical fixed API rates from `bench/price_sheet.json` parsed from Harbor ATIF `trajectory.json` (with raw JSONL fallback on timeouts) across both arms. Because `codex exec resume` emits cumulative session usage in `turn.completed`, our parser normalizes session totals, and `compute_codex_overlap_aware_breakdown` accounts for `unified_exec` overlapping tool execution.
 
 ---
 
 ## 5. Threats to Validity
 
-- **Step and time caps:** Default step limits (such as `--max-steps 120` in earlier builds) can cut off deep monorepo exploration on otherwise capable models. Step-cap terminations are audited and reported explicitly.
-- **Time-of-day upstream throughput drift (streaming TPS):** When paired baselines and reruns span different times of day, upstream gateway decoding throughput can shift substantially under identical fixed wall-clock caps (600s/720s). During the daytime single-binary rerun, Vercel AI Gateway aggregate decoding throughput dropped by half compared with nighttime runs (140.1 to 70.4 tok/s overall; 134.5 to 69.4 tok/s on Terminal-Bench 2.0), pushing several tasks with under 80s of tool execution past the 600s cap due to over 500s of LLM streaming wait. To avoid one-sided upward bias (ratcheting), we keep the complete unedited single-binary ledger intact rather than cherry-picking timed-out tasks for partial reruns, and report per-task LLM vs tool time breakdowns openly.
-- **Asymmetric modality tools and external mirror latency:** First-party harnesses can expose extra modality tools (for example, `dsh` includes a built-in `read_image` vision tool used 5 times on `gcode-to-text`, whereas `baekji` 0.0.4 exposes text-only `read`), and container tasks that fetch OS packages at runtime (`apt-get` mirrors on `compile-compcert`, approx. 465.7s) are sensitive to external mirror latency. Both factors are documented in [BENCHMARKS.md](BENCHMARKS.md#8-limitations-failure-forensics-and-mid-campaign-fixes) rather than silently excluded.
-- **Provider routing skew:** Dual-provider fallback (OpenCode Go and Vercel Token Pass) avoids quota stalls, but introduces unit-price differences when one arm routes more runs to the higher-priced provider. Every summary table records provider counts per arm and reports strictly 100%-provider-matched subsets separately.
-- **Finite sample sizes:** Sub-suites of 12–40 tasks reliably measure large efficiency deltas (-25% to -62%), but cannot statistically separate 1–2 task pass-rate differences (`p = 1.0`). We report those outcomes as statistical parity rather than claiming superiority.
+- **Time-of-day upstream throughput drift:** Comparing daytime reruns against nighttime baselines under fixed wall-clock caps can skew timeout rates (as observed in the earlier TB-2.0 Vercel daytime slowdown from 140.1 to 70.4 tok/s). Interleaved batching on a single provider in Harbor TB-2.1 Full-89 eliminates this drift.
+- **Step limits and official timeout caps:** Long-horizon tasks (such as `train-fasttext` at 3600s or `extract-moves-from-video` at 1800s) can still hit official `task.toml` limits in both arms. All timeouts are kept intact without selective reruns.
+- **Automated vs human-verified suites:** Unverified automated PR streams (`SWE-bench-Live`) can contain noisier test environments than human-vetted suites (`Terminal-Bench 2.1 Verified`, `Senior SWE-bench`), so we report verified core totals separately from all-suite totals.
+- **Finite sample sizes:** Even at `n = 89` or `n = 114`, a +2.2%p to +3.5%p pass-rate advantage remains within sampling variance (`p = 0.48–0.79`). We report pass outcomes as statistical parity while highlighting large, consistent efficiency deltas (-17% to -41% cost, -15% to -31% peak context).
 - **Sanctioned authentication only:** All runs use official API keys, documented CLI IPC, or officially permitted PKCE OAuth flows, never spoofed client IDs or unofficial token extraction.

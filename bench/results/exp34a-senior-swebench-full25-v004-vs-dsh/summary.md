@@ -7,7 +7,7 @@
 | 비교군 | 통과/완료 | 통과율 | 총시간 | 평균 피크 | 총스텝 | 총비용 | Vercel 사용 |
 | :--- | :---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | `baekji` | `11/25` | `44.0%` | `15305.7s` | `141,246` | `1454` | `$1.8433` | `13` |
-| `dsh` | `9/25` | `36.0%` | `13448.3s` | `165,779` | `1292` | `$3.0588` | `13` |
+| `dsh` | `9/25` | `36.0%` | `13745.8s` | `166,168` | `1337` | `$3.1054` | `13` |
 
 ## 과제별 상세
 
@@ -56,7 +56,7 @@
 | `prefect-fix-task-run-recorder` | `baekji` | `vercel` | `fresh` | TO | `verify 2/4` | `1` | `720.6s` | `76` | `156,259` | `$0.1067` |
 | `prefect-fix-task-run-recorder` | `dsh` | `vercel` | `reused` | TO | `verify 2/4` | `1` | `720.0s` | `51` | `184,960` | `$0.1513` |
 | `teleport-fix-scoped-kube-clusters` | `baekji` | `opencode-go` | `fresh` | TO | `verify 7/9` | `1` | `723.3s` | `96` | `240,946` | `$0.1135` |
-| `teleport-fix-scoped-kube-clusters` | `dsh` | `opencode-go` | `reused` | FAIL | `verify 3/9` | `0` | `422.6s` | `46` | `208,329` | `$0.0694` |
+| `teleport-fix-scoped-kube-clusters` | `dsh` | `opencode-go` | `reused` | TO | `verify 7/9` | `1` | `720.0s` | `91` | `218,050` | `$0.1160` |
 | `turborepo-fix-preserve-package-json` | `baekji` | `vercel` | `fresh` | TO | `verify 1/3` | `0` | `720.0s` | `53` | `141,134` | `$0.0863` |
 | `turborepo-fix-preserve-package-json` | `dsh` | `vercel` | `reused` | FAIL | `verify 2/3` | `1` | `710.2s` | `63` | `189,246` | `$0.1759` |
 | `turborepo-fix-prune-missing-sources` | `baekji` | `vercel` | `fresh` | TO | `verify 1/3` | `1` | `720.0s` | `59` | `110,413` | `$0.0749` |

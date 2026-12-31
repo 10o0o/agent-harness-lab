@@ -35,13 +35,27 @@ from pathlib import Path, PurePosixPath
 from typing import Any
 
 try:  # Prefer official Harbor >= 0.32 base classes when `harbor` is installed.
-    from harbor.agents.installed.base import BaseInstalledAgent as _HarborBase
+    from harbor.agents.installed.base import (
+        ApiConnectionClosedError,
+        ApiInternalServerError,
+        ApiRateLimitError,
+        ApiUsageLimitError,
+        BaseInstalledAgent as _HarborBase,
+        ErrorPattern,
+        NetworkConnectionError,
+    )
     from harbor.environments.base import BaseEnvironment
     from harbor.models.agent.context import AgentContext
 
     _HAS_HARBOR = True
 except ImportError:  # Standalone typed stubs for host unit tests outside Harbor's venv.
     _HAS_HARBOR = False
+    ErrorPattern = None  # type: ignore[assignment]
+    ApiRateLimitError = None  # type: ignore[assignment]
+    ApiUsageLimitError = None  # type: ignore[assignment]
+    ApiInternalServerError = None  # type: ignore[assignment]
+    ApiConnectionClosedError = None  # type: ignore[assignment]
+    NetworkConnectionError = None  # type: ignore[assignment]
 
     class BaseEnvironment:  # type: ignore[no-redef]
         default_user: str | None = None
@@ -448,6 +462,30 @@ class BaekjiAgent(_HarborBase):
     """Official Harbor `BaseInstalledAgent` adapter for `10o0o/baekji`."""
 
     skip_model_parsing: bool = True
+    if _HAS_HARBOR:
+        ERROR_PATTERNS = [
+            ErrorPattern(
+                r"GoUsageLimit|usage_limit_reached|insufficient_quota|quota\s+exhausted",
+                ApiUsageLimitError,
+            ),
+            ErrorPattern(
+                r"HTTP\s+429|rate[_ ]?limit|too\s+many\s+requests",
+                ApiRateLimitError,
+            ),
+            ErrorPattern(
+                r"HTTP\s+50[0234]|internal\s+server\s+error",
+                ApiInternalServerError,
+            ),
+            ErrorPattern(
+                r"connection\s+closed|connection\s+reset|unexpected\s+eof|stream\s+closed",
+                ApiConnectionClosedError,
+            ),
+            ErrorPattern(
+                r"error\s+sending\s+request|dns\s+error|timed\s+out",
+                NetworkConnectionError,
+            ),
+            *_HarborBase.ERROR_PATTERNS,
+        ]
 
     def __init__(
         self,
@@ -505,14 +543,16 @@ class BaekjiAgent(_HarborBase):
             "exit 1; fi; "
             'PROMPT_CONTENT="$(cat ' + shlex.quote(instruction_remote_path) + ')"; '
             "{ exec 4>&1; status=$(exec 3>&1; { "
-            "baekji --mode json --approval full-auto "
+            "baekji --mode json --approval full-auto --no-hooks "
             f"--model {shlex.quote(model_spec)} "
             f"--max-steps {shlex.quote(str(max_steps))} "
             '--prompt="$PROMPT_CONTENT" '
             f'2>{shlex.quote(stderr_remote_path)} 3>&- 4>&-; echo "$?" >&3; }} | '
             f"tee {shlex.quote(events_remote_path)} 3>&- >&4"
             ') || status=$?; exec 4>&-; '
-            'if [ "${status:-1}" != 0 ]; then exit "${status:-1}"; fi; }'
+            f'if [ "${{status:-1}}" != 0 ]; then '
+            f'[ -s {shlex.quote(stderr_remote_path)} ] && cat {shlex.quote(stderr_remote_path)} >&2; '
+            'exit "${status:-1}"; fi; }'
         )
 
     async def install(self, environment: BaseEnvironment) -> None:

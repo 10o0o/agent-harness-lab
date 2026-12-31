@@ -10,9 +10,9 @@ Directories created before the `ah` to `baekji` rename keep their original arm a
 
 Each campaign folder contains:
 
-- `summary.md`: Human-readable paired scorecard, per-task status (PASS, FAIL, TO, ERR), provider counts, and cheating-audit counts.
-- `results.json` (or `results.jsonl`): Machine-readable per-trial telemetry (task ID, arm, model, provider, wall time, steps, peak context tokens, cache hits, cost, `cheat_audit`, exit reason).
-- `traces/`: Agent stdout/stderr logs and verifier outputs retained for forensic auditing.
+- `summary.md`: Human-readable paired scorecard, per-task status (PASS, FAIL, TO, ERR), provider counts, and audit counts.
+- `results.json` (or `results.jsonl`): Machine-readable per-trial telemetry (task ID, arm, model, provider, execution time, setup time, steps, peak context tokens, cache hits, cost, exit reason).
+- `traces/`: Agent stdout/stderr or ATIF trace summaries retained for forensic auditing.
 
 ---
 
@@ -20,16 +20,14 @@ Each campaign folder contains:
 
 | Campaign | Ledger Path | Scope and Highlights |
 | :--- | :--- | :--- |
+| **Harbor 0.32.0 TB-2.1 Verified Full-89 (Primary)** | [exp37-harbor-tb21-full89-baekji-vs-dsh/summary.md](exp37-harbor-tb21-full89-baekji-vs-dsh/summary.md) | Stock `harbor run` `baekji` 0.0.6 (`musl`) vs built-in `dsh` 0.4.0-rc.2 (89/89 pairs, 178 runs, 100% `opencode-go`, 0 HTTP 429: **72/89 [80.9%] vs 70/89 [78.7%]**, `p = 0.791`, exec **-16.8%**, peak **-31.3%**, cost **-32.6%**). |
+| **Senior SWE-bench Full-25 (Repository Verified)** | [exp34a-senior-swebench-full25-v004-vs-dsh/summary.md](exp34a-senior-swebench-full25-v004-vs-dsh/summary.md) | Single frozen `baekji` 0.0.4 (`240k` cap) vs sealed `dsh` (25/25, 100% provider match, 0 HTTP 429: **11/25 [44.0%] vs 9/25 [36.0%]**, peak **-15.0%**, cost **-40.6%**). |
+| SWE-bench-Live Core-12 (Supplementary Check) | [exp34b-swebench-live-core12-v004-vs-dsh/summary.md](exp34b-swebench-live-core12-v004-vs-dsh/summary.md) | Automated / unverified post-cutoff PRs (12/12, 0 HTTP 429: 6/12 vs 5/12, peak -11.8%, cost -53.6%). |
 | 4-Way System Footprint | [footprint-4way/summary.md](footprint-4way/summary.md) | Binary size, cold-start latency (15 runs), RSS, npm count, and 1-turn input token overhead across `baekji`, OpenCode, Codex CLI, and `dsh`. |
-| Harbor 0.32.0 Live Parity | [harbor-parity-check/summary.md](harbor-parity-check/summary.md) | Official `harbor run` cross-check on 3 Terminal-Bench 2.0 tasks (3/3 PASS, 100% verdict parity). |
-| Full-Split `v0.0.4` Senior SWE-bench (25) | [exp34a-senior-swebench-full25-v004-vs-dsh/summary.md](exp34a-senior-swebench-full25-v004-vs-dsh/summary.md) | Single frozen `baekji v0.0.4` (`240k` cap) vs sealed `dsh` (25/25, 100% provider match: 11/25 vs 9/25, peak -14.8%, cost -39.7%). |
-| Full-Split `v0.0.4` SWE-bench-Live (12) | [exp34b-swebench-live-core12-v004-vs-dsh/summary.md](exp34b-swebench-live-core12-v004-vs-dsh/summary.md) | Single frozen `baekji v0.0.4` vs sealed `dsh` (12/12 post-cutoff PRs: 6/12 vs 5/12, peak -11.8%, cost -53.6%). |
-| Full-Split `v0.0.4` Terminal-Bench 2.0 (40) | [exp34c-tbench-prefix40-v004-vs-dsh/summary.md](exp34c-tbench-prefix40-v004-vs-dsh/summary.md) | Single frozen `baekji v0.0.4` vs sealed `dsh` (40/88, 100% provider match: 27/40 vs 29/40, peak -13.6%, cost -28.3%). |
-| Multimodal `read` Ablation (`v0.0.5`) | [exp35-multimodal-read-ablation/summary.md](exp35-multimodal-read-ablation/summary.md) | Separate 2-task ablation for `baekji v0.0.5` multimodal `read` (`gcode-to-text` 129.7s PASS, `code-from-image` 23.4s PASS; excluded from sealed `0.0.4` table). |
-| Full-Split `v0.0.1` Baselines (`exp30`/`31a`/`32`) | [exp30-senior-swebench-full25-baekji-vs-dsh/summary.md](exp30-senior-swebench-full25-baekji-vs-dsh/summary.md), [exp31a-swebench-live-core12-baekji-vs-dsh/summary.md](exp31a-swebench-live-core12-baekji-vs-dsh/summary.md), [exp32-tbench-full88-baekji-vs-dsh/summary.md](exp32-tbench-full88-baekji-vs-dsh/summary.md) | Historical `baekji v0.0.1` 77-task baseline (`41/77` vs `43/77`) preserved verbatim. |
+| GPT-6.2 / 6.3 Astra vs Codex CLI | [l1-gpt62-baekji-vs-codex/summary.md](l1-gpt62-baekji-vs-codex/summary.md), [stage2-gpt62-extreme-baekji-vs-codex/summary.md](stage2-gpt62-extreme-baekji-vs-codex/summary.md), [exp27-prefect-astra-max/summary.md](exp27-prefect-astra-max/summary.md) | Symmetric serial `baekji` vs Codex CLI across L1, L3 ([l3-gpt62-codex-cli/summary.md](l3-gpt62-codex-cli/summary.md)), Hard-9 ([exp19-hard-discriminating-ab/summary.md](exp19-hard-discriminating-ab/summary.md)), Fullstack ([exp22-p02-fullstack-v2/summary.md](exp22-p02-fullstack-v2/summary.md)), and Astra medium/high/max. |
 | L1 `k=3` Repeatability | [exp31b-l1-k3-baekji-vs-dsh/summary.md](exp31b-l1-k3-baekji-vs-dsh/summary.md) | 6 behavioral checks x 3 repeats (36 runs): `baekji` `pass^3` 100% vs `dsh` 5 HTTP 429 aborts. |
 | Sealed Extreme 7-Task | [exp30-sealed-cleanroom-baekji-vs-dsh/summary.md](exp30-sealed-cleanroom-baekji-vs-dsh/summary.md) | 3-layer anti-cheat sealed re-run (`baekji` 3/7 vs `dsh` 2/7, time -21.3%, cost -27.8%). |
-| GPT-6.2 Sol Serial Comparisons | [l1-gpt62-baekji-vs-codex/summary.md](l1-gpt62-baekji-vs-codex/summary.md), [stage2-gpt62-extreme-baekji-vs-codex/summary.md](stage2-gpt62-extreme-baekji-vs-codex/summary.md) | Serial (`workers=1`) `baekji` vs Codex CLI across L1, L3 ([l3-gpt62-codex-cli/summary.md](l3-gpt62-codex-cli/summary.md)), and Extreme 3-task. |
+| Multimodal `read` Ablation (`v0.0.5`) | [exp35-multimodal-read-ablation/summary.md](exp35-multimodal-read-ablation/summary.md) | Separate 2-task ablation for `baekji` 0.0.5 multimodal `read` (`gcode-to-text` 129.7s PASS, `code-from-image` 23.4s PASS). |
+| Historical TB-2.0 Baselines (`exp34c`, `exp30`–`32`, Harbor 3/3) | [exp34c-tbench-prefix40-v004-vs-dsh/summary.md](exp34c-tbench-prefix40-v004-vs-dsh/summary.md), [harbor-parity-check/summary.md](harbor-parity-check/summary.md), [exp32-tbench-full88-baekji-vs-dsh/summary.md](exp32-tbench-full88-baekji-vs-dsh/summary.md) | Historical TB-2.0 Prefix-40 (`0.0.4` and `0.0.1`) and 3/3 Harbor parity smoke ledgers preserved verbatim. |
 | Core-Fix Before/After Verification | [exp33-core-fixes-after-ssb/summary.md](exp33-core-fixes-after-ssb/summary.md), [exp33-core-fixes-after-tbench/summary.md](exp33-core-fixes-after-tbench/summary.md) | Post-forensic 4-fix verification on 5 previously failed tasks (0/5 to 4/5). |
-| Hard-9 and Fullstack 3-Layer | [exp19-hard-discriminating-ab/summary.md](exp19-hard-discriminating-ab/summary.md), [exp22-p02-fullstack-v2/summary.md](exp22-p02-fullstack-v2/summary.md) | Rust `baekji` vs Codex CLI runs (5/9 parity, PASS cost -50.2%; 3-layer offline fullstack 12/12 PASS). |
 | Earlier Ablation Archives | [FLASH_AND_HARNESS_CAMPAIGN_20261227.md](FLASH_AND_HARNESS_CAMPAIGN_20261227.md), [HARD_BENCHMARKS_LADDER_20261228.md](HARD_BENCHMARKS_LADDER_20261228.md) | Early multi-model Flash comparison and hard-ladder baselines. |

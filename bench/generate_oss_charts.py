@@ -171,10 +171,10 @@ def _paired_metrics(path: Path, arm_a: str, arm_b: str) -> dict[str, Any]:
 
 
 def build_pareto_svg() -> str:
-    # Load verified ledgers from disk (`exp34a/b/c`: single frozen baekji v0.0.4 binary vs sealed dsh)
+    # Load verified ledgers from disk (Harbor 0.32.0 TB-2.1 Full-89 + Senior SWE-bench Full-25 + Live-12 supp.)
+    tb = _paired_metrics(BENCH_DIR / "results/exp37-harbor-tb21-full89-baekji-vs-dsh/results.json", "baekji", "dsh")
     ssb = _paired_metrics(BENCH_DIR / "results/exp34a-senior-swebench-full25-v004-vs-dsh/results.json", "baekji", "dsh")
     live = _paired_metrics(BENCH_DIR / "results/exp34b-swebench-live-core12-v004-vs-dsh/results.json", "baekji", "dsh")
-    tb = _paired_metrics(BENCH_DIR / "results/exp34c-tbench-prefix40-v004-vs-dsh/results.json", "baekji", "dsh")
     l1_gpt = _load_json(BENCH_DIR / "results/l1-gpt62-baekji-vs-codex/results.json")
     l1_k3 = _load_json(BENCH_DIR / "results/exp31b-l1-k3-baekji-vs-dsh/results.json")
     l3_baekji_ds = _load_json(BENCH_DIR / "results/l3-deepseek-ah-high/results.json")
@@ -214,9 +214,9 @@ def build_pareto_svg() -> str:
     ds_l1_a = _sum_arm(l1_k3, "ah-flash")
     ds_l1_b = _sum_arm(l1_k3, "dsh-flash")
     ds_pairs = [
+        ("TB-2.1 (89)", tb["a"]["pass_rate"], tb["a"]["cost_per_task"], tb["b"]["pass_rate"], tb["b"]["cost_per_task"]),
         ("Senior SWE-25", ssb["a"]["pass_rate"], ssb["a"]["cost_per_task"], ssb["b"]["pass_rate"], ssb["b"]["cost_per_task"]),
-        ("SWE-Live-12", live["a"]["pass_rate"], live["a"]["cost_per_task"], live["b"]["pass_rate"], live["b"]["cost_per_task"]),
-        ("TB-2.0 (40)", tb["a"]["pass_rate"], tb["a"]["cost_per_task"], tb["b"]["pass_rate"], tb["b"]["cost_per_task"]),
+        ("Live-12 (supp.)", live["a"]["pass_rate"], live["a"]["cost_per_task"], live["b"]["pass_rate"], live["b"]["cost_per_task"]),
         ("L1 k=3 (18)", ds_l1_a[0], ds_l1_a[1], ds_l1_b[0], ds_l1_b[1]),
         (
             "L3 3-Turn",
@@ -296,8 +296,8 @@ def build_pareto_svg() -> str:
             "L1 Micro (6)": (-4, 24),
             "L3 3-Turn": (14, 24),
             "Senior SWE-25": (-6, -14),
-            "SWE-Live-12": (6, 26),
-            "TB-2.0 (40)": (4, -14),
+            "Live-12 (supp.)": (6, 26),
+            "TB-2.1 (89)": (8, -14),
             "L1 k=3 (18)": (12, -12),
         }
 

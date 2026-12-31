@@ -5,93 +5,107 @@
 
 **English** | **[한국어](README.ko.md)**
 
-Quantitative benchmark framework, 3-layer anti-cheat cleanroom, 1,694-trial controlled ledger, official Harbor 0.32.0 live-verified adapter, and 32 primary research reports comparing coding agent harnesses (`baekji`, Codex CLI, `@deepseek-ai/dsh`, OpenCode, and Pi).
+The 1,874-trial single-variable ablation research archive (33 primary reports, including excluded features) and official Harbor 0.32.0 reproducibility and evidence ledger behind [`baekji`](https://github.com/10o0o/baekji), comparing coding agent harnesses (`baekji`, Codex CLI, `@deepseek-ai/dsh`, OpenCode, and Pi).
 
-> **Product repository:** The resulting lightweight Rust coding agent, [`baekji`](https://github.com/10o0o/baekji), lives in its own repository. The runners in `bench/` invoke `baekji` from `$PATH`.
+> **Product repository:** The resulting lightweight Rust coding agent, [`baekji`](https://github.com/10o0o/baekji), lives in its own repository. External L2 public benchmarks standardize on stock `harbor run`, while this repository keeps the official Harbor adapter, host-native binary footprint bench, 50s `bwrap` L1 smoke checks, and complete raw run ledgers.
 
 **Quick Navigation (for external reviewers)**
-- Reproduce via official Harbor 0.32.0: `PYTHONPATH=. harbor run --dataset terminal-bench@2.0 --agent bench.harbor_baekji_agent:BaekjiAgent --model opencode-go/deepseek-v4.1-flash#high`
-- Inspect raw run ledgers and JSON traces: [`bench/results/`](bench/results/README.md) (1,694 controlled trials)
-- Run 4-harness footprint and 1-turn overhead check: [`bench/run_footprint_bench.py`](bench/run_footprint_bench.py)
+- Reproduce on official Harbor 0.32.0 (`Terminal-Bench 2.1 Verified`): `PYTHONPATH=. harbor run -d terminal-bench/terminal-bench-2-1 --agent bench.harbor_baekji_agent:BaekjiAgent --model opencode-go/deepseek-v4.1-flash#high`
+- Inspect raw run ledgers and JSON traces: [`bench/results/`](bench/results/README.md) (1,874 controlled trials)
+- Run 4-harness host footprint and 1-turn overhead check: [`bench/run_footprint_bench.py`](bench/run_footprint_bench.py)
 - Read full scorecards and anti-cheat rules: [`BENCHMARKS.md`](BENCHMARKS.md) and [`METHODOLOGY.md`](METHODOLOGY.md)
 
-[Key Findings](#key-empirical-findings-1694-trials) · [Scorecard](#headline-scorecard) · [Reproduce](#5-minute-reproduction) · [Repo Map](#documentation-and-repository-map) · [BENCHMARKS.md](BENCHMARKS.md) · [METHODOLOGY.md](METHODOLOGY.md)
+[Key Findings](#key-empirical-findings-1874-trials) | [Scorecard](#headline-scorecard) | [Reproduce](#5-minute-reproduction) | [Repo Map](#documentation-and-repository-map) | [BENCHMARKS.md](BENCHMARKS.md) | [METHODOLOGY.md](METHODOLOGY.md)
 
 ---
 
-## Key Empirical Findings (1,694 Trials)
+## Key Empirical Findings (1,874 Trials)
 
+- **Official Harbor 0.32.0 Terminal-Bench 2.1 Verified (Full-89, 178 runs):** Running stock `harbor run` head-to-head against Harbor's built-in `deepseek-harness` (`@deepseek-ai/dsh` 0.4.0-rc.2) on 100% OpenCode Go (0 unrecovered infra or HTTP 429 errors, symmetric `max_tokens=65536`), frozen static `musl` `baekji` 0.0.6 solved **72/89 (80.9%) vs 70/89 (78.7%)** (Exact McNemar `p = 0.791`) while cutting pure agent execution time by **-16.8%**, average peak context by **-31.3%**, steps by **-18.3%**, and total cost by **-32.6%** ($1.7292 vs $2.5644).
+- **Human-verified repository benchmark and 114-task verified core (228 runs, 100% provider-matched):** On Senior SWE-bench Full-25 (`429 = 0`), `baekji` 0.0.4 solved **11/25 (44.0%) vs 9/25 (36.0%)** (`p = 0.625`) with **-15.0%** peak context and **-40.6%** cost. Across all **114 human-verified tasks (228 runs)**, `baekji` reached **83/114 (72.8%) vs 79/114 (69.3%)** (`p = 0.481`) with **-8.2%** execution time, **-24.0%** peak context, and **-37.0%** cost. Adding the supplementary unverified automated post-cutoff check (SWE-bench-Live Core-12: 6/12 vs 5/12) brings the unedited 126-task (252-run) total to **89/126 (70.6%) vs 84/126 (66.7%)** (`p = 0.359`, cost **-38.3%**).
 - **Small Rust footprint and 1/4 to 1/11 prompt overhead:** `baekji` 0.0.5 starts in **1.9 ms** (5.3 MB RSS, 9.3 MB binary, 0 npm packages), compared with 48.0–115.8 ms (59.1–84.4 MB RSS, 258.7–738.8 MB installed) for existing CLIs. Turn-1 input stays at **1,101–1,345 tokens**, compared with 5,067–12,067 tokens (3.77x–10.96x) for other harnesses.
-- **Statistical parity on uncurated public suites with lower cost and context:** Across **77 uncurated public tasks (154 sealed runs)** covering Senior SWE-bench (25), SWE-bench-Live (12), and Terminal-Bench 2.0 (40), a single frozen `baekji` 0.0.4 binary matched DeepSeek's first-party `dsh` (**44/77 vs 43/77**, pooled Exact McNemar `p = 1.000`, Senior SWE-bench 11/25 vs 9/25). Average peak context dropped **-14.2%** (capped near 240k tokens) and total cost dropped **-38.1%** (-36.3% on 65 strictly provider-matched tasks).
-- **Lower cost and peak context against Codex CLI on GPT-6.2 Sol and GPT-6.3 Astra:** Across behavioral micro checks, 3-turn session pivots, 3-layer offline fullstack tasks, hard 9-task suites, extreme tasks, and symmetric GPT-6.3 Astra runs (medium, high, and 25-minute max reasoning), `baekji` matched pass and subtest results while reducing cost by **-11.0% to -62.2%** (including **-49.8%** at Astra max) and peak context by **-36.2% to -86.5%** (**-54.8%** and **-50.8%** fewer steps at Astra max).
+- **Lower cost and peak context against Codex CLI on GPT-6.2 Sol and GPT-6.3 Astra:** Across L1 behavioral checks, L3 3-turn session pivots, 3-layer offline fullstack tasks, Hard-9 suites, extreme tasks, and symmetric GPT-6.3 Astra runs (medium, high, and 25-minute max reasoning), `baekji` matched pass and subtest outcomes while cutting cost by **-11.0% to -62.2%** (**-49.8%** at Astra max) and peak context by **-36.2% to -86.5%** (**-54.8%** and **-50.8%** fewer steps at Astra max).
 - **Single-variable ablation findings:** Deterministic safety guards, minimal syntax-only edit linting, 15.0s single-threshold async `bash` detach, and HTTP 429 retry recovery (`pass^3` 100%) improved outcomes. Always-injected skill catalogs (+51.3% median latency), unused `subagent` schemas in single-task builds (-12.5%p pass rate), automatic `/plan`, background shadow verification, and automatic 3-tier escalation to GPT-6.3 Astra (5.6x–7.4x cost without lifting senior root-cause ceilings) reduced efficiency and were excluded.
 
 ---
 
 ## Headline Scorecard
 
-Full scorecards, source ledger links, core-fix before/after verification (0/5 to 4/5), and failure forensics are in [BENCHMARKS.md](BENCHMARKS.md).
+Full scorecards, source ledger links, Batch 1 cold vs Batch 2–9 prewarmed Harbor setup details, and failure forensics are in [BENCHMARKS.md](BENCHMARKS.md).
 
 ![4-Way Harness Footprint and 1-Turn Prompt Overhead](bench/assets/footprint-prompt-tax.svg)
 
-| Campaign | Suite and Scale | Comparison | Pass / Parity | Efficiency Delta (`baekji`) | Ledger |
+| Campaign | Suite and Tier | Comparison | Pass / Parity | Efficiency Delta (`baekji`) | Ledger |
 | :--- | :--- | :--- | :---: | :--- | :--- |
+| **Primary (Verified)** | **Terminal-Bench 2.1 Verified Full-89** (Official Harbor 0.32.0, 178 runs) | `baekji` 0.0.6 (`musl`) vs built-in `dsh` 0.4.0-rc.2 | **72/89 (80.9%)** vs 70/89 (78.7%) (`p = 0.791`) | Exec **-16.8%**, peak **-31.3%**, steps **-18.3%**, cost **-32.6%** (100% provider match, 0 HTTP 429) | [Report 32](docs/research/32-exp37-harbor-tb21-full89-and-126-task-scorecard-2026.md) |
+| **Repository (Verified)** | **Senior SWE-bench Full-25** (50 sealed runs) | `baekji` 0.0.4 vs official `dsh` 0.4.0-rc.2 | **11/25 (44.0%)** vs 9/25 (36.0%) (`p = 0.625`) | Peak **-15.0%**, cost **-40.6%**, exec +11.3% (100% provider match, 0 HTTP 429) | [senior-swe-25](bench/results/exp34a-senior-swebench-full25-v004-vs-dsh/summary.md) |
+| **Verified Core Total** | **114 Human-Verified Tasks** (TB-2.1 89 + Senior SWE 25, 228 runs) | `baekji` vs official `dsh` | **83/114 (72.8%)** vs 79/114 (69.3%) (`p = 0.481`) | Exec **-8.2%**, peak **-24.0%**, cost **-37.0%** (100% provider match) | [BENCHMARKS.md](BENCHMARKS.md#3-uncurated-full-split-benchmarks-baekji-vs-official-dsh-deepseek-v41-flash-high) |
+| Supplementary Check | SWE-bench-Live Core-12 (Automated / Unverified post-cutoff PRs, 24 runs) | `baekji` 0.0.4 vs official `dsh` | 6/12 (50.0%) vs 5/12 (41.7%) (`p = 1.000`) | Peak -11.8%, cost -53.6% (4 Go fallbacks); pooled 126-task total **89/126 vs 84/126** (`p = 0.359`) | [swe-live-12](bench/results/exp34b-swebench-live-core12-v004-vs-dsh/summary.md) |
+| Frontier OpenAI | GPT-6.2 Sol and GPT-6.3 Astra (L1, L3, Hard-9, Fullstack, Extreme, Astra med/high/max) | `baekji` vs Codex CLI 0.180.0 | Exact pass and subtest parity | Cost **-11.0% to -62.2%** (Astra max **-49.8%**), peak **-36.2% to -86.5%** (max **-54.8%**) | [BENCHMARKS.md](BENCHMARKS.md#5-frontier-head-to-head-baekji-vs-official-codex-cli-gpt-62-sol-and-gpt-63-astra) |
 | Footprint | 15 cold runs + 1-turn overhead | `baekji` 0.0.5 vs OpenCode, Codex CLI, `dsh` | 100% | **1.9 ms**, **5.3 MB**, **9.3 MB**, **1,101 / 1,345 tok** (3.77x–10.96x smaller) | [footprint](bench/results/footprint-4way/summary.md) |
-| Harbor Parity | Official Harbor 0.32.0 (3 TB-2.0 tasks) | Static `musl` `baekji` vs custom `bench/` | **3/3 (100% match)** | Mean 1.000, 0 exceptions, 3m 58s | [harbor](bench/results/harbor-parity-check/summary.md) |
-| Uncurated Full-Split | 77 tasks (154 sealed runs, DeepSeek V4.1 Flash) | `baekji` 0.0.4 vs official `dsh` | **44/77 vs 43/77** (pooled `p = 1.000`) | Cost **-38.1%** (-36.3% matched 65), peak **-14.2%**, time +22.6% | [Report 31](docs/research/31-exp34-v004-fullsplit77-single-binary-vs-dsh-2026.md) |
-| Sealed Extreme 7 | 7 non-saturated hard tasks (14 runs) | `baekji` vs official `dsh` | **3/7 vs 2/7** (+14.3%p) | Time **-21.3%**, peak **-18.5%**, cost **-27.8%** (7/7) | [sealed-extreme](bench/results/exp30-sealed-cleanroom-baekji-vs-dsh/summary.md) |
 | L1 `k=3` Repeatability | 6 checks x 3 repeats (36 runs) | `baekji` vs official `dsh` | **`pass^3` 100%** vs 16.7% | Peak **-59.1%**; `dsh` hit 5 HTTP 429 aborts | [l1-k3](bench/results/exp31b-l1-k3-baekji-vs-dsh/summary.md) |
-| Frontier GPT-6.2 / 6.3 Astra | L1 (12), L3 (6), Extreme (6), Hard-9 (30), Astra med/high/max (20) | `baekji` vs Codex CLI | Exact pass and subtest parity | Cost **-11.0% to -62.2%** (Astra max **-49.8%**), peak **-36.2% to -86.5%** (max **-54.8%**) | [BENCHMARKS.md](BENCHMARKS.md#5-frontier-head-to-head-baekji-vs-official-codex-cli-gpt-62-sol-and-gpt-63-astra) |
-| Core-Fix Verification | 5 prior failed tasks (Senior SWE 3, TB-2.0 2) | `baekji` before vs after 4 core fixes | **0/5 to 4/5** | Resolved 120-step cap and compaction memory loss | [core-fix-ssb](bench/results/exp33-core-fixes-after-ssb/summary.md) |
+
+*Harbor TB-2.1 setup transparency: Batch 1 (10 tasks) measured cold container setup (`dsh` npm install 1,890.3s vs `baekji` static binary upload 2.3s). Batches 2–9 (79 tasks) mounted a read-only frozen Node 24 + `dsh` bundle via stock Harbor `--mounts` (0% container PATH pollution) to remove repeated npm install overhead (20.4s vs 20.1s). Pure `agent_execution` time, tokens, and cost exclude setup time.*
 
 ---
 
 ## 5-Minute Reproduction
 
-Local `bwrap` cleanroom runners target Linux (`bubblewrap`). On macOS, use the Docker-backed official `harbor run` command below.
+External L2 evaluations run directly on stock Harbor 0.32.0 (Linux and macOS via Docker). Host-native footprint measurement and the 50s `bwrap` L1 smoke check run locally on Linux.
 
 ```bash
-# 1. Verify host tools, isolated bwrap cleanroom, and adapters (0 LLM tokens)
-python3 bench/ab.py doctor
-python3 -m unittest discover -s bench/tests -p 'test_*.py'
+# 1. Official Harbor 0.32.0 reproduction on Terminal-Bench 2.1 Verified (Linux and macOS)
+PYTHONPATH=. harbor run \
+  -d terminal-bench/terminal-bench-2-1 \
+  -i terminal-bench/code-from-image \
+  --agent bench.harbor_baekji_agent:BaekjiAgent \
+  --model opencode-go/deepseek-v4.1-flash#high \
+  --agent-setup-timeout-multiplier 3.0 --delete
 
-# 2. Offline L1 behavioral checks (Docker 0 GB, approx. 51s)
-python3 bench/run_l1_micro_eval.py --arms baekji-flash --k 1 --workers 2
-
-# 3. 4-harness binary footprint and 1-turn prompt overhead benchmark
+# 2. Host-native 4-harness binary footprint and 1-turn prompt overhead
 python3 bench/run_footprint_bench.py --runs 15
 
-# 4. Third-party reproduction via official Harbor 0.32.0 (Linux and macOS via Docker)
-PYTHONPATH=. harbor run --dataset terminal-bench@2.0 \
-  --agent bench.harbor_baekji_agent:BaekjiAgent \
-  --model opencode-go/deepseek-v4.1-flash#high
+# 3. 50-second offline L1 behavioral smoke checks (Linux bwrap, Docker 0 GB)
+python3 bench/run_l1_micro_eval.py --arms baekji-flash --k 1 --workers 2
+
+# 4. Host environment doctor and unit tests (0 LLM tokens)
+python3 bench/ab.py doctor
+python3 -m unittest discover -s bench/tests -p 'test_*.py'
 ```
 
 ---
 
 ## Documentation and Repository Map
 
-- [BENCHMARKS.md](BENCHMARKS.md): Standardized scorecards across all headline campaigns, charts, single-variable ablation verdicts, and failure forensics.
-- [METHODOLOGY.md](METHODOLOGY.md): Host and container cleanroom split, 3-layer anti-cheat controls, L1/L2/L3 evaluation tiers, statistical rules, and threats to validity.
+- [BENCHMARKS.md](BENCHMARKS.md): Standardized scorecards across all 126 public tasks, GPT-6.2/6.3 vs Codex CLI, charts, single-variable ablation verdicts, and failure forensics.
+- [METHODOLOGY.md](METHODOLOGY.md): Harbor-First evaluation architecture, host `bwrap` cleanroom, 3-layer anti-cheat controls, statistical rules, and threats to validity.
 - [CONTRIBUTING.md](CONTRIBUTING.md): Submission guide for new harness adapters, dataset adapters, and reproducible benchmark reports.
-- [docs/README.md](docs/README.md): 5-phase catalog of all 32 Korean primary research reports (`docs/research/`), report templates (`docs/templates/`), and Rust architecture (`docs/architecture.md`).
-- [bench/README.md](bench/README.md) and [bench/results/README.md](bench/results/README.md): Runner architecture, 11 dataset adapters, and index of source ledgers.
+- [docs/README.md](docs/README.md): 5-phase catalog of all 33 Korean primary research reports (`docs/research/`), report templates (`docs/templates/`), and Rust architecture (`docs/architecture.md`).
+- [bench/README.md](bench/README.md) and [bench/results/README.md](bench/results/README.md): Harbor-First front-door tools, archived historical L2 runners (`bench/archive/`), and index of raw ledgers.
 - [prototypes/pi-lean/README.md](prototypes/pi-lean/README.md): Frozen minimal Pi extension prototype.
 
 ```text
 .
 ├── README.md / README.ko.md   # Bilingual repository entrypoints
 ├── BENCHMARKS.md              # Standardized scorecards and failure forensics
-├── METHODOLOGY.md             # Cleanroom, 3-layer anti-cheat, and statistics rules
+├── METHODOLOGY.md             # Harbor-First split, 3-layer anti-cheat, statistics rules
 ├── CONTRIBUTING.md            # Reproducible benchmark submission guide
 ├── configs/                   # Non-secret YAML configs (harness.yaml, profiles.yaml)
-├── bench/                     # Runners, 11 adapters, Harbor adapter, tests, 1,694-trial ledger
+├── bench/
+│   ├── harbor_baekji_agent.py # Official Harbor 0.32.0 BaseInstalledAgent adapter
+│   ├── run_harbor_tb21_full89.py # Interleaved TB-2.1 Verified Full-89 Harbor runner
+│   ├── run_footprint_bench.py # Host-native 4-harness footprint and 1-turn overhead
+│   ├── run_l1_micro_eval.py   # 50s offline bwrap L1 behavioral smoke runner
+│   ├── ab.py                  # Environment doctor and declarative runner CLI
+│   ├── generate_oss_charts.py # Pure-Python SVG chart generator
+│   ├── archive/               # Archived legacy L2/L3 batch runners (preserved for audit)
+│   └── results/               # 1,874-trial raw ledgers and JSON traces
 ├── prototypes/pi-lean/        # Frozen minimal Pi extension prototype
 └── docs/
-    ├── README.md              # 5-phase catalog of 32 research reports
+    ├── README.md              # 5-phase catalog of 33 research reports
     ├── architecture.md        # 4-layer Rust harness design
     ├── templates/             # EXPERIMENT_BRIEF.md and BENCHMARK_REPORT.md
-    └── research/              # 32 Korean primary research reports (preserved verbatim)
+    └── research/              # 33 Korean primary research reports (preserved verbatim)
 ```
 
 ---

@@ -2,475 +2,799 @@
   "harness": "dsh",
   "provider": "opencode-go",
   "model": "opencode-go/deepseek-v4.1-flash#high",
-  "root_session_id": "session-afd4c345-43c2-4f5c-a997-416bd0758196",
+  "root_session_id": "session-d452fe0c-074b-4d3c-ba43-63600e0bbaa5",
   "tool_events": [
     {
       "tool": "bash",
-      "command": "pwd && git status && git log --oneline -5"
+      "command": "pwd && ls && git status --short && git log --oneline -5"
     },
     {
       "tool": "bash",
-      "command": "ls && find . -maxdepth 2 -iname '*kube*' -o -iname '*scope*' | head -50"
+      "command": "grep -rn \"scoped\" --include=\"*.go\" lib/services lib/kube tool/tsh 2>/dev/null | head -50; echo \"---\"; ls tool/tsh/common 2>/dev/null | head"
     },
     {
       "tool": "bash",
-      "command": "pwd; ls -la; ls -la /repo 2>/dev/null; ls -la /home/jake/.cache/agent-harness-bench/t/fs-teleport-fix-s-dsh-0nqjbrbw 2>/dev/null"
+      "command": "grep -rn \"func.*kube.*ls\\|onKubeList\\|printKube\\|KubeCluster\\|kube ls\\|kubeList\" tool/tsh/common/*.go | head -80"
     },
     {
       "tool": "bash",
-      "command": "git log --oneline -5; which live-test-exec; command -v live-test-exec || true; ls -la /usr/local/bin | head -30"
+      "command": "grep -rn \"GetKubeClusters\\|KubeCluster.*dedup\\|deduplicat\\|Deduplicate\\|dedup\" lib/services lib/kube lib/auth --include=\"*.go\" | head -80"
     },
     {
       "tool": "bash",
-      "command": "find . -maxdepth 4 -type d \\( -iname '*kube*' -o -iname '*scope*' \\) | head -60"
+      "command": "sed -n '1650,1900p' lib/services/local/presence.go"
     },
     {
       "tool": "bash",
-      "command": "grep -rn \"GetKubeClusters\\|ListKubeClusters\\|KubeClusters\" lib --include='*.go' | head -80"
+      "command": "sed -n '5480,5640p' lib/auth/auth_with_roles_test.go; echo ===; sed -n '6250,6400p' lib/auth/auth_with_roles_test.go"
     },
     {
       "tool": "bash",
-      "command": "grep -rn \"kube ls\\|kubeLs\\|onListKube\\|kubeList\" tool/tsh --include='*.go' | head -80"
+      "command": "sed -n '900,1220p' tool/tsh/common/kube.go"
     },
     {
       "tool": "bash",
-      "command": "grep -rn \"DeduplicateKubeClusters\\|deduplicateKube\\|KubeClusters\" lib/auth lib/services api/types --include='*.go' | head -120"
+      "command": "grep -rn \"ResourceSeenKey\\|MatchResourceByFilters\" lib/services lib/auth --include=\"*.go\" | head -50"
     },
     {
       "tool": "bash",
-      "command": "sed -n '1500,1720p' lib/services/local/presence.go"
+      "command": "grep -rn \"func (a \\*ServerWithRoles) ListResources\\|func (a \\*ServerWithRoles) ListUnifiedResources\\|ListResources(\" lib/auth/auth_with_roles.go | head -20; grep -n \"ListResources\" lib/auth/auth_with_roles.go | head -30"
     },
     {
       "tool": "bash",
-      "command": "sed -n '900,1210p' tool/tsh/common/kube.go"
+      "command": "grep -rn \"KindKubernetesCluster\\|KubeServer\\|ListKube\" lib/services/local/presence.go | head -80"
     },
     {
       "tool": "bash",
-      "command": "sed -n '430,620p' api/types/kubernetes.go"
+      "command": "sed -n '130,360p' lib/services/matchers.go"
     },
     {
       "tool": "bash",
-      "command": "sed -n '130,200p' lib/kube/utils/utils.go"
+      "command": "sed -n '2020,2320p' lib/auth/auth_with_roles.go"
     },
     {
       "tool": "bash",
-      "command": "grep -n \"DeduplicateKubeClusters\\|deduplicate\\|KindKubernetesCluster\\|Scoped\\|scope\" api/types/kubernetes.go | head -80; grep -rn \"DeduplicateKubeClusters\" . --include='*.go'"
+      "command": "sed -n '1450,1670p' lib/services/local/presence.go"
     },
     {
       "tool": "bash",
-      "command": "grep -rn \"\\.Scope\\|GetScope\\|Scoped\" lib/auth lib/services lib/kube tool/tsh api/types --include='*.go' | grep -i \"kube\\|scope\" | head -150"
+      "command": "grep -rn \"GetScope()\\|SetScope\\|Scope \" api/types/kube*.go api/types/resource*.go lib/services/kube*.go 2>/dev/null | head -80; echo ===; grep -rn \"KubeCluster.*Scope\\|scope.*KubeCluster\\|kind:.*kubernetes_cluster\\|KindKubernetesCluster\" docs rfd lib --include=\"*.go\" --include=\"*.md\" | head -80"
     },
     {
       "tool": "bash",
-      "command": "grep -rn \"ListResources\\|ListUnifiedResources\\|GetResources\" lib/auth/auth_with_roles.go | head -100"
+      "command": "grep -rn \"type KubernetesClusterV3\\|type KubeCluster\\|func (.*KubernetesClusterV3).*GetName\\|KubernetesClusterSpecV3\" api/types/*.go | head -50"
     },
     {
       "tool": "bash",
-      "command": "grep -rn \"KubernetesCluster\\|KubeCluster\\|KubeServer\" lib/auth/auth_with_roles.go | head -120"
+      "command": "grep -rn \"ListKubeClusters\\|GetKubeClusters\\|KubeClusters\" lib/kube/utils lib/client --include=\"*.go\" | head -80"
     },
     {
       "tool": "bash",
-      "command": "sed -n '1860,2320p' lib/auth/auth_with_roles.go"
+      "command": "sed -n '1,560p' api/types/kubernetes.go"
     },
     {
       "tool": "bash",
-      "command": "sed -n '2430,2590p' lib/auth/auth_with_roles.go; sed -n '6480,6580p' lib/auth/auth_with_roles.go"
+      "command": "sed -n '1,260p' lib/kube/utils/utils.go"
     },
     {
       "tool": "bash",
-      "command": "sed -n '3220,3370p' lib/auth/auth_with_roles_test.go; sed -n '5360,5720p' lib/auth/auth_with_roles_test.go"
+      "command": "sed -n '1,180p' api/types/kubernetes_server.go; sed -n '380,500p' api/types/kubernetes_server.go"
     },
     {
       "tool": "bash",
-      "command": "grep -rn \"GetScope()\\|Scope\" tool/tsh/common --include='*.go' | head -150"
+      "command": "grep -rn '\"Scope\"\\|Scope.*column\\|GetScope()\\|scoped.*Name\\|FormatResourceName' tool/tsh/common --include=\"*.go\" | head -100"
     },
     {
       "tool": "bash",
-      "command": "grep -rn \"FormatResourceName\\|FormatResourceWithScope\\|FormatScope\\|GetScope()\" lib/client tool/tsh lib/kube --include='*.go' | head -150"
+      "command": "sed -n '920,1080p' lib/services/local/presence.go; echo ===; grep -rn \"createKubeServer\" lib/auth/auth_with_roles_test.go | head"
     },
     {
       "tool": "bash",
-      "command": "grep -rn \"DeduplicateKubeClusters\\|extractAndSortKubeClusters\\|uniqueClusters\\|KubeCluster.*Scope\\|Scope.*KubeCluster\" . --include='*.go' | head -150"
+      "command": "grep -rn \"func FormatResourceName\\|FormatResourceName\" lib/client/tsh tool/tsh lib --include=\"*.go\" | head -50"
     },
     {
       "tool": "bash",
-      "command": "sed -n '3120,3495p' tool/tsh/common/tsh.go; sed -n '3740,3860p' tool/tsh/common/tsh.go"
+      "command": "grep -rn \"func FormatResourceName\" --include=\"*.go\" .; grep -rn \"FormatResourceName\" --include=\"*.go\" tool lib api | head -50"
     },
     {
       "tool": "bash",
-      "command": "grep -n \"Kube\\|kube\" tool/tsh/common/kube_test.go | head -120; ls tool/tsh/common/*kube*; grep -rn \"formatKubeClustersAsText\\|serializeKubeClusters\\|getKubeClusterTextRow\\|showKubeClusters\\|KubeClusterName\" tool/tsh/common --include='*_test.go' | head -100"
+      "command": "sed -n '3160,3225p' tool/tsh/common/tsh.go; sed -n '3410,3490p' tool/tsh/common/tsh.go; sed -n '5680,5745p' lib/auth/auth_with_roles_test.go"
     },
     {
       "tool": "bash",
-      "command": "sed -n '1,220p' api/types/kubernetes_test.go; grep -rn \"FormatResourceName\" lib/client tool/tsh --include='*.go' | head -30"
+      "command": "grep -rn \"GetScope\" lib/services/*.go lib/services/local/*.go api/types/*.go | head -100"
     },
     {
       "tool": "bash",
-      "command": "grep -rn \"func FormatResourceName\\|FormatResourceName =\" . --include='*.go' | head -20; grep -rn \"func FormatResourceName\" lib tool --include='*.go'"
+      "command": "sed -n '180,260p' tool/common/common.go; grep -rn \"GetScope()\\|Scope\" tool/common/*.go | head -100"
     },
     {
       "tool": "bash",
-      "command": "sed -n '185,320p' tool/tsh/common/kube_test.go; sed -n '5520,5600p' tool/tsh/common/tsh_test.go"
+      "command": "grep -rn \"kube ls\\|KubeClusterName\\|Kube Cluster Name\\|formatKube\\|extractAndSortKubeClusters\\|ListKubeClustersWithFilters\" --include=\"*_test.go\" . | head -100"
     },
     {
       "tool": "bash",
-      "command": "grep -rn \"GetScope()\" lib/services lib/auth api/types --include='*.go' | grep -i \"dedup\\|unique\\|map\\|key\" | head -100; grep -rn \"Scope\" api/types/kubernetes.go | head -60"
+      "command": "grep -rn \"func (.*KubeClusters).*\\|type KubeClusters\" api/types/*.go | head -100; grep -rn \"KubeClusters{\" --include=\"*.go\" tool lib api | head -30"
     },
     {
       "tool": "bash",
-      "command": "grep -rn \"func FakePaginate\\|FakePaginate(\" lib/services lib/auth --include='*.go' | head -50"
+      "command": "sed -n '1,340p' tool/tsh/common/kube_test.go"
     },
     {
       "tool": "bash",
-      "command": "sed -n '190,250p' tool/common/common.go; grep -rn \"RequiresFakePagination\" . --include='*.go'"
+      "command": "sed -n '550,660p' api/types/kubernetes.go; grep -rn \"func.*GetFieldVals\\|ResourceMetadataName\" api/types/kubernetes.go api/types/resource.go | head -40"
     },
     {
       "tool": "bash",
-      "command": "grep -rn \"KindKubernetesCluster\" lib/services/local/presence.go lib/services --include='*.go' | head -100; grep -rn \"extractAndSortKubeClusters\\|ListKubeClustersWithFilters\\|GetKubernetesServers(\\|GetKubernetesClusters(\" lib --include='*.go' | head -120"
+      "command": "sed -n '1,260p' lib/kube/proxy/watcher_test.go"
     },
     {
       "tool": "bash",
-      "command": "sed -n '1720,1900p' lib/services/local/presence.go"
+      "command": "grep -rn \"kube ls\\|Kube Cluster Name\\|scope.*kube\\|kube.*scope\" docs rfd --include=\"*.md\" --include=\"*.mdx\" | head -100"
     },
     {
       "tool": "bash",
-      "command": "sed -n '980,1070p' lib/services/local/presence.go; sed -n '1420,1510p' lib/services/local/presence.go"
+      "command": "grep -rn \"DeduplicateKubeClusters\\|ListKubeClustersWithFilters\\|extractAndSortKubeClusters\\|ListKubeClusters\" --include=\"*.go\" . | head -100"
     },
     {
       "tool": "bash",
-      "command": "sed -n '360,780p' lib/services/unified_resource.go"
+      "command": "grep -rn \"type ResourceWithLabels interface\\|type ResourceWithLabels\" api/types/*.go | head; grep -rn \"ScopedResource\\|GetScope() string\" api/types/resource.go api/types/*.go | head -50"
     },
     {
       "tool": "bash",
-      "command": "sed -n '1,360p' lib/services/matchers.go"
+      "command": "sed -n '5460,5700p' lib/auth/auth_with_roles_test.go"
     },
     {
       "tool": "bash",
-      "command": "grep -rn \"ResourceSeenKey\\|seenResourceMap\\|seen.*Resource\" lib --include='*.go' | head -100"
+      "command": "sed -n '1,150p' api/types/kubernetes_test.go; grep -rn \"DeduplicateKubeClusters\" -C 5 --include=\"*.go\" ."
     },
     {
       "tool": "bash",
-      "command": "grep -rn \"resourceKey\\|ResourceWithLabels.*GetScope\\|GetScope.*Resource\" lib/services/unified_resource.go lib/services --include='*.go' | head -100"
+      "command": "sed -n '620,720p' tool/tsh/common/kube_proxy.go; sed -n '410,470p' lib/tbot/services/k8s/output_v1.go"
     },
     {
       "tool": "bash",
-      "command": "grep -n \"func fetchKubeClusters\\|ListKubeClustersWithFilters\\|fetchKube\" -n tool/tsh/common/kube.go lib/kube/utils/utils.go tool/tsh/common/*.go; sed -n '1,150p' lib/kube/utils/utils.go"
+      "command": "grep -rn \"GetScope\\|Scope:\" lib/auth/*_test.go lib/services/*_test.go api/types/*_test.go | head -100"
     },
     {
       "tool": "bash",
-      "command": "grep -rn \"func fetchKubeClusters\\|fetchKubeClusters\" tool/tsh/common --include='*.go'; grep -n \"GetCluster\\|GetName\" api/types/kubernetes.go | head -80"
+      "command": "grep -rn \"KindKubernetesCluster\" lib/auth/*.go lib/services/*.go | head -100"
     },
     {
       "tool": "bash",
-      "command": "sed -n '1,240p' api/types/resource.go; grep -rn \"func (.*KubeServer.*GetScope\\|func (.*KubeServer.*GetName\\|func (.*KubernetesClusterV3.*GetName\\|type KubeServer\\|type KubeCluster\" api/types --include='*.go' | head -80"
+      "command": "grep -rn \"GetScope()\" lib/services/scoped*.go lib/services/access_checker.go lib/authz/*.go | head -100"
     },
     {
       "tool": "bash",
-      "command": "grep -rn \"GetScope() string\" api/types lib/services --include='*.go' | head -100; grep -rn \"ScopedResource\\|ResourceWithScope\\|GetScope()\" api/types --include='*.go' | head -100"
+      "command": "sed -n '2320,2620p' lib/auth/auth_with_roles.go"
     },
     {
       "tool": "bash",
-      "command": "sed -n '1,130p' api/types/kubernetes.go; sed -n '1,130p' api/types/kubernetes_server.go; sed -n '410,520p' api/types/kubernetes_server.go"
+      "command": "sed -n '1474,1560p' lib/auth/auth_with_roles.go; sed -n '1420,1475p' lib/auth/auth_with_roles.go"
     },
     {
       "tool": "bash",
-      "command": "sed -n '1440,1525p' tool/tsh/common/kube.go"
+      "command": "grep -rn \"ListResourcesRequest\\|ListUnifiedResourcesReq\" lib/auth/auth_with_roles_test.go | grep -n \"Kubernetes\\|Kube\" | head; grep -rn \"scoped.*ListResources\\|ListResources.*scoped\\|ListUnifiedResources.*scoped\" --include=\"*_test.go\" . | head -50"
     },
     {
       "tool": "bash",
-      "command": "grep -rn \"withScope\\|GetScope()\" tool/tsh/common --include='*.go' | head -100; grep -rn \"Scope\" tool/tsh/common/*_test.go | head -100"
+      "command": "sed -n '7040,7215p' lib/auth/auth_with_roles.go; sed -n '7580,7670p' lib/auth/auth.go"
     },
     {
       "tool": "bash",
-      "command": "sed -n '60,110p' api/client/proto/types.go; grep -rn \"GetAllResources\" api/client --include='*.go' | head -20; sed -n '1390,1470p' lib/services/local/presence.go"
+      "command": "grep -rn \"func (a \\*ServerWithRoles) GetKubernetesServers\\|func (a \\*Server) GetKubernetesServers\\|func (a \\*ServerWithRoles) GetKubeClusters\\|GetKubernetesClusters\" lib/auth --include=\"*.go\" | head -50; grep -rn \"func .*CanAccessCluster\" lib/services --include=\"*.go\" | head -20"
     },
     {
       "tool": "bash",
-      "command": "grep -rn \"KubeClusterName\\|serializeKubeClusters\\|formatKubeClustersAsText\\|kubeListing\\|showKubeClusters\" tool/tsh --include='*_test.go' | head -100; grep -rn \"func serialize.*Kube\\|kubeListing\" tool/tsh/common --include='*.go' | head -100"
+      "command": "grep -rn \"ScopedAccessChecker\\|Kube().*CanAccess\\|func .*Kube()\" lib/services/scoped_access_checker*.go | head -100"
     },
     {
       "tool": "bash",
-      "command": "grep -rn \"tsh kube ls\\|Kube Cluster Name\\|kube ls\" docs rfd lib tool --include='*.md' --include='*.mdx' --include='*.go' | head -100"
+      "command": "sed -n '6520,6610p' lib/auth/auth_with_roles.go; sed -n '3390,3500p' lib/auth/auth_with_roles_test.go"
     },
     {
       "tool": "bash",
-      "command": "grep -rn \"GetScope()\" tool lib/client lib/teleterm web --include='*.go' --include='*.ts' --include='*.tsx' | head -100; grep -rn \"kube.*scope\\|scope.*kube\" lib/services/matchers_test.go lib/auth/auth_with_roles_test.go tool/tsh/common/kube_test.go | head -100"
+      "command": "cat lib/services/kube_access_checker.go; grep -rn \"CanAccessCluster\\|checkAccessToKubeCluster\" lib/auth/auth_with_roles.go lib/services --include=\"*.go\" | head -50"
     },
     {
       "tool": "bash",
-      "command": "sed -n '430,570p' lib/services/matchers_test.go; sed -n '680,800p' lib/services/matchers_test.go"
+      "command": "sed -n '1560,1850p' lib/auth/auth_with_roles.go"
     },
     {
       "tool": "bash",
-      "command": "grep -rln \"scoped.*kube\\|kube.*scoped\\|scope.*Kubernetes\\|Kubernetes.*scope\" docs rfd | head -50; grep -rn \"Scope.*Kube Cluster\\|Kube Cluster.*Scope\\|scope.*kube ls\\|kube ls.*scope\" docs rfd | head -100"
+      "command": "sed -n '360,470p' lib/services/unified_resource.go; sed -n '540,640p' lib/services/unified_resource.go; sed -n '1220,1340p' lib/services/unified_resource.go"
     },
     {
       "tool": "bash",
-      "command": "grep -rn \"KubeClusterName\\|kube_cluster_name\" . --include='*.go' --include='*.ts' --include='*.tsx' | head -100"
+      "command": "grep -rn \"cluster\\|Kube\\|dedup\\|seen\" lib/services/unified_resource.go | head -120"
     },
     {
       "tool": "bash",
-      "command": "grep -rn \"KubeClusterWithScope\\|NewKubernetesServerV3FromCluster\\|NewKubernetesClusterV3\" lib tool --include='*.go' | head -100; grep -rn \"GetScope\" tool/tctl/common/kube_command.go tool/tsh/common/kube.go"
+      "command": "grep -rn \"extractAndSortKubeClusters\\|DeduplicateKubeClusters\\|GetName()\\] = ks.GetCluster\\|uniqueClusters\\|seen.*cluster\" --include=\"*.go\" . | head -100"
     },
     {
       "tool": "bash",
-      "command": "grep -n -i \"kube\\|list\\|duplicate\\|scope.*display\\|tsh\" rfd/0229-scopes.md | head -150"
+      "command": "sed -n '150,260p' rfd/0229-scopes.md; sed -n '840,920p' rfd/0229-scopes.md"
     },
     {
       "tool": "bash",
-      "command": "sed -n '740,810p' docs/pages/reference/cli/tsh.mdx; sed -n '140,200p' rfd/0117-kube-access-forward-identity.md"
+      "command": "sed -n '900,1030p' lib/services/unified_resource.go; sed -n '650,760p' lib/services/unified_resource.go; sed -n '520,610p' lib/services/unified_resource.go"
     },
     {
       "tool": "bash",
-      "command": "grep -n \"scope\\|Scope\" rfd/0229-scopes.md | head -200"
+      "command": "grep -rn \"func (.*KubernetesServerV3).*Name\\|func (.*KubernetesClusterV3).*GetName\\|SetName\" api/types/kubernetes_server.go api/types/kubernetes.go | head -40; grep -rn \"func .*CheckAndSetDefaults\" lib/services/server.go | head"
     },
     {
       "tool": "bash",
-      "command": "git branch -a; git tag --list | tail -20; git log --all --oneline | head -20; git count-objects -v"
+      "command": "grep -rn \"Scope\" tool/tsh/common/*.go tool/tctl/common/**/*.go tool/common/*.go | head -150"
     },
     {
       "tool": "bash",
-      "command": "ls -la /home/jake/.cache/agent-harness-bench/t/fs-teleport-fix-s-dsh-0nqjbrbw/home/.local/bin; cat /home/jake/.cache/agent-harness-bench/t/fs-teleport-fix-s-dsh-0nqjbrbw/home/.local/bin/live-test-exec | head -100; ls -la /home/jake/.cache/agent-harness-bench/t/fs-teleport-fix-s-dsh-0nqjbrbw/"
+      "command": "grep -rn \"GetScope()\\|scope\" tool/tsh/common/tsh.go | head -100; grep -rn '\"Scope\"\\|`json:\"scope\"\\|Scope string' tool lib/client lib/teleterm --include=\"*.go\" | head -100"
     },
     {
       "tool": "bash",
-      "command": "go version 2>&1 || true; command -v go || true; ls /usr/local/go/bin 2>/dev/null || true; env | sort | head -80"
+      "command": "grep -rn \"Scope\" lib/client --include=\"*.go\" | head -100; grep -rn \"withScope\\|scope.*header\\|Scope.*column\" tool --include=\"*.go\" | head -100"
     },
     {
       "tool": "bash",
-      "command": "live-test-exec \"pwd; ls -la | head; go version; git status --short | head\""
+      "command": "sed -n '1320,1500p' tool/tsh/common/kube.go"
     },
     {
       "tool": "bash",
-      "command": "grep -rn \"Scope\" lib/kube lib/service lib/config --include='*.go' | head -150; grep -n \"Scope\" api/types/types.pb.go | head -40"
+      "command": "grep -rn \"GetScope\\|Scope\" tool/tsh/common/kube*.go | head -100; grep -rn \"kube.*Scope\\|Scope.*kube\" tool/tsh/common/*_test.go | head -100"
     },
     {
       "tool": "bash",
-      "command": "grep -n \"scope\" api/types/types.proto api/types/kubernetes.proto 2>/dev/null; grep -rn \"type KubernetesClusterV3 struct\" -A 80 api/types/types.pb.go | head -120"
+      "command": "sed -n '1,140p' lib/teleterm/clusters/cluster_kubes.go; grep -rn \"Kube\" lib/teleterm/clusters/cluster_kubes_test.go 2>/dev/null | head -30"
     },
     {
       "tool": "bash",
-      "command": "sed -n '100,190p' tool/tsh/common/kube_test.go; grep -n \"Scope\" lib/kube/proxy/forwarder.go | head -80; sed -n '900,940p' lib/kube/proxy/forwarder.go"
+      "command": "git branch -a; git tag --list | tail -5; git remote -v; git log --all --oneline | head -10"
     },
     {
       "tool": "bash",
-      "command": "sed -n '1,240p' tool/tctl/common/kube_command.go; grep -rn \"kube.*Scope\\|Scope.*kube\\|Kube Cluster Name\" tool/tctl --include='*.go'"
+      "command": "grep -rn \"scoped.*kube\\|kube.*scoped\\|scoped kube\" . --exclude-dir=.git --exclude-dir=node_modules --exclude=\"*.sum\" --exclude=\"*.mod\" | head -100"
     },
     {
       "tool": "bash",
-      "command": "grep -n \"kube\" tool/tsh/common/kubectl.go | head -100; sed -n '1180,1340p' tool/tsh/common/kube.go"
+      "command": "sed -n '760,920p' lib/services/unified_resource.go; sed -n '1030,1160p' lib/services/unified_resource.go"
     },
     {
       "tool": "bash",
-      "command": "grep -rn \"kubeClusters\\|KubeCluster\" tool/tsh/common/kube.go | sed -n '1,160p'; grep -rn \"KubeClusters\\|kubeClusters\" tool/tsh/common --include='*.go' | head -200"
+      "command": "sed -n '780,900p' lib/kube/proxy/forwarder.go; sed -n '1240,1320p' lib/kube/proxy/forwarder.go"
     },
     {
       "tool": "bash",
-      "command": "sed -n '1320,1445p' tool/tsh/common/kube.go; sed -n '1660,1800p' tool/tsh/common/kube.go; sed -n '650,730p' tool/tsh/common/kube_proxy.go"
+      "command": "grep -n \"putResources\\|func (c \\*UnifiedResourceCache) put\\|deleteLocked\\|resourceKey\\|makeResourceSortKey\" lib/services/unified_resource.go | head -80; sed -n '1320,1470p' lib/services/unified_resource.go"
     },
     {
       "tool": "bash",
-      "command": "grep -n \"Node\\|Scope\" tool/tsh/common/tsh_test.go | grep -i \"scope\\|node\" | head -100; sed -n '3160,3230p' tool/tsh/common/tsh_test.go; sed -n '720,780p' tool/tsh/common/tsh_test.go"
+      "command": "grep -rn \"SCOPED\\|scoped\\|Scope\" lib/kube/proxy/*_test.go | head -120"
     },
     {
       "tool": "bash",
-      "command": "grep -rn \"formatKubeClustersAsText\\|getKubeClusterTextRow\\|serializeKubeClusters\\|formatKubeListingsAsText\\|serializeKubeListings\" . --include='*_test.go'; grep -rn \"kube ls\" tool --include='*_test.go'"
+      "command": "sed -n '60,230p' lib/services/unified_resource.go"
     },
     {
       "tool": "bash",
-      "command": "sed -n '1150,1275p' tool/tsh/common/tsh_test.go"
+      "command": "grep -rn \"Scope\\|scope\\|resourceKey\\|makeResourceSortKey\\|KubeServer\" lib/services/unified_resource_test.go | head -100; grep -rn \"KubeServer\\|KubernetesCluster\" lib/services/unified_resource_test.go | head -50"
     },
     {
       "tool": "bash",
-      "command": "find tool/tsh/common/testdata -maxdepth 2 -type f | head -50; grep -rn \"Scope\" tool/tsh/common/testdata 2>/dev/null | head -50"
+      "command": "grep -rn \"newTestKube\\|KubernetesServerV3\\|NewKubernetes\" lib/services/unified_resource_test.go | head -50; sed -n '1,180p' lib/services/unified_resource_test.go"
     },
     {
       "tool": "bash",
-      "command": "for f in tool/tsh/common/testdata/TestPrintNodesAsText/*; do echo ==== $f; cat \"$f\"; done"
+      "command": "sed -n '280,460p' lib/services/unified_resource_test.go; sed -n '500,640p' lib/services/unified_resource_test.go"
     },
     {
       "tool": "bash",
-      "command": "grep -rn \"package asciitable\\|func MakeTable\\|func MakeHeadlessTable\\|func (.*AddRow\" lib tool api --include='*.go' | head -50"
+      "command": "sed -n '1040,1140p' lib/services/unified_resource_test.go; grep -n \"func Test\" lib/services/unified_resource_test.go"
     },
     {
       "tool": "bash",
-      "command": "grep -rn \"asciitable\" go.mod lib/utils tool/common --include='*.go' | head -30; find . -path '*asciitable*' -o -name '*asciitable*' | head -30"
+      "command": "grep -rn \"ResourceSeenKey\\|seenMap\\|FakePaginate\" lib/services/*_test.go lib/services/local/*_test.go lib/auth/*_test.go | head -100"
     },
     {
       "tool": "bash",
-      "command": "grep -rn \"Kube Cluster Name\\|select.*kube\\|Scope.*Kube\" tool lib --include='*.go' | head -100"
+      "command": "grep -rn \"\\.Find(.*cluster\\|KubeClusters.*Find\\|\\.ToMap()\" --include=\"*.go\" . | grep -i kube | head -50; grep -rn \"KubeClusters).*Find\\|KubeClusters).*ToMap\\|KubeServers).*ToMap\" --include=\"*.go\" ."
     },
     {
       "tool": "bash",
-      "command": "sed -n '1,230p' lib/asciitable/table.go"
+      "command": "grep -rn \"RequiresFakePagination\" api lib --include=\"*.go\" | head -30; sed -n '1330,1420p' api/client/proto/*.go 2>/dev/null | head -5; grep -rn \"func (.*ListResourcesRequest) RequiresFakePagination\" -A 30 api"
     },
     {
       "tool": "bash",
-      "command": "grep -n \"func (s \\*PresenceService) UpsertKubernetesServer\" -A 90 lib/services/local/presence.go; grep -n \"kubeServersPrefix\" lib/services/local/presence.go | head -20; grep -rn \"func KubeServer\\|KubernetesServer\" api/types/kubernetes_server.go | head -80"
+      "command": "grep -rn \"type ResourceHeader\\|func (.*ResourceHeader).*GetScope\\|func (.*ResourceHeader).*GetName\\|type Resource154\\|type ResourceWithOrigin\" api/types --include=\"*.go\" | head -50; grep -rn \"ResourceHeader struct\" -A 40 api/types/*.go | head -80"
     },
     {
       "tool": "bash",
-      "command": "sed -n '130,260p' api/types/kubernetes_server.go; sed -n '260,420p' api/types/kubernetes_server.go"
+      "command": "sed -n '1,380p' api/types/resource.go"
     },
     {
       "tool": "bash",
-      "command": "grep -rn \"scope\" lib/services/unified_resource_test.go | head -100; grep -n \"KubeServer\\|KubeCluster\\|scope\" lib/services/unified_resource.go | head -120"
+      "command": "sed -n '1120,1230p' lib/auth/auth_with_roles_test.go; sed -n '12600,12710p' lib/auth/auth_with_roles_test.go"
     },
     {
       "tool": "bash",
-      "command": "grep -rn \"Scope = \\|Scope: \\|WithScope\\|TestScoped\" lib/services/*_test.go lib/auth/*_test.go tool/tsh/common/*_test.go api/types/*_test.go | head -200"
+      "command": "grep -n \"Scope\" api/types/kubernetes.go api/types/kubernetes_server.go api/types/types.pb.go | head -80; grep -rn \"Scope\" lib/services/matchers_test.go lib/services/local/presence_test.go | head -80"
     },
     {
       "tool": "bash",
-      "command": "sed -n '80,230p' lib/services/unified_resource.go; sed -n '1180,1310p' lib/services/unified_resource.go"
+      "command": "sed -n '1730,1810p' lib/services/local/events.go; grep -n \"KubeServer\\|KubernetesServer\\|ResourceHeader\" lib/services/local/events.go | head -80"
     },
     {
       "tool": "bash",
-      "command": "grep -rn \"ListUnifiedResources\\|UnifiedResources\" lib/auth/auth_with_roles_test.go | head -80; sed -n '6330,6480p' lib/auth/auth_with_roles_test.go"
+      "command": "grep -rn \"type KubernetesServerV3\\|type KubernetesClusterV3\" -A 35 api/types/types.pb.go | head -100; grep -rn \"func.*KubeServer.*ResourceHeader\\|KubeServerToResourceHeader\\|Kube.*Delete\" lib/services lib/auth --include=\"*.go\" | head -80"
     },
     {
       "tool": "bash",
-      "command": "ls lib/kube/utils; grep -n \"extractAndSort\\|ListKubeClusters\" lib/kube/utils/*_test.go 2>/dev/null; find lib/kube/utils -type f -maxdepth 1"
+      "command": "sed -n '500,640p' lib/services/local/events.go; grep -n \"KubernetesServer\\|KubeServer\" lib/services/local/events.go"
     },
     {
       "tool": "bash",
-      "command": "sed -n '1,150p' tool/tctl/common/resources/kube_server.go 2>/dev/null || find tool/tctl/common/resources -iname '*kube*' -maxdepth 1 -type f; grep -rn \"type KubeServerCollection\\|func.*KubeServerCollection\" tool/tctl/common/resources --include='*.go'"
+      "command": "sed -n '1640,1690p' lib/services/local/events.go; sed -n '130,190p' lib/services/local/presence.go; grep -rn \"Scope\" docs/pages/includes/scopes* docs/pages/reference/access-controls/scopes* 2>/dev/null | head"
     },
     {
       "tool": "bash",
-      "command": "grep -rn \"withScope\\|Scope\" tool/tsh/common/tsh.go | sed -n '1,60p'; grep -rn \"Scope\" tool/tsh/common/kube.go"
+      "command": "grep -rn \"GetScope\\|scope\" lib/services/unified_resource.go lib/services/local/events.go | head -100; grep -rn \"Scope\" docs/pages --include=\"*.mdx\" | head -100"
     },
     {
       "tool": "bash",
-      "command": "sed -n '1,260p' lib/kube/utils/utils_test.go"
+      "command": "grep -rn \"KubeServer\\|KubernetesServer\\|KubeServerHeartbeat\\|kube_server\" lib/inventory lib/auth/controlstream.go lib/auth --include=\"*.go\" | grep -i \"scope\\|heartbeat\\|upsert\" | head -100"
     },
     {
       "tool": "bash",
-      "command": "sed -n '1400,1775p' lib/auth/auth_with_roles.go"
+      "command": "grep -rn \"KubernetesServer\" lib/inventory lib/auth --include=\"*.go\" | head -100"
     },
     {
       "tool": "bash",
-      "command": "grep -n \"resourceCollection\\|func (.*resourceCollection\\|collector\\|aggregatedKube\\|putResources\\|deleteResource\" lib/services/unified_resource.go | head -120; sed -n '900,1030p' lib/services/unified_resource.go"
+      "command": "grep -rn \"UpsertKubernetesServer\" --include=\"*.go\" . | head -100"
     },
     {
       "tool": "bash",
-      "command": "grep -rn \"type resourceCollection\\|func newResourceCollection\\|func (.*resourceCollection\" lib/services --include='*.go'; grep -rn \"resourceCollection\" lib/services --include='*.go' | head -50"
+      "command": "sed -n '1170,1255p' lib/inventory/controller.go; sed -n '1715,1840p' lib/inventory/controller_test.go"
     },
     {
       "tool": "bash",
-      "command": "grep -rn \"func GetPaginationKey\" lib api --include='*.go'; grep -rn \"GetPaginationKey\" lib/backend --include='*.go' | head -30"
+      "command": "sed -n '1180,1300p' lib/services/local/presence_test.go"
     },
     {
       "tool": "bash",
-      "command": "grep -rn \"func GetPaginationKey\" -A 25 . --include='*.go'"
+      "command": "grep -rn \"type resourceKey\\|func makeKubeServerResourceKey\\|resourceKey{\" lib/inventory/*.go | head -50; grep -rn \"KubeServer\\|Kubernetes\" lib/cache --include=\"*.go\" | head -80"
     },
     {
       "tool": "bash",
-      "command": "grep -rn \"PaginationKey\" lib/backend --include='*.go' | head -60"
+      "command": "grep -rn \"func GetPaginationKey\" -A 40 lib/backend; grep -rn \"GetPaginationKey\" --include=\"*.go\" . | head -50"
     },
     {
       "tool": "bash",
-      "command": "live-test-exec \"go test ./lib/auth -run '^TestListResources_KindKubernetesCluster$' -count=1 -v\""
+      "command": "sed -n '930,1075p' lib/services/local/presence_test.go"
     },
     {
       "tool": "bash",
-      "command": "grep -rn \"GetPaginationKey\" . --include='*.go'; grep -rn \"func.*PaginationKey\\|pagination.*scope\\|scope.*pagination\" lib api --include='*.go' | head -100; grep -rn \"GetScope()\" lib/backend lib/services/local lib/services --include='*.go' | head -100"
+      "command": "grep -rn \"func (s KubeClusters)\\|func (s KubeServers)\" api/types/kubernetes.go api/types/kubernetes_server.go; grep -rn \"PaginationKey\\|GetPaginationKey\" api/types lib/services | head -80"
     },
     {
       "tool": "bash",
-      "command": "grep -rn \"Scope\" lib/services/local/presence.go | head -100; grep -rn \"type HostID\\|GetHostID()\" lib/backend api/types --include='*.go' | head -50"
+      "command": "grep -rn \"PaginationKey\" --include=\"*.go\" . | head -100; grep -rn \"GetPaginationKey\" -B5 -A20 lib/backend/backend.go; grep -rn \"scope.*Key\\|Key.*scope\\|ScopeKey\\|pagination.*scope\\|scope.*pagination\" lib api --include=\"*.go\" | head -100"
     },
     {
       "tool": "bash",
-      "command": "grep -rn \"ResourceSeenKey\\|Scope\" lib/services/matchers_test.go | head -100; grep -rn \"scope\" lib/services/local/presence_test.go | head -100; grep -rn \"Scope\" lib/services/unified_resource_test.go | head -100"
+      "command": "grep -rn \"type KeyedItem\\|type HostID interface\" -A 25 lib/backend/backend.go; grep -rn \"GetScope() string\" api/types --include=\"*.go\" | head -30"
     },
     {
       "tool": "bash",
-      "command": "sed -n '390,450p' lib/services/local/presence.go; sed -n '270,310p' lib/backend/backend.go; grep -rn \"func.*GetPaginationKey\\|paginationKey\" lib/services/local/presence.go | head -30"
+      "command": "grep -rn \"ResourceSeenKey\\|PaginationKey\" lib/cache/cache.go | head -80; sed -n '1820,1910p' lib/cache/cache.go"
     },
     {
       "tool": "bash",
-      "command": "grep -n \"makeResourceSortKey\\|resourceKey\\|byName\\|NextKey\\|StartKey\\|KubeServer\\|kube\" lib/services/unified_resource_test.go | head -180; sed -n '1,180p' lib/services/unified_resource_test.go"
+      "command": "grep -rn \"GetScope() +\\|scope +\\|Scope, .*Name\\|Name, .*Scope\\|scope.*Separator\\|Separator.*scope\\|scopeKey\\|resourceScopeKey\" lib api --include=\"*.go\" | head -100"
     },
     {
       "tool": "bash",
-      "command": "sed -n '520,640p' lib/services/unified_resource_test.go; sed -n '1040,1140p' lib/services/unified_resource_test.go; sed -n '1240,1320p' lib/services/unified_resource.go"
+      "command": "grep -rn \"ResourceID.*Scope\\|scope.*ResourceID\\|GetScope() != \\\"\\\"\" lib --include=\"*.go\" | head -100; grep -rn \"FormatResourceName\\|FriendlyName\\|GetNameAndScope\\|ScopeName\" api lib tool --include=\"*.go\" | head -100"
     },
     {
       "tool": "bash",
-      "command": "sed -n '180,360p' lib/services/unified_resource.go; sed -n '550,625p' lib/services/unified_resource.go"
+      "command": "grep -rn \"SortByCustom\\|Less(i, j int)\" api/types/*.go | head -100"
     },
     {
       "tool": "bash",
-      "command": "grep -n \"func (a \\*Server) GetKubernetesServers\\|func (a \\*Server) UpsertKubernetesServer\" -A 40 lib/auth/auth.go; grep -n \"GetKubernetesServers\" lib/cache/kube.go | head -30; sed -n '1,170p' lib/cache/kube.go"
+      "command": "timeout 8 curl -sS -I https://github.com 2>&1 | head -5; echo exit:$?"
     },
     {
       "tool": "bash",
-      "command": "grep -rn \"type Server struct\\|GetKubernetesServers\" lib/auth --include='*.go' | head -80; grep -rn \"func (a \\*Server).*KubernetesServer\" lib/auth --include='*.go' | head -50"
+      "command": "sed -n '1,180p' tool/tctl/common/resources/kube_cluster.go; sed -n '1,180p' tool/tctl/common/resources/kube_server.go; grep -rn \"kube.*ls\\|KubeCluster\" tool/tctl/common --include=\"*.go\" | head -80"
     },
     {
       "tool": "bash",
-      "command": "grep -rn \"KubernetesServers\\|GetKubernetesServers\" lib/auth/auth.go lib/auth/accesspoint/accesspoint.go lib/cache --include='*.go' | head -100"
+      "command": "sed -n '1,300p' tool/tctl/common/collection.go | grep -n \"Scope\\|scope\\|kube\\|header\\|columns\" -C 2 | head -100; grep -rn \"Scope\" tool/tctl/common --include=\"*.go\" | head -80"
     },
     {
       "tool": "bash",
-      "command": "grep -n \"SeparatorString\\|type Key\\|func NewKey\\|func KeyFromString\\|func (k Key) String\" lib/backend/backend.go | head -80; sed -n '90,220p' lib/backend/backend.go"
+      "command": "grep -rn \"MakeTableWithTruncatedColumn\\|MakeHeadlessTable\" tool/tsh/common --include=\"*.go\" | head -100"
     },
     {
       "tool": "bash",
-      "command": "grep -rn \"SeparatorString =\" lib/backend . --include='*.go' | head -20; grep -rn \"backend.Separator\" lib/services lib/backend --include='*.go' | head -30"
+      "command": "grep -rn \"scope\" tool/tsh/common/kube.go lib/kube/utils/utils.go lib/services/matchers.go api/types/kubernetes.go api/types/kubernetes_server.go lib/auth/auth_with_roles.go | head -100"
     },
     {
       "tool": "bash",
-      "command": "grep -rn \"GetPaginationKey\" lib/services/local/presence.go lib/auth/auth_with_roles.go -C 5"
+      "command": "grep -rn \"scope\" lib/services/local/presence.go | head -50; grep -rln \"KubernetesServer.*Scope\\|KubeClusterWithScope\\|KubeServerWithScope\" --include=\"*_test.go\" . | sort"
     },
     {
       "tool": "bash",
-      "command": "grep -rn \"GetScope() +\\|scope.*+.*GetName\\|GetName().*GetScope\\|Scope.*GetName\\|scope.*name\" lib api tool --include='*.go' | head -120"
+      "command": "grep -rn \"KubernetesCluster\\|KubeCluster\" lib/auth/auth_with_roles_test.go | grep -n \"ListResources\\|ListUnified\\|Deduplicate\\|unique\" | head -50; grep -rn \"KubeClusters.*GetFieldVals\\|AsKubeClusters\" --include=\"*_test.go\" . | head -100"
     },
     {
       "tool": "bash",
-      "command": "grep -rn \"func.*Name.*Scope\\|ScopedName\\|scopeName\\|FullName\" lib api tool --include='*.go' | head -100; grep -rn \"Scope\" lib/scopes --include='*.go' | grep -i \"string\\|format\\|name\" | head -80"
+      "command": "sed -n '6390,6485p' lib/auth/auth_with_roles_test.go"
     },
     {
       "tool": "bash",
-      "command": "ls lib/scopes; sed -n '1,220p' lib/scopes/scopes.go 2>/dev/null || true; grep -rn \"func \" lib/scopes --include='*.go' | head -100"
+      "command": "grep -rn \"func checkAmbiguousClusters\\|getKubernetesServersForKubeCluster\" -A 60 lib/kube/proxy/forwarder.go | head -140"
     },
     {
       "tool": "bash",
-      "command": "sed -n '540,620p' api/types/kubernetes.go; sed -n '120,220p' lib/kube/utils/utils.go"
+      "command": "sed -n '250,360p' lib/kube/proxy/transport_test.go"
     },
     {
       "tool": "bash",
-      "command": "sed -n '115,210p' lib/services/matchers.go; sed -n '1710,1820p' lib/services/local/presence.go"
+      "command": "sed -n '60,120p' lib/kube/proxy/transport.go; grep -n \"cachedTransport\\|cacheKey\\|fmt.Sprintf\" lib/kube/proxy/transport.go | head -40; sed -n '120,200p' lib/kube/proxy/transport.go"
     },
     {
       "tool": "bash",
-      "command": "sed -n '900,1210p' tool/tsh/common/kube.go; sed -n '1740,1790p' tool/tsh/common/kube.go"
+      "command": "grep -rn \"GetScope()\" tool/tsh/common api/types lib/services lib/kube --include=\"*.go\" | head -100"
     },
     {
       "tool": "bash",
-      "command": "sed -n '520,620p' lib/services/unified_resource.go; sed -n '940,1030p' lib/services/unified_resource.go; sed -n '1150,1210p' lib/services/unified_resource.go"
+      "command": "grep -rn \"KubeCluster.*Scope\\|scoped.*cluster\\|same name\\|same-name\\|duplicate\" lib/kube tool/tsh/common/kube_test.go lib/auth/auth_with_roles_test.go --include=\"*_test.go\" | head -100"
     },
     {
       "tool": "bash",
-      "command": "sed -n '180,330p' lib/services/matchers.go; grep -n \"ResourceSeenKey\\|seenMap\" -n lib/services/matchers.go"
+      "command": "grep -rn \"scope.*name\\|name.*scope\" api/types lib/services tool/tsh --include=\"*.go\" | grep -i \"key\\|pagination\\|dedup\\|seen\\|path\\|join\\|fmt.Sprintf\\|func \" | head -120"
     },
     {
       "tool": "bash",
-      "command": "grep -rn \"extractAndSortKubeClusters\\|ListKubeClustersWithFilters\" . --include='*.go'; grep -rn \"DeduplicateKubeClusters\" . --include='*.go'"
+      "command": "grep -rn \"scopes\\.Root\\|scope == \\\"\\\"\\|Scope == \\\"\\\"\" api/types lib/services tool/tsh/common --include=\"*.go\" | head -100; grep -rn \"Format.*Scope\\|Scope.*Format\\|Join.*Scope\" --include=\"*.go\" api lib tool | head -100"
     },
     {
       "tool": "bash",
-      "command": "sed -n '170,290p' tool/tsh/common/kube_test.go; sed -n '5500,5585p' tool/tsh/common/tsh_test.go"
+      "command": "grep -rn \"KubeCluster\" api/types/resource.go api/types/kubernetes.go | head -80; sed -n '640,720p' api/types/resource.go"
     },
     {
       "tool": "bash",
-      "command": "sed -n '5400,5740p' lib/auth/auth_with_roles_test.go"
+      "command": "grep -rn \"const Root\\|Root =\\|SeparatorString\" lib/scopes lib/backend --include=\"*.go\" | head -30; grep -rn \"Root\" lib/scopes/scopes.go | head -30"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '1,130p' lib/scopes/scopes.go"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \"func Compare\\|func Equivalent\\|func Sort\\|func Join\\|func Parent\\|func Descend\" lib/scopes/scopes.go"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '120,210p' lib/services/matchers.go; sed -n '1700,1810p' lib/services/local/presence.go; sed -n '560,640p' api/types/kubernetes.go; sed -n '400,510p' api/types/kubernetes_server.go"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '140,220p' lib/kube/utils/utils.go; sed -n '140,360p' tool/tsh/common/kube.go; sed -n '360,760p' tool/tsh/common/kube.go"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '120,200p' lib/services/unified_resource.go; sed -n '540,630p' lib/services/unified_resource.go; sed -n '500,560p' lib/scopes/scopes.go"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -n \"type kubeListing\\|func formatKubeClustersAsText\\|func serializeKubeClusters\\|func formatKubeListingsAsText\\|func serializeKubeListings\\|func getKubeClusterTextRow\\|func fetchKubeClusters\\|func (c \\*kubeListings)\\|func (l kubeListings)\\|type kubeListings\\|func (c \\*kubeListCommand)\\|func formatKube\" tool/tsh/common/kube.go"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '1,360p' tool/tsh/common/kube_test.go"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '5450,5660p' lib/auth/auth_with_roles_test.go; sed -n '1,180p' api/types/kubernetes_test.go"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '900,1215p' tool/tsh/common/kube.go"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '1215,1495p' tool/tsh/common/kube.go"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '500,590p' api/types/kubernetes.go; grep -n \"func (k \\*KubeCluster\\|type KubeCluster interface\" -A 75 api/types/kubernetes.go | head -120"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '170,330p' lib/services/matchers.go"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '5660,5760p' lib/auth/auth_with_roles_test.go"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '2400,2500p' lib/auth/auth_with_roles.go; sed -n '2040,2080p' lib/auth/auth_with_roles.go"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '2500,2605p' lib/auth/auth_with_roles.go"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -n \"func (a \\*ServerWithRoles) listResourcesWithSort\" -A 180 lib/auth/auth_with_roles.go | tail -100"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '155,220p' api/types/kubernetes_test.go; sed -n '180,230p' tool/tsh/common/kube_test.go; grep -rn \"extractAndSortKubeClusters\" lib/kube/utils/*_test.go"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \"MatchResourceByFilters(\" --include=\"*.go\" . | head -100"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \"func (.*KubernetesClusterV3) GetKind\\|func (.*KubernetesServerV3) GetKind\\|func (.*KubernetesClusterV3) GetScope\\|func (.*KubernetesServerV3) GetScope\" -A 8 api/types/kubernetes.go api/types/kubernetes_server.go"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \"DeduplicateKubeClusters\\|ResourceSeenKey\" --include=\"*.go\" ."
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \"kubeServersPrefix\\|func (.*upsertKubernetesServer\\|func (.*UpsertKubernetesServer\\|func (.*GetKubernetesServers\" lib/services/local lib/auth --include=\"*.go\" | head -80"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '6280,6480p' lib/auth/auth_with_roles_test.go"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '90,145p' api/types/kubernetes_server.go; sed -n '940,1025p' lib/services/local/presence.go"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '945,1020p' lib/services/local/presence.go"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '3160,3235p' tool/tsh/common/tsh.go; sed -n '3390,3500p' tool/tsh/common/tsh.go"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \"Scope.*Node Name\\|Node Name.*Scope\\|withScope\\|GetScope()\" tool/tsh/common/tsh_test.go tool/tsh/common/*_test.go | head -100"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \"Scope\" tool/tsh/common/tsh_test.go | head -100"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \"func MakeHeadlessTable\" -A 40 lib/asciitable/*.go; sed -n '190,240p' tool/tsh/common/access_request.go"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '1190,1235p' tool/tsh/common/tsh_test.go"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \"kube ls\\|Kube Cluster Name\\|kube_cluster_name\" docs tool lib --include=\"*.mdx\" --include=\"*.go\" | head -100"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '1240,1345p' tool/tsh/common/tsh_test.go"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '1230,1265p' lib/inventory/controller.go; grep -rn \"func (.*KubernetesServerV3) CheckAndSetDefaults\" -A 80 api/types/kubernetes_server.go"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '1192,1232p' lib/inventory/controller.go"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \"func stringCompare\" -A 20 api/types; grep -rn \"stringCompare(\" api/types/kubernetes.go api/types/*.go | head -30"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -n \"func (k \\*KubernetesClusterV3) setStaticFields\\|func (k \\*KubernetesClusterV3) CheckAndSetDefaults\" -A 60 api/types/kubernetes.go; grep -n \"func (s \\*KubernetesServerV3) setStaticFields\" -A 30 api/types/kubernetes_server.go; grep -n \"Scope = \\|SetScope\\|scope == \\\"\\\"\" api/types/kubernetes.go api/types/kubernetes_server.go | head -50"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '355,390p' lib/scopes/scopes.go"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '1,70p' lib/backend/backend.go"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -n \"KindKubernetesCluster\\|KindKubeServer\" -C 8 lib/cache/cache.go | head -160"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '120,230p' lib/cache/kube.go; sed -n '230,310p' lib/cache/kube.go"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \"GetPaginationKey(\" --include=\"*.go\" ."
+    },
+    {
+      "tool": "bash",
+      "command": "grep -n \"case types.KindKubernetesCluster\" -C 15 lib/cache/cache.go; grep -n \"kubeClusterNameIndex\\|newKubernetesClusterCollection\\|kubeServers.store\" -C 5 lib/cache/kube.go lib/cache/cache.go | head -160"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '2160,2320p' lib/auth/auth_with_roles.go"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \"getKubeClusterTextRow\" --include=\"*.go\" ."
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '100,180p' lib/asciitable/table.go; sed -n '35,60p' lib/asciitable/table.go"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -n \"func (t Table) SortRowsBy\\|func (t \\*Table) SortRowsBy\" -A 30 lib/asciitable/table.go; grep -rn \"SortRowsBy\" tool/tsh/common tool/tctl/common --include=\"*.go\" | head -30"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -n \"type serverResourceCollection\\|type aggregatedKube\\|func newResourceCollection\\|func (.*aggregatedKube\\|func (.*serverResourceCollection\\|func (.*resourceCollection) put\\|func (.*resourceCollection) remove\\|func (.*resourceCollection) get\" -A 120 lib/services/unified_resource.go | head -300"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '1,180p' tool/tctl/common/kube_command.go; sed -n '1,130p' tool/tctl/common/resources/kube_cluster.go; sed -n '1,130p' tool/tctl/common/resources/kube_server.go"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '340,440p' lib/services/unified_resource_test.go; sed -n '540,660p' lib/services/unified_resource_test.go"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '980,1040p' lib/services/unified_resource_test.go; grep -n \"DeleteEvent\\|DeleteKubernetesServer\" -A 80 lib/services/unified_resource_test.go | head -180"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '430,590p' lib/services/unified_resource_test.go; sed -n '1060,1125p' lib/services/unified_resource_test.go"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \"OpDelete\" lib/backend/memory/*.go lib/backend/*.go | head -60; grep -rn \"func (.*) Delete(ctx\" -A 60 lib/backend/memory/memory.go | head -100"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '190,420p' lib/services/unified_resource.go"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '35,150p' lib/backend/key.go"
+    },
+    {
+      "tool": "bash",
+      "command": "head -35 lib/services/matchers_test.go; head -30 lib/services/unified_resource_test.go; head -25 lib/services/local/presence_test.go; head -25 api/types/kubernetes_test.go; head -25 tool/tsh/common/kube_test.go"
+    },
+    {
+      "tool": "bash",
+      "command": "head -35 lib/scopes/scopes.go; grep -rn \"gravitational/teleport/lib/scopes\" api/types --include=\"*.go\" | head -20"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \"kube_cluster_name\\|KubeClusterName\\|kube ls.*json\\|format.*json.*kube\" tool/tsh/common/*_test.go | head -100"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \"serializeKubeClusters\\|serializeKubeListings\\|kube_cluster_name\\|KubeClusterName\" --include=\"*_test.go\" . | head -100; grep -rn \"require.JSONEq\\|JSONEq\" tool/tsh/common --include=\"*_test.go\" | head -30"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '5460,5585p' tool/tsh/common/tsh_test.go"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -n \"func testSerialization\" -A 55 tool/tsh/common/tsh_test.go"
+    },
+    {
+      "tool": "bash",
+      "command": "glob=$(find lib/kube/utils -name '*_test.go' -maxdepth 1); echo \"$glob\"; grep -rn \"ListKubeClusters\\|extractAndSort\\|Deduplicate\" lib/kube/utils --include=\"*_test.go\""
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \"ListKubeClustersWithFilters\" --include=\"*.go\" ."
+    },
+    {
+      "tool": "bash",
+      "command": "grep -rn \"DeduplicateKubeClusters\" --include=\"*.go\" .; grep -rn \"ListKubeClusters\" lib/tbot/services/k8s --include=\"*.go\" | head -30"
+    },
+    {
+      "tool": "apply_patch",
+      "command": ""
+    },
+    {
+      "tool": "bash",
+      "command": "command -v live-test-exec || true; pwd; git status --short"
+    },
+    {
+      "tool": "bash",
+      "command": "git diff --stat; git diff -- lib/services/unified_resource.go | head -200"
+    },
+    {
+      "tool": "bash",
+      "command": "gofmt -w api/types/kubernetes.go lib/backend/backend.go lib/kube/utils/utils.go lib/services/matchers.go lib/services/unified_resource.go tool/tsh/common/kube.go && git diff --check"
+    },
+    {
+      "tool": "bash",
+      "command": "sed -n '1,160p' /home/jake/.cache/agent-harness-bench/t/fs-teleport-fix-s-dsh-wymlm8zi/home/.local/bin/live-test-exec; command -v go || true; ls /usr/local/go/bin 2>/dev/null | head"
+    },
+    {
+      "tool": "bash",
+      "command": "live-test-exec \"gofmt -w api/types/kubernetes.go lib/backend/backend.go lib/kube/utils/utils.go lib/services/matchers.go lib/services/unified_resource.go tool/tsh/common/kube.go && git diff --check\""
+    },
+    {
+      "tool": "bash",
+      "command": "live-test-exec \"go test ./api/types -run 'TestKubeClustersSorter|TestDeduplicateKubeClusters' && go test ./lib/backend ./lib/kube/utils ./lib/services -run 'TestUnifiedResource|TestMatchResource|TestKube|TestPagination' -count=1\""
+    },
+    {
+      "tool": "bash",
+      "command": "ls -la | head -40; find . -maxdepth 2 -name go.mod -print; head -5 go.mod; head -5 api/go.mod 2>/dev/null; git status --short"
+    },
+    {
+      "tool": "bash",
+      "command": "live-test-exec \"cd api && go test ./types -run 'TestKubeClustersSorter|TestDeduplicateKubeClusters' -count=1\""
+    },
+    {
+      "tool": "bash",
+      "command": "live-test-exec \"go test ./lib/backend ./lib/kube/utils ./lib/services -run 'TestUnifiedResource|TestMatchResource|TestKube|TestPagination' -count=1\""
+    },
+    {
+      "tool": "bash",
+      "command": "live-test-exec \"go test ./lib/services/local -run 'TestFakePaginate|TestPresenceService_.*List|TestCatalog' -count=1\""
+    },
+    {
+      "tool": "bash",
+      "command": "live-test-exec \"go test ./tool/tsh/common -run 'TestKube$|TestSerializeKubeClusters' -count=1\""
+    },
+    {
+      "tool": "bash",
+      "command": "live-test-exec \"go test ./lib/auth -run '^TestListResources_KindKubernetesCluster$' -count=1\""
+    },
+    {
+      "tool": "bash",
+      "command": "grep -n \"func newClient\\|func newTestKube\\|func newNodeServer\\|func newICAccount\" lib/services/unified_resource_test.go lib/services/*_test.go | head -30"
+    },
+    {
+      "tool": "bash",
+      "command": "head -40 lib/auth/auth_with_roles_test.go | tail -20; grep -n \"func createKubeServer\" lib/auth/auth_with_roles_test.go; grep -n \"type client struct\\|func newClient\" -A 50 lib/services/unified_resource_test.go | head -90"
+    },
+    {
+      "tool": "bash",
+      "command": "grep -n '^package ' lib/auth/auth_with_roles_test.go; sed -n '30,100p' lib/auth/auth_with_roles_test.go"
+    },
+    {
+      "tool": "apply_patch",
+      "command": ""
+    },
+    {
+      "tool": "apply_patch",
+      "command": ""
+    },
+    {
+      "tool": "bash",
+      "command": "live-test-exec \"go test ./lib/auth -run '^TestTmpScopedKubePagination$' -count=1 && go test ./lib/services -run '^TestTmpScopedKubeUnifiedCache$' -count=1 && go test ./tool/tsh/common -run '^TestTmpScopedKubeOutput$' -count=1\""
     }
   ],
   "breakdown_sec": {
-    "total": 422.55,
+    "total": 720.044,
     "async_detached_count": 0
   }
 }

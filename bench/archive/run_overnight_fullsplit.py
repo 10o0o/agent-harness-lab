@@ -32,7 +32,7 @@ import time
 from pathlib import Path
 from typing import Any
 
-BENCH_DIR = Path(__file__).resolve().parent
+BENCH_DIR = Path(__file__).resolve().parent.parent
 REPO_ROOT = BENCH_DIR.parent
 if str(BENCH_DIR) not in sys.path:
     sys.path.insert(0, str(BENCH_DIR))
@@ -238,6 +238,11 @@ def main(argv: list[str] | None = None) -> int:
         help="Path to frozen baekji binary (defaults to DEFAULT_RUST_BIN)",
     )
     parser.add_argument("--primary-provider", choices=["opencode-go", "vercel"], default="opencode-go")
+    parser.add_argument(
+        "--no-fallback",
+        action="store_true",
+        help="Lock strictly to --primary-provider and never fall back to the secondary provider",
+    )
     parser.add_argument("--effort", choices=["high", "max"], default="high")
     parser.add_argument("--workers", type=int, default=2)
     parser.add_argument("--timeout-sec", type=int, default=720)
@@ -349,6 +354,8 @@ def main(argv: list[str] | None = None) -> int:
     prepare_lock = threading.Lock()
     state_lock = threading.Lock()
     exhausted_providers: set[str] = set()
+    if args.no_fallback:
+        exhausted_providers.add("vercel" if args.primary_provider == "opencode-go" else "opencode-go")
     stop_reason: str | None = None
 
     def _model_for(prov: str) -> tuple[str, str]:
@@ -403,7 +410,7 @@ def main(argv: list[str] | None = None) -> int:
                                 price_sheet=price_sheet,
                                 reasoning=args.effort,
                                 primary_provider=p1,
-                                fallback_provider=p2,
+                                fallback_provider=(None if args.no_fallback else p2),
                                 dsh_bin=DEFAULT_DSH_BIN,
                             )
                             active_provider = str(ex.get("active_provider") or p1)

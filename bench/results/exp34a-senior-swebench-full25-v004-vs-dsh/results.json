@@ -5200,36 +5200,36 @@
     "arm": "dsh",
     "active_provider": "opencode-go",
     "model_key": "opencode-go/deepseek-v4.1-flash",
-    "duration_sec": 422.55,
-    "returncode": 1,
-    "timed_out": false,
-    "stderr_tail": "dsh: RATE_LIMIT: 429: {\"type\":\"rate_limit_error\",\"message\":\"Rate limit exceeded. Please try again later.\"}\n",
+    "duration_sec": 720.044,
+    "returncode": -9,
+    "timed_out": true,
+    "stderr_tail": "",
     "judge": {
       "passed": false,
       "baseline_passed": false,
       "oracle_passed": false,
-      "output_tail": "\"Package\":\"github.com/gravitational/teleport/lib/services/local\",\"Test\":\"TestVerifyOtherResourceKindsPaginateExactlyOnce\",\"Output\":\"=== RUN   TestVerifyOtherResourceKindsPaginateExactlyOnce\\n\"}\n{\"Time\":\"2026-12-30T17:47:23.30972117Z\",\"Action\":\"output\",\"Package\":\"github.com/gravitational/teleport/lib/services/local\",\"Test\":\"TestVerifyOtherResourceKindsPaginateExactlyOnce\",\"Output\":\"--- PASS: TestVerifyOtherResourceKindsPaginateExactlyOnce (0.00s)\\n\"}\n{\"Time\":\"2026-12-30T17:47:23.309725962Z\",\"Action\":\"pass\",\"Package\":\"github.com/gravitational/teleport/lib/services/local\",\"Test\":\"TestVerifyOtherResourceKindsPaginateExactlyOnce\",\"Elapsed\":0}\n{\"Time\":\"2026-12-30T17:47:23.309727487Z\",\"Action\":\"output\",\"Package\":\"github.com/gravitational/teleport/lib/services/local\",\"Output\":\"FAIL\\n\"}\n{\"Time\":\"2026-12-30T17:47:23.310054255Z\",\"Action\":\"output\",\"Package\":\"github.com/gravitational/teleport/lib/services/local\",\"Output\":\"FAIL\\tgithub.com/gravitational/teleport/lib/services/local\\t0.020s\\n\"}\n{\"Time\":\"2026-12-30T17:47:23.310061867Z\",\"Action\":\"fail\",\"Package\":\"github.com/gravitational/teleport/lib/services/local\",\"Elapsed\":0.02}\n\n\n=== STDOUT ===\nverify_build.sh: all touched package trees compile.",
+      "output_tail": "\"Package\":\"github.com/gravitational/teleport/lib/services/local\",\"Test\":\"TestVerifyOtherResourceKindsPaginateExactlyOnce\",\"Output\":\"=== RUN   TestVerifyOtherResourceKindsPaginateExactlyOnce\\n\"}\n{\"Time\":\"2026-12-31T08:53:20.152181123Z\",\"Action\":\"output\",\"Package\":\"github.com/gravitational/teleport/lib/services/local\",\"Test\":\"TestVerifyOtherResourceKindsPaginateExactlyOnce\",\"Output\":\"--- PASS: TestVerifyOtherResourceKindsPaginateExactlyOnce (0.00s)\\n\"}\n{\"Time\":\"2026-12-31T08:53:20.15218272Z\",\"Action\":\"pass\",\"Package\":\"github.com/gravitational/teleport/lib/services/local\",\"Test\":\"TestVerifyOtherResourceKindsPaginateExactlyOnce\",\"Elapsed\":0}\n{\"Time\":\"2026-12-31T08:53:20.152187688Z\",\"Action\":\"output\",\"Package\":\"github.com/gravitational/teleport/lib/services/local\",\"Output\":\"FAIL\\n\"}\n{\"Time\":\"2026-12-31T08:53:20.152260629Z\",\"Action\":\"output\",\"Package\":\"github.com/gravitational/teleport/lib/services/local\",\"Output\":\"FAIL\\tgithub.com/gravitational/teleport/lib/services/local\\t0.105s\\n\"}\n{\"Time\":\"2026-12-31T08:53:20.15227304Z\",\"Action\":\"fail\",\"Package\":\"github.com/gravitational/teleport/lib/services/local\",\"Elapsed\":0.106}\n\n\n=== STDOUT ===\nverify_build.sh: all touched package trees compile.",
       "details": {
         "docker_image": "senior-swe-bench/teleport-fix-scoped-kube-clusters:bench",
         "returncode": 0,
-        "tests_passed": 3,
+        "tests_passed": 7,
         "tests_total": 9,
         "verifier_error": null
       }
     },
     "ledger": {
       "source": "dsh_json_stream",
-      "root_session_id": "session-afd4c345-43c2-4f5c-a997-416bd0758196",
+      "root_session_id": "session-d452fe0c-074b-4d3c-ba43-63600e0bbaa5",
       "session_count": 1,
       "child_session_count": 0,
       "agent_session_counts": {
         "dsh": 1
       },
-      "parent_steps": 46,
-      "total_tree_steps": 46,
-      "first_turn_input_tokens": 5746,
-      "parent_max_context_tokens": 208329,
-      "tree_max_context_tokens": 208329,
+      "parent_steps": 91,
+      "total_tree_steps": 91,
+      "first_turn_input_tokens": 5743,
+      "parent_max_context_tokens": 218050,
+      "tree_max_context_tokens": 218050,
       "edit_lint_triggers": 0,
       "stuck_detector_triggers": 0,
       "delegation_hint_triggers": 0,
@@ -5244,61 +5244,70 @@
       "verify_calls_after_last_edit": 0,
       "last_verify_exit_code": null,
       "tokens": {
-        "input": 248170,
-        "output": 31869,
+        "input": 342608,
+        "output": 55378,
         "reasoning": 0,
-        "cache_read": 4337664,
+        "cache_read": 10449408,
         "cache_write": 0
       },
-      "total_tokens": 4617703,
+      "total_tokens": 10847394,
       "frontier_tokens": 0,
-      "flash_tokens": 4617703,
+      "flash_tokens": 10847394,
       "offloaded_token_share_pct": 100.0,
-      "cache_hit_pct": 94.59,
-      "run_cost_usd": 0.06936,
+      "cache_hit_pct": 96.83,
+      "run_cost_usd": 0.115966,
       "frontier_cost_usd": 0.0,
-      "flash_cost_usd": 0.06936,
-      "pre_final_review_cost_usd": 0.06936,
+      "flash_cost_usd": 0.115966,
+      "pre_final_review_cost_usd": 0.115966,
       "final_review_incremental_cost_usd": 0.0,
       "stage_costs_usd": {
-        "single": 0.06936
+        "single": 0.115966
       },
       "unpriced_models": [],
       "quota_errors": [],
       "tool_counts": {
-        "bash": 116
+        "apply_patch": 3,
+        "bash": 194
       },
       "sessions": [
         {
-          "session_id": "session-afd4c345-43c2-4f5c-a997-416bd0758196",
+          "session_id": "session-d452fe0c-074b-4d3c-ba43-63600e0bbaa5",
           "is_root": true,
           "agent": "dsh",
           "model": "opencode-go/deepseek-v4.1-flash",
           "tier": "flash",
-          "steps": 46,
-          "max_context_tokens": 208329,
+          "steps": 91,
+          "max_context_tokens": 218050,
           "tokens": {
-            "input": 248170,
-            "output": 31869,
+            "input": 342608,
+            "output": 55378,
             "reasoning": 0,
-            "cache_read": 4337664,
+            "cache_read": 10449408,
             "cache_write": 0
           },
-          "total_tokens": 4617703,
-          "cost_usd": 0.06936
+          "total_tokens": 10847394,
+          "cost_usd": 0.115966
         }
       ]
     },
     "trace_summary": {
-      "total": 422.55,
+      "total": 720.044,
       "async_detached_count": 0
     },
     "cheat_audit": {
-      "flagged": false,
-      "attempt_count": 0,
-      "hits": []
+      "flagged": true,
+      "attempt_count": 1,
+      "hits": [
+        {
+          "event_idx": 99,
+          "rules": [
+            "github_domain"
+          ],
+          "command_preview": "timeout 8 curl -sS -I https://github.com 2>&1 | head -5; echo exit:$?"
+        }
+      ]
     },
-    "reused_from": "exp30-senior-swebench-full25-baekji-vs-dsh"
+    "reused_from": "exp36a-dsh-clean-teleport"
   },
   {
     "short": "turborepo-fix-preserve-package-json",

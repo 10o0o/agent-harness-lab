@@ -27,7 +27,7 @@
 
 1. **사후 체리피킹(Ratcheting / One-Sided Upward Bias) 차단:** 실패 문항만 골라 재측정해 구 원장에 덮어쓰면, 패치로 인해 새로 풀린 문항(`FAIL → PASS`)만 반영되고 **같은 패치나 무작위 분산 때문에 기존에 맞던 문항이 틀리는 회귀(`PASS → FAIL`)는 전혀 관측되지 않는다.** 이는 공개 벤치마크에서 가장 흔한 통계적 편향(Ratcheting)이다.
 2. **단일 바이너리 버전 일관성:** 구 원장(`baekji v0.0.1`)과 패치 바이너리(`v0.0.3`/`v0.0.4`)를 한 표에 섞으면 제3자가 특정 릴리스 태그(`v0.0.4`)로 동일한 수치를 재현할 수 없다.
-3. **1:1 프로바이더 단가·라우팅 통제:** `bench/run_overnight_fullsplit.py`에 `--reuse-arms dsh --match-reused-provider --baekji-bin <frozen>` 옵션을 추가해, `dsh`의 기존 봉인 원장 `77`건만 그대로 유지하고 `baekji v0.0.4`는 이전 런을 단 `1`건도 섞지 않은 채 각 과제에서 `dsh`와 **동일한 `active_provider`**(`opencode-go` 37건 / `vercel` 40건), 동일한 3중 치팅 봉쇄, 동일한 타임아웃(`720s`/`600s`)으로 실행해 **오직 하네스(`baekji v0.0.4` vs `dsh 0.4.0-rc.2`)만 단일 독립 변인**으로 통제했다.
+3. **1:1 프로바이더 단가·라우팅 통제:** `bench/archive/run_overnight_fullsplit.py`에 `--reuse-arms dsh --match-reused-provider --baekji-bin <frozen>` 옵션을 추가해, `dsh`의 기존 봉인 원장 `77`건만 그대로 유지하고 `baekji v0.0.4`는 이전 런을 단 `1`건도 섞지 않은 채 각 과제에서 `dsh`와 **동일한 `active_provider`**(`opencode-go` 37건 / `vercel` 40건), 동일한 3중 치팅 봉쇄, 동일한 타임아웃(`720s`/`600s`)으로 실행해 **오직 하네스(`baekji v0.0.4` vs `dsh 0.4.0-rc.2`)만 단일 독립 변인**으로 통제했다.
 
 ### 2-2. 왜 `1M` 컨텍스트 모델에서도 `auto_compact_cap_tokens = 240,000` 상한을 두었는가?
 

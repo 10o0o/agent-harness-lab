@@ -76,6 +76,7 @@ class HarborBaekjiAgentTests(unittest.TestCase):
             run_calls = [(c, e) for c, e in env.execs if "baekji --mode json" in c]
             self.assertEqual(len(run_calls), 1)
             cmd, run_env = run_calls[0]
+            self.assertIn("--no-hooks", cmd)
             self.assertIn("--model 'openai-codex/gpt-6.2-sol#medium'", cmd)
             self.assertIn("--max-steps 150", cmd)
             self.assertIn('--prompt="$PROMPT_CONTENT"', cmd)
