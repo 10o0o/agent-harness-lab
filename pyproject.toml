@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agent-harness-lab"
+version = "0.1.0"
+description = "Cleanroom benchmark framework and ablation study for coding agent harnesses"
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+harbor = ["harbor>=0.32.0"]
+
+[project.urls]
+Repository = "https://github.com/10o0o/agent-harness-lab"
+Homepage = "https://github.com/10o0o/baekji"
+
+[tool.setuptools.packages.find]
+include = ["bench*"]
+exclude = ["bench.results*", "bench.tests*", "bench.archive*", "bench.assets*"]

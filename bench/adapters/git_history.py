@@ -17,7 +17,11 @@ from typing import Any, Literal
 from adapters.base import init_git_repo
 from core.models import JudgeVerdict, SnapshotArtifact, TaskInstance, WorkspaceHandle
 
-DEFAULT_DOTFILES_REPO = Path(os.environ.get("BENCH_DOTFILES_REPO", Path.home() / "workspace/config/dotfiles"))
+def _default_dotfiles_repo() -> Path:
+    return Path(os.environ.get("BENCH_DOTFILES_REPO", Path.home() / "workspace/config/dotfiles"))
+
+
+DEFAULT_DOTFILES_REPO = _default_dotfiles_repo()
 
 BUILTIN_TASKS: tuple[dict[str, Any], ...] = (
     {
@@ -132,7 +136,8 @@ class GitHistoryAdapter:
                 return list(raw.get("tasks") or [])
             if isinstance(raw, list):
                 return list(raw)
-        return [dict(x) for x in BUILTIN_TASKS]
+        repo_path = str(_default_dotfiles_repo())
+        return [{**x, "repo_path": repo_path} for x in BUILTIN_TASKS]
 
     def load_tasks(
         self,
@@ -274,9 +279,15 @@ class GitHistoryAdapter:
             rp = Path(t.metadata["repo_path"])
             if not (rp / ".git").exists():
                 missing.append(str(rp))
+        is_optional = not bool(self.manifest_path and self.manifest_path.is_file())
         return {
             "adapter": self.name,
             "ok": not missing and bool(tasks),
+            "optional": is_optional,
             "tasks_available": len(tasks),
-            "detail": "source repo commits accessible" if not missing else f"missing repos: {missing}",
+            "detail": (
+                "source repo commits accessible"
+                if not missing
+                else f"optional local repo missing ({', '.join(sorted(set(missing)))}; set GIT_HISTORY_MANIFEST or BENCH_DOTFILES_REPO)"
+            ),
         }

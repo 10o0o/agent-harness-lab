@@ -24,7 +24,13 @@ from core.ledger import load_price_sheet
 from core.models import SnapshotArtifact
 from core.verdict import compute_pass_at_k, compute_pass_pow_k, summarize_repeated_trials
 from fullstack_fixtures import build_fullstack_v2_repo
-from run_l1_micro_eval import ARM_SPECS, evaluate_behavioral_invariants, parse_opencode_tool_events
+from run_l1_micro_eval import (
+    ARM_SPECS,
+    _prepare_minimal_vanilla_home,
+    build_parser as build_l1_parser,
+    evaluate_behavioral_invariants,
+    parse_opencode_tool_events,
+)
 from run_l3_multiturn_eval import (
     ORACLE_TURN2_JS,
     ORACLE_TURN2_PY,
@@ -116,8 +122,35 @@ class L1MicroEvalTests(unittest.TestCase):
         self.assertTrue(beh_async["async_detach_observed"])
 
     def test_opencode_vanilla_arms_and_tool_event_parser(self) -> None:
-        for arm in ("ah-flash", "ah-flash-max", "oc-flash", "oc-flash-max"):
+        for arm in (
+            "baekji-flash",
+            "baekji-flash-max",
+            "baekji-gpt62",
+            "ah-flash",
+            "ah-flash-max",
+            "ah-gpt62",
+            "oc-flash",
+            "oc-flash-max",
+        ):
             self.assertIn(arm, ARM_SPECS)
+        self.assertEqual(ARM_SPECS["baekji-flash"], ARM_SPECS["ah-flash"])
+        self.assertEqual(ARM_SPECS["baekji-flash-max"], ARM_SPECS["ah-flash-max"])
+        self.assertEqual(ARM_SPECS["baekji-gpt62"], ARM_SPECS["ah-gpt62"])
+
+        p = build_l1_parser()
+        args_new = p.parse_args(["--baekji-bin", "/tmp/custom-baekji", "--arms", "baekji-flash"])
+        args_old = p.parse_args(["--rust-bin", "/tmp/custom-baekji", "--arms", "ah-flash"])
+        self.assertEqual(args_new.rust_bin, "/tmp/custom-baekji")
+        self.assertEqual(args_old.rust_bin, "/tmp/custom-baekji")
+
+        with tempfile.TemporaryDirectory(prefix="test-minimal-vanilla-") as td:
+            thome = Path(td) / "home"
+            _prepare_minimal_vanilla_home(thome)
+            self.assertTrue((thome / ".config/opencode/opencode.json").is_file())
+            self.assertTrue((thome / ".local/bin/curl").is_file())
+            self.assertTrue((thome / ".local/bin/wget").is_file())
+            self.assertTrue((thome / ".local/bin/gh").is_file())
+
         sample = (
             '{"type":"tool_use","part":{"tool":"shell","state":{"input":{"command":"pytest -q"}}}}\n'
             '{"type":"step_finish","part":{"tokens":{"input":100}}}\n'

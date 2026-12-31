@@ -31,24 +31,51 @@ from core.codex_runner import run_codex_with_trace
 from core.dsh_runner import DEFAULT_DSH_BIN, run_dsh_with_trace
 from core.ledger import _fallback_ledger, collect_tree_ledger, load_price_sheet, merge_stage_ledgers
 from core.models import ArmConfig, ArmOverrides, load_model_profiles
-from core.overrides import MAIN_OPENCODE_DB, prepare_isolated_home
+from core.overrides import (
+    MAIN_OPENCODE_DB,
+    _harden_cleanroom_web_isolation,
+    _write_cleanroom_shims,
+    prepare_isolated_home,
+)
 from core.pipeline import HEADLESS_PREFIX, _invoke_opencode_stage
 from core.snapshots import extract_pre_and_post_snapshots
 from core.verdict import paired_outcome_and_cop_ci, summarize_repeated_trials
 
-DOTFILES_REPO = Path(os.environ.get("BENCH_DOTFILES_REPO", Path.home() / "workspace/config/dotfiles"))
+
+def _default_dotfiles_repo() -> Path:
+    return Path(os.environ.get("BENCH_DOTFILES_REPO", Path.home() / "workspace/config/dotfiles"))
+
+
+DOTFILES_REPO = _default_dotfiles_repo()
 
 ARM_SPECS: dict[str, tuple[str, str, str]] = {
+    "baekji-flash": ("rust", "opencode-go/deepseek-v4.1-flash#high", "opencode-go/deepseek-v4.1-flash"),
+    "baekji-flash-max": ("rust", "opencode-go/deepseek-v4.1-flash#max", "opencode-go/deepseek-v4.1-flash"),
+    "baekji-gpt62": ("rust", "openai-codex/gpt-6.2-sol#medium", "openai-codex/gpt-6.2-sol"),
+    # Backward-compatible aliases (former codename `ah`)
     "ah-flash": ("rust", "opencode-go/deepseek-v4.1-flash#high", "opencode-go/deepseek-v4.1-flash"),
     "ah-flash-max": ("rust", "opencode-go/deepseek-v4.1-flash#max", "opencode-go/deepseek-v4.1-flash"),
+    "ah-gpt62": ("rust", "openai-codex/gpt-6.2-sol#medium", "openai-codex/gpt-6.2-sol"),
     "oc-flash": ("opencode", "opencode-go/deepseek-v4.1-flash#high", "opencode-go/deepseek-v4.1-flash"),
     "oc-flash-max": ("opencode", "opencode-go/deepseek-v4.1-flash#max", "opencode-go/deepseek-v4.1-flash"),
     "dsh-flash": ("dsh", "opencode-go#high", "opencode-go/deepseek-v4.1-flash"),
     "dsh-flash-max": ("dsh", "opencode-go#max", "opencode-go/deepseek-v4.1-flash"),
     "dsh-vercel-flash": ("dsh", "vercel#high", "vercel/deepseek/deepseek-v4.1-flash-1214"),
-    "ah-gpt62": ("rust", "openai-codex/gpt-6.2-sol#medium", "openai-codex/gpt-6.2-sol"),
     "codex-cli": ("codex", "gpt-6.2-sol", "openai-codex/gpt-6.2-sol"),
 }
+
+
+def _prepare_minimal_vanilla_home(trial_home: Path) -> None:
+    """Fallback empty isolated $HOME for OpenCode vanilla runs when local dotfiles repo is absent."""
+    config_dir = trial_home / ".config/opencode"
+    config_dir.mkdir(parents=True, exist_ok=True)
+    oc_path = config_dir / "opencode.json"
+    oc_path.write_text(
+        json.dumps({"plugins": [], "mcp": {"servers": {}}, "policies": [], "permissions": []}, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    _harden_cleanroom_web_isolation(trial_home)
+    _write_cleanroom_shims(trial_home, block_web_cli=True)
 
 
 def parse_opencode_tool_events(stdout: str) -> list[dict[str, Any]]:
@@ -91,17 +118,21 @@ def run_opencode_vanilla_with_trace(
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     """Run stock OpenCode CLI (`mode='vanilla'`) in cleanroom bwrap and return normalized (exec, trace)."""
     if prepare_home:
-        profiles = load_model_profiles()
-        profile = profiles["openai-go"]
-        van_arm = ArmConfig(
-            name="opencode-vanilla",
-            description="OpenCode Vanilla",
-            execution_mode="single",
-            agent="build",
-            model_ref=model_spec,
-            overrides=ArmOverrides(mode="vanilla"),
-        )
-        prepare_isolated_home(van_arm, profile, trial_home, DOTFILES_REPO, staging_cache)
+        dotfiles_repo = _default_dotfiles_repo()
+        if (dotfiles_repo / ".git").exists():
+            profiles = load_model_profiles()
+            profile = profiles["openai-go"]
+            van_arm = ArmConfig(
+                name="opencode-vanilla",
+                description="OpenCode Vanilla",
+                execution_mode="single",
+                agent="build",
+                model_ref=model_spec,
+                overrides=ArmOverrides(mode="vanilla"),
+            )
+            prepare_isolated_home(van_arm, profile, trial_home, dotfiles_repo, staging_cache)
+        else:
+            _prepare_minimal_vanilla_home(trial_home)
 
     res = _invoke_opencode_stage(
         run_root=run_root,
@@ -251,14 +282,25 @@ def write_report(out_dir: Path, records: list[dict[str, Any]], k: int, arms: lis
     (out_dir / "summary.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
-def main(argv: list[str] | None = None) -> int:
+def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Run L1 Harness Behavioral Micro-Evals (zero-Docker).")
-    parser.add_argument("--rust-bin", default=str(DEFAULT_RUST_BIN))
-    parser.add_argument("--arms", default="ah-flash", help=f"Comma-separated from {','.join(ARM_SPECS)}")
+    parser.add_argument(
+        "--baekji-bin",
+        "--rust-bin",
+        dest="rust_bin",
+        default=str(DEFAULT_BAEKJI_BIN),
+        help="Path to the baekji binary (alias: --rust-bin)",
+    )
+    parser.add_argument("--arms", default="baekji-flash", help=f"Comma-separated from {','.join(ARM_SPECS)}")
     parser.add_argument("--tasks", default="", help="Optional comma-separated micro task IDs")
     parser.add_argument("--k", type=int, default=1, help="Number of repeated trials per (task, arm)")
     parser.add_argument("--workers", type=int, default=3)
     parser.add_argument("--out-dir", default=str(BENCH_DIR / "results/l1-micro-eval"))
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = build_parser()
     args = parser.parse_args(argv)
 
     arms = [a.strip() for a in args.arms.split(",") if a.strip()]
@@ -285,7 +327,8 @@ def main(argv: list[str] | None = None) -> int:
     staging_cache.mkdir(parents=True, exist_ok=True)
 
     # Pre-warm dotfiles staging cache before worker threads start to avoid concurrent git archive races
-    if any(ARM_SPECS[a][0] == "opencode" for a in arms):
+    dotfiles_repo = _default_dotfiles_repo()
+    if any(ARM_SPECS[a][0] == "opencode" for a in arms) and (dotfiles_repo / ".git").exists():
         with tempfile.TemporaryDirectory(prefix="l1-oc-warm-", dir=str(work_parent)) as wtd:
             profiles = load_model_profiles()
             prepare_isolated_home(
@@ -299,7 +342,7 @@ def main(argv: list[str] | None = None) -> int:
                 ),
                 profiles["openai-go"],
                 Path(wtd) / "home",
-                DOTFILES_REPO,
+                dotfiles_repo,
                 staging_cache,
             )
 

@@ -1,5 +1,8 @@
 # Agent Harness Lab
 
+[![CI](https://github.com/10o0o/agent-harness-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/10o0o/agent-harness-lab/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
 **English** | **[한국어](README.ko.md)**
 
 Quantitative benchmark framework, 3-layer anti-cheat cleanroom, 1,617-trial controlled ledger, official Harbor 0.32.0 live-verified adapter, and 31 primary research reports comparing coding agent harnesses (`baekji`, Codex CLI, `@deepseek-ai/dsh`, OpenCode, and Pi).
@@ -37,18 +40,20 @@ Full scorecards, source ledger links, core-fix before/after verification (0/5 to
 
 ## 5-Minute Reproduction
 
+Local `bwrap` cleanroom runners target Linux (`bubblewrap`). On macOS, use the Docker-backed official `harbor run` command below.
+
 ```bash
 # 1. Verify host tools, isolated bwrap cleanroom, and adapters (0 LLM tokens)
 python3 bench/ab.py doctor
 python3 -m unittest discover -s bench/tests -p 'test_*.py'
 
 # 2. Offline L1 behavioral checks (Docker 0 GB, approx. 51s)
-python3 bench/run_l1_micro_eval.py --arms ah-flash,oc-flash --k 1 --workers 2
+python3 bench/run_l1_micro_eval.py --arms baekji-flash --k 1 --workers 2
 
 # 3. 4-harness binary footprint and 1-turn prompt overhead benchmark
 python3 bench/run_footprint_bench.py --runs 15
 
-# 4. Third-party reproduction via official Harbor 0.32.0
+# 4. Third-party reproduction via official Harbor 0.32.0 (Linux and macOS via Docker)
 PYTHONPATH=. harbor run --dataset terminal-bench@2.0 \
   --agent bench.harbor_baekji_agent:BaekjiAgent \
   --model opencode-go/deepseek-v4.1-flash#high

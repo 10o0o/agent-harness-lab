@@ -20,6 +20,9 @@ if str(BENCH_DIR) not in sys.path:
 
 from adapters import get_adapter, list_adapters
 from adapters.base import BENCH_CACHE_ROOT, docker_info
+from core.baekji_runner import DEFAULT_BAEKJI_BIN
+from core.codex_runner import CODEX_BIN
+from core.dsh_runner import DEFAULT_DSH_BIN
 from core.ledger import load_price_sheet
 from core.models import ArmConfig, ArmOverrides, ModelProfile, QuotaExhaustedError, TaskInstance, load_model_profiles
 from core.overrides import OPENCODE_BIN, prepare_isolated_home
@@ -27,7 +30,13 @@ from core.pipeline import execute_arm_on_task
 from core.verdict import render_suite_report, summarize_results
 
 EXPERIMENTS_DIR = BENCH_DIR / "experiments"
-DEFAULT_DOTFILES_REPO = Path(os.environ.get("BENCH_DOTFILES_REPO", Path.home() / "workspace/config/dotfiles"))
+
+
+def _default_dotfiles_repo() -> Path:
+    return Path(os.environ.get("BENCH_DOTFILES_REPO", Path.home() / "workspace/config/dotfiles"))
+
+
+DEFAULT_DOTFILES_REPO = _default_dotfiles_repo()
 
 
 def load_suite_manifest(suite_ref: str) -> dict[str, Any]:
@@ -276,58 +285,123 @@ def cmd_list(_args: argparse.Namespace) -> int:
     return 0
 
 
+def _resolve_binary_check(name: str, default_path: Path) -> tuple[bool, str]:
+    found = shutil.which(name)
+    if found:
+        return True, found
+    if default_path.is_file():
+        return True, str(default_path)
+    return False, f"not installed (optional; expected in PATH or {default_path})"
+
+
 def cmd_doctor(args: argparse.Namespace) -> int:
+    dotfiles_repo = args.dotfiles_repo or _default_dotfiles_repo()
+    strict_local = bool(getattr(args, "strict_local", False))
     checks: list[dict[str, Any]] = []
-    checks.append({"component": "opencode", "ok": OPENCODE_BIN.is_file(), "detail": str(OPENCODE_BIN)})
-    checks.append({"component": "bwrap", "ok": bool(shutil.which("bwrap")), "detail": str(shutil.which("bwrap") or "missing")})
-    checks.append({"component": "git", "ok": bool(shutil.which("git")), "detail": str(shutil.which("git") or "missing")})
+
+    # Core required cleanroom tools
     checks.append(
         {
-            "component": "dotfiles_repo",
-            "ok": (args.dotfiles_repo / ".git").exists(),
-            "detail": str(args.dotfiles_repo),
+            "component": "bwrap",
+            "ok": bool(shutil.which("bwrap")),
+            "optional": False,
+            "detail": str(shutil.which("bwrap") or "missing"),
+        }
+    )
+    checks.append(
+        {
+            "component": "git",
+            "ok": bool(shutil.which("git")),
+            "optional": False,
+            "detail": str(shutil.which("git") or "missing"),
         }
     )
 
     if args.check_docker:
         ok_d, ver_d = docker_info()
-        checks.append({"component": "docker", "ok": ok_d, "detail": ver_d})
+        checks.append({"component": "docker", "ok": ok_d, "optional": False, "detail": ver_d})
 
-    # Verify isolated home reconciliation + overrides on ephemeral tmp (0 LLM tokens!)
-    try:
-        profiles = load_model_profiles()
-        prof = profiles["no-claude"]
-        with tempfile.TemporaryDirectory(prefix="ab-doctor-home-") as tmp:
-            troot = Path(tmp)
-            test_arm = ArmConfig(
-                name="doctor-smoke",
-                description="doctor isolated home check",
-                execution_mode="single",
-                agent="build",
-                model_ref="@worker_default",
-                overrides=ArmOverrides(mode="harness", source="HEAD", brake_agents=("build",), allow_explore=True),
-            )
-            prepare_isolated_home(test_arm, prof, troot / "home", args.dotfiles_repo, troot / "stage")
-            pg = (troot / "home/.config/opencode/local-plugins/opencode-safety-guard/plan-guard.mjs").read_text(encoding="utf-8")
-            home_ok = 'new Set(["build"])' in pg
-            checks.append(
-                {
-                    "component": "isolated_home_overrides",
-                    "ok": home_ok,
-                    "detail": "reconcile + plan-guard/profile patch verified" if home_ok else "plan-guard override missing",
-                }
-            )
-    except Exception as exc:
-        checks.append({"component": "isolated_home_overrides", "ok": False, "detail": str(exc)[:200]})
+    # Optional harness binaries (pass if present, SKIP unless --strict-local)
+    for bin_name, bin_default in (
+        ("baekji", DEFAULT_BAEKJI_BIN),
+        ("opencode", OPENCODE_BIN),
+        ("codex", CODEX_BIN),
+        ("dsh", DEFAULT_DSH_BIN),
+    ):
+        ok_b, detail_b = _resolve_binary_check(bin_name, bin_default)
+        checks.append({"component": bin_name, "ok": ok_b, "optional": True, "detail": detail_b})
+
+    # Optional local dotfiles repository & isolated-home override reconciliation
+    has_dotfiles = (dotfiles_repo / ".git").exists()
+    checks.append(
+        {
+            "component": "dotfiles_repo",
+            "ok": has_dotfiles,
+            "optional": True,
+            "detail": str(dotfiles_repo) if has_dotfiles else f"not found (optional: {dotfiles_repo})",
+        }
+    )
+
+    if has_dotfiles:
+        # Verify isolated home reconciliation + overrides on ephemeral tmp (0 LLM tokens!)
+        try:
+            profiles = load_model_profiles()
+            prof = profiles["no-claude"]
+            with tempfile.TemporaryDirectory(prefix="ab-doctor-home-") as tmp:
+                troot = Path(tmp)
+                test_arm = ArmConfig(
+                    name="doctor-smoke",
+                    description="doctor isolated home check",
+                    execution_mode="single",
+                    agent="build",
+                    model_ref="@worker_default",
+                    overrides=ArmOverrides(mode="harness", source="HEAD", brake_agents=("build",), allow_explore=True),
+                )
+                prepare_isolated_home(test_arm, prof, troot / "home", dotfiles_repo, troot / "stage")
+                pg = (troot / "home/.config/opencode/local-plugins/opencode-safety-guard/plan-guard.mjs").read_text(encoding="utf-8")
+                home_ok = 'new Set(["build"])' in pg
+                checks.append(
+                    {
+                        "component": "isolated_home_overrides",
+                        "ok": home_ok,
+                        "optional": False,
+                        "detail": "reconcile + plan-guard/profile patch verified" if home_ok else "plan-guard override missing",
+                    }
+                )
+        except Exception as exc:
+            checks.append({"component": "isolated_home_overrides", "ok": False, "optional": False, "detail": str(exc)[:200]})
+    else:
+        checks.append(
+            {
+                "component": "isolated_home_overrides",
+                "ok": False,
+                "optional": True,
+                "detail": "skipped (dotfiles_repo not found)",
+            }
+        )
 
     for name, _, _ in list_adapters():
         ad = get_adapter(name)
         res = ad.doctor_check(check_docker=args.check_docker)
-        checks.append({"component": f"adapter:{name}", "ok": bool(res.get("ok")), "detail": str(res.get("detail", ""))})
+        is_optional = bool(res.get("optional")) or (name == "git_history" and not res.get("ok"))
+        checks.append(
+            {
+                "component": f"adapter:{name}",
+                "ok": bool(res.get("ok")),
+                "optional": is_optional,
+                "detail": str(res.get("detail", "")),
+            }
+        )
 
-    all_ok = all(c["ok"] for c in checks)
+    all_ok = True
     for c in checks:
-        icon = "PASS" if c["ok"] else "FAIL"
+        if c["ok"]:
+            icon = "PASS"
+        elif c["optional"] and not strict_local:
+            icon = "SKIP"
+        else:
+            icon = "FAIL"
+            all_ok = False
         print(f"[{icon}] {c['component']:24s} {c['detail']}")
     return 0 if all_ok else 1
 
@@ -363,7 +437,7 @@ def cmd_run(args: argparse.Namespace) -> int:
         task_ids=task_ids,
         max_cost_usd=args.max_cost_usd,
         out_dir=out_dir,
-        dotfiles_repo=args.dotfiles_repo,
+        dotfiles_repo=args.dotfiles_repo or _default_dotfiles_repo(),
         dry_run=args.dry_run,
         resume_cmd_hint=resume_cmd,
     )
@@ -410,7 +484,7 @@ def cmd_quick_diff(args: argparse.Namespace) -> int:
         task_ids=task_ids,
         max_cost_usd=args.max_cost_usd,
         out_dir=out_dir,
-        dotfiles_repo=args.dotfiles_repo,
+        dotfiles_repo=args.dotfiles_repo or _default_dotfiles_repo(),
         dry_run=args.dry_run,
         resume_cmd_hint=resume_cmd,
     )
@@ -453,7 +527,12 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_doc = sub.add_parser("doctor", help="Verify cleanroom dependencies, Docker, isolated home, and adapters (0 tokens)")
     p_doc.add_argument("--check-docker", action="store_true", help="Verify Docker daemon connectivity")
-    p_doc.add_argument("--dotfiles-repo", type=Path, default=DEFAULT_DOTFILES_REPO)
+    p_doc.add_argument("--dotfiles-repo", type=Path, default=None)
+    p_doc.add_argument(
+        "--strict-local",
+        action="store_true",
+        help="Fail when optional local harness binaries or dotfiles_repo are absent",
+    )
 
     p_run = sub.add_parser("run", help="Run a declarative experiment suite on any dataset adapter")
     p_run.add_argument("--suite", required=True, help="Suite name (e.g. suite1_explore_collab) or path to JSON manifest")
@@ -466,7 +545,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_run.add_argument("--reps", type=int, default=1, help="Repetitions per (task, arm)")
     p_run.add_argument("--max-cost-usd", type=float, default=None, help="Stop cleanly with PAUSED_BUDGET above this USD")
     p_run.add_argument("--out-dir", type=Path, default=None)
-    p_run.add_argument("--dotfiles-repo", type=Path, default=DEFAULT_DOTFILES_REPO)
+    p_run.add_argument("--dotfiles-repo", type=Path, default=None)
     p_run.add_argument("--dry-run", action="store_true", help="Print resolved Latin-Square schedule without running LLMs")
 
     p_qd = sub.add_parser("quick-diff", help="A/B compare uncommitted local dotfiles WORKTREE vs HEAD")
@@ -480,7 +559,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_qd.add_argument("--reps", type=int, default=1)
     p_qd.add_argument("--max-cost-usd", type=float, default=None)
     p_qd.add_argument("--out-dir", type=Path, default=None)
-    p_qd.add_argument("--dotfiles-repo", type=Path, default=DEFAULT_DOTFILES_REPO)
+    p_qd.add_argument("--dotfiles-repo", type=Path, default=None)
     p_qd.add_argument("--dry-run", action="store_true")
 
     p_rep = sub.add_parser("report", help="Render Occam verdict & 2x2 report from any raw_runs.jsonl")

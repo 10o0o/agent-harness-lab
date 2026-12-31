@@ -1,5 +1,8 @@
 # Agent Harness Lab
 
+[![CI](https://github.com/10o0o/agent-harness-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/10o0o/agent-harness-lab/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
 **[English](README.md)** | **한국어**
 
 코딩 에이전트 하네스(`baekji`, Codex CLI, `@deepseek-ai/dsh`, OpenCode, Pi)를 동일 `bwrap` 3중 치팅 차단 클린룸에서 정량 비교하는 벤치마크 프레임워크입니다. 누적 1,617회 통제 실측 원장, 공식 Harbor 0.32.0 라이브 교차검증 어댑터, 31편의 1차 리서치 기록을 관리합니다.
@@ -37,18 +40,20 @@
 
 ## 5분 빠른 재현
 
+로컬 `bwrap` 클린룸 러너는 Linux(`bubblewrap`) 기준입니다. macOS 사용자는 Docker 기반 공식 `harbor run` 명령으로 재현할 수 있습니다.
+
 ```bash
 # 1. 호스트 도구, 격리 bwrap 클린룸, 어댑터 사전 점검 및 단위 테스트 (LLM 토큰 소비 0)
 python3 bench/ab.py doctor
 python3 -m unittest discover -s bench/tests -p 'test_*.py'
 
 # 2. Docker 0 GB 오프라인 L1 행동 자동 검사 (약 51초)
-python3 bench/run_l1_micro_eval.py --arms ah-flash,oc-flash --k 1 --workers 2
+python3 bench/run_l1_micro_eval.py --arms baekji-flash --k 1 --workers 2
 
 # 3. 4종 하네스 기초 체급과 1턴 프롬프트 고정 비용 실측
 python3 bench/run_footprint_bench.py --runs 15
 
-# 4. 제3자 공식 Harbor 0.32.0 재현
+# 4. 제3자 공식 Harbor 0.32.0 재현 (Linux, macOS Docker 지원)
 PYTHONPATH=. harbor run --dataset terminal-bench@2.0 \
   --agent bench.harbor_baekji_agent:BaekjiAgent \
   --model opencode-go/deepseek-v4.1-flash#high

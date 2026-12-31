@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test-and-doctor:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install bubblewrap
+        run: sudo apt-get update && sudo apt-get install -y bubblewrap
+
+      - name: Check whitespace and diff hygiene
+        run: git diff --check
+
+      - name: Run benchmark unit tests
+        run: python3 -m unittest discover -s bench/tests -p 'test_*.py'
+
+      - name: Verify cleanroom doctor without local dotfiles
+        env:
+          BENCH_DOTFILES_REPO: /tmp/nonexistent-dotfiles
+        run: python3 bench/ab.py doctor

@@ -816,6 +816,31 @@ class AdaptersAndCliTests(unittest.TestCase):
         self.assertIn("=== F2P TAIL ===", tail)
         self.assertIn("101 passed", tail)
 
+    def test_doctor_passes_without_dotfiles_and_fails_with_strict_local(self) -> None:
+        import contextlib
+        import io
+        from unittest import mock
+
+        with tempfile.TemporaryDirectory(prefix="test-missing-dotfiles-") as tmp:
+            missing = str(Path(tmp) / "nonexistent-dotfiles")
+            with mock.patch.dict(os.environ, {"BENCH_DOTFILES_REPO": missing}, clear=False):
+                buf_default = io.StringIO()
+                with contextlib.redirect_stdout(buf_default):
+                    rc_default = ab.main(["doctor"])
+                out_default = buf_default.getvalue()
+                self.assertEqual(rc_default, 0, out_default)
+                self.assertIn("[SKIP] dotfiles_repo", out_default)
+                self.assertIn("[SKIP] isolated_home_overrides", out_default)
+                self.assertIn("[SKIP] adapter:git_history", out_default)
+
+                buf_strict = io.StringIO()
+                with contextlib.redirect_stdout(buf_strict):
+                    rc_strict = ab.main(["doctor", "--strict-local"])
+                out_strict = buf_strict.getvalue()
+                self.assertEqual(rc_strict, 1, out_strict)
+                self.assertIn("[FAIL] dotfiles_repo", out_strict)
+                self.assertIn("[FAIL] adapter:git_history", out_strict)
+
 
 if __name__ == "__main__":
     unittest.main()
