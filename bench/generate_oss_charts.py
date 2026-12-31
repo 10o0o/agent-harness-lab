@@ -55,11 +55,11 @@ def _svg_header(width: int, height: int, title: str) -> list[str]:
 
 def build_footprint_svg(footprint_data: dict[str, Any]) -> str:
     w, h = 980, 520
-    lines = _svg_header(w, h, "4-Way Coding Agent Harness Footprint and 1-Turn Prompt Tax")
-    lines.append('  <text x="28" y="34" class="title">4-Way Harness Footprint &amp; 1-Turn Prompt Tax (Same Linux x86_64 Host)</text>')
+    lines = _svg_header(w, h, "4-Way Coding Agent Harness Footprint and 1-Turn Prompt Overhead")
+    lines.append('  <text x="28" y="34" class="title">4-Way Harness Footprint &amp; 1-Turn Prompt Overhead (Same Linux x86_64 Host)</text>')
     lines.append(
         '  <text x="28" y="54" class="subtitle">'
-        "Measured via bench/run_footprint_bench.py (--version x15 median, /usr/bin/time RSS, empty-repo 1-turn token count)"
+        "Measured under identical cleanroom conditions (--version x15 median, /usr/bin/time RSS, empty-repo 1-turn input tokens)"
         "</text>"
     )
 
@@ -105,7 +105,7 @@ def build_footprint_svg(footprint_data: dict[str, Any]) -> str:
     lines.append(f'  <rect x="{bx}" y="{by}" width="{bw}" height="{bh}" rx="8" fill="#ffffff" stroke="#e2e8f0"/>')
     lines.append(
         f'  <text x="{bx + 16}" y="{by + 25}" class="panel-title">'
-        'Minimal 1-Turn Input Tokens — System Prompt + Tool Schema Tax ("Reply with ONLY OK")'
+        'Minimal 1-Turn Input Tokens: System Prompt + Tool Schema Overhead ("Reply with ONLY OK")'
         "</text>"
     )
     lines.append(
@@ -195,11 +195,11 @@ def build_pareto_svg() -> str:
     # Panel A (Left): GPT-6.2 Sol #medium (baekji vs Codex CLI) — Cost/Task vs Solve Rate
     gpt_pairs = [
         (
-            "Hard-9 (exp19)",
+            "Hard-9",
             *_sum_arm(exp19, "rust-async-shadow", {"tb-feal-diff", "feal-differential-cryptanalysis"}),
             *_sum_arm(exp19, "codex-cli-vanilla", {"tb-feal-diff", "feal-differential-cryptanalysis"}),
         ),
-        ("Fullstack v2 (exp22)", *_sum_arm(exp22, "ah-gpt62"), *_sum_arm(exp22, "codex-cli-vanilla")),
+        ("Fullstack 3-Layer", *_sum_arm(exp22, "ah-gpt62"), *_sum_arm(exp22, "codex-cli-vanilla")),
         ("L1 Micro (6)", *_sum_arm(l1_gpt, "ah-gpt62"), *_sum_arm(l1_gpt, "codex-cli")),
         (
             "L3 3-Turn",
@@ -291,8 +291,8 @@ def build_pareto_svg() -> str:
 
         # Label offsets (dx, dy) to keep every suite callout non-overlapping
         label_nudge = {
-            "Hard-9 (exp19)": (0, -14),
-            "Fullstack v2 (exp22)": (28, -12),
+            "Hard-9": (0, -14),
+            "Fullstack 3-Layer": (28, -12),
             "L1 Micro (6)": (-4, 24),
             "L3 3-Turn": (14, 24),
             "Senior SWE-25": (-6, -14),

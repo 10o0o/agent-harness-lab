@@ -1,73 +1,73 @@
-# Documentation & Research Catalog
+# Documentation and Research Catalog
 
-> **Language convention:** Top-level showcase docs ([README.md](../README.md), [BENCHMARKS.md](../BENCHMARKS.md), [METHODOLOGY.md](../METHODOLOGY.md), [CONTRIBUTING.md](../CONTRIBUTING.md)) and report templates (`docs/templates/`) are maintained in **English** (with a Korean mirror at [README.ko.md](../README.ko.md)). The **31 primary research reports** under `docs/research/` are preserved verbatim in **Korean** as the chronological engineering record.
+Top-level showcase docs ([README.md](../README.md), [BENCHMARKS.md](../BENCHMARKS.md), [METHODOLOGY.md](../METHODOLOGY.md), [CONTRIBUTING.md](../CONTRIBUTING.md)) and report templates (`docs/templates/`) are maintained in English, with a Korean mirror at [README.ko.md](../README.ko.md). The 31 primary research reports under `docs/research/` are preserved verbatim in Korean as the chronological engineering record.
 
 ---
 
-## Architecture & Templates
+## Architecture and Templates
 
-- **[architecture.md](architecture.md):** 4-layer Rust coding agent harness blueprint (`baekji`), 4 high-leverage components, ToS-compliant subscription integration contracts, and milestones (Korean).
-- **[templates/EXPERIMENT_BRIEF.md](templates/EXPERIMENT_BRIEF.md):** Standardized background, hypothesis, control matrix, and threats-to-validity brief (`Estimand` / `Estimator`).
-- **[templates/BENCHMARK_REPORT.md](templates/BENCHMARK_REPORT.md):** Standardized paired scorecard, footprint, ablation verdict, and mandatory failure-forensics template (`Estimate`).
+- [architecture.md](architecture.md): 4-layer Rust coding agent harness design (`baekji`), 4 core components, ToS-compliant subscription integration contracts, and milestones (Korean).
+- [templates/EXPERIMENT_BRIEF.md](templates/EXPERIMENT_BRIEF.md): Standardized background, hypothesis, control matrix, and threats-to-validity brief.
+- [templates/BENCHMARK_REPORT.md](templates/BENCHMARK_REPORT.md): Standardized paired scorecard, footprint, ablation verdict, and mandatory failure-forensics template.
 
 ---
 
 ## Primary Research Archive (`docs/research/`, 31 Reports)
 
-Organized into 5 chronological phases from initial harness motivation (`01`) through the `1,612`-trial OSS launch defense campaign (`30`).
+Organized into 5 chronological phases from initial harness evaluation (01) through the 1,612-trial public launch campaign (30).
 
-### Phase 1: Motivation, Ecosystem & Initial Cleanroom Baseline (`01`–`04`)
+### Phase 1: Motivation, Ecosystem, and Initial Cleanroom Baseline (01–04)
 
-| # | Report | Focus & Key Outcome |
+| # | Report | Focus and Key Outcome |
 | :---: | :--- | :--- |
-| `01` | [01-motivation-and-current-harness.md](research/01-motivation-and-current-harness.md) | Why we compared custom `OpenCode` vs `Pi` vs building a Rust harness; KV-cache (`93.53%`) and switching cost analysis. |
-| `02` | [02-ecosystem-and-benchmarks-2026.md](research/02-ecosystem-and-benchmarks-2026.md) | `Agent = Model + Harness` taxonomy, 2026 BYOK/commercial harness landscape, and 5 controlled public benchmark analyses. |
-| `03` | [03-subscription-tos-and-agy-ipc.md](research/03-subscription-tos-and-agy-ipc.md) | TypeScript vs Rust bottleneck truth, sanctioned ToS boundaries across 5 subscriptions, and official IPC analysis. |
-| `04` | [04-thin-harness-30-run-benchmark.md](research/04-thin-harness-30-run-benchmark.md) | First 4-arm cleanroom A/B (`24` runs) + 400-file repo exploration tax (`6` runs) before/after Thin Harness overhaul. |
+| 01 | [01-motivation-and-current-harness.md](research/01-motivation-and-current-harness.md) | Why we compared custom OpenCode vs Pi vs building a Rust harness; KV-cache (93.53%) and switching cost analysis. |
+| 02 | [02-ecosystem-and-benchmarks-2026.md](research/02-ecosystem-and-benchmarks-2026.md) | Agent = Model + Harness taxonomy, 2026 BYOK/commercial harness landscape, and 5 controlled public benchmark analyses. |
+| 03 | [03-subscription-tos-and-agy-ipc.md](research/03-subscription-tos-and-agy-ipc.md) | TypeScript vs Rust bottleneck truth, sanctioned ToS boundaries across 5 subscriptions, and official IPC analysis. |
+| 04 | [04-thin-harness-30-run-benchmark.md](research/04-thin-harness-30-run-benchmark.md) | First 4-arm cleanroom A/B (24 runs) plus 400-file repository exploration overhead (6 runs) before and after Thin Harness overhaul. |
 
-### Phase 2: Benchmark Flaw Audits & Single-Variable Ablations (`05`–`13`)
+### Phase 2: Benchmark Flaw Audits and Single-Variable Ablations (05–13)
 
-| # | Report | Focus & Key Outcome |
+| # | Report | Focus and Key Outcome |
 | :---: | :--- | :--- |
-| `05` | [05-coding-benchmark-flaws-and-audit-2026.md](research/05-coding-benchmark-flaws-and-audit-2026.md) | Structural flaw audit of `SWE-bench Verified`, `Pro`, and `Terminal-Bench` + anti-contamination protocol. |
-| `06` | [06-benchmark-portfolio-re-audit-2026.md](research/06-benchmark-portfolio-re-audit-2026.md) | Full re-audit of 54 result folders / `701` trials (`$228.74`): spec-completeness tax and no-harness baselines. |
-| `07` | [07-4stage-campaign-results-2026.md](research/07-4stage-campaign-results-2026.md) | 4-stage follow-up (`TB-2.0 Hard`, `Pro`, `SWE-bench-Live`, `FeatureBench`, cumulative `759` trials). |
-| `08` | [08-decomposed-ablation-plan-2026.md](research/08-decomposed-ablation-plan-2026.md) | Pre-registered OFAT single-variable ablation plan (Phase 0 + Experiments 1–5) and benchmark roadmap. |
-| `09` | [09-decomposed-ablation-results-2026.md](research/09-decomposed-ablation-results-2026.md) | **Master OFAT Ablation (`187` new, cumulative `946`):** `KEEP`/`ADOPT`/`TRIM`/`DROP` verdicts for every harness component. |
-| `10` | [10-opencode-ultrathin-vs-pi-lean-2026.md](research/10-opencode-ultrathin-vs-pi-lean-2026.md) | 7-arm showdown: `OpenCode` (`Vanilla`/`Heavy`/`Ultra-Thin`) vs `Pi Vanilla` vs `pi-lean v1.0`–`v1.2` (`986` cumulative). |
-| `11` | [11-frontier-pi-lean-and-handoff-2026.md](research/11-frontier-pi-lean-and-handoff-2026.md) | Frontier `GPT-6.2` × `pi-lean v1.2`–`v1.3`, Warm `/handoff` vs Clean Solo, and 5 efficiency levers (`1,018` cumulative). |
-| `12` | [12-step3-codemode-and-persistent-bash-2026.md](research/12-step3-codemode-and-persistent-bash-2026.md) | `codemode` (local vs 24-tool multi-MCP) & persistent shell A/B (`1,050` cumulative): `MCP ADOPT / local OFF / shell DROP`. |
-| `13` | [13-step5-twin-spec-plan-threshold-2026.md](research/13-step5-twin-spec-plan-threshold-2026.md) | Twin-Spec (`Complete` vs `Blank`) × (`Direct` vs `/plan`) 2×2 factorial (`1,074` cumulative): auto-`/plan` `DROP`. |
+| 05 | [05-coding-benchmark-flaws-and-audit-2026.md](research/05-coding-benchmark-flaws-and-audit-2026.md) | Structural flaw audit of SWE-bench Verified, SWE-bench Pro, and Terminal-Bench plus anti-contamination protocol. |
+| 06 | [06-benchmark-portfolio-re-audit-2026.md](research/06-benchmark-portfolio-re-audit-2026.md) | Full re-audit of 54 result folders / 701 trials ($228.74): spec-completeness overhead and no-harness baselines. |
+| 07 | [07-4stage-campaign-results-2026.md](research/07-4stage-campaign-results-2026.md) | 4-stage follow-up (Terminal-Bench 2.0 Hard, Pro, SWE-bench-Live, FeatureBench, cumulative 759 trials). |
+| 08 | [08-decomposed-ablation-plan-2026.md](research/08-decomposed-ablation-plan-2026.md) | Pre-registered OFAT single-variable ablation plan (Phase 0 plus 5 component experiments) and benchmark roadmap. |
+| 09 | [09-decomposed-ablation-results-2026.md](research/09-decomposed-ablation-results-2026.md) | **Master OFAT Ablation (187 new, cumulative 946):** KEEP/ADOPT/TRIM/DROP verdicts for every harness component. |
+| 10 | [10-opencode-ultrathin-vs-pi-lean-2026.md](research/10-opencode-ultrathin-vs-pi-lean-2026.md) | 7-arm showdown: OpenCode (Vanilla, Heavy, Ultra-Thin) vs Pi Vanilla vs `pi-lean` iterations (986 cumulative). |
+| 11 | [11-frontier-pi-lean-and-handoff-2026.md](research/11-frontier-pi-lean-and-handoff-2026.md) | Frontier GPT-6.2 Sol x `pi-lean`, Warm `/handoff` vs Clean Solo, and 5 efficiency levers (1,018 cumulative). |
+| 12 | [12-step3-codemode-and-persistent-bash-2026.md](research/12-step3-codemode-and-persistent-bash-2026.md) | `codemode` (local vs 24-tool multi-MCP) and persistent shell A/B (1,050 cumulative): MCP ADOPT, local OFF, shell DROP. |
+| 13 | [13-step5-twin-spec-plan-threshold-2026.md](research/13-step5-twin-spec-plan-threshold-2026.md) | Twin-Spec (Complete vs Blank) x (Direct vs `/plan`) 2x2 factorial (1,074 cumulative): automatic `/plan` DROP. |
 
-### Phase 3: Hard 2026 Benchmarks & `pi-lean v1.5` vs `Codex CLI` (`14`–`19`)
+### Phase 3: Hard 2026 Benchmarks and Minimal Pi vs Codex CLI (14–19)
 
-| # | Report | Focus & Key Outcome |
+| # | Report | Focus and Key Outcome |
 | :---: | :--- | :--- |
-| `14` | [14-hard-2026-swe-evo-and-senior-swebench.md](research/14-hard-2026-swe-evo-and-senior-swebench.md) | `Senior SWE-bench` (Py/TS/Go) & `SWE-EVO` (`0 GB` disk drift, `1,088` cumulative) + `.git` leakage forensics. |
-| `15` | [15-codex-cli-vanilla-vs-pi-lean-2026.md](research/15-codex-cli-vanilla-vs-pi-lean-2026.md) | Official `Codex CLI (0.180.0)` vs `pi-lean v1.4` (`GPT-6.2`, `1,095` cumulative) + `apply_patch` Lark grammar audit. |
-| `16` | [16-pi-lean-v15-vs-codex-cli-2026.md](research/16-pi-lean-v15-vs-codex-cli-2026.md) | `pi-lean v1.5` rematch vs `Codex CLI` (`1,102` cumulative): cost `-23.5%`, peak `-33.4%`, `0/7` timeouts. |
-| `17` | [17-exp15-interleaved-latency-audit-2026.md](research/17-exp15-interleaved-latency-audit-2026.md) | `workers=1` interleaved (AB/BA/AB) latency audit (`1,108` cumulative): identified Codex `unified_exec` overlap. |
-| `18` | [18-exp16-async-bash-yield-ab-2026.md](research/18-exp16-async-bash-yield-ab-2026.md) | Opt-in async `bash` yield pipelining A/B (`1,118` cumulative): regressed cost `+36.6%` & steps `+45.5%` → `DROP`. |
-| `19` | [19-exp17-ofat-sse-and-push-async-bash-2026.md](research/19-exp17-ofat-sse-and-push-async-bash-2026.md) | 2-step OFAT: `transport: "sse"` (`DROP`) & event-driven push async `bash` (`DROP`, `1,130` cumulative). |
+| 14 | [14-hard-2026-swe-evo-and-senior-swebench.md](research/14-hard-2026-swe-evo-and-senior-swebench.md) | Senior SWE-bench (Python, TypeScript, Go) and SWE-EVO (0 GB disk drift, 1,088 cumulative) plus `.git` leakage forensics. |
+| 15 | [15-codex-cli-vanilla-vs-pi-lean-2026.md](research/15-codex-cli-vanilla-vs-pi-lean-2026.md) | Official Codex CLI (0.180.0) vs `pi-lean` (GPT-6.2 Sol, 1,095 cumulative) plus `apply_patch` Lark grammar audit. |
+| 16 | [16-pi-lean-v15-vs-codex-cli-2026.md](research/16-pi-lean-v15-vs-codex-cli-2026.md) | Updated `pi-lean` rematch vs Codex CLI (1,102 cumulative): cost -23.5%, peak -33.4%, 0/7 timeouts. |
+| 17 | [17-exp15-interleaved-latency-audit-2026.md](research/17-exp15-interleaved-latency-audit-2026.md) | Serial (`workers=1`) interleaved (AB/BA/AB) latency audit (1,108 cumulative): identified Codex `unified_exec` overlap. |
+| 18 | [18-exp16-async-bash-yield-ab-2026.md](research/18-exp16-async-bash-yield-ab-2026.md) | Opt-in async `bash` yield pipelining A/B (1,118 cumulative): regressed cost +36.6% and steps +45.5%, DROP. |
+| 19 | [19-exp17-ofat-sse-and-push-async-bash-2026.md](research/19-exp17-ofat-sse-and-push-async-bash-2026.md) | 2-step OFAT: `transport: "sse"` (DROP) and event-driven push async `bash` (DROP, 1,130 cumulative). |
 
-### Phase 4: Native Rust Harness (`baekji`, ex-`ah`) Validation (`20`–`26`)
+### Phase 4: Native Rust Harness (`baekji`) Validation (20–26)
 
-| # | Report | Focus & Key Outcome |
+| # | Report | Focus and Key Outcome |
 | :---: | :--- | :--- |
-| `20` | [20-exp18-rust-harness-vs-pi-and-codex-2026.md](research/20-exp18-rust-harness-vs-pi-and-codex-2026.md) | 4-way (`rust-sync`, `rust-async-shadow`, `pi-lean v1.5`, `Codex CLI`, `1,142` cumulative): `12/12 PASS`, fixed overhead `0.11s`. |
-| `21` | [21-exp19-hard-discriminating-ab-2026.md](research/21-exp19-hard-discriminating-ab-2026.md) | Hard 9-task 3-way (`1,172` cumulative): `5/9` parity vs Codex, cost `-36.1%` (PASS `-50.2%`), peak `-42.2%`; `async_bash=true` locked. |
-| `22` | [22-exp20-non-openai-wires-and-lowcost-ab-2026.md](research/22-exp20-non-openai-wires-and-lowcost-ab-2026.md) | Non-OpenAI native wires (`OpenCode Go`, `Vercel Token Pass`, `1,197` cumulative): `25/25 PASS`, Vercel cache `96.0%`. |
-| `23` | [23-exp21-shadow-verify-ofat-2026.md](research/23-exp21-shadow-verify-ofat-2026.md) | `ShadowVerifier` OFAT (`1,209` cumulative): `0/2` join rate, `<= 0.24%` ceiling → `DROP` (`enabled: false`). |
-| `23b` | [23b-exp21b-codex-overlap-correction-and-causal-detach-ab-2026.md](research/23b-exp21b-codex-overlap-correction-and-causal-detach-ab-2026.md) | Codex overlap timing correction & `1.5s` causal detach A/B (`1,217` cumulative): `1.5s` `DROP`, `15.0s` floor confirmed optimal. |
-| `24` | [24-exp22-p02-fullstack-v2-2026.md](research/24-exp22-p02-fullstack-v2-2026.md) | Offline 3-tier `fullstack_v2` (`12/12 PASS`, `1,229` cumulative): `baekji` beat Codex on all axes (`-7.0%` time, `-28.6%` cost, `-53.7%` peak). |
-| `25` | [25-exp23-rust-target-mini-validation-2026.md](research/25-exp23-rust-target-mini-validation-2026.md) | Rust target workload (`FFI`/`unsafe`/lifetimes, `9/9 PASS`, `1,238` cumulative): cost `-23.0%`, peak `-56.3%` vs Codex. |
-| `26` | [26-exp24-gpt63-astra-rescue-ab-2026.md](research/26-exp24-gpt63-astra-rescue-ab-2026.md) | `GPT-6.3 Astra` (`#medium`→`#max`, `1,264` cumulative): `prompt.rs` 1-line fix `KEEP`; `#max` cost `-49.8%`, peak `-54.8%` vs Codex. |
+| 20 | [20-exp18-rust-harness-vs-pi-and-codex-2026.md](research/20-exp18-rust-harness-vs-pi-and-codex-2026.md) | 4-way (`rust-sync`, `rust-async-shadow`, `pi-lean`, Codex CLI, 1,142 cumulative): 12/12 PASS, fixed overhead 0.11s. |
+| 21 | [21-exp19-hard-discriminating-ab-2026.md](research/21-exp19-hard-discriminating-ab-2026.md) | Hard 9-task 3-way (1,172 cumulative): 5/9 parity vs Codex CLI, cost -36.1% (PASS -50.2%), peak -42.2%; `async_bash=true` locked. |
+| 22 | [22-exp20-non-openai-wires-and-lowcost-ab-2026.md](research/22-exp20-non-openai-wires-and-lowcost-ab-2026.md) | Non-OpenAI native wires (OpenCode Go, Vercel Token Pass, 1,197 cumulative): 25/25 PASS, Vercel cache 96.0%. |
+| 23 | [23-exp21-shadow-verify-ofat-2026.md](research/23-exp21-shadow-verify-ofat-2026.md) | Background shadow verifier OFAT (1,209 cumulative): 0/2 join rate, <= 0.24% ceiling, DROP (`enabled: false`). |
+| 23b | [23b-exp21b-codex-overlap-correction-and-causal-detach-ab-2026.md](research/23b-exp21b-codex-overlap-correction-and-causal-detach-ab-2026.md) | Codex overlap timing correction and 1.5s early detach A/B (1,217 cumulative): 1.5s DROP, 15.0s threshold confirmed optimal. |
+| 24 | [24-exp22-p02-fullstack-v2-2026.md](research/24-exp22-p02-fullstack-v2-2026.md) | Offline 3-layer fullstack suite (12/12 PASS, 1,229 cumulative): `baekji` led Codex CLI on all axes (-7.0% time, -28.6% cost, -53.7% peak). |
+| 25 | [25-exp23-rust-target-mini-validation-2026.md](research/25-exp23-rust-target-mini-validation-2026.md) | Rust target workload (`FFI`, `unsafe`, lifetimes, 9/9 PASS, 1,238 cumulative): cost -23.0%, peak -56.3% vs Codex CLI. |
+| 26 | [26-exp24-gpt63-astra-rescue-ab-2026.md](research/26-exp24-gpt63-astra-rescue-ab-2026.md) | GPT-6.3 Astra (medium to max reasoning, 1,264 cumulative): 1-line prompt fix KEEP; max cost -49.8%, peak -54.8% vs Codex CLI. |
 
-### Phase 5: 3-Tier Evals, Anti-Cheat Seal & OSS Launch Defense (`27`–`30`)
+### Phase 5: 3-Tier Evals, Anti-Cheat Seal, and Public Launch Defense (27–30)
 
-| # | Report | Focus & Key Outcome |
+| # | Report | Focus and Key Outcome |
 | :---: | :--- | :--- |
-| `27` | [27-exp28-l1-l3-and-deepseek-baekji-vs-opencode-2026.md](research/27-exp28-l1-l3-and-deepseek-baekji-vs-opencode-2026.md) | Docker `0 GB` L1/L2/L3 stack & `baekji` vs `opencode-vanilla` (`1,361` cumulative): fixed `429` retry (`pass^3 100%`), Hard `3/3` vs `1/3`. |
-| `28` | [28-exp29-extreme-baekji-vs-dsh-2026.md](research/28-exp29-extreme-baekji-vs-dsh-2026.md) | First `baekji` vs official `dsh` showdown (`1,392` cumulative): L1/L3 wins + caught `FeatureBench Lv2` bug & reward hacking. |
-| `29` | [29-exp30-anti-cheat-seal-and-clean-baekji-vs-dsh-2026.md](research/29-exp30-anti-cheat-seal-and-clean-baekji-vs-dsh-2026.md) | **3-layer anti-cheat seal** + clean extreme 7-task (`1,402` cumulative): `baekji` **`3/7` vs `2/7`**, time `-21.3%`, cost `-27.8%`. |
-| `30` | [30-oss-launch-fullsplit-and-footprint-campaign-2026.md](research/30-oss-launch-fullsplit-and-footprint-campaign-2026.md) | **OSS Launch 6-Stage Campaign (`1,612` cumulative):** 4-way footprint, Harbor `3/3` parity, `GPT-6.2` serial A/B, uncurated 77-task full-split (`41/77` vs `43/77`, all `p = 1.0`, peak `-25.9%`), L1 `k=3`. |
+| 27 | [27-exp28-l1-l3-and-deepseek-baekji-vs-opencode-2026.md](research/27-exp28-l1-l3-and-deepseek-baekji-vs-opencode-2026.md) | Docker 0 GB L1/L2/L3 stack and `baekji` vs OpenCode (1,361 cumulative): fixed HTTP 429 retry (`pass^3` 100%), Hard 3/3 vs 1/3. |
+| 28 | [28-exp29-extreme-baekji-vs-dsh-2026.md](research/28-exp29-extreme-baekji-vs-dsh-2026.md) | First `baekji` vs official `dsh` showdown (1,392 cumulative): L1/L3 wins plus caught FeatureBench Lv2 bug and reward hacking. |
+| 29 | [29-exp30-anti-cheat-seal-and-clean-baekji-vs-dsh-2026.md](research/29-exp30-anti-cheat-seal-and-clean-baekji-vs-dsh-2026.md) | **3-layer anti-cheat seal** plus clean extreme 7-task (1,402 cumulative): `baekji` **3/7 vs 2/7**, time -21.3%, cost -27.8%. |
+| 30 | [30-oss-launch-fullsplit-and-footprint-campaign-2026.md](research/30-oss-launch-fullsplit-and-footprint-campaign-2026.md) | **Public Launch 6-Stage Campaign (1,612 cumulative):** 4-way footprint, Harbor 3/3 parity, GPT-6.2 Sol serial A/B, uncurated 77-task full-split (41/77 vs 43/77, all `p = 1.0`, peak -25.9%), L1 `k=3`. |

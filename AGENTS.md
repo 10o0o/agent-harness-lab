@@ -7,7 +7,7 @@
 
 ## Hard Invariants
 
-- **언어 및 표기:** 최상위 OSS 쇼케이스 문서(`README.md`, `BENCHMARKS.md`, `METHODOLOGY.md`, `CONTRIBUTING.md`, `docs/templates/`, `bench/results/README.md`)는 **영문**으로 유지하고, 한국어 미러(`README.ko.md`) 및 1차 연구 아카이브(`docs/research/`)·아키텍처(`docs/architecture.md`)는 **한국어**로 간결하게 관리합니다. 산문에서 bare ASCII `~`를 사용하지 않습니다(범위는 `–`, 근사치는 `약`/`approx.`, 홈 경로는 백틱 `` `~/...` `` 사용).
+- **언어 및 표기:** 최상위 OSS 쇼케이스 문서(`README.md`, `BENCHMARKS.md`, `METHODOLOGY.md`, `CONTRIBUTING.md`, `docs/templates/`, `bench/results/README.md`)는 **영문**으로 유지하고, 한국어 미러(`README.ko.md`) 및 1차 연구 아카이브(`docs/research/`)와 아키텍처(`docs/architecture.md`)는 **한국어**로 간결하게 관리합니다. 공개 문서와 차트 이미지 문구를 작성하거나 검수할 때는 로컬 스타일 가이드(`.oss-style.md`)를 따릅니다. 산문에서 bare ASCII `~`를 사용하지 않습니다(범위는 `–`, 근사치는 `약`/`approx.`, 홈 경로는 백틱 `` `~/...` `` 사용).
 - **약관 및 인증 준수 (Sanctioned Paths Only):** 소비자 구독 OAuth Client ID 도용·스푸핑·토큰 파일 임의 추출·비인가 프록시 우회를 절대 구현하거나 문서에서 권장하지 않습니다. 공식 허용된 인증 경로(표준 API Key, 공식 허용 PKCE OAuth, 공식 CLI/SDK의 문서화된 IPC/ACP 인터페이스)만 사용합니다.
 - **시크릿 보호:** `.env*`, API 키, OAuth 토큰, 로컬 인증 경로의 실제 값은 코드·문서·로그·테스트 어디에도 기록하지 않습니다.
 
