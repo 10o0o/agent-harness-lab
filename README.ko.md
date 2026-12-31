@@ -9,6 +9,8 @@
 
 > **제품 저장소 분리:** 이 연구의 결과물인 초경량 Rust 코딩 에이전트 [`baekji`](https://github.com/10o0o/baekji)는 별도 오픈소스 저장소에서 관리합니다. `bench/` 러너는 `$PATH`에 설치된 `baekji` 바이너리를 실행합니다.
 
+[핵심 결과](#핵심-실측-결과-누적-1617회) · [성적표](#주요-성적표-요약) · [5분 재현](#5분-빠른-재현) · [문서 지도](#문서와-저장소-지도) · [BENCHMARKS.md](BENCHMARKS.md) · [METHODOLOGY.md](METHODOLOGY.md)
+
 ---
 
 ## 핵심 실측 결과 (누적 1,617회)

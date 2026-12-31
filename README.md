@@ -9,6 +9,8 @@ Quantitative benchmark framework, 3-layer anti-cheat cleanroom, 1,617-trial cont
 
 > **Product repository:** The resulting lightweight Rust coding agent, [`baekji`](https://github.com/10o0o/baekji), lives in its own repository. The runners in `bench/` invoke `baekji` from `$PATH`.
 
+[Key Findings](#key-empirical-findings-1617-trials) · [Scorecard](#headline-scorecard) · [Reproduce](#5-minute-reproduction) · [Repo Map](#documentation-and-repository-map) · [BENCHMARKS.md](BENCHMARKS.md) · [METHODOLOGY.md](METHODOLOGY.md)
+
 ---
 
 ## Key Empirical Findings (1,617 Trials)
