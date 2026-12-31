@@ -3,7 +3,7 @@
 - **실측 일자:** 2026-12-29
 - **신규 트라이얼:** `6`회 `workers=1` 엄격 교차 클린룸 실측 (`gh-ralph` AB · `tb-cython` BA · `better-auth` AB, `pi-lean v1.5 (5b084b8)` 동결 코드 vs 순정 `Codex CLI Vanilla 0.180.0`, `GPT-6.2 medium`, 디스크 누수 `0.0 GB`)
 - **누적 트라이얼:** 총 **`1,108`회** (`exp1`–`exp14` `1,102`회 + `exp15` `6`회)
-- **원장·원시 트레이스:** [bench/results/exp15-interleaved-latency-audit-20261229/summary.md](../../bench/results/exp15-interleaved-latency-audit-20261229/summary.md) · 실행기: [bench/run_exp15_interleaved_latency_audit.py](../../bench/run_exp15_interleaved_latency_audit.py)
+- **원장·원시 트레이스:** [bench/results/exp15-interleaved-latency-audit-20261229/summary.md](../../bench/results/exp15-interleaved-latency-audit-20261229/summary.md) · 실행기: [bench/archive/run_exp15_interleaved_latency_audit.py](../../bench/archive/run_exp15_interleaved_latency_audit.py)
 
 ---
 

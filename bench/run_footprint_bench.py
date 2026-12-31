@@ -33,11 +33,11 @@ REPO_ROOT = BENCH_DIR.parent
 if str(BENCH_DIR) not in sys.path:
     sys.path.insert(0, str(BENCH_DIR))
 
+from core.baekji_runner import DEFAULT_BAEKJI_BIN, run_baekji_with_trace
+from core.codex_runner import run_codex_with_trace
 from core.dsh_runner import DEFAULT_DSH_BIN, run_dsh_with_trace
 from core.ledger import load_price_sheet
 from core.models import TaskInstance, WorkspaceHandle
-from run_exp15_interleaved_latency_audit import run_codex_with_trace
-from run_exp18_rust_harness_vs_pi_and_codex import DEFAULT_RUST_BIN, run_rust_with_trace
 from run_l1_micro_eval import run_opencode_vanilla_with_trace
 
 MINIMAL_PROMPT = "Reply with ONLY OK. Do not run any tools."
@@ -132,7 +132,7 @@ def _measure_cold_startup(cmd: list[str], runs: int = 15) -> dict[str, Any]:
 
 def inspect_harness_static(name: str) -> dict[str, Any]:
     if name == "baekji":
-        p = Path(DEFAULT_RUST_BIN).resolve()
+        p = Path(DEFAULT_BAEKJI_BIN).resolve()
         libs = _count_ldd_libs(p)
         return {
             "harness": "baekji",
@@ -271,8 +271,8 @@ def measure_1turn_prompt_tax(
                 ("opencode-go/deepseek-v4.1-flash#high", "opencode-go/deepseek-v4.1-flash"),
                 ("vercel/deepseek/deepseek-v4.1-flash-1214#high", "vercel/deepseek/deepseek-v4.1-flash-1214"),
             ):
-                exec_res, _ = run_rust_with_trace(
-                    rust_bin=DEFAULT_RUST_BIN,
+                exec_res, _ = run_baekji_with_trace(
+                    rust_bin=DEFAULT_BAEKJI_BIN,
                     task=task,
                     run_root=run_root,
                     trial_home=trial_home,
@@ -332,8 +332,8 @@ def measure_1turn_prompt_tax(
             }
 
         if harness == "baekji" and model_family == "gpt62":
-            exec_res, _ = run_rust_with_trace(
-                rust_bin=DEFAULT_RUST_BIN,
+            exec_res, _ = run_baekji_with_trace(
+                rust_bin=DEFAULT_BAEKJI_BIN,
                 task=task,
                 run_root=run_root,
                 trial_home=trial_home,

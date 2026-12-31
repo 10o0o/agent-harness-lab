@@ -41,13 +41,12 @@ from adapters.base import BENCH_CACHE_ROOT
 from adapters.senior_swebench import SeniorSweBenchAdapter
 from adapters.swebench_live import SWEBenchLiveAdapter
 from adapters.tbench import TerminalBenchAdapter
+from core.baekji_runner import DEFAULT_BAEKJI_BIN as DEFAULT_RUST_BIN, run_baekji_with_trace as run_rust_with_trace
 from core.cleanroom_net import audit_trace_for_cheating
 from core.dsh_runner import DEFAULT_DSH_BIN, run_dsh_with_trace
 from core.ledger import detect_quota_error, load_price_sheet
 from core.models import QuotaExhaustedError, TaskInstance
-from run_exp12_hard_2026_benchmarks import check_disk_headroom
-from run_exp18_rust_harness_vs_pi_and_codex import DEFAULT_RUST_BIN, run_rust_with_trace
-from run_exp19_hard_discriminating_ab import cleanup_task_image, format_judge_detail
+from core.runtime_hygiene import check_disk_headroom, cleanup_task_image, format_judge_detail
 
 GO_MODEL_KEY = "opencode-go/deepseek-v4.1-flash"
 VERCEL_MODEL_KEY = "vercel/deepseek/deepseek-v4.1-flash-1214"

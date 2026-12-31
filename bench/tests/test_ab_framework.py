@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import json
+import os
 import sqlite3
 import subprocess
 import sys
@@ -35,7 +36,7 @@ from core.pipeline import _detect_plan_review_failure, _extract_assistant_text
 from core.snapshots import extract_pre_and_post_snapshots
 from core.verdict import analyze_evaluator_2x2, compute_occam_verdict, render_suite_report, summarize_results
 
-DOTFILES_REPO = Path("/home/jake/workspace/config/dotfiles")
+DOTFILES_REPO = Path(os.environ.get("BENCH_DOTFILES_REPO", Path.home() / "workspace/config/dotfiles"))
 
 
 class OverridesAndIsolationTests(unittest.TestCase):
@@ -47,6 +48,14 @@ class OverridesAndIsolationTests(unittest.TestCase):
 
         with tempfile.TemporaryDirectory(prefix="test-ab-overrides-") as tmp:
             root = Path(tmp)
+            has_pre_ut = (
+                subprocess.run(
+                    ["git", "-C", str(DOTFILES_REPO), "rev-parse", "--verify", "624b342"],
+                    capture_output=True,
+                    check=False,
+                ).returncode
+                == 0
+            )
             arm = ArmConfig(
                 name="custom-ablation",
                 description="test all override switches",
@@ -55,7 +64,7 @@ class OverridesAndIsolationTests(unittest.TestCase):
                 model_ref="@frontier_build",
                 overrides=ArmOverrides(
                     mode="harness",
-                    source="HEAD",
+                    source="624b342" if has_pre_ut else "HEAD",
                     brake_agents=("build",),
                     allow_explore=False,
                     delegation_hint=False,

@@ -4,7 +4,7 @@
 - **신규 트라이얼:** `14`회 디스크 안전 병렬 실측 (`SWE-EVO` `8`회 + `Senior SWE-bench` `6`회)
 - **누적 트라이얼:** 총 **`1,088`회** (`exp1`–`exp11` `1,074`회 + `exp12` `14`회)
 - **디스크 안전 검증:** `7`개 대형 Docker 이미지 pull·빌드 전후 호스트 디스크 변화 **`0.0 GB`** (`/` `845 GB` 여유, Docker 이미지 `8`개 `6.317 GB` 원상 유지)
-- **원장:** [bench/results/exp12-swe-evo-and-senior-swebench-20261229/summary.md](../../bench/results/exp12-swe-evo-and-senior-swebench-20261229/summary.md) · 어댑터: [swe_evo.py](../../bench/adapters/swe_evo.py) · [senior_swebench.py](../../bench/adapters/senior_swebench.py) · 실행기: [run_exp12_hard_2026_benchmarks.py](../../bench/run_exp12_hard_2026_benchmarks.py)
+- **원장:** [bench/results/exp12-swe-evo-and-senior-swebench-20261229/summary.md](../../bench/results/exp12-swe-evo-and-senior-swebench-20261229/summary.md) · 어댑터: [swe_evo.py](../../bench/adapters/swe_evo.py) · [senior_swebench.py](../../bench/adapters/senior_swebench.py) · 실행기: [run_exp12_hard_2026_benchmarks.py](../../bench/archive/run_exp12_hard_2026_benchmarks.py)
 
 ---
 

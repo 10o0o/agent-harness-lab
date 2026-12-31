@@ -3,7 +3,7 @@
 - **실측 일자:** 2026-12-29
 - **신규 트라이얼:** `10`회 `workers=1` 교차(AB/BA) 클린룸 실측 (`GPT-6.2 medium` 3과제 6런 + `DeepSeek Flash high` 2과제 4런, 2개 독립 프로바이더 스트림, 디스크 누수 `0.0 GB`)
 - **누적 트라이얼:** 총 **`1,118`회** (`exp1`–`exp15` `1,108`회 + `exp16` `10`회)
-- **원장·원시 트레이스:** [bench/results/exp16-async-bash-yield-ab-20261229/summary.md](../../bench/results/exp16-async-bash-yield-ab-20261229/summary.md) · 실행기: [bench/run_exp16_async_bash_yield_ab.py](../../bench/run_exp16_async_bash_yield_ab.py)
+- **원장·원시 트레이스:** [bench/results/exp16-async-bash-yield-ab-20261229/summary.md](../../bench/results/exp16-async-bash-yield-ab-20261229/summary.md) · 실행기: [bench/archive/run_exp16_async_bash_yield_ab.py](../../bench/archive/run_exp16_async_bash_yield_ab.py)
 
 ---
 

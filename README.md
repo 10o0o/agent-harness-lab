@@ -60,7 +60,7 @@
 ├── AGENTS.md          # 저장소 불변식, 문서 소유권, 검증 게이트
 ├── README.md          # 프로젝트 개요, 결론 요약, 문서 진입점
 ├── configs/           # 벤치마크용 비시크릿 2계층 YAML 설정 (`harness.yaml`, `profiles.yaml`)
-├── bench/             # 재사용형 A/B 벤치마크 엔진(ab.py), 11종 어댑터, L1/L2/L3 평가기, 5대 스위트, 원장
+├── bench/             # 현역 벤치마크 진입점 8종, core/ 공용 러너, 11종 adapters/, harbor/, archive/(과거 23종), 원장
 ├── prototypes/        # 벤치마크 검증 기반 극경량 Pi 확장 기준선(pi-lean v1.5)
 └── docs/
     ├── README.md      # 문서 카테고리 인덱스

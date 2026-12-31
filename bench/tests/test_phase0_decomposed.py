@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import json
+import os
 import sqlite3
 import subprocess
 import sys
@@ -20,7 +21,7 @@ from core.models import ArmConfig, ArmOverrides, load_model_profiles
 from core.overrides import prepare_isolated_home
 from core.verdict import compute_occam_verdict, exact_mcnemar_p, paired_outcome_and_cop_ci, summarize_results
 
-DOTFILES_REPO = Path("/home/jake/workspace/config/dotfiles")
+DOTFILES_REPO = Path(os.environ.get("BENCH_DOTFILES_REPO", Path.home() / "workspace/config/dotfiles"))
 
 
 class Phase0VerdictStatsTests(unittest.TestCase):
@@ -131,6 +132,15 @@ class Phase0OrthogonalOverridesTests(unittest.TestCase):
             self.assertNotIn("explore", oc_a2a.get("agents", {}))
 
             # S2 vs S3 + D1: Node ESM runtime check on patched plan-guard.mjs & stuck-detector.mjs
+            has_pre_ut = (
+                subprocess.run(
+                    ["git", "-C", str(DOTFILES_REPO), "rev-parse", "--verify", "624b342"],
+                    capture_output=True,
+                    check=False,
+                ).returncode
+                == 0
+            )
+            plugin_src = "624b342" if has_pre_ut else "WORKTREE"
             s2 = ArmConfig(
                 "S2",
                 "explore + direct test",
@@ -139,7 +149,7 @@ class Phase0OrthogonalOverridesTests(unittest.TestCase):
                 "@worker_default",
                 ArmOverrides(
                     mode="harness",
-                    source="WORKTREE",
+                    source=plugin_src,
                     allow_general=False,
                     subagent_routing_mode="s2_explore_direct_test",
                     delegation_hint=False,
@@ -159,7 +169,7 @@ class Phase0OrthogonalOverridesTests(unittest.TestCase):
                 "@worker_default",
                 ArmOverrides(
                     mode="harness",
-                    source="WORKTREE",
+                    source=plugin_src,
                     general_read_only=True,
                     subagent_routing_mode="s3_explore_general_test",
                     stuck_detector=True,

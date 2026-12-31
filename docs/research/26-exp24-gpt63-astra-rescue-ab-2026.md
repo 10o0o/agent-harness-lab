@@ -14,9 +14,9 @@
 - **비교군 (`2`개, 과제당 `--workers 2` 동시 실행, `bwrap` 클린룸):**
   1. `ah-astra`: Rust `ah` (`openai-codex/gpt-6.3-astra#medium|high`, `async_bash=true`, `shadow_verify=false`)
   2. `codex-cli-astra`: 순정 `Codex CLI 0.180.0` (`gpt-6.3-astra`, effort `medium|high`, `compute_codex_overlap_aware_breakdown` 적용)
-- **사전 인프라 보강 및 재실행 위생:** [run_exp15_interleaved_latency_audit.py](../../bench/run_exp15_interleaved_latency_audit.py)의 `run_codex_with_trace`에 `model_id`/`model_key`/`effort` 선택 인자를 추가했고, `exp24b` 실행 중 병행 세션의 `configs/harness.yaml` 스키마 변경과 바이너리 빌드 사이 찰나에 발생한 `fb-xarray-chunks | ah-astra` `0.029s` 즉시 종료 1건은 원장에서 제거한 뒤 새 빌드 확인 후 깨끗이 단독 재실행해 `stderr` `0`건으로 마감했다.
+- **사전 인프라 보강 및 재실행 위생:** [run_exp15_interleaved_latency_audit.py](../../bench/archive/run_exp15_interleaved_latency_audit.py)의 `run_codex_with_trace`에 `model_id`/`model_key`/`effort` 선택 인자를 추가했고, `exp24b` 실행 중 병행 세션의 `configs/harness.yaml` 스키마 변경과 바이너리 빌드 사이 찰나에 발생한 `fb-xarray-chunks | ah-astra` `0.029s` 즉시 종료 1건은 원장에서 제거한 뒤 새 빌드 확인 후 깨끗이 단독 재실행해 `stderr` `0`건으로 마감했다.
 - **디스크 안전:** 과제 종료 즉시 해당 벤치 이미지만 삭제(잔류 벤치 이미지 `0`건, `/` 여유 `838 GB`, 호스트 컨테이너 무접촉).
-- **실행 러너 및 원장:** [`bench/run_exp24_gpt63_astra_rescue.py`](../../bench/run_exp24_gpt63_astra_rescue.py), [`exp24` 요약](../../bench/results/exp24-gpt63-astra-rescue/summary.md) / [`results.json`](../../bench/results/exp24-gpt63-astra-rescue/results.json), [`exp24b` 요약](../../bench/results/exp24b-gpt63-astra-high-rescue/summary.md) / [`results.json`](../../bench/results/exp24b-gpt63-astra-high-rescue/results.json).
+- **실행 러너 및 원장:** [`bench/archive/run_exp24_gpt63_astra_rescue.py`](../../bench/archive/run_exp24_gpt63_astra_rescue.py), [`exp24` 요약](../../bench/results/exp24-gpt63-astra-rescue/summary.md) / [`results.json`](../../bench/results/exp24-gpt63-astra-rescue/results.json), [`exp24b` 요약](../../bench/results/exp24b-gpt63-astra-high-rescue/summary.md) / [`results.json`](../../bench/results/exp24b-gpt63-astra-high-rescue/results.json).
 
 ---
 

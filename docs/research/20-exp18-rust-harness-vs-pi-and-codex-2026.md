@@ -16,7 +16,7 @@
   3. `pi-lean-v1.5`: 동결 기준선 (`prototypes/pi-lean`, Node + Pi `"transport": "auto"`)
   4. `codex-cli-vanilla`: 순정 `Codex CLI 0.180.0` (`--ignore-user-config --ignore-rules --web-search disabled`)
 - **과제 및 실행 방식:** `exp15`–`exp17` 공통 PASS 3과제(`gh-ralph`, `tb-cython`, `better-auth-fix-api-key-run`), 과제당 `--workers 4`로 **4개 비교군을 동일 시각 동시 실행**(API 시간대 교란 제거) + 과제 종료 즉시 Docker 이미지 정리(호스트 컨테이너 무간섭, 디스크 여유 `/` `840.0 GB → 839.9 GB`, `/tmp` `11.1 GB`).
-- **실행 러너 및 원장:** [`bench/run_exp18_rust_harness_vs_pi_and_codex.py`](../../bench/run_exp18_rust_harness_vs_pi_and_codex.py), [`bench/results/exp18-rust-harness-ab/summary.md`](../../bench/results/exp18-rust-harness-ab/summary.md), [`bench/results/exp18-rust-harness-ab/results.json`](../../bench/results/exp18-rust-harness-ab/results.json).
+- **실행 러너 및 원장:** [`bench/archive/run_exp18_rust_harness_vs_pi_and_codex.py`](../../bench/archive/run_exp18_rust_harness_vs_pi_and_codex.py), [`bench/results/exp18-rust-harness-ab/summary.md`](../../bench/results/exp18-rust-harness-ab/summary.md), [`bench/results/exp18-rust-harness-ab/results.json`](../../bench/results/exp18-rust-harness-ab/results.json).
 
 ---
 
@@ -63,7 +63,7 @@
    - **운용 선택 기준:** 속도 우선은 `rust-async-shadow` (`630.2s`, `pi-lean` 대비 `-14.5%`), 최저 비용 우선은 `rust-sync` (`$0.4510`, `Codex CLI` 대비 `-33.7%`, `pi-lean` 대비 `-12.5%`).
 3. **순정 `Codex CLI`와의 LLM 시간 격차(`386.0s` vs `492.7s`) 및 `unified_exec` 오버랩 역산 착시 교정:**
    - 초기 단순 역산식(`duration - sum(tool_dur)`)은 `codex exec --json`이 `1s` yield 백그라운드 PTY 전체 수명(`146.4s`, 합집합 `144.1s`)을 `command_execution` 길이로 기록하는 특성 때문에, 백그라운드 명령과 동시에 돌아간 LLM 시간(`63.3s`, 총 `29`개 스텝 중첩)까지 분모에서 차감하여 `Codex CLI`의 `tok/s`를 `52.7 tok/s`로 과장하는 착시가 있었습니다.
-   - `session_steps` 원시 ISO 타임스탬프에서 도구 실행이 전혀 겹치지 않은 순수 스텝만 분리해 정밀 보정한 결과([`compute_codex_overlap_aware_breakdown`](../../bench/run_exp15_interleaved_latency_audit.py)), 순정 `codex-cli-vanilla`의 실제 비겹침 순수 속도는 **`44.2 tok/s` (유효 `43.7 tok/s`)** 로 `rust-sync` (`38.4 tok/s`), `pi-lean` (`36.7 tok/s`), `rust-async-shadow` (`34.7 tok/s`) 대비 순수 서버 처리량 차이는 **`약 +14–15%` (`1.14–1.15배`)** 수준임이 확인되었습니다.
+   - `session_steps` 원시 ISO 타임스탬프에서 도구 실행이 전혀 겹치지 않은 순수 스텝만 분리해 정밀 보정한 결과([`compute_codex_overlap_aware_breakdown`](../../bench/archive/run_exp15_interleaved_latency_audit.py)), 순정 `codex-cli-vanilla`의 실제 비겹침 순수 속도는 **`44.2 tok/s` (유효 `43.7 tok/s`)** 로 `rust-sync` (`38.4 tok/s`), `pi-lean` (`36.7 tok/s`), `rust-async-shadow` (`34.7 tok/s`) 대비 순수 서버 처리량 차이는 **`약 +14–15%` (`1.14–1.15배`)** 수준임이 확인되었습니다.
    - 결국 `exp18`의 총시간 차이(`472.8s` vs `630.2s`)는 거대한 서버 스로틀링 때문이 아니라, **① `Codex CLI`의 `1s` yield 공격적 오버랩(`63.3s`, 대신 비용 `+36.7%` 증가) + 출력 토큰 감소(`-11.2%`)** 와 **② 소폭의 1st-party 출력 처리량 우위(`+14–15%`)** 가 합쳐진 결과입니다.
 
 ---

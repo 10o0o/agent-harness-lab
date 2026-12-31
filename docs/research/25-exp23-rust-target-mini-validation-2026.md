@@ -16,7 +16,7 @@
   3. `pg-rust-react` (`polyglot` / `rust__react`): 콜백 클로저 라이프타임·반응형 의존성 그래프 전파 (`polyglot-test` → `cargo test -- --include-ignored`)
 - **비교군:** `ah-flash` (`opencode-go/deepseek-v4.1-flash#high`), `ah-gpt62` (`openai-codex/gpt-6.2-sol#medium`), `codex-cli-vanilla` (`Codex CLI 0.180.0`, `compute_codex_overlap_aware_breakdown` 적용).
 - **디스크 안전:** 과제 종료 직후 `agent-bench-tbench-polyglot-rust-c:latest` 및 `agent-bench-polyglot-rust:latest` 2종만 개별 삭제(전역 `docker system prune -a` 미사용, `/` 여유 `839 GB` 유지, 잔류 이미지 `0`건).
-- **실행 러너 및 원장:** [`bench/run_exp23_rust_target_validation.py`](../../bench/run_exp23_rust_target_validation.py), [`bench/results/exp23-rust-target-validation/summary.md`](../../bench/results/exp23-rust-target-validation/summary.md), [`bench/results/exp23-rust-target-validation/results.json`](../../bench/results/exp23-rust-target-validation/results.json).
+- **실행 러너 및 원장:** [`bench/archive/run_exp23_rust_target_validation.py`](../../bench/archive/run_exp23_rust_target_validation.py), [`bench/results/exp23-rust-target-validation/summary.md`](../../bench/results/exp23-rust-target-validation/summary.md), [`bench/results/exp23-rust-target-validation/results.json`](../../bench/results/exp23-rust-target-validation/results.json).
 
 ---
 

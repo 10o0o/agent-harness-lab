@@ -16,7 +16,7 @@
 - **Stage 0 스모크 포착 패치 (`baekji`: `crates/baekji-providers/src/anthropic_messages.rs`):**
   - `opencode-go` 2모델은 첫 스모크에서 `5.5–6.6s` · `patched=True` · KV-Cache `85.8%`로 즉시 통과.
   - `vercel` 2모델은 동작은 성공했으나 `message_delta.usage`의 `input_tokens`/`cache_read_input_tokens`를 누락해 토큰이 `0`으로 찍히는 버그를 포착 → `apply_anthropic_usage` 헬퍼 병합 패치 및 회귀 단위 테스트(`merges_vercel_gateway_usage_from_message_delta`) 추가 후 재검증에서 `93.2%–97.8%` 캐시 정상 집계를 확정했습니다.
-- **실행 러너 및 원장:** [`bench/run_exp20_non_openai_wires.py`](../../bench/run_exp20_non_openai_wires.py), [`bench/results/exp20-non-openai-wires/summary.md`](../../bench/results/exp20-non-openai-wires/summary.md), [`bench/results/exp20-non-openai-wires/results.json`](../../bench/results/exp20-non-openai-wires/results.json).
+- **실행 러너 및 원장:** [`bench/archive/run_exp20_non_openai_wires.py`](../../bench/archive/run_exp20_non_openai_wires.py), [`bench/results/exp20-non-openai-wires/summary.md`](../../bench/results/exp20-non-openai-wires/summary.md), [`bench/results/exp20-non-openai-wires/results.json`](../../bench/results/exp20-non-openai-wires/results.json).
 
 ---
 

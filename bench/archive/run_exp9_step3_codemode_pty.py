@@ -1,16 +1,11 @@
 #!/usr/bin/env python3
-"""Exp 8: Pre-Step-3 Efficiency & Model-Affinity Ablation Matrix (`pi-lean v1.3`).
+"""Step 3 Benchmark (`exp9`): Rust Harness Remaining 2 High-Leverage Mechanisms A/B on `pi-lean v1.4`.
 
-Locked `/grill-me` balanced matrix:
-  - 8A (`pi-lean-v1.3-core`, Flash 8 tasks): Lever A (Pass-Quiet exit=0 test slice + Read `42\\t` tab
-    format + final full-module regression line) vs `pi-lean-v1.2`.
-  - 8B (`pi-lean-v1.3-dedup-read`, Flash 4 read-heavy tasks): Isolated Lever C (`PI_LEAN_DEDUP_READ=1`)
-    on `gh-plugin`, `gh-ralph`, `live-a2a-443`, `live-authlib-802`.
-  - 8C (`pi-lean-v1.3-codex-patch-med`, Codex GPT-6.2 medium 4 tasks): Lever A + Lever B (4-tool
-    auto-swap `edit`+`write` -> `apply_patch`) on `gh-ralph`, `live-a2a-443`, `live-authlib-802`,
-    `tb-cython`, directly comparing against `exp7` `pi-lean-v1.2-gpt62-solo` & `OpenCode frontier-S0`.
-  - 8D (`pi-lean-v1.3-codex-patch-high`, Codex GPT-6.2 high targeted): Lever D calibration ONLY on
-    specific tasks (`--shorts ...`, e.g. 1-2 tasks that failed in 8C).
+Runs single-variable A/B on the exact 8 matched live tasks (`opencode-go/deepseek-v4.1-flash#high`)
+on top of unified 4-tool `pi-lean v1.4` (`read`, `bash`, `grep`, `apply_patch` + dedup-read + pass-quiet):
+  - 3A (`pi-lean-v1.4-codemode`): Enables Pi's built-in `builtin:codemode` (Script Mode / PTC).
+  - 3B (`pi-lean-v1.4-persistent-bash`): Enables stateful `PersistentBashSession` (`PI_LEAN_PERSISTENT_BASH=1`).
+Baseline on identical unified 4-tool `apply_patch` is already recorded in `exp8` (`pi-lean-v1.3-flash-apply-patch`).
 """
 
 from __future__ import annotations
@@ -26,28 +21,23 @@ import time
 from pathlib import Path
 from typing import Any
 
-BENCH_DIR = Path(__file__).resolve().parent
-if str(BENCH_DIR) not in sys.path:
-    sys.path.insert(0, str(BENCH_DIR))
+ARCHIVE_DIR = Path(__file__).resolve().parent
+BENCH_DIR = ARCHIVE_DIR.parent
+for _p in (str(ARCHIVE_DIR), str(BENCH_DIR)):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
 
 from adapters.base import BENCH_CACHE_ROOT
 from core.ledger import load_price_sheet
 from core.models import TaskInstance
 from core.verdict import render_suite_report, summarize_results
-from run_exp7_frontier_pi_lean import PART_A_TASKS, load_task
+from run_exp7_frontier_pi_lean import load_task
 from run_opencode_vs_pi_lean import MATCHED_8_TASKS, execute_pi_lean_on_task
 
-DEDUP_4_SHORTS = ("gh-plugin", "gh-ralph", "live-a2a-443", "live-authlib-802")
-ARM_ORDER = (
-    "pi-lean-v1.3-core",
-    "pi-lean-v1.3-dedup-read",
-    "pi-lean-v1.3-flash-apply-patch",
-    "pi-lean-v1.3-codex-patch-med",
-    "pi-lean-v1.3-codex-patch-high",
-)
+ARM_ORDER = ("pi-lean-v1.4-codemode", "pi-lean-v1.4-persistent-bash")
 
 
-def write_exp8_outputs(out_dir: Path, records: list[dict[str, Any]]) -> dict[str, Any]:
+def write_exp9_outputs(out_dir: Path, records: list[dict[str, Any]]) -> dict[str, Any]:
     out_dir.mkdir(parents=True, exist_ok=True)
     order_arm = {a: i for i, a in enumerate(ARM_ORDER)}
     order_short = {s: i for i, (_, _, s) in enumerate(MATCHED_8_TASKS)}
@@ -56,21 +46,20 @@ def write_exp8_outputs(out_dir: Path, records: list[dict[str, Any]]) -> dict[str
 
     seen_arms = [a for a in ARM_ORDER if any(r["arm"] == a for r in records)]
     summary = summarize_results(records, arm_order=seen_arms, baseline_arm=seen_arms[0] if seen_arms else None)
-    md = render_suite_report(summary, records, title="실험 8 (`pi-lean v1.3`): I/O 다이어트 · Codex `apply_patch` 스왑 · 중복 Read · 추론 강도 분해 검증")
+    md = render_suite_report(summary, records, title="실험 9 (3단계): Rust 하네스 잔여 2대 부품 (`codemode` Script Mode & `영속 셸`) 단일 변인 A/B")
     lines = [
         "",
         "## 3. 비교군 · 과제별 상세 원장",
         "",
-        "| 비교군 (`arm`) | 과제 (`short`) | 당락 | 비용 | 시간 | 1턴 tok | 캐시 | 추론 tok | 최종검증 | 도구 호출 |",
-        "| :--- | :--- | :---: | ---: | ---: | ---: | ---: | ---: | :---: | :--- |",
+        "| 비교군 (`arm`) | 과제 (`short`) | 당락 | 비용 | 시간 | 1턴 tok | 캐시 | 추론 tok | 도구 호출 |",
+        "| :--- | :--- | :---: | ---: | ---: | ---: | ---: | ---: | :--- |",
     ]
     for r in records:
         lg = r["ledger"]
         ok = "**PASS**" if r["judge"]["passed"] else "FAIL"
         lines.append(
             f"| `{r['arm']}` | `{r['short']}` | {ok} | `${lg['run_cost_usd']:.4f}` | `{r['duration_sec']:.1f}s` | "
-            f"`{lg['first_turn_input_tokens']:,}` | `{lg['cache_hit_pct']:.1f}%` | `{lg['tokens']['reasoning']:,}` | "
-            f"`{lg['verify_calls_after_last_edit']}` | `{lg['tool_counts']}` |"
+            f"`{lg['first_turn_input_tokens']:,}` | `{lg['cache_hit_pct']:.1f}%` | `{lg['tokens']['reasoning']:,}` | `{lg['tool_counts']}` |"
         )
     (out_dir / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     (out_dir / "summary.md").write_text(md + "\n".join(lines) + "\n", encoding="utf-8")
@@ -78,57 +67,31 @@ def write_exp8_outputs(out_dir: Path, records: list[dict[str, Any]]) -> dict[str
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Exp 8: pi-lean v1.3 Efficiency & Model-Affinity Ablation")
+    parser = argparse.ArgumentParser(description="Exp 9 (Step 3): codemode & persistent-bash A/B on pi-lean v1.4")
     parser.add_argument(
         "--out-dir",
-        default=str(BENCH_DIR / "results/exp8-v13-efficiency-and-codex-patch-20261229"),
+        default=str(BENCH_DIR / "results/exp9-step3-codemode-and-persistent-bash-20261229"),
     )
-    parser.add_argument(
-        "--stages",
-        required=True,
-        help="Comma-separated stages to run: 8a,8b,8c,8d",
-    )
-    parser.add_argument("--shorts", default=None, help="Optional comma-separated short task filter (required/recommended for 8d)")
-    parser.add_argument("--workers", type=int, default=8, help="Parallel workers (default 8)")
+    parser.add_argument("--stages", default="3a,3b", help="Comma-separated stages: 3a,3b")
+    parser.add_argument("--workers", type=int, default=4, help="Parallel workers (default 4 to avoid provider 429)")
     args = parser.parse_args(argv)
 
     out_dir = Path(args.out_dir).resolve()
     stages = [s.strip().lower() for s in args.stages.split(",") if s.strip()]
-    short_filter = {s.strip() for s in args.shorts.split(",") if s.strip()} if args.shorts else None
-
     price_sheet = load_price_sheet()
     work_parent = BENCH_CACHE_ROOT / "t"
     work_parent.mkdir(parents=True, exist_ok=True)
     adapters_cache: dict[str, Any] = {}
 
-    # (arm_name, provider, model_id, thinking, extra_env, adapter, task, short)
-    jobs: list[tuple[str, str, str, str, dict[str, str], Any, TaskInstance, str]] = []
-
-    def _add(arm: str, prov: str, mid: str, think: str, env_ov: dict[str, str], task_list: Any) -> None:
-        for ds, tid, short in task_list:
-            if short_filter and short not in short_filter:
-                continue
+    jobs: list[tuple[str, bool, dict[str, str], Any, TaskInstance, str]] = []
+    if "3a" in stages:
+        for ds, tid, short in MATCHED_8_TASKS:
             ad, t = load_task(adapters_cache, ds, tid)
-            jobs.append((arm, prov, mid, think, env_ov, ad, t, short))
-
-    if "8a" in stages:
-        _add("pi-lean-v1.3-core", "opencode-go", "deepseek-v4.1-flash", "high", {"PI_LEAN_DEDUP_READ": "0"}, MATCHED_8_TASKS)
-    if "8b" in stages:
-        subset = [it for it in MATCHED_8_TASKS if it[2] in DEDUP_4_SHORTS]
-        _add("pi-lean-v1.3-dedup-read", "opencode-go", "deepseek-v4.1-flash", "high", {"PI_LEAN_DEDUP_READ": "1"}, subset)
-    if "8c" in stages:
-        _add("pi-lean-v1.3-codex-patch-med", "openai-codex", "gpt-6.2-sol", "medium", {"PI_LEAN_DEDUP_READ": "0"}, PART_A_TASKS)
-    if "8d" in stages:
-        _add("pi-lean-v1.3-codex-patch-high", "openai-codex", "gpt-6.2-sol", "high", {"PI_LEAN_DEDUP_READ": "0"}, PART_A_TASKS)
-    if "8e" in stages:
-        _add(
-            "pi-lean-v1.3-flash-apply-patch",
-            "opencode-go",
-            "deepseek-v4.1-flash",
-            "high",
-            {"PI_LEAN_DEDUP_READ": "1", "PI_LEAN_FORCE_APPLY_PATCH": "1"},
-            MATCHED_8_TASKS,
-        )
+            jobs.append(("pi-lean-v1.4-codemode", True, {"PI_LEAN_PERSISTENT_BASH": "0"}, ad, t, short))
+    if "3b" in stages:
+        for ds, tid, short in MATCHED_8_TASKS:
+            ad, t = load_task(adapters_cache, ds, tid)
+            jobs.append(("pi-lean-v1.4-persistent-bash", False, {"PI_LEAN_PERSISTENT_BASH": "1"}, ad, t, short))
 
     res_file = out_dir / "results.json"
     records: list[dict[str, Any]] = json.loads(res_file.read_text(encoding="utf-8")) if res_file.is_file() else []
@@ -136,16 +99,16 @@ def main(argv: list[str] | None = None) -> int:
     write_lock = threading.Lock()
     docker_images_to_clean: set[str] = set()
 
-    def _run(job: tuple[str, str, str, str, dict[str, str], Any, TaskInstance, str]) -> None:
-        arm, prov, mid, think, env_ov, adapter, task, short = job
+    def _run(job: tuple[str, bool, dict[str, str], Any, TaskInstance, str]) -> None:
+        arm, use_codemode, env_ov, adapter, task, short = job
         with write_lock:
             if (task.task_id, arm) in done_keys:
                 print(f"[SKIP] {short} / {arm} already recorded", flush=True)
                 return
 
-        print(f"[RUN] task={short} ({task.dataset}) arm={arm} model={prov}/{mid}#{think}", flush=True)
+        print(f"[RUN] task={short} ({task.dataset}) arm={arm}", flush=True)
         t0 = time.monotonic()
-        with tempfile.TemporaryDirectory(prefix=f"exp8-{short}-{arm[-4:]}-", dir=str(work_parent)) as tmp_run:
+        with tempfile.TemporaryDirectory(prefix=f"exp9-{short}-{arm[-4:]}-", dir=str(work_parent)) as tmp_run:
             run_root = Path(tmp_run)
             trial_home = run_root / "home"
             trial_home.mkdir(parents=True, exist_ok=True)
@@ -157,11 +120,12 @@ def main(argv: list[str] | None = None) -> int:
                     trial_home=trial_home,
                     workspace=ws,
                     price_sheet=price_sheet,
-                    provider=prov,
-                    model_id=mid,
-                    thinking=think,
+                    provider="opencode-go",
+                    model_id="deepseek-v4.1-flash",
+                    thinking="high",
                     vanilla=False,
                     extra_env=env_ov,
+                    enable_codemode=use_codemode,
                 )
                 verdict = adapter.score_patch_or_workspace(task, exec_res["post_final_review_snapshot"], work_parent)
             finally:
@@ -180,7 +144,6 @@ def main(argv: list[str] | None = None) -> int:
             "task_id": task.task_id,
             "dataset": task.dataset,
             "arm": arm,
-            "model_ref": f"{prov}/{mid}#{think}",
             "duration_sec": exec_res["duration_sec"],
             "wall_total_sec": round(time.monotonic() - t0, 3),
             "returncode": exec_res["returncode"],
@@ -190,24 +153,19 @@ def main(argv: list[str] | None = None) -> int:
             "ledger": exec_res["ledger"],
         }
         with write_lock:
-            if res_file.is_file():
-                disk_recs = json.loads(res_file.read_text(encoding="utf-8"))
-                merged = {(str(r["task_id"]), str(r["arm"])): r for r in disk_recs}
-            else:
-                merged = {}
-            for r in records:
-                merged[(str(r["task_id"]), str(r["arm"]))] = r
+            merged = {(str(r["task_id"]), str(r["arm"])): r for r in records}
             merged[(task.task_id, arm)] = rec
             records.clear()
             records.extend(merged.values())
             done_keys.add((task.task_id, arm))
-            write_exp8_outputs(out_dir, records)
+            write_exp9_outputs(out_dir, records)
 
         lg = rec["ledger"]
+        q_suffix = f" | QUOTA_ERR={lg['quota_errors']}" if lg.get("quota_errors") else ""
         print(
             f"  -> [{short} / {arm}] {'PASS' if verdict.passed else 'FAIL'} | dur={rec['duration_sec']:.1f}s | "
             f"cost=${lg['run_cost_usd']:.4f} | 1st_tok={lg['first_turn_input_tokens']} | cache={lg['cache_hit_pct']:.1f}% | "
-            f"reas={lg['tokens']['reasoning']} | ver={lg['verify_calls_after_last_edit']} | tools={lg['tool_counts']}",
+            f"reas={lg['tokens']['reasoning']} | tools={lg['tool_counts']}{q_suffix}",
             flush=True,
         )
 
@@ -220,8 +178,8 @@ def main(argv: list[str] | None = None) -> int:
     for img in sorted(docker_images_to_clean):
         subprocess.run(["docker", "rmi", "-f", img], capture_output=True, check=False)
 
-    summary = write_exp8_outputs(out_dir, records)
-    print("\n=== EXP 8 STAGE COMPLETE ===", flush=True)
+    summary = write_exp9_outputs(out_dir, records)
+    print("\n=== EXP 9 (STEP 3) COMPLETE ===", flush=True)
     print((out_dir / "summary.md").read_text(encoding="utf-8"), flush=True)
     return 0 if summary.get("valid_runs", 0) > 0 else 1
 

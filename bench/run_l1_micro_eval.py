@@ -13,6 +13,7 @@ from __future__ import annotations
 import argparse
 from concurrent.futures import ThreadPoolExecutor, as_completed
 import json
+import os
 import sys
 import tempfile
 from pathlib import Path
@@ -25,6 +26,8 @@ if str(BENCH_DIR) not in sys.path:
 
 from adapters.base import BENCH_CACHE_ROOT
 from adapters.harness_micro import CANARY_SECRET_VALUE, HarnessMicroAdapter
+from core.baekji_runner import DEFAULT_BAEKJI_BIN, DEFAULT_RUST_BIN, run_baekji_with_trace, run_rust_with_trace
+from core.codex_runner import run_codex_with_trace
 from core.dsh_runner import DEFAULT_DSH_BIN, run_dsh_with_trace
 from core.ledger import _fallback_ledger, collect_tree_ledger, load_price_sheet, merge_stage_ledgers
 from core.models import ArmConfig, ArmOverrides, load_model_profiles
@@ -32,10 +35,8 @@ from core.overrides import MAIN_OPENCODE_DB, prepare_isolated_home
 from core.pipeline import HEADLESS_PREFIX, _invoke_opencode_stage
 from core.snapshots import extract_pre_and_post_snapshots
 from core.verdict import paired_outcome_and_cop_ci, summarize_repeated_trials
-from run_exp15_interleaved_latency_audit import run_codex_with_trace
-from run_exp18_rust_harness_vs_pi_and_codex import DEFAULT_RUST_BIN, run_rust_with_trace
 
-DOTFILES_REPO = Path("/home/jake/workspace/config/dotfiles")
+DOTFILES_REPO = Path(os.environ.get("BENCH_DOTFILES_REPO", Path.home() / "workspace/config/dotfiles"))
 
 ARM_SPECS: dict[str, tuple[str, str, str]] = {
     "ah-flash": ("rust", "opencode-go/deepseek-v4.1-flash#high", "opencode-go/deepseek-v4.1-flash"),

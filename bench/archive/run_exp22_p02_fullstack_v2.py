@@ -19,10 +19,12 @@ import threading
 from pathlib import Path
 from typing import Any
 
-BENCH_DIR = Path(__file__).resolve().parent
+ARCHIVE_DIR = Path(__file__).resolve().parent
+BENCH_DIR = ARCHIVE_DIR.parent
 REPO_ROOT = BENCH_DIR.parent
-if str(BENCH_DIR) not in sys.path:
-    sys.path.insert(0, str(BENCH_DIR))
+for _p in (str(ARCHIVE_DIR), str(BENCH_DIR)):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
 
 from adapters import get_adapter
 from adapters.base import BENCH_CACHE_ROOT

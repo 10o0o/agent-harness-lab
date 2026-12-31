@@ -90,7 +90,7 @@ flowchart TD
    - `OpenAiResponses`(WebSocket `previous_response_id` + 0ms 즉시 소켓 종료 + SSE 폴백 + Lark Grammar), `OpenAiCompletions`(`x-opencode-session` + DeepSeek `reasoning_content`), `AnthropicMessages`(`Vercel Token Pass` `ephemeral` 캐시 브레이크포인트).
    - 전 모델 단일 4툴(`read`, 인프로세스 `ripgrep` `grep`, 0ms `stdin` EOF·`&` 보호·Pass-Quiet `bash`, 4-pass 퍼지 `apply_patch`) + `$0` Cold Repo Map + `--mode json` 벤치 호환 스트림.
 2. **Milestone 2 (구현 완료) — 커널 무폴링 비동기 오버랩, `Shadow Verification`, `Landlock` & 벤치 러너**
-   - `tokio::select!` 커널 내장 `15s` 무폴링 백그라운드 `bash`(종료 배리어 포함) 및 `apply_patch` 직후 읽기전용 테스트 선제 실행·In-Flight 합류(`ShadowVerifier`), 리눅스 `landlock` 옵트인 격리, `bench/run_exp18_rust_harness_vs_pi_and_codex.py` 4자 교차 러너.
+   - `tokio::select!` 커널 내장 `15s` 무폴링 백그라운드 `bash`(종료 배리어 포함) 및 `apply_patch` 직후 읽기전용 테스트 선제 실행·In-Flight 합류(`ShadowVerifier`), 리눅스 `landlock` 옵트인 격리, `bench/archive/run_exp18_rust_harness_vs_pi_and_codex.py` 4자 교차 러너.
 3. **Milestone 3 (구현 완료) — 4대 구독 완결(PKCE·피크/429 폴백·Claude 격리 심판) & 세션 트리**
    - `baekji login openai` 공식 PKCE 브라우저/Device Code 로그인(`~/.config/baekji/auth.json` `0600`, 기존 `~/.config/agent-harness/auth.json` 폴백 지원), KST 평일 피크(`Go ↔ Vercel`) + 단말 429 쿼터 자동 폴백 라우터, `.jsonl` `parentId` 분기(`/fork`, `/tree`)·자동 컴팩션, `SKILL.md` 지연 로더, 프로바이더 중립 `/review` 및 공식 `claude -p --output-format stream-json` 격리 심판(`/review --claude`, `--eval`).
 4. **Milestone 4 (구현 완료 + 선택 확장) — `ratatui` `Viewport::Inline` TUI**

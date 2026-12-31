@@ -30,7 +30,7 @@
 
 - **오차 `0`건 확인 항목:** 과제별 당락(`PASS`/`FAIL`), 종단간 총 벽시계 시간(`duration_sec`), 토큰 집계(`ah` `events.rs`의 `totalTokens - non_cached - output` 역산이 OpenAI `input_tokens` 중첩 차감을 정확히 방지함; `Codex CLI` `session_steps`의 `last_token_usage.output_tokens`도 이미 `reasoning_output_tokens`를 포함하여 `turn.completed` 합계와 13/13 과제 일치), 단가표 기반 비용(`run_cost_usd`), 피크 컨텍스트, 스텝 수, 그리고 `ah`·`pi-lean`의 내부 시간 분해(`llm_total`, `tools_total`, `startup_gaps_shutdown`).
 - **발견된 단일 계측 버그 (`run_codex_with_trace`):** `codex exec --json`이 방출하는 `command_execution`의 `item.started -> item.completed` 타임스탬프는 **포그라운드 블로킹 구간이 아니라 백그라운드 `unified_exec` PTY의 전체 생존 기간**입니다. 예를 들어 `exp19` `ssb-prefect-rec`에서 `69.6초`짜리 백그라운드 `pytest` PTY가 떠 있는 동안 `Codex CLI`는 그 안에서 **8번의 LLM 추론 턴**을 수행했고, `tb-fix-ocaml-gc`에서는 40스텝 중 **24스텝**이 백그라운드 PTY와 겹쳐 실행되었습니다. 기존 파서가 이 백그라운드 PTY 합집합(`512.8s`)을 통째로 `duration_sec`에서 빼 버리면서 **`Codex CLI`의 LLM 시간이 수백 초 과소 추산되고 `실효 tok/s`가 인위적으로 뻥튀기**되어 있었습니다.
-- **오버랩 인지 분해 공식 (`compute_codex_overlap_aware_breakdown`) 반영:** [`bench/run_exp15_interleaved_latency_audit.py`](../../bench/run_exp15_interleaved_latency_audit.py)에 비오버랩 순수 스텝 구간 기반의 처리량(`pure_non_overlap_tps`) 역산과 대칭적 포그라운드 도구 대기(`tools_total`), 백그라운드 PTY 합집합(`tools_pty_union`), 백그라운드 중첩 추정(`tools_bg_overlap_est`) 분해를 구현하고 [`bench/tests/test_pi_lean_runner.py`](../../bench/tests/test_pi_lean_runner.py)에 회귀 단위 테스트를 추가했습니다.
+- **오버랩 인지 분해 공식 (`compute_codex_overlap_aware_breakdown`) 반영:** [`bench/archive/run_exp15_interleaved_latency_audit.py`](../../bench/archive/run_exp15_interleaved_latency_audit.py)에 비오버랩 순수 스텝 구간 기반의 처리량(`pure_non_overlap_tps`) 역산과 대칭적 포그라운드 도구 대기(`tools_total`), 백그라운드 PTY 합집합(`tools_pty_union`), 백그라운드 중첩 추정(`tools_bg_overlap_est`) 분해를 구현하고 [`bench/tests/test_pi_lean_runner.py`](../../bench/tests/test_pi_lean_runner.py)에 회귀 단위 테스트를 추가했습니다.
 
 #### 보정 전후 정량 수치 대조 (`exp18` 3과제 · `exp19` 초기 8과제 · `exp19` 최종 유효 9과제)
 
@@ -80,7 +80,7 @@
   2. `tb-torch-pp` (`tbench/torch-pipeline-parallelism`, `openai-codex/gpt-6.2-sol#medium`) — 초기 패키지 확인·설치 + PyTorch 파이프라인 테스트 과제
   3. `tb-fix-ocaml-gc` (`tbench/fix-ocaml-gc`, `openai-codex/gpt-6.2-sol#medium`) — `./configure` + `make world.opt` 장기 빌드 중 10턴 busywork 발생 과제
   4. `ssb-prefect-race` (`senior_swebench/prefect-fix-resolve-race-condition`, `openai-codex/gpt-6.2-sol#medium`) — 대형 Python 레포 레이스 컨디션 수정 및 장기 `pytest` 검증 과제
-- **실행 러너 및 원장:** [`bench/run_exp21b_causal_overlap_floor_ab.py`](../../bench/run_exp21b_causal_overlap_floor_ab.py), [`bench/results/exp21b-causal-overlap-floor-ab/summary.md`](../../bench/results/exp21b-causal-overlap-floor-ab/summary.md), [`bench/results/exp21b-causal-overlap-floor-ab/results.json`](../../bench/results/exp21b-causal-overlap-floor-ab/results.json).
+- **실행 러너 및 원장:** [`bench/archive/run_exp21b_causal_overlap_floor_ab.py`](../../bench/archive/run_exp21b_causal_overlap_floor_ab.py), [`bench/results/exp21b-causal-overlap-floor-ab/summary.md`](../../bench/results/exp21b-causal-overlap-floor-ab/summary.md), [`bench/results/exp21b-causal-overlap-floor-ab/results.json`](../../bench/results/exp21b-causal-overlap-floor-ab/results.json).
 
 ### 3.1 과제별 실측 결과 (`8/8 PASS`)
 

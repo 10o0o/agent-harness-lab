@@ -19,7 +19,7 @@
   3. `fs-03-occ-optimistic-rollback`: `If-Match`/`ETag` 원자적 CAS (`428`/`200`/`412` + `current` 스냅샷) + 프론트 낙관적 업데이트 `412`/`5xx` 충돌 롤백
   4. `fs-04-cursor-pagination-xss-sanitizer`: HMAC 서명 키셋 커서(삽입 중 중복/누락 `0`건, 위변조 `400`) + CSV 수식 인젝션 방어 + 프론트 single-flight 중복제거 및 HTML/`javascript:` XSS 완전 이스케이프
 - **비교군 (`4`과제 × `3`군 = `12`런, `--workers 3` 동시 실행, `bwrap` 클린룸):** `ah-flash`, `ah-gpt62`, `codex-cli-vanilla` (`compute_codex_overlap_aware_breakdown` 적용).
-- **실행 러너 및 원장:** [`bench/run_exp22_p02_fullstack_v2.py`](../../bench/run_exp22_p02_fullstack_v2.py), [`bench/results/exp22-p02-fullstack-v2/summary.md`](../../bench/results/exp22-p02-fullstack-v2/summary.md), [`bench/results/exp22-p02-fullstack-v2/results.json`](../../bench/results/exp22-p02-fullstack-v2/results.json).
+- **실행 러너 및 원장:** [`bench/archive/run_exp22_p02_fullstack_v2.py`](../../bench/archive/run_exp22_p02_fullstack_v2.py), [`bench/results/exp22-p02-fullstack-v2/summary.md`](../../bench/results/exp22-p02-fullstack-v2/summary.md), [`bench/results/exp22-p02-fullstack-v2/results.json`](../../bench/results/exp22-p02-fullstack-v2/results.json).
 
 ---
 

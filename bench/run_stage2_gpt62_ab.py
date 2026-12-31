@@ -32,13 +32,12 @@ if str(BENCH_DIR) not in sys.path:
 from adapters.base import BENCH_CACHE_ROOT
 from adapters.senior_swebench import SeniorSweBenchAdapter
 from adapters.tbench import TerminalBenchAdapter
+from core.baekji_runner import DEFAULT_BAEKJI_BIN as DEFAULT_RUST_BIN, run_baekji_with_trace as run_rust_with_trace
 from core.cleanroom_net import audit_trace_for_cheating
+from core.codex_runner import run_codex_with_trace
 from core.ledger import detect_quota_error, load_price_sheet
 from core.models import QuotaExhaustedError
-from run_exp12_hard_2026_benchmarks import check_disk_headroom
-from run_exp15_interleaved_latency_audit import run_codex_with_trace
-from run_exp18_rust_harness_vs_pi_and_codex import DEFAULT_RUST_BIN, run_rust_with_trace
-from run_exp19_hard_discriminating_ab import cleanup_task_image, format_judge_detail
+from core.runtime_hygiene import check_disk_headroom, cleanup_task_image, format_judge_detail
 
 STAGE2_TASKS: tuple[tuple[str, str, str], ...] = (
     ("ssb-turborepo-prune", "senior_swebench", "turborepo-fix-prune-missing-sources"),

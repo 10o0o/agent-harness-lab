@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -26,7 +27,7 @@ from core.pipeline import execute_arm_on_task
 from core.verdict import render_suite_report, summarize_results
 
 EXPERIMENTS_DIR = BENCH_DIR / "experiments"
-DEFAULT_DOTFILES_REPO = Path("/home/jake/workspace/config/dotfiles")
+DEFAULT_DOTFILES_REPO = Path(os.environ.get("BENCH_DOTFILES_REPO", Path.home() / "workspace/config/dotfiles"))
 
 
 def load_suite_manifest(suite_ref: str) -> dict[str, Any]:

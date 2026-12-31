@@ -12,7 +12,7 @@
 - **표본 (중량 테스트 TDD 4과제 × 2모델, 총 `12`런):**
   - `opencode-go/deepseek-v4.1-flash#high`: `gh-ralph` (로컬 `unittest` 약 37s), `gh-plugin` (로컬 `unittest` 약 30s), `live-a2a-443` (`live-test-exec pytest`), `live-authlib-802` (`live-test-exec pytest`)
   - `openai-codex/gpt-6.2-sol#medium`: `gh-ralph`, `live-authlib-802`
-- **실행 러너 및 원장:** [`bench/run_exp21_shadow_verify_ofat.py`](../../bench/run_exp21_shadow_verify_ofat.py), [`bench/results/exp21-shadow-verify-ofat/summary.md`](../../bench/results/exp21-shadow-verify-ofat/summary.md), [`bench/results/exp21-shadow-verify-ofat/results.json`](../../bench/results/exp21-shadow-verify-ofat/results.json).
+- **실행 러너 및 원장:** [`bench/archive/run_exp21_shadow_verify_ofat.py`](../../bench/archive/run_exp21_shadow_verify_ofat.py), [`bench/results/exp21-shadow-verify-ofat/summary.md`](../../bench/results/exp21-shadow-verify-ofat/summary.md), [`bench/results/exp21-shadow-verify-ofat/results.json`](../../bench/results/exp21-shadow-verify-ofat/results.json).
 
 ---
 

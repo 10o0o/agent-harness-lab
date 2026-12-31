@@ -3,7 +3,7 @@
 - **실측 일자:** 2026-12-29
 - **신규 트라이얼:** `7`회 클린룸 통제 실측 (`codex-cli 0.180.0`, `--ignore-user-config --ignore-rules --web-search disabled --model gpt-6.2-sol --effort medium`, 디스크 누수 `0.0 GB`)
 - **누적 트라이얼:** 총 **`1,095`회** (`exp1`–`exp12` `1,088`회 + `exp13` `7`회)
-- **원장:** [bench/results/exp13-codex-vanilla-vs-pi-lean-20261229/summary.md](../../bench/results/exp13-codex-vanilla-vs-pi-lean-20261229/summary.md) · 실행기: [bench/run_exp13_codex_vanilla_vs_pi_lean.py](../../bench/run_exp13_codex_vanilla_vs_pi_lean.py)
+- **원장:** [bench/results/exp13-codex-vanilla-vs-pi-lean-20261229/summary.md](../../bench/results/exp13-codex-vanilla-vs-pi-lean-20261229/summary.md) · 실행기: [bench/archive/run_exp13_codex_vanilla_vs_pi_lean.py](../../bench/archive/run_exp13_codex_vanilla_vs_pi_lean.py)
 
 ---
 

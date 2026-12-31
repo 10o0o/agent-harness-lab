@@ -10,13 +10,15 @@ import unittest
 from pathlib import Path
 
 BENCH_DIR = Path(__file__).resolve().parents[1]
-if str(BENCH_DIR) not in sys.path:
-    sys.path.insert(0, str(BENCH_DIR))
+ARCHIVE_DIR = BENCH_DIR / "archive"
+for _p in (str(ARCHIVE_DIR), str(BENCH_DIR)):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
 
+from core.codex_runner import parse_codex_json_ledger
 from core.ledger import load_price_sheet
 from core.models import WorkspaceHandle
 from run_exp7_frontier_pi_lean import extract_pi_conversation_digest
-from run_exp13_codex_vanilla_vs_pi_lean import parse_codex_json_ledger
 from run_opencode_vs_pi_lean import build_pi_cleanroom_command_and_env, parse_pi_json_ledger
 
 
@@ -252,7 +254,7 @@ class PiLeanLedgerTests(unittest.TestCase):
         self.assertEqual(lg["run_cost_usd"], 0.028223)
 
     def test_codex_overlap_aware_breakdown_does_not_inflate_tps_from_background_pty(self) -> None:
-        from run_exp15_interleaved_latency_audit import compute_codex_overlap_aware_breakdown
+        from core.codex_runner import compute_codex_overlap_aware_breakdown
 
         # 100s run: startup=2s, shutdown=0s => active_wall=98s.
         # Steps 1..2 are pure non-overlapped (20s total, 800 output tokens => 40.0 tok/s).

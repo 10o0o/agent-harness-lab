@@ -4,9 +4,28 @@
 
 ---
 
-## 1. 아키텍처 (Host-Harness / Container-Runtime Split)
+## 1. 아키텍처 & 디렉터리 구조 (Host-Harness / Container-Runtime Split)
 
-- **호스트 `bwrap` 클린룸 (`core/`):** 호스트 워크스페이스·설정을 완전히 격리한 임시 `$HOME`에서 에이전트 루프를 구동하며, 단일 변인 오버라이드(`overrides.py`), `pre_final_review` / `post_final_review` 2시점 스냅샷(`snapshots.py`), SQLite `session_v2`·NDJSON 스트림 단가 정산(`ledger.py`)을 통일 규격으로 수집합니다.
+```text
+bench/
+├── ab.py                     # 선언형 다중 스위트·어댑터 A/B CLI
+├── harbor_baekji_agent.py    # 공식 Harbor 0.32.0 BaseInstalledAgent 어댑터 (+ harbor/)
+├── generate_oss_charts.py    # 순수 파이썬 OSS 공개용 SVG 차트 생성기 (+ assets/)
+├── run_footprint_bench.py    # 4대 하네스 기초 체급 · 1턴 프롬프트 세금 실측
+├── run_l1_micro_eval.py      # L1 6대 행동 불변식 & L2 pass@k / pass^k (Docker 0 GB)
+├── run_l3_multiturn_eval.py  # L3 3턴 요구사항 피벗 세션 연속성 평가 (Docker 0 GB)
+├── run_stage2_gpt62_ab.py    # GPT-6.2 직렬(workers=1) baekji vs Codex CLI 대조
+├── run_overnight_fullsplit.py# Full-Split 무편집 봉쇄 러너 (baekji vs 공식 dsh)
+├── core/                     # 공용 러너(baekji/codex/dsh)·치팅 봉쇄·위생·원장·통계 엔진
+├── adapters/                 # 11종 데이터셋 어댑터 (+ 루트 픽스처 fixtures/fullstack_*)
+├── harbor/                   # Harbor 컨테이너용 정적 musl 설치 템플릿
+├── experiments/              # 선언형 5대 실험 스위트 정의 JSON
+├── archive/                  # 과거 일회성 실험 스크립트 23종 보존 (1,612트라이얼 재현 근거)
+├── tests/                    # 프레임워크·어댑터·Harbor 단위 테스트
+└── results/                  # 누적 1,612트라이얼 실측 원장 및 원시 트레이스
+```
+
+- **호스트 `bwrap` 클린룸 (`core/`):** 호스트 워크스페이스·설정을 완전히 격리한 임시 `$HOME`에서 에이전트 루프를 구동하며, 공용 러너(`baekji_runner.py`, `codex_runner.py`, `dsh_runner.py`), 3중 치팅 봉쇄(`cleanroom_net.py`), 디스크·이미지 위생(`runtime_hygiene.py`), 단일 변인 오버라이드(`overrides.py`), 스냅샷(`snapshots.py`), 원장 정산(`ledger.py`)을 통일 규격으로 제공합니다.
 - **컨테이너 런타임 (`adapters/`):** LLM 인증 정보를 컨테이너에 마운트하지 않고, 과제별 빌드·테스트 실행과 숨김 패치 채점(`Judge`)만 Docker 컨테이너에서 격리 수행합니다. `tbench`와 `polyglot` 6개 언어 테스트 실행은 호스트 `docker.sock`을 노출하지 않는 Trial 전용 Unix 소켓 브리지(`SocketCommandBridge`)로 중계하며, 과제 종료 직후 해당 벤치 이미지만 개별 삭제해 호스트 디스크 순증가 `0 GB`를 유지합니다.
 - **모델 프로파일 스왑 (`profiles.json`) & `PAUSED_QUOTA`:** 실험 스위트와 모델 배정(`canonical` · `no-claude` · `openai-go` · `openai-vercel` · `flash-cross` · `vercel-only`)을 분리하고, 업스트림 쿼터 소진 시 `0`토큰 실패 오염 없이 즉시 `PAUSED_QUOTA`(종료 코드 `2`) 체크포인트로 안전 종료합니다.
 - **통계 판정기 (`core/verdict.py`):** 대응 부트스트랩 95% CI(`paired_outcome_and_cop_ci`), Exact McNemar `p`, 그리고 반복 시행 일관성 지표(`compute_pass_at_k`, `compute_pass_pow_k`, `summarize_repeated_trials`)를 제공합니다.
@@ -88,8 +107,8 @@ python3 bench/run_l3_multiturn_eval.py --harness rust --model-spec opencode-go/d
 python3 bench/run_l3_multiturn_eval.py --harness opencode --model-spec opencode-go/deepseek-v4.1-flash#high --model-key opencode-go/deepseek-v4.1-flash
 
 # 3. fullstack_v2 4과제 전체 (Docker 0 GB) 및 Hard 3과제 (과제별 이미지 자동 정리)
-python3 bench/run_exp22_p02_fullstack_v2.py --arms ah-flash,oc-flash --workers 2
-python3 bench/run_exp28_deepseek_hard_ab.py --workers 2
+python3 bench/archive/run_exp22_p02_fullstack_v2.py --arms ah-flash,oc-flash --workers 2
+python3 bench/archive/run_exp28_deepseek_hard_ab.py --workers 2
 
 # 4. 선언형 스위트 실행, 4자 기초 체급, SVG 재생성 및 단위 테스트
 python3 bench/ab.py run --suite suite4_e2e_leaderboard --dataset swebench --preset core --model-profile canonical

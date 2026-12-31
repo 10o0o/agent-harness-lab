@@ -3,7 +3,7 @@
 - **작성일:** 2026-12-29
 - **선행 결산:** [10-opencode-ultrathin-vs-pi-lean-2026.md](10-opencode-ultrathin-vs-pi-lean-2026.md)
 - **신규 실측 원장:** [exp7 summary.md](../../bench/results/exp7-frontier-pi-lean-and-handoff-20261229/summary.md) (`6`회) + [exp8 summary.md](../../bench/results/exp8-v13-efficiency-and-codex-patch-20261229/summary.md) (`26`회) — 총 `32` 신규 트라이얼, 누적 **`1,018`회**
-- **실행 러너:** [run_exp7_frontier_pi_lean.py](../../bench/run_exp7_frontier_pi_lean.py) (`openai-codex/gpt-6.2-sol#medium`, `bench/price_sheet.json` 동일 단가)
+- **실행 러너:** [run_exp7_frontier_pi_lean.py](../../bench/archive/run_exp7_frontier_pi_lean.py) (`openai-codex/gpt-6.2-sol#medium`, `bench/price_sheet.json` 동일 단가)
 
 ---
 
@@ -52,7 +52,7 @@
 
 ## 5. 후속 분해 실험 (`exp8`, `pi-lean v1.3`, `26`트라이얼 — 누적 `1,018`회)
 
-`exp7`의 `live-authlib-802` 포렌식(좁은 테스트 조기 종료로 `p2p 9/18` 깨짐 + Codex 단건 `edit` 비효율)을 바탕으로 4대 효율화·모델 친화도 레버를 직교 검증했다([run_exp8_efficiency_ablation.py](../../bench/run_exp8_efficiency_ablation.py)).
+`exp7`의 `live-authlib-802` 포렌식(좁은 테스트 조기 종료로 `p2p 9/18` 깨짐 + Codex 단건 `edit` 비효율)을 바탕으로 4대 효율화·모델 친화도 레버를 직교 검증했다([run_exp8_efficiency_ablation.py](../../bench/archive/run_exp8_efficiency_ablation.py)).
 
 | 레버 (비교군) | 검증 대상 | 실측 정량 결과 | 최종 판정 |
 | :--- | :--- | :--- | :---: |

@@ -17,7 +17,7 @@ from typing import Any, Literal
 from adapters.base import init_git_repo
 from core.models import JudgeVerdict, SnapshotArtifact, TaskInstance, WorkspaceHandle
 
-DEFAULT_DOTFILES_REPO = Path("/home/jake/workspace/config/dotfiles")
+DEFAULT_DOTFILES_REPO = Path(os.environ.get("BENCH_DOTFILES_REPO", Path.home() / "workspace/config/dotfiles"))
 
 BUILTIN_TASKS: tuple[dict[str, Any], ...] = (
     {

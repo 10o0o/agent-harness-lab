@@ -16,7 +16,7 @@
 
 ## 2. OFAT 1단계 (`exp17a`): `transport: "sse"` vs `"auto"` (`prototypes/pi-lean/` 변경 `+0줄`)
 
-- **실행 러너:** [`bench/run_exp17a_transport_sse_ab.py`](../../bench/run_exp17a_transport_sse_ab.py) (`settings.json`의 `"transport"` 필드만 `"auto"` vs `"sse"` 분리).
+- **실행 러너:** [`bench/archive/run_exp17a_transport_sse_ab.py`](../../bench/archive/run_exp17a_transport_sse_ab.py) (`settings.json`의 `"transport"` 필드만 `"auto"` vs `"sse"` 분리).
 - **원장:** [`bench/results/exp17a-transport-sse-ab-20261229/summary.md`](../../bench/results/exp17a-transport-sse-ab-20261229/summary.md) (`6/6 PASS`).
 
 | 과제 | 전송 | 당락 | 총시간 | LLM (`TTFT+Dec`) | 도구 | Startup | 턴간 Gap 합(중앙) | Shutdown | 고정오버헤드 | 스텝 | 비용 | 피크 |
@@ -45,7 +45,7 @@
 3. **조기 종료 및 미검증 오초기화 차단:** 단일 블로킹 조인 게이트 `bash({ wait_all: true })` + `pi.on("agent_end", ...)` 가드(Pi `agent-session.js` `isStreaming === true` 구간에서 남은 잡 대기 후 `steer` 주입 → `agent.continue()` 자동 재개) + `verifyState.editSeq` 대조(실제 `exit=0` 완료 전 및 이후 편집 발생 시 `unverifiedEdits` 유지).
 
 ### 실측 결과 (`GPT-6.2 medium`, `workers=1` AB/BA/AB, `6/6 PASS`)
-- **실행 러너:** [`bench/run_exp17b_push_async_bash_ab.py`](../../bench/run_exp17b_push_async_bash_ab.py)
+- **실행 러너:** [`bench/archive/run_exp17b_push_async_bash_ab.py`](../../bench/archive/run_exp17b_push_async_bash_ab.py)
 - **원장:** [`bench/results/exp17b-push-async-bash-ab-20261229/summary.md`](../../bench/results/exp17b-push-async-bash-ab-20261229/summary.md)
 
 | 과제 | 비교군 | 당락 | 총시간 | 순작업 (`LLM+도구`) | LLM | 도구 | 스텝 | 비용 | `detach` | `push` | `wait_all` | `guard` | `overlap` | 미종료 |

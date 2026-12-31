@@ -3,7 +3,7 @@
 - **실측 일자:** 2026-12-29
 - **신규 트라이얼:** 총 `32`회 클린룸 통제 실측 (`exp9` `16`회 + `exp10` `16`회, `opencode-go/deepseek-v4.1-flash#high`)
 - **누적 트라이얼:** 총 **`1,050`회** (`exp1`–`exp8` `1,018`회 + `exp9` `16`회 + `exp10` `16`회)
-- **원장:** [exp9 summary.md](../../bench/results/exp9-step3-codemode-and-persistent-bash-20261229/summary.md) · [exp10 summary.md](../../bench/results/exp10-codemode-only-and-mcp24-20261229/summary.md) · 실행기: [run_exp9_step3_codemode_pty.py](../../bench/run_exp9_step3_codemode_pty.py) · [run_exp10_codemode_only_and_mcp.py](../../bench/run_exp10_codemode_only_and_mcp.py)
+- **원장:** [exp9 summary.md](../../bench/results/exp9-step3-codemode-and-persistent-bash-20261229/summary.md) · [exp10 summary.md](../../bench/results/exp10-codemode-only-and-mcp24-20261229/summary.md) · 실행기: [run_exp9_step3_codemode_pty.py](../../bench/archive/run_exp9_step3_codemode_pty.py) · [run_exp10_codemode_only_and_mcp.py](../../bench/archive/run_exp10_codemode_only_and_mcp.py)
 
 ---
 

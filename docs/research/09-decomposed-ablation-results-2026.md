@@ -230,7 +230,7 @@
 
 ## 9. 실전 `dotfiles` Ultra-Thin 하네스 개편안 (사용자 승인 게이트)
 
-> **중요:** 본 캠페인 규칙에 따라 실제 `/home/jake/workspace/config/dotfiles` 저장소와 실환경 `$HOME`은 아직 **단 한 줄도 수정하지 않았다(`git status` clean @ `624b342`)**. 아래 개편안 중 승인된 항목만 반영 후 `./dotfiles verify` 및 `./dotfiles reconcile`을 수행한다.
+> **중요:** 본 캠페인 규칙에 따라 실제 `~/workspace/config/dotfiles` 저장소와 실환경 `$HOME`은 아직 **단 한 줄도 수정하지 않았다(`git status` clean @ `624b342`)**. 아래 개편안 중 승인된 항목만 반영 후 `./dotfiles verify` 및 `./dotfiles reconcile`을 수행한다.
 
 ### 승인 요청 변경 항목 (5대 수술)
 

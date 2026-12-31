@@ -36,13 +36,13 @@ if str(BENCH_DIR) not in sys.path:
     sys.path.insert(0, str(BENCH_DIR))
 
 from adapters.base import BENCH_CACHE_ROOT
+from core.baekji_runner import DEFAULT_BAEKJI_BIN as DEFAULT_RUST_BIN, run_baekji_with_trace as run_rust_with_trace
+from core.codex_runner import run_codex_with_trace
 from core.dsh_runner import DEFAULT_DSH_BIN, run_dsh_with_trace
 from core.ledger import load_price_sheet
 from core.models import TaskInstance, WorkspaceHandle
 from fullstack_fixtures import FULLSTACK_TASKS, build_fullstack_v2_repo
 from fullstack_oracles import FULLSTACK_ORACLES
-from run_exp15_interleaved_latency_audit import run_codex_with_trace
-from run_exp18_rust_harness_vs_pi_and_codex import DEFAULT_RUST_BIN, run_rust_with_trace
 from run_l1_micro_eval import run_opencode_vanilla_with_trace
 
 TURN1_PROMPT = next(t.prompt for t in FULLSTACK_TASKS if t.task_id == "fs-01-idempotency-outbox-checkout")

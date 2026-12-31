@@ -33,9 +33,11 @@ import time
 from pathlib import Path
 from typing import Any
 
-BENCH_DIR = Path(__file__).resolve().parent
-if str(BENCH_DIR) not in sys.path:
-    sys.path.insert(0, str(BENCH_DIR))
+ARCHIVE_DIR = Path(__file__).resolve().parent
+BENCH_DIR = ARCHIVE_DIR.parent
+for _p in (str(ARCHIVE_DIR), str(BENCH_DIR)):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
 
 from adapters.base import BENCH_CACHE_ROOT
 from adapters.senior_swebench import SeniorSweBenchAdapter

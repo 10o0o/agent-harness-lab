@@ -3,7 +3,7 @@
 - **실측 일자:** 2026-12-29
 - **신규 트라이얼:** `24`회 클린룸 통제 실측 (`Cleanroom` 3단계 난이도 전 6과제 × 4셀, Docker `0 GB`, `opencode-go/deepseek-v4.1-flash#high`)
 - **누적 트라이얼:** 총 **`1,074`회** (`exp1`–`exp10` `1,050`회 + `exp11` `24`회)
-- **원장:** [bench/results/exp11-twin-spec-plan-threshold-20261229/summary.md](../../bench/results/exp11-twin-spec-plan-threshold-20261229/summary.md) · 실행기: [bench/run_exp11_twin_spec_plan.py](../../bench/run_exp11_twin_spec_plan.py)
+- **원장:** [bench/results/exp11-twin-spec-plan-threshold-20261229/summary.md](../../bench/results/exp11-twin-spec-plan-threshold-20261229/summary.md) · 실행기: [bench/archive/run_exp11_twin_spec_plan.py](../../bench/archive/run_exp11_twin_spec_plan.py)
 
 ---
 

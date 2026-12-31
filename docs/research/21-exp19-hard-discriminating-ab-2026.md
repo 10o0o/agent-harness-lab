@@ -12,7 +12,7 @@
 ## 1. 실험 설계 및 어댑터 패치 검증
 
 - **비교군 (3개, `pi-lean` 제외):** `rust-sync` (`ah --no-async-bash --no-shadow-verify`), `rust-async-shadow` (`ah` 기본값), `codex-cli-vanilla` (`Codex CLI 0.180.0`, `--ignore-user-config --ignore-rules --web-search disabled`), 모두 `GPT-6.2 medium` · 동일 `bwrap` 클린룸 · 과제당 `--workers 3` 동시 실행.
-- **실행 러너 및 원장:** [`bench/run_exp19_hard_discriminating_ab.py`](../../bench/run_exp19_hard_discriminating_ab.py), [`bench/results/exp19-hard-discriminating-ab/summary.md`](../../bench/results/exp19-hard-discriminating-ab/summary.md), [`bench/results/exp19-hard-discriminating-ab/results.json`](../../bench/results/exp19-hard-discriminating-ab/results.json).
+- **실행 러너 및 원장:** [`bench/archive/run_exp19_hard_discriminating_ab.py`](../../bench/archive/run_exp19_hard_discriminating_ab.py), [`bench/results/exp19-hard-discriminating-ab/summary.md`](../../bench/results/exp19-hard-discriminating-ab/summary.md), [`bench/results/exp19-hard-discriminating-ab/results.json`](../../bench/results/exp19-hard-discriminating-ab/results.json).
 - **디스크 안전:** 과제 종료 즉시 해당 Docker 이미지만 삭제(`/` 여유 `839.0 GB → 838.7 GB`, 잔류 벤치 이미지 `0건`).
 - **패치 후 재실측 완료 (`fb-xarray-chunks`):** 1차 실행에서 발견한 [`bench/adapters/featurebench.py`](../../bench/adapters/featurebench.py)의 동명 F2P 파일 `git apply` 충돌(`MODEL_PATCH_APPLY_FAILED`)과 `900s` `docker pull` 타임아웃을 수정(`rm -f` 후 `git apply` → `git checkout`, `pull` 상한 `1800s`)한 뒤, 3개 비교군을 동시 재실측해 `3/3` 전부 정상 F2P/P2P 채점을 완료해 유효 9과제 본 집계에 편입했다.
 - **유효 집계 분리 1건 (`tb-feal-diff`, 3런):** 1987 교과서용 FEAL 암호해독 과제에서 `ah`·공식 `Pi` 모두 `user`·`developer` 학술 격리 맥락을 넣어도 `reasoning=0` 즉각 거절(`Codex CLI`만 PASS) → 서드파티 `codex/responses` 공통 안전 필터 한계로 별도 분리 기록(`docs/architecture.md`에 타 구독 라우팅 경계 반영 완료).
@@ -29,7 +29,7 @@
 | **`rust-async-shadow`** | **5/9 (`55.6%`)** | **`1,581.9s`** | `1,269.4s` | `300.8s` | `11.75s` | **`163`** | `23,374` | `37.1` | **`13`** | `$1.1516` (`$0.2303`) |
 | `codex-cli-vanilla` | **5/9 (`55.6%`)** | `1,402.0s` | `1,259.9s` | **`124.1s`** *(PTY `512.8s`)* | `17.95s` | `217` | `40,438` | **`39.8`** *(순수 `40.7`)* | `0` | `$1.8014` (`$0.3603`) |
 
-*(계측 정합성 주석: ① `Codex CLI`의 원시 `command_execution` 합계 `570.0s`[합집합 `512.8s`]는 `1s` yield 백그라운드 PTY 전체 수명으로 그 안에서 최대 `24/40`개의 LLM 스텝[`388.8s` 오버랩]이 동시 실행되었다. [`compute_codex_overlap_aware_breakdown`](../../bench/run_exp15_interleaved_latency_audit.py)으로 비겹침 순수 `tok/s`(`40.7`) 기반 실제 LLM 시간(`1,259.9s`)과 포그라운드 블로킹 대기(`124.1s`)를 분리해 3군 모두 동일 정의로 맞추면, 9과제 총 LLM 시간은 `1,260s`–`1,279s`로 사실상 동일하다. ② `rust-async-shadow`의 `고정오버헤드 11.75s` 중 `11.40s`는 `fb-xarray-chunks` 마지막 턴 직후 백그라운드 작업을 합류시킨 `end_guard` 대기이며 실제 기동/종료 오버헤드는 `0.35s`다.)*
+*(계측 정합성 주석: ① `Codex CLI`의 원시 `command_execution` 합계 `570.0s`[합집합 `512.8s`]는 `1s` yield 백그라운드 PTY 전체 수명으로 그 안에서 최대 `24/40`개의 LLM 스텝[`388.8s` 오버랩]이 동시 실행되었다. [`compute_codex_overlap_aware_breakdown`](../../bench/archive/run_exp15_interleaved_latency_audit.py)으로 비겹침 순수 `tok/s`(`40.7`) 기반 실제 LLM 시간(`1,259.9s`)과 포그라운드 블로킹 대기(`124.1s`)를 분리해 3군 모두 동일 정의로 맞추면, 9과제 총 LLM 시간은 `1,260s`–`1,279s`로 사실상 동일하다. ② `rust-async-shadow`의 `고정오버헤드 11.75s` 중 `11.40s`는 `fb-xarray-chunks` 마지막 턴 직후 백그라운드 작업을 합류시킨 `end_guard` 대기이며 실제 기동/종료 오버헤드는 `0.35s`다.)*
 
 ### 2.2. PASS 5과제 합산표 (`ssb-prefect-race` · `tb-torch-pp` · `tb-fix-ocaml-gc` · `tb-write-comp` · `tb-llm-sched`)
 

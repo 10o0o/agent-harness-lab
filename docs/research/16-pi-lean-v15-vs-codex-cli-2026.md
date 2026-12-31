@@ -3,7 +3,7 @@
 - **실측 일자:** 2026-12-29
 - **신규 트라이얼:** `7`회 클린룸 통제 실측 (`pi-lean v1.5`, `openai-codex/gpt-6.2-sol`, `medium`, `exp13` 순정 `Codex CLI Vanilla 0.180.0` 동일 7과제 1:1 재대조, 디스크 누수 `0.0 GB`)
 - **누적 트라이얼:** 총 **`1,102`회** (`exp1`–`exp13` `1,095`회 + `exp14` `7`회)
-- **원장:** [bench/results/exp14-pi-lean-v15-vs-codex-20261229/summary.md](../../bench/results/exp14-pi-lean-v15-vs-codex-20261229/summary.md) · 실행기: [bench/run_exp14_pi_lean_v15_vs_codex.py](../../bench/run_exp14_pi_lean_v15_vs_codex.py)
+- **원장:** [bench/results/exp14-pi-lean-v15-vs-codex-20261229/summary.md](../../bench/results/exp14-pi-lean-v15-vs-codex-20261229/summary.md) · 실행기: [bench/archive/run_exp14_pi_lean_v15_vs_codex.py](../../bench/archive/run_exp14_pi_lean_v15_vs_codex.py)
 
 ---
 
