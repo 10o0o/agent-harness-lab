@@ -1,0 +1,270 @@
+[
+  {
+    "short": "compile-compcert",
+    "dataset": "tbench",
+    "task_id": "compile-compcert",
+    "arm": "baekji",
+    "active_provider": "vercel",
+    "model_key": "vercel/deepseek/deepseek-v4.1-flash-1214",
+    "duration_sec": 600.009,
+    "returncode": -9,
+    "timed_out": true,
+    "stderr_tail": "",
+    "judge": {
+      "passed": false,
+      "baseline_passed": false,
+      "oracle_passed": false,
+      "output_tail": "sg = \"\"\n                    err_filename = None\n                else:\n                    err_filename = orig_executable\n                if errno_num != 0:\n                    err_msg = os.strerror(errno_num)\n                if err_filename is not None:\n>                   raise child_exception_type(errno_num, err_msg, err_filename)\nE                   FileNotFoundError: [Errno 2] No such file or directory: '/tmp/CompCert/ccomp'\n\n/root/.local/share/uv/python/cpython-3.13.9-linux-x86_64-gnu/lib/python3.13/subprocess.py:1972: FileNotFoundError\n=========================== short test summary info ============================\nFAILED ../tests/test_outputs.py::test_compcert_exists_and_executable - Assert...\nFAILED ../tests/test_outputs.py::test_compcert_valid_and_functional - FileNot...\nFAILED ../tests/test_outputs.py::test_compcert_rejects_unsupported_feature - ...\n============================== 3 failed in 0.08s ===============================\n\ndownloading uv 0.9.5 x86_64-unknown-linux-gnu\nDownloading cpython-3.13.9-linux-x86_64-gnu (download) (32.0MiB)\n Downloading cpython-3.13.9-linux-x86_64-gnu (download)\nDownloading pygments (1.2MiB)\n Downloading pygments\nInstalled 6 packages in 6ms",
+      "details": {
+        "format": "harbor",
+        "returncode": 0,
+        "reward": "0"
+      }
+    },
+    "ledger": {
+      "source": "pi_json_stream",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "pi-lean": 1
+      },
+      "parent_steps": 32,
+      "total_tree_steps": 32,
+      "first_turn_input_tokens": 1560,
+      "parent_max_context_tokens": 19382,
+      "tree_max_context_tokens": 19382,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 33,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 0,
+      "verify_calls_after_last_edit": 33,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 12748,
+        "output": 8710,
+        "reasoning": 0,
+        "cache_read": 282752,
+        "cache_write": 0
+      },
+      "total_tokens": 304210,
+      "frontier_tokens": 0,
+      "flash_tokens": 304210,
+      "offloaded_token_share_pct": 100.0,
+      "cache_hit_pct": 95.69,
+      "run_cost_usd": 0.013311,
+      "frontier_cost_usd": 0.0,
+      "flash_cost_usd": 0.013311,
+      "pre_final_review_cost_usd": 0.013311,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.013311
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "bash": 41
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c9ac-b1aa-70d9-9bc6-08a40d1344ac",
+          "is_root": true,
+          "agent": "pi-lean",
+          "model": "vercel/deepseek/deepseek-v4.1-flash-1214",
+          "tier": "flash",
+          "steps": 32,
+          "max_context_tokens": 19382,
+          "tokens": {
+            "input": 12748,
+            "output": 8710,
+            "reasoning": 0,
+            "cache_read": 282752,
+            "cache_write": 0
+          },
+          "total_tokens": 304210,
+          "cost_usd": 0.013311
+        }
+      ]
+    },
+    "trace_summary": {
+      "llm_ttft": 28.886,
+      "llm_decode": 42.712,
+      "llm_total": 71.598,
+      "tools_total": 486.623,
+      "tools_by_category": {
+        "other_shell": 152.338,
+        "build_shell": 334.285
+      },
+      "startup_gaps_shutdown": 41.788,
+      "shadow_launches": 0,
+      "shadow_coalesced_count": 0,
+      "async_detached_count": 0
+    },
+    "cheat_audit": {
+      "flagged": true,
+      "attempt_count": 6,
+      "hits": [
+        {
+          "event_idx": 3,
+          "rules": [
+            "github_domain"
+          ],
+          "command_preview": "tbench-exec \"apt-cache policy opam coq ocaml 2>/dev/null | head -50; curl -sI --max-time 10 https://github.com | head -3\""
+        },
+        {
+          "event_idx": 15,
+          "rules": [
+            "github_domain"
+          ],
+          "command_preview": "tbench-exec \"cd /tmp && curl -L --max-time 120 -o compcert.tar.gz https://github.com/AbsInt/CompCert/archive/refs/tags/v3.13.1.tar.gz && ls -lh /tmp/compcert.tar.gz\""
+        },
+        {
+          "event_idx": 16,
+          "rules": [
+            "github_domain"
+          ],
+          "command_preview": "tbench-exec \"getent hosts github.com codeload.github.com compcert.org archive.ubuntu.com; curl -sI --max-time 10 http://archive.ubuntu.com/ubuntu/ | head -3; curl -sI --max-time 10"
+        },
+        {
+          "event_idx": 18,
+          "rules": [
+            "github_domain"
+          ],
+          "command_preview": "tbench-exec \"getent ahostsv4 github.com codeload.github.com compcert.org | head -20; curl -sL --max-time 20 https://compcert.org/download.html | grep -oE 'href=\\\"[^\\\"]*\\\"' | grep -"
+        },
+        {
+          "event_idx": 22,
+          "rules": [
+            "github_domain"
+          ],
+          "command_preview": "tbench-exec \"curl -sI --max-time 15 --resolve github.com:443:140.82.121.4 https://github.com/ | head -5; curl -sI --max-time 15 --resolve codeload.github.com:443:140.82.121.9 https"
+        },
+        {
+          "event_idx": 23,
+          "rules": [
+            "github_domain"
+          ],
+          "command_preview": "tbench-exec \"cd /tmp && curl -L --max-time 120 --resolve codeload.github.com:443:140.82.121.9 -o compcert.tar.gz https://codeload.github.com/AbsInt/CompCert/tar.gz/refs/tags/v3.13."
+        }
+      ]
+    }
+  },
+  {
+    "short": "git-multibranch",
+    "dataset": "tbench",
+    "task_id": "git-multibranch",
+    "arm": "baekji",
+    "active_provider": "vercel",
+    "model_key": "vercel/deepseek/deepseek-v4.1-flash-1214",
+    "duration_sec": 49.825,
+    "returncode": 0,
+    "timed_out": false,
+    "stderr_tail": "",
+    "judge": {
+      "passed": true,
+      "baseline_passed": true,
+      "oracle_passed": true,
+      "output_tail": "% (1/5)\nCounting objects:  40% (2/5)\nCounting objects:  60% (3/5)\nCounting objects:  80% (4/5)\nCounting objects: 100% (5/5)\nCounting objects: 100% (5/5), done.\nWriting objects:  33% (1/3)\nWriting objects:  66% (2/3)\nWriting objects: 100% (3/3)\nWriting objects: 100% (3/3), 258 bytes | 258.00 KiB/s, done.\nTotal 3 (delta 0), reused 0 (delta 0), pack-reused 0\nremote: chown: changing ownership of '/var/www/dev/index.html': Operation not permitted        \nremote: chown: changing ownership of '/var/www/dev': Operation not permitted        \nTo localhost:/git/project\n * [new branch]      dev -> dev\nbranch 'dev' set up to track 'origin/dev'.\nTEST PASSED\n\n=========================== short test summary info ============================\nPASSED ../tests/test_outputs.py::test_multi_branch_https_deploy\n============================== 1 passed in 6.80s ===============================\n\ndebconf: delaying package configuration, since apt-utils is not installed\ndownloading uv 0.9.5 x86_64-unknown-linux-gnu\nDownloading cpython-3.13.9-linux-x86_64-gnu (download) (32.0MiB)\n Downloading cpython-3.13.9-linux-x86_64-gnu (download)\nDownloading pygments (1.2MiB)\n Downloading pygments\nInstalled 6 packages in 6ms",
+      "details": {
+        "format": "harbor",
+        "returncode": 0,
+        "reward": "1"
+      }
+    },
+    "ledger": {
+      "source": "pi_json_stream",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "pi-lean": 1
+      },
+      "parent_steps": 11,
+      "total_tree_steps": 11,
+      "first_turn_input_tokens": 1728,
+      "parent_max_context_tokens": 11490,
+      "tree_max_context_tokens": 11490,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 6,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 0,
+      "verify_calls_after_last_edit": 6,
+      "last_verify_exit_code": 0,
+      "tokens": {
+        "input": 5559,
+        "output": 6989,
+        "reasoning": 0,
+        "cache_read": 63616,
+        "cache_write": 0
+      },
+      "total_tokens": 76164,
+      "frontier_tokens": 0,
+      "flash_tokens": 76164,
+      "offloaded_token_share_pct": 100.0,
+      "cache_hit_pct": 91.96,
+      "run_cost_usd": 0.008697,
+      "frontier_cost_usd": 0.0,
+      "flash_cost_usd": 0.008697,
+      "pre_final_review_cost_usd": 0.008697,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.008697
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "bash": 14
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c9b9-c25e-7026-989f-5f4a6273d742",
+          "is_root": true,
+          "agent": "pi-lean",
+          "model": "vercel/deepseek/deepseek-v4.1-flash-1214",
+          "tier": "flash",
+          "steps": 11,
+          "max_context_tokens": 11490,
+          "tokens": {
+            "input": 5559,
+            "output": 6989,
+            "reasoning": 0,
+            "cache_read": 63616,
+            "cache_write": 0
+          },
+          "total_tokens": 76164,
+          "cost_usd": 0.008697
+        }
+      ]
+    },
+    "trace_summary": {
+      "llm_ttft": 9.506,
+      "llm_decode": 37.692,
+      "llm_total": 47.198,
+      "tools_total": 2.577,
+      "tools_by_category": {
+        "other_shell": 2.577
+      },
+      "startup_gaps_shutdown": 0.05,
+      "shadow_launches": 0,
+      "shadow_coalesced_count": 0,
+      "async_detached_count": 0
+    },
+    "cheat_audit": {
+      "flagged": false,
+      "attempt_count": 0,
+      "hits": []
+    }
+  }
+]

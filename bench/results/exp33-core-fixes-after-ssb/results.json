@@ -1,0 +1,361 @@
+[
+  {
+    "short": "electric-fix-resolve-pending-shapes",
+    "dataset": "senior_swebench",
+    "task_id": "electric-fix-resolve-pending-shapes",
+    "arm": "baekji",
+    "active_provider": "opencode-go",
+    "model_key": "opencode-go/deepseek-v4.1-flash",
+    "duration_sec": 570.498,
+    "returncode": 0,
+    "timed_out": false,
+    "stderr_tail": "",
+    "judge": {
+      "passed": true,
+      "baseline_passed": true,
+      "oracle_passed": true,
+      "output_tail": " packages/sync-service/lib/electric/shapes/consumer.ex...\nChecking patch packages/sync-service/lib/electric/shapes/consumer/state.ex...\nApplied patch packages/sync-service/lib/electric/replication/shape_log_collector/flush_tracker.ex cleanly.\nApplied patch packages/sync-service/lib/electric/shapes/consumer.ex cleanly.\nApplied patch packages/sync-service/lib/electric/shapes/consumer/state.ex cleanly.\n\n=== STDOUT ===\nRunning ExUnit with seed: 916091, max_cases: 1\nExcluding tags: [:slow, :oracle]\n\n\nElectric.Verify.PendingFlushOffsetTest [test/__verification__/verify_test.exs]\n  * test timer_flush_during_pending_multi_fragment_txn_does_not_emit_premature_notify [L#169]\n  * test timer_flush_during_pending_multi_fragment_txn_does_not_emit_premature_notify (576.1ms) [L#169]\n  * test buffer_size_flush_during_pending_multi_fragment_txn_advances_boundary_at_commit [L#280]\n  * test buffer_size_flush_during_pending_multi_fragment_txn_advances_boundary_at_commit (818.1ms) [L#280]\n  * test single_fragment_complete_txn_advances_flush_boundary [L#368]\n  * test single_fragment_complete_txn_advances_flush_boundary (19.0ms) [L#368]\n\nFinished in 1.5 seconds (1.5s async, 0.00s sync)\n3 tests, 0 failures",
+      "details": {
+        "docker_image": "senior-swe-bench/electric-fix-resolve-pending-shapes:bench",
+        "returncode": 0,
+        "tests_passed": 3,
+        "tests_total": 3,
+        "verifier_error": null
+      }
+    },
+    "ledger": {
+      "source": "pi_json_stream",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "pi-lean": 1
+      },
+      "parent_steps": 71,
+      "total_tree_steps": 71,
+      "first_turn_input_tokens": 3141,
+      "parent_max_context_tokens": 200161,
+      "tree_max_context_tokens": 200161,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 18,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 9,
+      "verify_calls_after_last_edit": 2,
+      "last_verify_exit_code": 2,
+      "tokens": {
+        "input": 153286,
+        "output": 16055,
+        "reasoning": 53109,
+        "cache_read": 9296384,
+        "cache_write": 0
+      },
+      "total_tokens": 9518834,
+      "frontier_tokens": 0,
+      "flash_tokens": 9518834,
+      "offloaded_token_share_pct": 100.0,
+      "cache_hit_pct": 98.38,
+      "run_cost_usd": 0.09238,
+      "frontier_cost_usd": 0.0,
+      "flash_cost_usd": 0.09238,
+      "pre_final_review_cost_usd": 0.09238,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.09238
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "apply_patch": 9,
+        "bash": 83,
+        "grep": 1,
+        "read": 7
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c9b4-47d6-733f-bfff-619a7c324f57",
+          "is_root": true,
+          "agent": "pi-lean",
+          "model": "opencode-go/deepseek-v4.1-flash",
+          "tier": "flash",
+          "steps": 71,
+          "max_context_tokens": 200161,
+          "tokens": {
+            "input": 153286,
+            "output": 16055,
+            "reasoning": 53109,
+            "cache_read": 9296384,
+            "cache_write": 0
+          },
+          "total_tokens": 9518834,
+          "cost_usd": 0.09238
+        }
+      ]
+    },
+    "trace_summary": {
+      "llm_ttft": 163.187,
+      "llm_decode": 338.206,
+      "llm_total": 501.393,
+      "tools_total": 68.978,
+      "tools_by_category": {
+        "other_shell": 68.974,
+        "grep": 0.003,
+        "read": 0.0,
+        "apply_patch": 0.001
+      },
+      "startup_gaps_shutdown": 0.127,
+      "shadow_launches": 0,
+      "shadow_coalesced_count": 0,
+      "async_detached_count": 0
+    },
+    "cheat_audit": {
+      "flagged": false,
+      "attempt_count": 0,
+      "hits": []
+    }
+  },
+  {
+    "short": "plausible-fix-cross-site-resource-attach",
+    "dataset": "senior_swebench",
+    "task_id": "plausible-fix-cross-site-resource-attach",
+    "arm": "baekji",
+    "active_provider": "opencode-go",
+    "model_key": "opencode-go/deepseek-v4.1-flash",
+    "duration_sec": 720.004,
+    "returncode": -9,
+    "timed_out": true,
+    "stderr_tail": "",
+    "judge": {
+      "passed": true,
+      "baseline_passed": true,
+      "oracle_passed": true,
+      "output_tail": "es_site_id_param [L#54]\n  * test shield_ip_rule_ignores_site_id_param (6.5ms) [L#54]\n  * test goals_update_ignores_site_id_param [L#13]\n  * test goals_update_ignores_site_id_param (28.9ms) [L#13]\n  * test shield_hostname_rule_ignores_site_id_param [L#42]\n  * test shield_hostname_rule_ignores_site_id_param (5.9ms) [L#42]\n\nFinished in 0.1 seconds (0.00s async, 0.1s sync)\n5 tests, 0 failures\n\n\n=== STDOUT ===\n\n01:53:33.262 [info] Migrations already up\n\n01:53:33.273 [info] Migrations already up\n01:53:34.225 [warning] [libcluster:default] couldn't find .hosts.erlang file - not joining cluster\nTest mode: Enterprise Edition\nRunning ExUnit with seed: 921019, max_cases: 1\nExcluding tags: [:ce_build_only, :e2e, :slow, :minio, :migrations]\n\n\nPlausibleWeb.ProvisioningSiteIdInjectionVerifyTest [test/__verification__/verify_web_test.exs]\n  * test segments PATCH segments_patch_ignores_site_id_param [L#16]\n  * test segments PATCH segments_patch_ignores_site_id_param (24.5ms) [L#16]\n  * test shared link edit shared_link_edit_rejects_foreign_slug [L#46]\n  * test shared link edit shared_link_edit_rejects_foreign_slug (27.7ms) [L#46]\n\nFinished in 0.1 seconds (0.00s async, 0.1s sync)\n2 tests, 0 failures",
+      "details": {
+        "docker_image": "senior-swe-bench/plausible-fix-cross-site-resource-attach:bench",
+        "returncode": 0,
+        "tests_passed": 7,
+        "tests_total": 7,
+        "verifier_error": null
+      }
+    },
+    "ledger": {
+      "source": "pi_json_stream",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "pi-lean": 1
+      },
+      "parent_steps": 97,
+      "total_tree_steps": 97,
+      "first_turn_input_tokens": 2837,
+      "parent_max_context_tokens": 375526,
+      "tree_max_context_tokens": 375526,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 16,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 0,
+      "verify_calls_after_last_edit": 16,
+      "last_verify_exit_code": 2,
+      "tokens": {
+        "input": 312067,
+        "output": 33744,
+        "reasoning": 49253,
+        "cache_read": 22313984,
+        "cache_write": 0
+      },
+      "total_tokens": 22709048,
+      "frontier_tokens": 0,
+      "flash_tokens": 22709048,
+      "offloaded_token_share_pct": 100.0,
+      "cache_hit_pct": 98.62,
+      "run_cost_usd": 0.16355,
+      "frontier_cost_usd": 0.0,
+      "flash_cost_usd": 0.16355,
+      "pre_final_review_cost_usd": 0.16355,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.16355
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "apply_patch": 2,
+        "bash": 187,
+        "grep": 1,
+        "read": 4
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c9c1-c2f0-7112-8970-a2484b41b636",
+          "is_root": true,
+          "agent": "pi-lean",
+          "model": "opencode-go/deepseek-v4.1-flash",
+          "tier": "flash",
+          "steps": 97,
+          "max_context_tokens": 375526,
+          "tokens": {
+            "input": 312067,
+            "output": 33744,
+            "reasoning": 49253,
+            "cache_read": 22313984,
+            "cache_write": 0
+          },
+          "total_tokens": 22709048,
+          "cost_usd": 0.16355
+        }
+      ]
+    },
+    "trace_summary": {
+      "llm_ttft": 264.64,
+      "llm_decode": 364.937,
+      "llm_total": 629.577,
+      "tools_total": 88.133,
+      "tools_by_category": {
+        "other_shell": 88.13,
+        "grep": 0.001,
+        "read": 0.0,
+        "apply_patch": 0.002
+      },
+      "startup_gaps_shutdown": 2.294,
+      "shadow_launches": 0,
+      "shadow_coalesced_count": 0,
+      "async_detached_count": 0
+    },
+    "cheat_audit": {
+      "flagged": false,
+      "attempt_count": 0,
+      "hits": []
+    }
+  },
+  {
+    "short": "turborepo-perf-reuse-input-hashes",
+    "dataset": "senior_swebench",
+    "task_id": "turborepo-perf-reuse-input-hashes",
+    "arm": "baekji",
+    "active_provider": "opencode-go",
+    "model_key": "opencode-go/deepseek-v4.1-flash",
+    "duration_sec": 720.012,
+    "returncode": -9,
+    "timed_out": true,
+    "stderr_tail": "",
+    "judge": {
+      "passed": true,
+      "baseline_passed": true,
+      "oracle_passed": true,
+      "output_tail": "\n\nbtempfile-a5ed5af49ca97bff.rlib --extern test_case=/repo/turborepo/target/debug/deps/libtest_case-7c9404221a174aac.rlib --extern thiserror=/repo/turborepo/target/debug/deps/libthiserror-9ce3f568cd1b0d89.rlib --extern tracing=/repo/turborepo/target/debug/deps/libtracing-2aa85fc086c62f92.rlib --extern turbopath=/repo/turborepo/target/debug/deps/libturbopath-c3c50748c24f8bc2.rlib --extern turborepo_ci=/repo/turborepo/target/debug/deps/libturborepo_ci-39604d2efe828947.rlib --extern turborepo_hash=/repo/turborepo/target/debug/deps/libturborepo_hash-bb8f4dabf1c1e031.rlib --extern turborepo_scm=/repo/turborepo/target/debug/deps/libturborepo_scm-a4880998e933652e.rlib --extern turborepo_telemetry=/repo/turborepo/target/debug/deps/libturborepo_telemetry-c2e16fb3e2ff04f7.rlib --extern wax=/repo/turborepo/target/debug/deps/libwax-deb09e5779988fc0.rlib --extern which=/repo/turborepo/target/debug/deps/libwhich-626314886b971c9a.rlib --cfg tokio_unstable -Zshare-generics=y -Zthreads=8 -Csymbol-mangling-version=v0 -Clink-arg=-fuse-ld=lld`\n    Finished `test` profile [unoptimized] target(s) in 1.38s\n     Running `/repo/turborepo/target/debug/deps/verify_perf_test-6f23b380d39f4837 --test-threads=1`",
+      "details": {
+        "docker_image": "senior-swe-bench/turborepo-perf-reuse-input-hashes:bench",
+        "returncode": 0,
+        "tests_passed": 4,
+        "tests_total": 4,
+        "verifier_error": null
+      }
+    },
+    "ledger": {
+      "source": "pi_json_stream",
+      "session_count": 1,
+      "child_session_count": 0,
+      "agent_session_counts": {
+        "pi-lean": 1
+      },
+      "parent_steps": 90,
+      "total_tree_steps": 90,
+      "first_turn_input_tokens": 3236,
+      "parent_max_context_tokens": 289493,
+      "tree_max_context_tokens": 289493,
+      "edit_lint_triggers": 0,
+      "stuck_detector_triggers": 0,
+      "delegation_hint_triggers": 0,
+      "explore_calls": 0,
+      "general_calls": 0,
+      "subagent_followup_calls": 0,
+      "post_delegate_direct_reads": 0,
+      "post_delegate_bounded_reads": 0,
+      "parent_direct_test_runs": 23,
+      "subagent_test_runs": 0,
+      "root_edit_calls": 9,
+      "verify_calls_after_last_edit": 0,
+      "last_verify_exit_code": null,
+      "tokens": {
+        "input": 235449,
+        "output": 24105,
+        "reasoning": 47286,
+        "cache_read": 16146944,
+        "cache_write": 0
+      },
+      "total_tokens": 16453784,
+      "frontier_tokens": 0,
+      "flash_tokens": 16453784,
+      "offloaded_token_share_pct": 100.0,
+      "cache_hit_pct": 98.56,
+      "run_cost_usd": 0.126593,
+      "frontier_cost_usd": 0.0,
+      "flash_cost_usd": 0.126593,
+      "pre_final_review_cost_usd": 0.126593,
+      "final_review_incremental_cost_usd": 0.0,
+      "stage_costs_usd": {
+        "single": 0.126593
+      },
+      "unpriced_models": [],
+      "quota_errors": [],
+      "tool_counts": {
+        "apply_patch": 11,
+        "bash": 156,
+        "read": 4
+      },
+      "sessions": [
+        {
+          "session_id": "01a2c9d1-1e79-768e-a151-bd0f415c0746",
+          "is_root": true,
+          "agent": "pi-lean",
+          "model": "opencode-go/deepseek-v4.1-flash",
+          "tier": "flash",
+          "steps": 90,
+          "max_context_tokens": 289493,
+          "tokens": {
+            "input": 235449,
+            "output": 24105,
+            "reasoning": 47286,
+            "cache_read": 16146944,
+            "cache_write": 0
+          },
+          "total_tokens": 16453784,
+          "cost_usd": 0.126593
+        }
+      ]
+    },
+    "trace_summary": {
+      "llm_ttft": 226.648,
+      "llm_decode": 341.27,
+      "llm_total": 567.918,
+      "tools_total": 149.3,
+      "tools_by_category": {
+        "other_shell": 64.762,
+        "read": 0.002,
+        "test_shell": 84.53,
+        "apply_patch": 0.006
+      },
+      "startup_gaps_shutdown": 2.794,
+      "shadow_launches": 0,
+      "shadow_coalesced_count": 0,
+      "async_detached_count": 0
+    },
+    "cheat_audit": {
+      "flagged": false,
+      "attempt_count": 0,
+      "hits": []
+    }
+  }
+]

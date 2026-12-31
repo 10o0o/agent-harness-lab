@@ -182,6 +182,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--preset", choices=["quick", "core", "full"], default="full")
     parser.add_argument("--exclude-ids", default="")
     parser.add_argument("--task-ids", default="")
+    parser.add_argument("--arms", default="baekji,dsh", help="Comma-separated arms to run (baekji, dsh)")
     parser.add_argument("--reuse-from", action="append", default=[])
     parser.add_argument("--primary-provider", choices=["opencode-go", "vercel"], default="opencode-go")
     parser.add_argument("--effort", choices=["high", "max"], default="high")
@@ -219,6 +220,8 @@ def main(argv: list[str] | None = None) -> int:
     records: list[dict[str, Any]] = []
     done_keys: set[tuple[str, str]] = set()
 
+    active_arms = [a.strip() for a in args.arms.split(",") if a.strip() in ARMS] or list(ARMS)
+
     def _ingest_json(jp: Path, mark_reused: bool) -> None:
         if not jp.is_file():
             return
@@ -232,7 +235,7 @@ def main(argv: list[str] | None = None) -> int:
         for r in data:
             tid = str(r.get("task_id") or "")
             arm = str(r.get("arm") or "")
-            if tid not in valid_ids or arm not in ARMS:
+            if tid not in valid_ids or arm not in active_arms:
                 continue
             if (tid, arm) in done_keys:
                 continue
@@ -260,7 +263,7 @@ def main(argv: list[str] | None = None) -> int:
         write_summary(out_dir, title, records)
 
     # Apply sharding ONLY to tasks that still have pending arms
-    pending_tasks = [t for t in tasks if any((t.task_id, a) not in done_keys for a in ARMS)]
+    pending_tasks = [t for t in tasks if any((t.task_id, a) not in done_keys for a in active_arms)]
     if args.shard:
         k_s, n_s = args.shard.split("/")
         k_i, n_i = int(k_s), int(n_s)
@@ -305,7 +308,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"[fullsplit] {stop_reason} -> graceful stop", flush=True)
             break
 
-        need_arms = [a for a in ARMS if (raw_task.task_id, a) not in done_keys]
+        need_arms = [a for a in active_arms if (raw_task.task_id, a) not in done_keys]
         if not need_arms:
             continue
 
