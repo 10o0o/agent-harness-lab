@@ -25,7 +25,9 @@
 
 ## Verification
 
-- Fast Check (문서 무결성 감사·벤치 단위 테스트):
-  `python3 ~/.gemini/config/skills/doc-gardening/scripts/audit_docs.py . --strict && python3 -m unittest discover -s bench/tests -p 'test_*.py'`
+- Fast Check (벤치 단위 테스트; 로컬에 `doc-gardening` 스킬이 설치된 유지보수 환경에서는 문서 위생 감사 병행):
+  `python3 -m unittest discover -s bench/tests -p 'test_*.py'`
+  *(로컬 선택 점검: `python3 ~/.gemini/config/skills/doc-gardening/scripts/audit_docs.py . --strict`)*
 - Full Check:
-  `git diff --check && python3 ~/.gemini/config/skills/doc-gardening/scripts/audit_docs.py . --strict && python3 -m unittest discover -s bench/tests -p 'test_*.py' && python3 bench/ab.py doctor`
+  `git diff --check && python3 -m unittest discover -s bench/tests -p 'test_*.py' && python3 bench/ab.py doctor`
+  *(로컬 선택 점검 포함 시 `audit_docs.py . --strict` 함께 실행)*
