@@ -78,9 +78,12 @@ class HarborBaekjiAgentTests(unittest.TestCase):
             cmd, run_env = run_calls[0]
             self.assertIn("--model 'openai-codex/gpt-6.2-sol#medium'", cmd)
             self.assertIn("--max-steps 150", cmd)
+            self.assertIn('--prompt="$PROMPT_CONTENT"', cmd)
+            self.assertIn(".baekji/hooks.yaml", cmd)
             self.assertNotIn("dummy-test-placeholder", cmd)
             self.assertIsNotNone(run_env)
             self.assertEqual((run_env or {}).get("OPENCODE_API_KEY"), "dummy-test-placeholder")
+            self.assertIn("XDG_CONFIG_HOME", run_env or {})
 
     def test_populate_context_post_run_parses_jsonl(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -197,6 +200,52 @@ class HarborBaekjiAgentTests(unittest.TestCase):
             self.assertEqual(traj["final_metrics"]["total_completion_tokens"], 140)
             self.assertEqual(traj["final_metrics"]["total_cached_tokens"], 1900)
             self.assertIsNone(convert_baekji_jsonl_to_atif(Path("/nonexistent/none.jsonl")))
+
+    def test_atif_preserves_unicode_separators_and_bg_bash_completion(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            log_dir = Path(tmp)
+            events = [
+                {"type": "session", "id": "sess-bg", "cwd": "/app", "model": "gpt-5"},
+                {
+                    "type": "message_end",
+                    "message": {
+                        "role": "assistant",
+                        "content": [
+                            {"type": "text", "text": "Part 1\u2028Part 2"},
+                            {"type": "toolCall", "id": "call_bg", "name": "bash", "arguments": {"command": "cargo test"}},
+                        ],
+                        "usage": {"input": 500, "cacheRead": 0, "cacheWrite": 0, "output": 40, "reasoning": 0},
+                    },
+                },
+                {
+                    "type": "tool_execution_end",
+                    "toolCallId": "call_bg",
+                    "toolName": "bash",
+                    "isError": False,
+                    "result": {"content": "[bg-1 running (>15.0s)] $ cargo test\ncompiling..."},
+                },
+                {
+                    "type": "message_start",
+                    "message": {
+                        "role": "custom",
+                        "customType": "ah-bg-bash",
+                        "content": [{"type": "text", "text": "[bg-1 exit=1 (18.4s)] $ cargo test\ntest failed"}],
+                        "details": {"source": "turn_end", "bgIds": [1], "exitCodes": [1]},
+                    },
+                },
+            ]
+            (log_dir / AGENT_LOG_FILENAME).write_text(
+                "\n".join(json.dumps(e, ensure_ascii=False) for e in events) + "\n", encoding="utf-8"
+            )
+            traj = convert_baekji_jsonl_to_atif(log_dir / AGENT_LOG_FILENAME, model_name="openai/gpt-5")
+            self.assertIsNotNone(traj)
+            assert traj is not None
+            self.assertEqual(len(traj["steps"]), 1)
+            self.assertEqual(traj["steps"][0]["message"], "Part 1\u2028Part 2")
+            results = traj["steps"][0]["observation"]["results"]
+            self.assertEqual(len(results), 2)
+            self.assertEqual(results[1]["source_call_id"], "call_bg")
+            self.assertEqual(results[1]["extra"], {"background_job_id": 1, "exit_code": 1, "is_error": True})
 
 
 if __name__ == "__main__":

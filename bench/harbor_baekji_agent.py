@@ -27,6 +27,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shlex
 import uuid
 from dataclasses import dataclass, field
@@ -101,21 +102,33 @@ AGENT_LOG_FILENAME = "baekji.jsonl"
 AGENT_STDERR_FILENAME = "baekji.stderr.log"
 TRAJECTORY_FILENAME = "trajectory.json"
 
+_BG_RUNNING_RE = re.compile(r"^\[bg-(\d+)\s+running\b")
+_BG_EXIT_RE = re.compile(r"^\[bg-(\d+)\s+exit=(-?\d+)\b")
+_BG_SECTION_SPLIT_RE = re.compile(r"(?=(?:^|\n\n)\[bg-\d+\s+exit=)")
+
 
 def _tool_result_text(result: Any) -> str | None:
     if result is None:
         return None
     if isinstance(result, str):
         return result
+    if isinstance(result, list):
+        parts = [
+            str(item["text"])
+            for item in result
+            if isinstance(item, dict) and isinstance(item.get("text"), str)
+        ]
+        if parts:
+            return "\n".join(parts)
     if isinstance(result, dict):
         content = result.get("content")
         if isinstance(content, str):
             return content
         if isinstance(content, list):
             parts = [
-                str(item.get("text", ""))
+                str(item["text"])
                 for item in content
-                if isinstance(item, dict) and item.get("text")
+                if isinstance(item, dict) and isinstance(item.get("text"), str)
             ]
             if parts:
                 return "\n".join(parts)
@@ -135,7 +148,7 @@ def convert_baekji_jsonl_to_atif(
         return None
 
     events: list[dict[str, Any]] = []
-    for raw_line in jsonl_path.read_text(encoding="utf-8", errors="replace").splitlines():
+    for raw_line in jsonl_path.read_text(encoding="utf-8", errors="replace").split("\n"):
         line = raw_line.strip()
         if not line.startswith("{"):
             continue
@@ -153,6 +166,7 @@ def convert_baekji_jsonl_to_atif(
     resolved_model = model_name
     steps: list[dict[str, Any]] = []
     tool_step_by_call_id: dict[str, dict[str, Any]] = {}
+    bg_calls: dict[int, tuple[dict[str, Any], str]] = {}
     total_prompt = 0
     total_completion = 0
     total_cached = 0
@@ -177,6 +191,59 @@ def convert_baekji_jsonl_to_atif(
             if not resolved_model and isinstance(ev.get("model"), str):
                 prov = ev.get("provider")
                 resolved_model = f"{prov}/{ev['model']}" if isinstance(prov, str) and prov else ev["model"]
+        elif etype == "message_start":
+            msg = ev.get("message") if isinstance(ev.get("message"), dict) else {}
+            if msg.get("role") == "custom" and msg.get("customType") == "ah-bg-bash":
+                notice_text = _tool_result_text(msg.get("content")) or ""
+                if not notice_text:
+                    continue
+                details = msg.get("details") if isinstance(msg.get("details"), dict) else {}
+                raw_bg_ids = details.get("bgIds")
+                raw_exit_codes = details.get("exitCodes")
+                exit_by_bg_id: dict[int, int] = {}
+                if isinstance(raw_bg_ids, list) and isinstance(raw_exit_codes, list):
+                    for bg_raw, code_raw in zip(raw_bg_ids, raw_exit_codes):
+                        if (
+                            isinstance(bg_raw, int)
+                            and not isinstance(bg_raw, bool)
+                            and isinstance(code_raw, int)
+                            and not isinstance(code_raw, bool)
+                        ):
+                            exit_by_bg_id[bg_raw] = code_raw
+                sections = [c.strip() for c in _BG_SECTION_SPLIT_RE.split(notice_text) if c.strip()]
+                unmatched: list[str] = []
+                for section in sections:
+                    m_exit = _BG_EXIT_RE.match(section)
+                    if m_exit is None:
+                        unmatched.append(section)
+                        continue
+                    bg_id = int(m_exit.group(1))
+                    exit_code = exit_by_bg_id.get(bg_id, int(m_exit.group(2)))
+                    linked = bg_calls.get(bg_id)
+                    if linked is None:
+                        unmatched.append(section)
+                        continue
+                    orig_step, orig_call_id = linked
+                    obs = orig_step.setdefault("observation", {"results": []})
+                    extra_obs: dict[str, Any] = {"background_job_id": bg_id, "exit_code": exit_code}
+                    if exit_code != 0:
+                        extra_obs["is_error"] = True
+                    obs["results"].append(
+                        {
+                            "source_call_id": orig_call_id or None,
+                            "content": section,
+                            "extra": extra_obs,
+                        }
+                    )
+                if unmatched:
+                    steps.append(
+                        {
+                            "step_id": len(steps) + 1,
+                            "source": "system",
+                            "message": "\n\n".join(unmatched),
+                            "extra": {"custom_type": "ah-bg-bash"},
+                        }
+                    )
         elif etype in {"message_end", "turn_end"}:
             msg = ev.get("message") if isinstance(ev.get("message"), dict) else {}
             if msg and msg.get("role") not in (None, "assistant"):
@@ -265,9 +332,14 @@ def convert_baekji_jsonl_to_atif(
                 target_step = steps[-1]
             if target_step is not None:
                 obs = target_step.setdefault("observation", {"results": []})
+                res_text = _tool_result_text(ev.get("result"))
+                if res_text is not None:
+                    m_bg = _BG_RUNNING_RE.match(res_text.lstrip())
+                    if m_bg is not None:
+                        bg_calls[int(m_bg.group(1))] = (target_step, call_id)
                 res_entry: dict[str, Any] = {
                     "source_call_id": call_id or None,
-                    "content": _tool_result_text(ev.get("result")),
+                    "content": res_text,
                 }
                 if ev.get("isError") is True or ev.get("is_error") is True:
                     res_entry["extra"] = {"is_error": True}
@@ -336,7 +408,7 @@ def parse_baekji_jsonl_usage(jsonl_path: Path) -> dict[str, Any]:
             "peak_context_tokens": 0,
         }
 
-    for raw_line in jsonl_path.read_text(encoding="utf-8", errors="ignore").splitlines():
+    for raw_line in jsonl_path.read_text(encoding="utf-8", errors="ignore").split("\n"):
         line = raw_line.strip()
         if not line.startswith("{"):
             continue
@@ -440,12 +512,15 @@ class BaekjiAgent(_HarborBase):
         model_spec = self.model_name or os.environ.get("BAEKJI_MODEL") or "opencode-go/deepseek-v4.1-flash#high"
         max_steps = self._max_steps_arg or os.environ.get("BAEKJI_MAX_STEPS") or "200"
         return (
+            'if [ -f ".baekji/hooks.yaml" ] || [ -f ".ah/hooks.yaml" ]; then '
+            "echo 'baekji: refusing to execute untrusted workspace hooks.yaml during benchmark run' >&2; "
+            "exit 1; fi; "
             'PROMPT_CONTENT="$(cat ' + shlex.quote(instruction_remote_path) + ')"; '
             "{ exec 4>&1; status=$(exec 3>&1; { "
             "baekji --mode json --approval full-auto "
             f"--model {shlex.quote(model_spec)} "
             f"--max-steps {shlex.quote(str(max_steps))} "
-            '-p "$PROMPT_CONTENT" '
+            '--prompt="$PROMPT_CONTENT" '
             f'2>{shlex.quote(stderr_remote_path)} 3>&- 4>&-; echo "$?" >&3; }} | '
             f"tee {shlex.quote(events_remote_path)} 3>&- >&4"
             ') || status=$?; exec 4>&-; '
@@ -489,6 +564,7 @@ class BaekjiAgent(_HarborBase):
     ) -> None:
         self._last_instruction = instruction
         run_dir = PurePosixPath(f"/tmp/harbor-baekji-{uuid.uuid4().hex[:12]}")
+        xdg_config = (run_dir / "xdg").as_posix()
         instruction_path = (run_dir / "instruction.txt").as_posix()
         logs_remote = getattr(self, "environment_logs_dir", PurePosixPath("/logs/agent"))
         events_path = (logs_remote / AGENT_LOG_FILENAME).as_posix()
@@ -497,7 +573,7 @@ class BaekjiAgent(_HarborBase):
         await self.exec_as_agent(
             environment,
             command=(
-                f"mkdir -p -m 700 {shlex.quote(run_dir.as_posix())} && "
+                f"mkdir -p -m 700 {shlex.quote(run_dir.as_posix())} {shlex.quote(xdg_config)} && "
                 f"mkdir -p {shlex.quote(logs_remote.as_posix())}"
             ),
         )
@@ -516,6 +592,7 @@ class BaekjiAgent(_HarborBase):
 
         cmd = self.build_run_command(instruction_path, events_path, stderr_path)
         env = self._collect_forwarded_env()
+        env["XDG_CONFIG_HOME"] = xdg_config
         await self.exec_as_agent(environment, command=cmd, env=env)
         self.populate_context_post_run(context)
 
