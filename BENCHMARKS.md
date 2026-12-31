@@ -20,20 +20,20 @@ Measured on the same Linux `x86_64` host: 15-run `--version` cold startup median
 
 | Harness | Version | Runtime Stack | Cold Start (Median / p95) | Peak Cold RSS | Install Size (Main Binary) | External Runtime / npm / `.so` |
 | :--- | :--- | :--- | ---: | ---: | ---: | :--- |
-| **baekji** | 0.0.1 | Native Rust (ELF) | **2.1 ms** (1.0x) / **4.6 ms** | **6.9 MB** (1.0x) | **10.9 MB** (10.9 MB) | Runtime 0, npm 0, `.so` 3 |
-| OpenCode | v2.6.7 | Bundled Bun/JS ELF | 48.9 ms (23.3x) / 66.5 ms | 84.5 MB (12.3x) | 258.7 MB (258.7 MB) | Runtime 0, npm 0, `.so` 4 |
-| Codex CLI | 0.180.0 | Node.js launcher + Rust/musl | 75.9 ms (36.1x) / 92.5 ms | 59.1 MB (8.6x) | 416.2 MB (302.7 MB) | Runtime 1 (Node), npm 1, `.so` 0 |
-| `dsh` | 0.4.0-rc.2 | Node.js + npm tree | 117.9 ms (56.1x) / 135.2 ms | 77.5 MB (11.2x) | 738.8 MB (0.0 MB) | Runtime 1 (Node), npm 824, `.so` 0 |
+| **baekji** | 0.0.5 | Native Rust (ELF) | **1.9 ms** (1.0x) / **2.3 ms** | **5.3 MB** (1.0x) | **9.3 MB** (9.3 MB) | Runtime 0, npm 0, `.so` 3 |
+| OpenCode | v2.6.7 | Bundled Bun/JS ELF | 48.0 ms (25.3x) / 49.9 ms | 84.4 MB (15.9x) | 258.7 MB (258.7 MB) | Runtime 0, npm 0, `.so` 4 |
+| Codex CLI | 0.180.0 | Node.js launcher + Rust/musl | 77.9 ms (41.0x) / 81.3 ms | 59.1 MB (11.1x) | 416.2 MB (302.7 MB) | Runtime 1 (Node), npm 1, `.so` 0 |
+| `dsh` | 0.4.0-rc.2 | Node.js + npm tree | 115.8 ms (60.9x) / 117.9 ms | 77.5 MB (14.6x) | 738.8 MB (0.0 MB) | Runtime 1 (Node), npm 824, `.so` 0 |
 
 ### 1.2 Minimal 1-Turn Input Token Overhead (System Prompt and Tool Schemas)
 
 | Model Family | Harness | 1-Turn Input Tokens | Multiplier vs `baekji` | Latency |
 | :--- | :--- | ---: | ---: | ---: |
-| DeepSeek V4.1 Flash (high reasoning) | **baekji** | **1,202 tok** | **1.00x** | 1.52s |
-| DeepSeek V4.1 Flash (high reasoning) | `dsh` (first-party) | 5,063 tok | 4.21x | 2.59s |
-| DeepSeek V4.1 Flash (high reasoning) | OpenCode | 5,459 tok | 4.54x | 3.97s |
-| GPT-6.2 Sol (medium reasoning) | **baekji** | **985 tok** | **1.00x** | 2.52s |
-| GPT-6.2 Sol (medium reasoning) | Codex CLI (first-party) | 12,067 tok | 12.25x | 4.40s |
+| DeepSeek V4.1 Flash (high reasoning) | **baekji** | **1,345 tok** | **1.00x** | 1.26s |
+| DeepSeek V4.1 Flash (high reasoning) | `dsh` (first-party) | 5,067 tok | 3.77x | 2.80s |
+| DeepSeek V4.1 Flash (high reasoning) | OpenCode | 5,459 tok | 4.06x | 4.04s |
+| GPT-6.2 Sol (medium reasoning) | **baekji** | **1,101 tok** | **1.00x** | 1.68s |
+| GPT-6.2 Sol (medium reasoning) | Codex CLI (first-party) | 12,067 tok | 10.96x | 2.76s |
 
 ---
 
