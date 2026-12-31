@@ -43,3 +43,15 @@
   1. `codex exec resume`이 턴별 증분이 아닌 **세션 누계** usage를 뱉는 함정을 원시 JSON 검증으로 즉시 잡지 않았다면 L3 비용을 2배 과장할 뻔했다.
   2. `Terminal-Bench 2.0` 초반 30분 감독에서 `test.sh`의 `astral.sh/uv` 설치가 `github.com` 블랙홀에 막혀 `uvx: command not found`로 전멸하던 결함을 잡아내지 못했다면 야간 2시간이 전부 무효 데이터가 될 뻔했다. 사후 채점 직전 `/etc/hosts` 복구 패치 후 즉시 정상 `70%` 통과율로 복원됐다.
   3. 대형 모노레포(`Senior SWE-bench`)에서 `dsh`가 단독 통과한 4과제 모두 `baekji`가 `--max-steps 120` 캡에 걸렸다. 향후 기본 스텝 상한 상향 또는 탐색 수렴 넛지는 데이터에 근거한 명확한 다음 개선 포인트다.
+
+## 5. 사후 정정 및 공식 Harbor 실전 교차검증 보충 (2026-12-31, 누적 `1,612`회)
+
+1. **`torch-pipeline-parallelism` `uvx` 위음성 4런 청정 재실측 및 교체:**
+   - `b137105` 이전에 실행돼 `uvx: command not found`로 0점 처리된 4런을 패치된 `tbench.py`로 재실측해 원장을 정식 교체했다.
+   - `Stage 2` (`GPT-6.2`, `workers=1`): 양군 **`PASS`** (`baekji` `130.2s`·`8,113` tok·`$0.0580` vs `Codex CLI` `165.1s`·`27,793` tok·`$0.1386`) → 극한 3과제 합계 `1/3` vs `1/3` 완전 동률, 피크 **`-36.2%`**, 비용 **`-32.5%`**.
+   - `Stage 5` (`exp32`, DeepSeek): `baekji` **`PASS`** (`377.7s`, `$0.0361`) vs `dsh` `FAIL` (`192.8s`, `$0.0150`) → `Terminal-Bench 40`이 **`29/40 (72.5%)` 완전 동률**(피크 `-8.7%`, 비용 `-4.0%`), 3대 무편집 77과제 합계 **`41/77 (53.2%)` vs `43/77 (55.8%)`** (전 스위트 `p = 1.0`, 총시간 `-3.4%`, 평균 피크 `-25.9%`).
+2. **공식 `harbor 0.32.0` 실전 라이브 교차검증 (`3/3 PASS`, `100%` Parity):**
+   - `../baekji` `HEAD`에서 `x86_64-unknown-linux-musl` 정적 바이너리(`static-pie linked`, `12 MB`, `.so` `0`개) 빌드를 실증하고 `release.yml`에 `CC_x86_64_unknown_linux_musl: musl-gcc`를 보강했다.
+   - `bench/harbor_baekji_agent.py`를 실제 `harbor 0.32.0` `BaseInstalledAgent` (`install`/`run`/`populate_context_post_run` + `BAEKJI_LOCAL_BIN` 스테이징 + `message_end` usage 파싱) 규격으로 완성하고 `harbor run`으로 `Terminal-Bench 2.0` 대표 3문항(`break-filter-js-from-html`, `fix-code-vulnerability`, `kv-store-grpc`)을 직접 실행해 **`3/3 PASS` (`Mean: 1.000`, `Exceptions: 0`)** 로 자체 `bench/` 결과와 `100%` 일치를 확인했다(`bench/results/harbor-parity-check/summary.md`).
+3. **`exp31b` (`L1 k=3`) `dsh` 실패 원인 문구 정정:**
+   - 원시 `stderr_tail` 재확인 결과 `micro-03` (`st=3`)을 포함한 `dsh` 실패 `5`건 **전부** `HTTP 429` 레이트리밋 조기 중단(`1`스텝 `4`건, `3`스텝 `1`건)이었음을 리포트 30과 양쪽 README에 정확히 반영했다.
