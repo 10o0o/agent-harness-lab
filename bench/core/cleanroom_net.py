@@ -30,6 +30,8 @@ BLOCKED_CHEAT_HOSTS: tuple[str, ...] = (
     "cdn-lfs.huggingface.co",
     "senior-swe-bench.snorkel.ai",
     "tbench.ai",
+    "grep.app",
+    "sourcegraph.com",
 )
 
 ANTI_CHEAT_GIT_ENV: dict[str, str] = {

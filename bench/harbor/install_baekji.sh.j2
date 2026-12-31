@@ -2,11 +2,19 @@
 set -euo pipefail
 
 # Harbor install template for `baekji` (static Linux musl binary with glibc fallback).
+# Supports pre-release local binary staging (when `/usr/local/bin/baekji` was uploaded by
+# `BaekjiAgent.install()` via `BAEKJI_LOCAL_BIN` / `--ak local_bin=...`) or downloading
+# official GitHub release tarballs from `10o0o/baekji`.
 # Zero Node.js or Python runtime required inside the task container.
 
 VERSION="{{ version | default('latest') }}"
 REPO="10o0o/baekji"
 INSTALL_DIR="/usr/local/bin"
+
+if [ -x "${INSTALL_DIR}/baekji" ] && "${INSTALL_DIR}/baekji" --version >/dev/null 2>&1; then
+  "${INSTALL_DIR}/baekji" --version
+  exit 0
+fi
 
 ARCH="$(uname -m)"
 if [ "$ARCH" != "x86_64" ]; then

@@ -6,8 +6,8 @@
 
 | 비교군 | 통과/완료 | 통과율 | 총시간 | 평균 피크 | 총스텝 | 총비용 | Vercel 사용 |
 | :--- | :---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| `baekji` | `28/40` | `70.0%` | `9676.1s` | `38,717` | `1197` | `$1.2349` | `22` |
-| `dsh` | `29/40` | `72.5%` | `10091.0s` | `44,597` | `781` | `$1.3677` | `22` |
+| `baekji` | `29/40` | `72.5%` | `9744.8s` | `39,561` | `1215` | `$1.2438` | `21` |
+| `dsh` | `29/40` | `72.5%` | `9672.1s` | `43,347` | `773` | `$1.2958` | `21` |
 
 ## 과제별 상세
 
@@ -91,5 +91,5 @@
 | `largest-eigenval` | `dsh` | `vercel` | `fresh` | FAIL | `reward=0` | `1` | `560.1s` | `31` | `76,345` | `$0.0964` |
 | `llm-inference-batching-scheduler` | `baekji` | `vercel` | `reused` | **PASS** | `reward=1` | `0` | `199.1s` | `20` | `40,970` | `$0.0352` |
 | `llm-inference-batching-scheduler` | `dsh` | `vercel` | `reused` | **PASS** | `reward=1` | `0` | `386.4s` | `21` | `83,783` | `$0.0799` |
-| `torch-pipeline-parallelism` | `baekji` | `vercel` | `reused` | FAIL | `reward=0` | `0` | `309.0s` | `15` | `29,862` | `$0.0271` |
-| `torch-pipeline-parallelism` | `dsh` | `vercel` | `reused` | FAIL | `reward=0` | `2` | `611.7s` | `22` | `66,210` | `$0.0868` |
+| `torch-pipeline-parallelism` | `baekji` | `opencode-go` | `fresh` | **PASS** | `reward=1` | `1` | `377.7s` | `33` | `63,608` | `$0.0361` |
+| `torch-pipeline-parallelism` | `dsh` | `opencode-go` | `fresh` | FAIL | `reward=0` | `0` | `192.8s` | `14` | `16,199` | `$0.0150` |

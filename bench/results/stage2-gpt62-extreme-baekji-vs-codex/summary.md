@@ -4,8 +4,8 @@
 
 | 비교군 | 통과/완료 | 통과율 | 총시간 | 평균 피크 | 총스텝 | 총비용 |
 | :--- | :---: | ---: | ---: | ---: | ---: | ---: |
-| `baekji-gpt62` | `0/3` | `0.0%` | `686.7s` | `26,073` | `70` | `$0.4480` |
-| `codex-cli-gpt62` | `0/3` | `0.0%` | `447.9s` | `39,553` | `96` | `$0.6213` |
+| `baekji-gpt62` | `1/3` | `33.3%` | `665.7s` | `25,690` | `69` | `$0.4365` |
+| `codex-cli-gpt62` | `1/3` | `33.3%` | `482.7s` | `40,251` | `102` | `$0.6469` |
 
 ## 과제별 상세
 
@@ -15,5 +15,5 @@
 | `ssb-turborepo-prune` | `senior_swebench` | `codex-cli-gpt62` | FAIL | `verify 1/3` | `0` | `148.2s` | `47` | `45,198` | `$0.2727` |
 | `ssb-gitea-diff` | `senior_swebench` | `codex-cli-gpt62` | FAIL | `verify 2/7` | `1` | `169.5s` | `28` | `47,763` | `$0.2357` |
 | `ssb-gitea-diff` | `senior_swebench` | `baekji-gpt62` | FAIL | `verify 2/7` | `2` | `356.8s` | `37` | `49,681` | `$0.2923` |
-| `tb-torch-pp` | `tbench` | `baekji-gpt62` | FAIL | `reward=0` | `0` | `151.2s` | `12` | `9,262` | `$0.0694` |
-| `tb-torch-pp` | `tbench` | `codex-cli-gpt62` | FAIL | `reward=0` | `0` | `130.2s` | `21` | `25,699` | `$0.1129` |
+| `tb-torch-pp` | `tbench` | `baekji-gpt62` | **PASS** | `reward=1` | `0` | `130.2s` | `11` | `8,113` | `$0.0580` |
+| `tb-torch-pp` | `tbench` | `codex-cli-gpt62` | **PASS** | `reward=1` | `0` | `165.1s` | `27` | `27,793` | `$0.1386` |

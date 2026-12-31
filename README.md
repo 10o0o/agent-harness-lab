@@ -1,6 +1,6 @@
 # Agent Harness Lab
 
-코딩 에이전트 하네스(`OpenCode`, `Pi`, `Codex CLI`, `dsh`, 자체 Rust 하네스 `baekji`) 비교·정량 벤치마크 프레임워크(`1,605`회 클린룸 실측 원장), 31편 리서치 기록, 공식 `Harbor` 어댑터, 동결된 극경량 `Pi` 기준선(`prototypes/pi-lean/`)을 관리하는 **벤치마크·리서치 저장소**입니다.
+코딩 에이전트 하네스(`OpenCode`, `Pi`, `Codex CLI`, `dsh`, 자체 Rust 하네스 `baekji`) 비교·정량 벤치마크 프레임워크(`1,612`회 실측 원장), 31편 리서치 기록, 공식 `Harbor 0.32.0` 라이브 검증 어댑터, 동결된 극경량 `Pi` 기준선(`prototypes/pi-lean/`)을 관리하는 **벤치마크·리서치 저장소**입니다.
 
 > **제품 코드 분리:** 이 연구의 최종 산출물인 초경량 멀티-프로바이더 Rust 코딩 에이전트 **`baekji` (구 코드명 `ah`)** 는 독립 오픈소스 저장소([10o0o/baekji](https://github.com/10o0o/baekji))로 분리되었습니다. 벤치마크 러너(`bench/`)는 `$PATH`에 설치된 `baekji` 바이너리를 참조합니다.
 
@@ -47,7 +47,7 @@
   - [27. exp28 Docker 0 GB 3계층 평가(L1·L2·L3) 구축 및 DeepSeek v4.1 Flash 기준 baekji vs opencode-vanilla 전방위 비교 — L1 k=3 HTTP 429 재시도 결함 적발·복구(pass^3 100%) 및 Hard 3과제 3/3 완승 (누적 1,361트라이얼)](docs/research/27-exp28-l1-l3-and-deepseek-baekji-vs-opencode-2026.md)
   - [28. exp29 DeepSeek 공식 하네스(dsh) vs baekji 정면 대결 (L1·L3·극한 벤치) 및 FeatureBench Lv2 위양성 버그 패치 (누적 1,392트라이얼)](docs/research/28-exp29-extreme-baekji-vs-dsh-2026.md)
   - [29. exp30 3중 치팅 봉쇄(bwrap hosts·Git 프로토콜·Docker 에어갭) 구축 및 청정 극한 7과제 baekji vs 공식 dsh 최종 결산 — PASS 42.9% vs 28.6% · 시간 -21.3% · 비용 -27.8% (누적 1,402트라이얼)](docs/research/29-exp30-anti-cheat-seal-and-clean-baekji-vs-dsh-2026.md)
-  - [30. OSS 출시 검증 야간 6단계 캠페인 — 4자 기초 체급·1턴 세금, 공식 Harbor 어댑터, GPT-6.2 대칭 대조 및 무편집 Full-Split 77과제(Senior SWE-25·SWE-Live-12·TB-2.0 40) + L1 k=3 (누적 1,605트라이얼)](docs/research/30-oss-launch-fullsplit-and-footprint-campaign-2026.md)
+  - [30. OSS 출시 검증 야간 6단계 캠페인 — 4자 기초 체급·1턴 세금, 공식 Harbor 0.32.0 라이브 3/3 교차검증, GPT-6.2 대칭 대조 및 무편집 Full-Split 77과제(Senior SWE-25·SWE-Live-12·TB-2.0 40) + L1 k=3 (누적 1,612트라이얼)](docs/research/30-oss-launch-fullsplit-and-footprint-campaign-2026.md)
 - **극경량 `Pi` 프로토타입 (`prototypes/pi-lean/`)**
   - [`Oppi` I/O · 엄격 스키마 + 내장 `grep` · `$0` `repo_map` · `fatal-lint` · 실시간 `cache %` 배지 무의존성 확장](prototypes/pi-lean/README.md)
 - **재사용형 A/B 벤치마크 프레임워크**
