@@ -176,6 +176,44 @@ def merge_directories(src_dirs: list[Path], out_dir: Path, title: str) -> int:
     return 0
 
 
+def select_reusable_records(
+    data: list[dict[str, Any]],
+    valid_ids: set[str],
+    allowed_arms: set[str],
+    existing_keys: set[tuple[str, str]],
+    reused_from_name: str | None = None,
+) -> list[dict[str, Any]]:
+    selected: list[dict[str, Any]] = []
+    seen = set(existing_keys)
+    for r in data:
+        tid = str(r.get("task_id") or "")
+        arm = str(r.get("arm") or "")
+        if tid not in valid_ids or arm not in allowed_arms:
+            continue
+        if (tid, arm) in seen:
+            continue
+        rec = dict(r)
+        if reused_from_name:
+            rec["reused_from"] = reused_from_name
+        selected.append(rec)
+        seen.add((tid, arm))
+    return selected
+
+
+def choose_provider_pair(
+    default_primary: str,
+    exhausted: set[str],
+    matched_provider: str | None = None,
+) -> tuple[str, str] | None:
+    p1 = matched_provider if matched_provider in ("opencode-go", "vercel") else default_primary
+    p2 = "vercel" if p1 == "opencode-go" else "opencode-go"
+    if p1 not in exhausted:
+        return p1, p2
+    if p2 not in exhausted:
+        return p2, p1
+    return None
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Overnight Full-Split Sealed Cleanroom Runner (baekji vs dsh).")
     parser.add_argument("--dataset", choices=["senior_swebench", "swebench_live", "tbench"], default="senior_swebench")
@@ -184,6 +222,21 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--task-ids", default="")
     parser.add_argument("--arms", default="baekji,dsh", help="Comma-separated arms to run (baekji, dsh)")
     parser.add_argument("--reuse-from", action="append", default=[])
+    parser.add_argument(
+        "--reuse-arms",
+        default="",
+        help="Optional comma-separated arm filter for --reuse-from (e.g. 'dsh' to keep baekji completely fresh)",
+    )
+    parser.add_argument(
+        "--match-reused-provider",
+        action="store_true",
+        help="Match each task's primary provider to the reused counterpart record's active_provider",
+    )
+    parser.add_argument(
+        "--baekji-bin",
+        default=str(DEFAULT_RUST_BIN),
+        help="Path to frozen baekji binary (defaults to DEFAULT_RUST_BIN)",
+    )
     parser.add_argument("--primary-provider", choices=["opencode-go", "vercel"], default="opencode-go")
     parser.add_argument("--effort", choices=["high", "max"], default="high")
     parser.add_argument("--workers", type=int, default=2)
@@ -221,6 +274,13 @@ def main(argv: list[str] | None = None) -> int:
     done_keys: set[tuple[str, str]] = set()
 
     active_arms = [a.strip() for a in args.arms.split(",") if a.strip() in ARMS] or list(ARMS)
+    reuse_arms = (
+        {a.strip() for a in args.reuse_arms.split(",") if a.strip() in ARMS}
+        if args.reuse_arms.strip()
+        else set(active_arms)
+    )
+    reused_provider_by_task: dict[str, str] = {}
+    baekji_bin = Path(args.baekji_bin).expanduser().resolve()
 
     def _ingest_json(jp: Path, mark_reused: bool) -> None:
         if not jp.is_file():
@@ -232,24 +292,29 @@ def main(argv: list[str] | None = None) -> int:
         if not isinstance(data, list):
             return
         valid_ids = {t.task_id for t in tasks}
-        for r in data:
-            tid = str(r.get("task_id") or "")
-            arm = str(r.get("arm") or "")
-            if tid not in valid_ids or arm not in active_arms:
-                continue
-            if (tid, arm) in done_keys:
-                continue
-            rec = dict(r)
-            if mark_reused:
-                rec["reused_from"] = str(jp.parent.name)
+        allowed = reuse_arms if mark_reused else set(active_arms)
+        selected = select_reusable_records(
+            data=data,
+            valid_ids=valid_ids,
+            allowed_arms=allowed,
+            existing_keys=done_keys,
+            reused_from_name=str(jp.parent.name) if mark_reused else None,
+        )
+        src_traces = jp.parent / "traces"
+        for rec in selected:
+            tid = str(rec["task_id"])
+            arm = str(rec["arm"])
             records.append(rec)
             done_keys.add((tid, arm))
+            if mark_reused or rec.get("reused_from"):
+                prov = str(rec.get("active_provider") or "")
+                if prov in ("opencode-go", "vercel") and (arm == "dsh" or tid not in reused_provider_by_task):
+                    reused_provider_by_task[tid] = prov
             # Copy trace if present
-            src_traces = jp.parent / "traces"
             if src_traces.is_dir():
                 for cand in (
                     src_traces / f"{tid}__{arm}.trace.json",
-                    src_traces / f"{r.get('short', '')}__{arm}.trace.json",
+                    src_traces / f"{rec.get('short', '')}__{arm}.trace.json",
                 ):
                     if cand.is_file():
                         shutil.copy2(cand, traces_dir / f"{tid}__{arm}.trace.json")
@@ -288,15 +353,10 @@ def main(argv: list[str] | None = None) -> int:
         mk = GO_MODEL_KEY if prov == "opencode-go" else VERCEL_MODEL_KEY
         return f"{mk}#{args.effort}", mk
 
-    def _pick_providers() -> tuple[str, str] | None:
+    def _pick_providers(task_id: str | None = None) -> tuple[str, str] | None:
         with state_lock:
-            p1 = args.primary_provider
-            p2 = "vercel" if p1 == "opencode-go" else "opencode-go"
-            if p1 not in exhausted_providers:
-                return p1, p2
-            if p2 not in exhausted_providers:
-                return p2, p1
-            return None
+            matched = reused_provider_by_task.get(task_id) if (args.match_reused_provider and task_id) else None
+            return choose_provider_pair(args.primary_provider, exhausted_providers, matched)
 
     for t_idx, raw_task in enumerate(pending_tasks):
         if args.deadline_epoch > 0 and time.time() >= args.deadline_epoch:
@@ -317,7 +377,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"\n[fullsplit] ({t_idx+1}/{len(pending_tasks)}) START {task.task_id} arms={need_arms}", flush=True)
 
         def _run_arm(arm_name: str) -> dict[str, Any] | None:
-            provs = _pick_providers()
+            provs = _pick_providers(task.task_id)
             if provs is None:
                 return None
             p1, p2 = provs
@@ -362,7 +422,7 @@ def main(argv: list[str] | None = None) -> int:
                     else:
                         mspec, mkey = _model_for(p1)
                         ex, tr = run_rust_with_trace(
-                            rust_bin=DEFAULT_RUST_BIN,
+                            rust_bin=baekji_bin,
                             task=task,
                             run_root=run_root,
                             trial_home=trial_home,
@@ -386,7 +446,7 @@ def main(argv: list[str] | None = None) -> int:
                             active_provider = p2
                             fspec, fkey = _model_for(p2)
                             ex, tr = run_rust_with_trace(
-                                rust_bin=DEFAULT_RUST_BIN,
+                                rust_bin=baekji_bin,
                                 task=task,
                                 run_root=run_root,
                                 trial_home=trial_home,
