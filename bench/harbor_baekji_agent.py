@@ -90,10 +90,230 @@ FORWARDED_API_ENV_VARS: tuple[str, ...] = (
     "DEEPSEEK_API_KEY",
     "OPENROUTER_API_KEY",
     "GEMINI_API_KEY",
+    "ZAI_API_KEY",
+    "KIMI_API_KEY",
+    "MINIMAX_API_KEY",
+    "FIREWORKS_API_KEY",
+    "CEREBRAS_API_KEY",
 )
 
 AGENT_LOG_FILENAME = "baekji.jsonl"
 AGENT_STDERR_FILENAME = "baekji.stderr.log"
+TRAJECTORY_FILENAME = "trajectory.json"
+
+
+def _tool_result_text(result: Any) -> str | None:
+    if result is None:
+        return None
+    if isinstance(result, str):
+        return result
+    if isinstance(result, dict):
+        content = result.get("content")
+        if isinstance(content, str):
+            return content
+        if isinstance(content, list):
+            parts = [
+                str(item.get("text", ""))
+                for item in content
+                if isinstance(item, dict) and item.get("text")
+            ]
+            if parts:
+                return "\n".join(parts)
+    return json.dumps(result, ensure_ascii=False)
+
+
+def convert_baekji_jsonl_to_atif(
+    jsonl_path: Path,
+    *,
+    agent_name: str = "baekji",
+    agent_version: str = "unknown",
+    model_name: str | None = None,
+    instruction: str | None = None,
+) -> dict[str, Any] | None:
+    """Convert `baekji --mode json` NDJSON events into an ATIF-v1.7 trajectory dict."""
+    if not jsonl_path.is_file():
+        return None
+
+    events: list[dict[str, Any]] = []
+    for raw_line in jsonl_path.read_text(encoding="utf-8", errors="replace").splitlines():
+        line = raw_line.strip()
+        if not line.startswith("{"):
+            continue
+        try:
+            ev = json.loads(line)
+        except ValueError:
+            continue
+        if isinstance(ev, dict):
+            events.append(ev)
+
+    if not events:
+        return None
+
+    session_id = "baekji-session"
+    resolved_model = model_name
+    steps: list[dict[str, Any]] = []
+    tool_step_by_call_id: dict[str, dict[str, Any]] = {}
+    total_prompt = 0
+    total_completion = 0
+    total_cached = 0
+    total_reasoning = 0
+    peak_context = 0
+    agent_end_usage: dict[str, Any] | None = None
+
+    if instruction:
+        steps.append(
+            {
+                "step_id": 1,
+                "source": "user",
+                "message": instruction,
+            }
+        )
+
+    for ev in events:
+        etype = ev.get("type")
+        if etype == "session":
+            if isinstance(ev.get("id"), str) and ev["id"].strip():
+                session_id = ev["id"].strip()
+            if not resolved_model and isinstance(ev.get("model"), str):
+                prov = ev.get("provider")
+                resolved_model = f"{prov}/{ev['model']}" if isinstance(prov, str) and prov else ev["model"]
+        elif etype in {"message_end", "turn_end"}:
+            msg = ev.get("message") if isinstance(ev.get("message"), dict) else {}
+            if msg and msg.get("role") not in (None, "assistant"):
+                continue
+            content = msg.get("content") if isinstance(msg.get("content"), list) else []
+            text_parts: list[str] = []
+            reasoning_parts: list[str] = []
+            tool_calls: list[dict[str, Any]] = []
+            for block in content:
+                if not isinstance(block, dict):
+                    continue
+                btype = block.get("type")
+                if btype == "text" and isinstance(block.get("text"), str):
+                    text_parts.append(block["text"])
+                elif btype == "thinking" and isinstance(block.get("thinking"), str):
+                    reasoning_parts.append(block["thinking"])
+                elif btype in {"toolCall", "tool_call", "tool_use"}:
+                    call_id = str(block.get("id") or "")
+                    fn_name = str(block.get("name") or "")
+                    raw_args = block.get("arguments")
+                    if raw_args is None and block.get("raw_input") is not None:
+                        raw_args = {"raw_input": block["raw_input"]}
+                    args_dict = raw_args if isinstance(raw_args, dict) else {"value": raw_args}
+                    if call_id or fn_name:
+                        tool_calls.append(
+                            {
+                                "tool_call_id": call_id,
+                                "function_name": fn_name,
+                                "arguments": args_dict,
+                            }
+                        )
+
+            usage = msg.get("usage") if isinstance(msg.get("usage"), dict) else ev.get("usage")
+            step_metrics: dict[str, Any] | None = None
+            if isinstance(usage, dict):
+                inp = int(usage.get("input") or usage.get("input_tokens") or 0)
+                cr = int(usage.get("cacheRead") or usage.get("cache_read") or 0)
+                cw = int(usage.get("cacheWrite") or usage.get("cache_write") or 0)
+                out = int(usage.get("output") or usage.get("output_tokens") or 0)
+                reas = int(usage.get("reasoning") or usage.get("reasoning_tokens") or 0)
+                prompt_tok = inp + cr + cw
+                comp_tok = out + reas
+                total_prompt += prompt_tok
+                total_completion += comp_tok
+                total_cached += cr
+                total_reasoning += reas
+                if prompt_tok > peak_context:
+                    peak_context = prompt_tok
+                extra_m: dict[str, Any] = {}
+                if reas > 0:
+                    extra_m["reasoning_tokens"] = reas
+                if cw > 0:
+                    extra_m["cache_write_tokens"] = cw
+                step_metrics = {
+                    "prompt_tokens": prompt_tok,
+                    "completion_tokens": comp_tok,
+                    "cached_tokens": cr,
+                }
+                if extra_m:
+                    step_metrics["extra"] = extra_m
+
+            step: dict[str, Any] = {
+                "step_id": len(steps) + 1,
+                "source": "agent",
+                "message": "\n".join(text_parts),
+            }
+            if resolved_model:
+                step["model_name"] = resolved_model
+            if reasoning_parts:
+                step["reasoning_content"] = "\n".join(reasoning_parts)
+            if tool_calls:
+                step["tool_calls"] = tool_calls
+                for tc in tool_calls:
+                    if tc["tool_call_id"]:
+                        tool_step_by_call_id[tc["tool_call_id"]] = step
+            if step_metrics is not None:
+                step["metrics"] = step_metrics
+            stop_reason = msg.get("stopReason") or msg.get("stop_reason")
+            if isinstance(stop_reason, str) and stop_reason:
+                step["extra"] = {"stop_reason": stop_reason}
+            steps.append(step)
+        elif etype == "tool_execution_end":
+            call_id = str(ev.get("toolCallId") or ev.get("tool_call_id") or "")
+            target_step = tool_step_by_call_id.get(call_id)
+            if target_step is None and steps and steps[-1].get("source") == "agent":
+                target_step = steps[-1]
+            if target_step is not None:
+                obs = target_step.setdefault("observation", {"results": []})
+                res_entry: dict[str, Any] = {
+                    "source_call_id": call_id or None,
+                    "content": _tool_result_text(ev.get("result")),
+                }
+                if ev.get("isError") is True or ev.get("is_error") is True:
+                    res_entry["extra"] = {"is_error": True}
+                obs["results"].append(res_entry)
+        elif etype == "agent_end" and isinstance(ev.get("usage"), dict):
+            agent_end_usage = ev["usage"]
+
+    if not any(s.get("source") == "agent" for s in steps):
+        return None
+
+    if total_prompt == 0 and total_completion == 0 and agent_end_usage is not None:
+        inp = int(agent_end_usage.get("input") or 0)
+        cr = int(agent_end_usage.get("cache_read") or agent_end_usage.get("cacheRead") or 0)
+        cw = int(agent_end_usage.get("cache_write") or agent_end_usage.get("cacheWrite") or 0)
+        out = int(agent_end_usage.get("output") or 0)
+        reas = int(agent_end_usage.get("reasoning") or 0)
+        total_prompt = inp + cr + cw
+        total_completion = out + reas
+        total_cached = cr
+        total_reasoning = reas
+
+    final_metrics: dict[str, Any] = {
+        "total_steps": len(steps),
+        "total_prompt_tokens": total_prompt,
+        "total_completion_tokens": total_completion,
+        "total_cached_tokens": total_cached,
+    }
+    final_extra: dict[str, Any] = {}
+    if total_reasoning > 0:
+        final_extra["reasoning_tokens"] = total_reasoning
+    if peak_context > 0:
+        final_extra["peak_context_tokens"] = peak_context
+    if final_extra:
+        final_metrics["extra"] = final_extra
+
+    return {
+        "schema_version": "ATIF-v1.7",
+        "session_id": session_id,
+        "agent": {
+            "name": agent_name,
+            "version": agent_version or "unknown",
+            "model_name": resolved_model,
+        },
+        "steps": steps,
+        "final_metrics": final_metrics,
+    }
 
 
 def parse_baekji_jsonl_usage(jsonl_path: Path) -> dict[str, Any]:
@@ -180,6 +400,7 @@ class BaekjiAgent(_HarborBase):
     ) -> None:
         self._local_bin_arg = local_bin
         self._max_steps_arg = str(max_steps) if max_steps is not None else None
+        self._last_instruction: str | None = None
         super().__init__(logs_dir, model_name=model_name, *args, **kwargs)
 
     @staticmethod
@@ -217,7 +438,7 @@ class BaekjiAgent(_HarborBase):
         stderr_remote_path: str,
     ) -> str:
         model_spec = self.model_name or os.environ.get("BAEKJI_MODEL") or "opencode-go/deepseek-v4.1-flash#high"
-        max_steps = self._max_steps_arg or os.environ.get("BAEKJI_MAX_STEPS") or "120"
+        max_steps = self._max_steps_arg or os.environ.get("BAEKJI_MAX_STEPS") or "200"
         return (
             'PROMPT_CONTENT="$(cat ' + shlex.quote(instruction_remote_path) + ')"; '
             "{ exec 4>&1; status=$(exec 3>&1; { "
@@ -266,6 +487,7 @@ class BaekjiAgent(_HarborBase):
         environment: BaseEnvironment,
         context: AgentContext,
     ) -> None:
+        self._last_instruction = instruction
         run_dir = PurePosixPath(f"/tmp/harbor-baekji-{uuid.uuid4().hex[:12]}")
         instruction_path = (run_dir / "instruction.txt").as_posix()
         logs_remote = getattr(self, "environment_logs_dir", PurePosixPath("/logs/agent"))
@@ -301,6 +523,18 @@ class BaekjiAgent(_HarborBase):
         log_file = Path(self.logs_dir) / AGENT_LOG_FILENAME
         if not log_file.is_file():
             return
+        atif = convert_baekji_jsonl_to_atif(
+            log_file,
+            agent_name=self.name(),
+            agent_version=self.version(),
+            model_name=self.model_name,
+            instruction=self._last_instruction,
+        )
+        if atif is not None:
+            (Path(self.logs_dir) / TRAJECTORY_FILENAME).write_text(
+                json.dumps(atif, indent=2, ensure_ascii=False) + "\n",
+                encoding="utf-8",
+            )
         metrics = parse_baekji_jsonl_usage(log_file)
         if metrics["n_input_tokens"] > 0:
             context.n_input_tokens = metrics["n_input_tokens"]

@@ -16,7 +16,14 @@ BENCH_DIR = Path(__file__).resolve().parent.parent
 if str(BENCH_DIR) not in sys.path:
     sys.path.insert(0, str(BENCH_DIR))
 
-from harbor_baekji_agent import AGENT_LOG_FILENAME, AgentContext, BaekjiAgent, parse_baekji_jsonl_usage
+from harbor_baekji_agent import (
+    AGENT_LOG_FILENAME,
+    TRAJECTORY_FILENAME,
+    AgentContext,
+    BaekjiAgent,
+    convert_baekji_jsonl_to_atif,
+    parse_baekji_jsonl_usage,
+)
 
 
 class _FakeEnv:
@@ -43,7 +50,9 @@ class HarborBaekjiAgentTests(unittest.TestCase):
             self.assertTrue(tpl.is_file())
             body = tpl.read_text(encoding="utf-8")
             self.assertIn("baekji-linux-x86_64-musl.tar.gz", body)
+            self.assertIn("baekji-linux-aarch64-musl.tar.gz", body)
             self.assertIn("10o0o/baekji", body)
+            self.assertNotIn("|| true", body)
 
     def test_install_with_local_binary_uploads_and_chmods(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -107,6 +116,87 @@ class HarborBaekjiAgentTests(unittest.TestCase):
         res = parse_baekji_jsonl_usage(Path("/nonexistent/baekji.jsonl"))
         self.assertEqual(res["n_input_tokens"], 0)
         self.assertEqual(res["steps"], 0)
+
+    def test_populate_context_writes_atif_v17_trajectory(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            log_dir = Path(tmp)
+            events = [
+                {
+                    "type": "session",
+                    "id": "sess-123",
+                    "cwd": "/app",
+                    "model": "deepseek-v4.1-flash",
+                    "provider": "opencode-go",
+                },
+                {
+                    "type": "message_end",
+                    "message": {
+                        "role": "assistant",
+                        "content": [
+                            {"type": "thinking", "thinking": "Inspecting main.rs"},
+                            {"type": "text", "text": "Let me read the file."},
+                            {
+                                "type": "toolCall",
+                                "id": "call_1",
+                                "name": "read",
+                                "arguments": {"path": "src/main.rs"},
+                            },
+                        ],
+                        "usage": {
+                            "input": 1000,
+                            "cacheRead": 500,
+                            "cacheWrite": 0,
+                            "output": 80,
+                            "reasoning": 40,
+                        },
+                        "stopReason": "toolUse",
+                    },
+                },
+                {
+                    "type": "tool_execution_end",
+                    "toolCallId": "call_1",
+                    "toolName": "read",
+                    "isError": False,
+                    "result": {"content": "fn main() {}"},
+                },
+                {
+                    "type": "message_end",
+                    "message": {
+                        "role": "assistant",
+                        "content": [{"type": "text", "text": "All fixed."}],
+                        "usage": {
+                            "input": 300,
+                            "cacheRead": 1400,
+                            "cacheWrite": 0,
+                            "output": 20,
+                            "reasoning": 0,
+                        },
+                        "stopReason": "stop",
+                    },
+                },
+            ]
+            (log_dir / AGENT_LOG_FILENAME).write_text(
+                "\n".join(json.dumps(e) for e in events) + "\n", encoding="utf-8"
+            )
+            agent = BaekjiAgent(logs_dir=log_dir, model_name="opencode-go/deepseek-v4.1-flash#high")
+            agent._last_instruction = "Fix the compile error"
+            ctx = AgentContext()
+            agent.populate_context_post_run(ctx)
+
+            traj_path = log_dir / TRAJECTORY_FILENAME
+            self.assertTrue(traj_path.is_file())
+            traj = json.loads(traj_path.read_text(encoding="utf-8"))
+            self.assertEqual(traj["schema_version"], "ATIF-v1.7")
+            self.assertEqual(traj["session_id"], "sess-123")
+            self.assertEqual(len(traj["steps"]), 3)
+            self.assertEqual(traj["steps"][0]["source"], "user")
+            self.assertEqual(traj["steps"][1]["reasoning_content"], "Inspecting main.rs")
+            self.assertEqual(traj["steps"][1]["tool_calls"][0]["function_name"], "read")
+            self.assertEqual(traj["steps"][1]["observation"]["results"][0]["source_call_id"], "call_1")
+            self.assertEqual(traj["final_metrics"]["total_prompt_tokens"], 3200)
+            self.assertEqual(traj["final_metrics"]["total_completion_tokens"], 140)
+            self.assertEqual(traj["final_metrics"]["total_cached_tokens"], 1900)
+            self.assertIsNone(convert_baekji_jsonl_to_atif(Path("/nonexistent/none.jsonl")))
 
 
 if __name__ == "__main__":
