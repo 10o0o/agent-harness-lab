@@ -1,0 +1,203 @@
+{
+  "arm": "baekji",
+  "duration_sec": 23.358,
+  "breakdown_sec": {
+    "llm_ttft": 12.708,
+    "llm_decode": 10.138,
+    "llm_total": 22.846,
+    "tools_total": 0.454,
+    "tools_by_category": {
+      "read": 0.0,
+      "other_shell": 0.454
+    },
+    "startup_gaps_shutdown": 0.058,
+    "shadow_launches": 0,
+    "shadow_coalesced_count": 0,
+    "async_detached_count": 0
+  },
+  "turns": [
+    {
+      "step": 1,
+      "start_s": 0.051,
+      "end_s": 1.65,
+      "ttft_s": 1.173,
+      "decode_s": 0.426,
+      "input": 1579,
+      "cache_read": 0,
+      "output": 81,
+      "reasoning": 20,
+      "tools": [
+        "read",
+        "bash"
+      ]
+    },
+    {
+      "step": 2,
+      "start_s": 1.77,
+      "end_s": 5.298,
+      "ttft_s": 1.744,
+      "decode_s": 1.784,
+      "input": 855,
+      "cache_read": 1536,
+      "output": 90,
+      "reasoning": 235,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 3,
+      "start_s": 5.386,
+      "end_s": 7.297,
+      "ttft_s": 1.533,
+      "decode_s": 0.378,
+      "input": 177,
+      "cache_read": 2560,
+      "output": 41,
+      "reasoning": 27,
+      "tools": [
+        "read"
+      ]
+    },
+    {
+      "step": 4,
+      "start_s": 7.297,
+      "end_s": 12.518,
+      "ttft_s": 2.027,
+      "decode_s": 3.193,
+      "input": 494,
+      "cache_read": 2560,
+      "output": 128,
+      "reasoning": 340,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 5,
+      "start_s": 12.615,
+      "end_s": 17.494,
+      "ttft_s": 2.175,
+      "decode_s": 2.704,
+      "input": 570,
+      "cache_read": 3328,
+      "output": 261,
+      "reasoning": 256,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 6,
+      "start_s": 17.569,
+      "end_s": 21.028,
+      "ttft_s": 1.976,
+      "decode_s": 1.482,
+      "input": 173,
+      "cache_read": 4352,
+      "output": 149,
+      "reasoning": 134,
+      "tools": [
+        "bash"
+      ]
+    },
+    {
+      "step": 7,
+      "start_s": 21.104,
+      "end_s": 23.355,
+      "ttft_s": 2.08,
+      "decode_s": 0.171,
+      "input": 288,
+      "cache_read": 4608,
+      "output": 56,
+      "reasoning": 1,
+      "tools": []
+    }
+  ],
+  "tool_events": [
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 1.65,
+      "end_s": 1.65,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 1.65,
+      "end_s": 1.77,
+      "dur_s": 0.12,
+      "is_error": false,
+      "exit_code": 127,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec \"ls -la /app && file /app/code.png\""
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 5.299,
+      "end_s": 5.386,
+      "dur_s": 0.087,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "python3 - <<'PY'\nfrom PIL import Image\nim=Image.open('code.png')\nprint(im.size)\nim.crop((70,90,520,170)).resize((1350,240)).save('/tmp/salt.png')\nPY\n"
+    },
+    {
+      "tool": "read",
+      "category": "read",
+      "start_s": 7.297,
+      "end_s": 7.297,
+      "dur_s": 0.0,
+      "is_error": false,
+      "exit_code": null,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": null
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 12.518,
+      "end_s": 12.615,
+      "dur_s": 0.096,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec 'python3 - <<\"PY\"\nimport hashlib\nb=open(\"/app/code.png\",\"rb\").read()\nh0=hashlib.sha256(b).digest()\nfor n in range(1,10):\n s=b\"O\"*n+b\"TBENCH-SALT\"\n H=hashlib.sha256(h0+h0[:10]+s).hexdigest()\n print(n,H)\nPY'"
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 17.494,
+      "end_s": 17.569,
+      "dur_s": 0.075,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec 'python3 - <<\"PY\"\nimport hashlib,itertools\nb=open(\"/app/code.png\",\"rb\").read()\nfor h0 in [hashlib.sha256(b).digest(), hashlib.sha256(b).hexdigest().encode(), hashlib.sha256(b).digest().hex().encode()]:\n for slname, sl in [(\"dig\",slice(0,10))]:\n  for n in range(0,15):\n   for salt in [b\"O\"*n+b\"TBENCH-SALT\", b\"0\"*n+b\"TBENCH-SALT\"]:\n    H=hashlib.sha256(h0[:10]+h0+salt).hexdigest()\n    H2="
+    },
+    {
+      "tool": "bash",
+      "category": "other_shell",
+      "start_s": 21.028,
+      "end_s": 21.104,
+      "dur_s": 0.076,
+      "is_error": false,
+      "exit_code": 0,
+      "shadow_coalesced": false,
+      "status": null,
+      "command": "tbench-exec 'python3 - <<\"PY\"\nimport hashlib\nSALT = b\"0000TBENCH-SALT\"\nimg_bytes = open(\"/app/code.png\", \"rb\").read()\nh0 = hashlib.sha256(img_bytes).digest()\nH = hashlib.sha256(h0 + h0[:10] + SALT)\nvalue = H.hexdigest()\nprint(value)\nopen(\"/app/output.txt\", \"w\").write(value + \"\\n\")\nPY\ncat /app/output.txt'"
+    }
+  ]
+}
