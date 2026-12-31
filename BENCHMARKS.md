@@ -86,17 +86,19 @@ Source ledger: [l1-k3-repeatability](bench/results/exp31b-l1-k3-baekji-vs-dsh/su
 
 ---
 
-## 5. Frontier Head-to-Head: `baekji` vs Official Codex CLI (GPT-6.2 Sol, medium)
+## 5. Frontier Head-to-Head: `baekji` vs Official Codex CLI (GPT-6.2 Sol and GPT-6.3 Astra)
 
-All stage-2 comparisons executed serially (`workers=1`, 0 quota 429s) with overlap-aware timing and cumulative `codex exec resume` usage normalization.
+All GPT-6.2 Sol stage-2 comparisons executed serially (`workers=1`, 0 quota 429s) with overlap-aware timing and cumulative `codex exec resume` usage normalization. GPT-6.3 Astra rows cite strictly symmetric wire-effort runs only (excluding an earlier asymmetric wire-downgrade check).
 
-| Suite | Tasks (Runs) | `baekji` (GPT-6.2 Sol) | Codex CLI (GPT-6.2 Sol) | Delta (`baekji` vs Codex CLI) | Ledger |
+| Suite | Tasks (Runs) | `baekji` | Codex CLI | Delta (`baekji` vs Codex CLI) | Ledger |
 | :--- | :---: | :--- | :--- | :--- | :--- |
-| L1 Behavioral Micro | 6 (12) | **6/6**, **95.7s**, peak **1,846**, **$0.0470** | 6/6, 130.7s, peak 13,724, $0.1244 | Time **-26.7%**, peak **-86.5%**, cost **-62.2%** (6/6) | [l1-gpt62](bench/results/l1-gpt62-baekji-vs-codex/summary.md) |
-| L3 3-Turn Pivot | 3 turns (6) | **3/3**, 306.3s, T3 peak **24,231**, **$0.2308** | 3/3, **254.8s**, T3 peak 50,020, $0.2594 | Peak **-51.6%**, cost **-11.0%**, time +20.2% | [l3-baekji](bench/results/l3-multiturn-eval-smoke/summary.md) vs [l3-codex](bench/results/l3-gpt62-codex-cli/summary.md) |
-| Extreme 3-Task (`turborepo`, `gitea`, `torch-pp`) | 3 (6) | 1/3 (1/3, 2/7, PASS), 665.7s, peak **25,690**, **$0.4365** | 1/3 (1/3, 2/7, PASS), **482.7s**, peak 40,251, $0.6469 | Exact subtest parity, peak **-36.2%**, cost **-32.5%** | [extreme-gpt62](bench/results/stage2-gpt62-extreme-baekji-vs-codex/summary.md) |
-| Hard-9 Discriminating | 9 (30) | 5/9 (55.6%), `async_bash=true` | 5/9 (55.6%) | Pass parity, cost **-36.1%** (PASS -50.2%), peak **-42.2%** (9/9) | [hard-9](bench/results/exp19-hard-discriminating-ab/summary.md) |
-| Fullstack 3-Layer Offline | 4 (12) | 4/4 (GPT-6.2 Sol and Flash both 4/4) | 4/4 (GPT-6.2 Sol) | Time **-7.0%**, cost **-28.6%**, peak **-53.7%** | [fullstack-3layer](bench/results/exp22-p02-fullstack-v2/summary.md) |
+| L1 Behavioral Micro (GPT-6.2 Sol, medium) | 6 (12) | **6/6**, **95.7s**, peak **1,846**, **$0.0470** | 6/6, 130.7s, peak 13,724, $0.1244 | Time **-26.7%**, peak **-86.5%**, cost **-62.2%** (6/6) | [l1-gpt62](bench/results/l1-gpt62-baekji-vs-codex/summary.md) |
+| L3 3-Turn Pivot (GPT-6.2 Sol, medium) | 3 turns (6) | **3/3**, 306.3s, T3 peak **24,231**, **$0.2308** | 3/3, **254.8s**, T3 peak 50,020, $0.2594 | Peak **-51.6%**, cost **-11.0%**, time +20.2% | [l3-baekji](bench/results/l3-multiturn-eval-smoke/summary.md) vs [l3-codex](bench/results/l3-gpt62-codex-cli/summary.md) |
+| Extreme 3-Task (GPT-6.2 Sol, medium) | 3 (6) | 1/3 (1/3, 2/7, PASS), 665.7s, peak **25,690**, **$0.4365** | 1/3 (1/3, 2/7, PASS), **482.7s**, peak 40,251, $0.6469 | Exact subtest parity, peak **-36.2%**, cost **-32.5%** | [extreme-gpt62](bench/results/stage2-gpt62-extreme-baekji-vs-codex/summary.md) |
+| Hard-9 Discriminating (GPT-6.2 Sol, medium) | 9 (30) | 5/9 (55.6%), `async_bash=true` | 5/9 (55.6%) | Pass parity, cost **-36.1%** (PASS -50.2%), peak **-42.2%** (9/9) | [hard-9](bench/results/exp19-hard-discriminating-ab/summary.md) |
+| Fullstack 3-Layer Offline (GPT-6.2 Sol, medium) | 4 (12) | 4/4 (GPT-6.2 Sol and Flash both 4/4) | 4/4 (GPT-6.2 Sol) | Time **-7.0%**, cost **-28.6%**, peak **-53.7%** | [fullstack-3layer](bench/results/exp22-p02-fullstack-v2/summary.md) |
+| GPT-6.3 Astra Hard-4 Rescue and Neutral xarray (medium, high) | 4 + 1 (18) | Medium 0/4 (exact subtest tie); neutral xarray high **18/18 PASS** | Medium 0/4; neutral xarray high **18/18 PASS** | Cost **-27.9% to -38.9%**, peak **-37.9% to -40.0%**, steps -19.3% to -32.7% | [astra-med](bench/results/exp24-gpt63-astra-rescue/summary.md), [astra-high](bench/results/exp24b-gpt63-astra-high-rescue/summary.md), [xarray-neutral](bench/results/exp24c-fb-xarray-neutral-high/summary.md) |
+| GPT-6.3 Astra Extreme Long-Horizon (max, 25m, 32k–35k reasoning tok) | 1 (2) | 0/1 (2/4), 1,544.3s, 65 st, peak **82,395**, **$5.0881** | 0/1 (2/4), 1,513.1s, 132 st, peak 182,355, $10.1280 | Exact 2/4 parity, cost **-49.8%**, peak **-54.8%**, steps **-50.8%** | [astra-max](bench/results/exp27-prefect-astra-max/summary.md) |
 
 ---
 
@@ -129,6 +131,7 @@ One-Factor-At-a-Time (OFAT) component decisions that shaped `baekji`, documented
 | Auto `/plan` before direct execution and short-spec Frontier-to-Flash handoff | DROP | Frontier solo won 3/3 model tiers (GPT-6.2 Sol 83.3% vs 16.7%) | [09](docs/research/09-decomposed-ablation-results-2026.md), [13](docs/research/13-step5-twin-spec-plan-threshold-2026.md) |
 | Persistent shell and local non-MCP `codemode` | DROP | Local `codemode` neutral or worse; `codemode` only helped on 24-tool multi-MCP | [12](docs/research/12-step3-codemode-and-persistent-bash-2026.md) |
 | Background shadow verifier and SSE-only transport | DROP | 0/2 (0.0%) join rate, theoretical ceiling <= 0.24%; `auto` transport beat `sse` 3/3 | [19](docs/research/19-exp17-ofat-sse-and-push-async-bash-2026.md), [23](docs/research/23-exp21-shadow-verify-ofat-2026.md) |
+| Automatic 3-tier model escalation (GPT-6.2 to GPT-6.3 Astra) | DROP | Cost rose 5.6x–7.4x while failing to break the senior root-cause ceiling (`ssb-prefect-rec` medium to max 0/12); keep manual `/model` and `/thinking` control only | [26](docs/research/26-exp24-gpt63-astra-rescue-ab-2026.md) |
 
 ---
 
