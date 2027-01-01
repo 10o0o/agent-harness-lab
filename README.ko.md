@@ -11,7 +11,7 @@
 
 **빠른 검증 안내**
 - 공식 Harbor 0.32.0 재현 (`Terminal-Bench 2.1 Verified`): `PYTHONPATH=. harbor run -d terminal-bench/terminal-bench-2-1 --agent bench.harbor_baekji_agent:BaekjiAgent --model opencode-go/deepseek-v4.1-flash#high`
-- 원본 실행 원장과 JSON 트레이스: [`bench/results/`](bench/results/README.md) (누적 1,954회)
+- 원본 실행 원장과 JSON 실행 로그: [`bench/results/`](bench/results/README.md) (누적 1,954회)
 - 4종 하네스 기초 체급과 1턴 고정 비용 측정: [`bench/run_footprint_bench.py`](bench/run_footprint_bench.py)
 - 전체 성적표와 치팅 차단 규약: [`BENCHMARKS.md`](BENCHMARKS.md), [`METHODOLOGY.md`](METHODOLOGY.md)
 
@@ -26,7 +26,7 @@
 - **인간 검수 리포지토리 벤치마크와 핵심 114과제 합계 (228런, 프로바이더 100% 일치):** Senior SWE-bench Full-25 (`429 = 0`)에서 `baekji` 0.0.4는 **11/25 (44.0%) vs 9/25 (36.0%)** (`p = 0.625`), 피크 **-15.0%**, 비용 **-40.6%**를 기록했습니다. 인간 검수 DeepSeek 핵심 **114과제 (228런)** 합계는 **83/114 (72.8%) vs 79/114 (69.3%)** (`p = 0.481`), 순수 실행 시간 **-8.2%**, 피크 **-24.0%**, 비용 **-37.0%**입니다. 보조 오염 방지 점검(미검수 자동 수집 스트림 SWE-bench-Live Core-12: 6/12 vs 5/12)을 포함한 전체 126과제(252런) 합계는 **89/126 (70.6%) vs 84/126 (66.7%)** (`p = 0.359`, 비용 **-38.3%**)입니다.
 - **경량 Rust 체급과 1/4–1/11 프롬프트 고정 비용:** `baekji` 0.0.7은 콜드 기동 **1.9 ms**, 최대 RSS **5.4 MB**, 단일 바이너리 **9.5 MB** (npm 0개)로 기존 CLI(49.4–115.3 ms, 59.1–84.4 MB, 258.7–738.8 MB)보다 가볍습니다. 1턴 입력 토큰도 **1,100–1,346 tok**으로 다른 하네스(5,064–12,070 tok, 3.76x–10.97x)보다 적습니다.
 - **GPT-6.2 Sol과 GPT-6.3 Astra 기준 Codex CLI 대비 비용 -7.0%–-62.2%:** TB-2.1 Hard-30, 행동 마이크로 검사, 3턴 세션 연속성, 3계층 풀스택, 고난도 9과제, 극한 과제, 대칭 GPT-6.3 Astra 검증(medium, high, 25분 max 추론) 모두 통과율과 서브테스트에서 동률 또는 우세를 유지하면서 비용 **-7.0%–-62.2%** (Astra max **-49.8%**), 피크 컨텍스트 **-36.2%–-86.5%** (Astra max **-54.8%**, 스텝 **-50.8%**)를 줄였습니다.
-- **단일 변인 분해 실험에서 확인한 설계 원칙:** 결정론적 안전 가드, 치명 구문 전용 편집 린트, 15.0초 단일 기준 비동기 `bash` 분리, HTTP 429 재시도 복구(`pass^3` 100%)는 실측 이득이 있었습니다. 반면 상시 주입 스킬 목록(완료 시간 중앙값 +51.3%), 단일 과제 `build`의 미사용 `subagent` 스키마(통과율 -12.5%p), 자동 `/plan`, 백그라운드 사후 검증, GPT-6.3 Astra 자동 3단 승격(비용 5.6–7.4배 상승 대비 시니어 루트코즈 복구 한계)은 효율을 떨어뜨려 제외했습니다.
+- **단일 변인 분해 실험에서 확인한 설계 원칙:** 결정론적 안전 가드, 치명 구문 전용 편집 린트, 15.0초 단일 기준 비동기 `bash` 분리, HTTP 429 재시도 복구(`pass^3` 100%)는 실측 이득이 있었습니다. 반면 상시 주입 스킬 목록(완료 시간 중앙값 +51.3%), 단일 과제 `build`의 미사용 `subagent` 스키마(통과율 -12.5%p), 자동 `/plan`, 백그라운드 사후 검증, GPT-6.3 Astra 자동 3단 승격(비용 5.6–7.4배 상승 대비 고난도 근본 원인 해결 한계)은 효율을 떨어뜨려 제외했습니다.
 
 ---
 
@@ -38,20 +38,20 @@
 
 | 캠페인 | 스위트와 위계 | 비교 대상 | 통과율 / 동률 | 효율 격차 (`baekji` 기준) | 원장 |
 | :--- | :--- | :--- | :---: | :--- | :--- |
-| **제1 메인 (Verified)** | **Terminal-Bench 2.1 Verified Full-89** (공식 Harbor 0.32.0, 178런) | `baekji` 0.0.6 (`musl`) vs 내장 `dsh` 0.4.0-rc.2 | **72/89 (80.9%)** vs 70/89 (78.7%) (`p = 0.791`) | 순수 실행 **-16.8%**, 피크 **-31.3%**, 스텝 **-18.3%**, 비용 **-32.6%** (프로바이더 100% 일치, 429 0건) | [리포트 32](docs/research/32-exp37-harbor-tb21-full89-and-126-task-scorecard-2026.md) |
-| **핵심 리포지토리 (Verified)** | **Senior SWE-bench Full-25** (50 봉쇄 런) | `baekji` 0.0.4 vs 공식 `dsh` 0.4.0-rc.2 | **11/25 (44.0%)** vs 9/25 (36.0%) (`p = 0.625`) | 피크 **-15.0%**, 비용 **-40.6%**, 실행 +11.3% (프로바이더 100% 일치, 429 0건) | [senior-swe-25](bench/results/exp34a-senior-swebench-full25-v004-vs-dsh/summary.md) |
+| **제1 메인 (검증 완료)** | **Terminal-Bench 2.1 Verified Full-89** (공식 Harbor 0.32.0, 178런) | `baekji` 0.0.6 (`musl`) vs 내장 `dsh` 0.4.0-rc.2 | **72/89 (80.9%)** vs 70/89 (78.7%) (`p = 0.791`) | 순수 실행 **-16.8%**, 피크 **-31.3%**, 스텝 **-18.3%**, 비용 **-32.6%** (프로바이더 100% 일치, 429 0건) | [리포트 32](docs/research/32-exp37-harbor-tb21-full89-and-126-task-scorecard-2026.md) |
+| **핵심 리포지토리 (검증 완료)** | **Senior SWE-bench Full-25** (50 봉쇄 런) | `baekji` 0.0.4 vs 공식 `dsh` 0.4.0-rc.2 | **11/25 (44.0%)** vs 9/25 (36.0%) (`p = 0.625`) | 피크 **-15.0%**, 비용 **-40.6%**, 실행 +11.3% (프로바이더 100% 일치, 429 0건) | [senior-swe-25](bench/results/exp34a-senior-swebench-full25-v004-vs-dsh/summary.md) |
 | **인간 검수 핵심 합계** | **114과제** (TB-2.1 89 + Senior SWE 25, 228런) | `baekji` vs 공식 `dsh` | **83/114 (72.8%)** vs 79/114 (69.3%) (`p = 0.481`) | 순수 실행 **-8.2%**, 피크 **-24.0%**, 비용 **-37.0%** (프로바이더 100% 일치) | [BENCHMARKS.md](BENCHMARKS.md#3-uncurated-full-split-benchmarks-baekji-vs-official-dsh-deepseek-v41-flash-high) |
 | 보조 오염 방지 점검 | SWE-bench-Live Core-12 (미검수 자동 수집 PR, 24런) | `baekji` 0.0.4 vs 공식 `dsh` | 6/12 (50.0%) vs 5/12 (41.7%) (`p = 1.000`) | 피크 -11.8%, 비용 -53.6% (Go 폴백 4건), 전체 126과제 합계 **89/126 vs 84/126** (`p = 0.359`) | [swe-live-12](bench/results/exp34b-swebench-live-core12-v004-vs-dsh/summary.md) |
-| **제1 메인 (Verified, GPT-6.2)** | **Terminal-Bench 2.1 Verified Hard-30** (공식 Harbor 0.32.0, 직렬 60런) | `baekji` 0.0.6 (`musl`) vs 내장 Codex CLI 0.180.0 | **26/30 (86.7%)** vs 25/30 (83.3%) (`p = 1.000`) | 피크 **-39.1%**, 비용 **-7.0%**, 실행 +30.9%, 2:2 1턴 안전 거절 제외 **24/26 (92.3%) vs 23/26 (88.5%)** (피크 **-40.6%**, 비용 **-11.5%**) | [리포트 33](docs/research/33-exp38-harbor-tb21-hard30-gpt62-baekji-vs-codex-2027.md) |
+| **제1 메인 (GPT-6.2 검증)** | **Terminal-Bench 2.1 Verified Hard-30** (공식 Harbor 0.32.0, 직렬 60런) | `baekji` 0.0.6 (`musl`) vs 내장 Codex CLI 0.180.0 | **26/30 (86.7%)** vs 25/30 (83.3%) (`p = 1.000`) | 피크 **-39.1%**, 비용 **-7.0%**, 실행 +30.9%, 2:2 1턴 안전 거절 제외 **24/26 (92.3%) vs 23/26 (88.5%)** (피크 **-40.6%**, 비용 **-11.5%**) | [리포트 33](docs/research/33-exp38-harbor-tb21-hard30-gpt62-baekji-vs-codex-2027.md) |
 | GPT-6.2 / 6.3 Astra 기타 대조 | L1, L3, 고난도 9과제, 풀스택, 극한, Astra med/high/max | `baekji` vs Codex CLI 0.180.0 | 통과율과 서브테스트 동률 | 비용 **-11.0%–-62.2%** (Astra max **-49.8%**), 피크 **-36.2%–-86.5%** (max **-54.8%**) | [BENCHMARKS.md](BENCHMARKS.md#5-frontier-head-to-head-baekji-vs-official-codex-cli-gpt-62-sol-and-gpt-63-astra) |
 | 기초 체급 | 콜드 기동 15회 + 1턴 고정 비용 | `baekji` 0.0.7 vs OpenCode, Codex CLI, `dsh` | 100% | **1.9 ms**, **5.4 MB**, **9.5 MB**, **1,100 / 1,346 tok** (3.76x–10.97x 절감) | [footprint](bench/results/footprint-4way/summary.md) |
 | L1 `k=3` 반복성 | 6개 자동 검사 x 3반복 (36런) | `baekji` vs 공식 `dsh` | **`pass^3` 100%** vs 16.7% | 피크 **-59.1%**, `dsh` HTTP 429 중단 5건 | [l1-k3](bench/results/exp31b-l1-k3-baekji-vs-dsh/summary.md) |
 
 *Harbor TB-2.1 셋업 안내: Batch 1(10문항)은 컨테이너 콜드 설치(`dsh` npm 설치 1,890.3s vs `baekji` 정적 바이너리 업로드 2.3s)를 그대로 측정했습니다. Batch 2–9(79문항)는 반복 npm 설치 시간만 제거하기 위해 공식 Harbor `--mounts`로 읽기 전용 동결 Node 24 + `dsh` 번들을 마운트(컨테이너 기본 PATH 오염 0%, 셋업 20.4s vs 20.1s)했으며, 순수 `agent_execution` 실행 시간과 토큰, 비용은 셋업과 분리 집계했습니다.*
 
-### Terminal-Bench 4.1 CPU-Only (GPT-6.3 Astra high): Early Prefix Checkpoint (10/63쌍, 진행 중)
+### Terminal-Bench 4.1 CPU-Only (GPT-6.3 Astra high): 초반 10쌍 체크포인트 (10/63쌍, 진행 중)
 
-문항 쌍당 높은 GPT-6.3 Astra high 추론 토큰 소모로 인해, 개인 단일 구독의 주간 쿼터 한도 안에서 무편집 10쌍 체크포인트(알파벳순 앞 9문항 + 비루트 사전 카나리아 `risk-scorer-replay`, 순정 Harbor 0.32.0 직렬 20런, 인프라와 쿼터 오류 0건)를 우선 공개합니다. 나머지 문항은 쿼터 회복 시 `state.json` 체크포인트(10번 문항 `data-anonymization`)부터 이어서 완주할 예정입니다.
+GPT-6.3 Astra high는 문항 쌍마다 추론 토큰을 많이 소비합니다. 개인 단일 구독의 주간 쿼터 한도 안에서 무편집 10쌍 체크포인트(알파벳순 앞 9문항 + 비루트 사전 카나리아 `risk-scorer-replay`, 순정 Harbor 0.32.0 직렬 20런, 인프라와 쿼터 오류 0건)를 먼저 공개합니다. 나머지 문항은 쿼터가 회복되면 `state.json` 체크포인트(10번 문항 `data-anonymization`)부터 이어서 완주합니다.
 
 | 범위 | `baekji` 0.0.7 (`musl`) | Codex CLI 0.180.0 (`musl`) | 격차 (`baekji` vs Codex CLI) | 보고서 |
 | :--- | :--- | :--- | :--- | :--- |
@@ -114,7 +114,7 @@ python3 -m unittest discover -s bench/tests -p 'test_*.py'
 │   ├── ab.py                           # 환경 점검과 선언형 CLI
 │   ├── generate_oss_charts.py          # 순수 파이썬 SVG 차트 생성기
 │   ├── archive/                        # 과거 자체 L2/L3 러너 보관소 (감사 및 재현 보존)
-│   └── results/                        # 누적 1,954회 원본 원장과 JSON 트레이스
+│   └── results/                        # 누적 1,954회 원본 원장과 JSON 실행 로그
 ├── prototypes/pi-lean/                 # 동결된 경량 Pi 확장 프로토타입
 └── docs/
     ├── README.md                       # 36편 연구 아카이브 5단계 카탈로그

@@ -86,14 +86,14 @@ def build_footprint_svg(footprint_data: dict[str, Any]) -> str:
         vals = [getter(by_name[k]) for k in order]
         vmax = max(vals) if max(vals) > 0 else 1.0
         base_v = vals[0] if vals[0] > 0 else 1.0
-        bar_x = px + 82
-        max_bar_w = pw - 168
+        bar_x = px + 76
+        max_bar_w = pw - 190
         for idx, name in enumerate(order):
             v = vals[idx]
             by = py + 44 + idx * 33
             bw = max(4.0, (v / vmax) * max_bar_w)
             ratio = f" ({v / base_v:.1f}x)" if idx > 0 else " (1.0x)"
-            lines.append(f'  <text x="{px + 14}" y="{by + 14}" class="label">{_esc(name)}</text>')
+            lines.append(f'  <text x="{px + 12}" y="{by + 14}" class="label">{_esc(name)}</text>')
             lines.append(
                 f'  <rect x="{bar_x}" y="{by}" width="{bw:.1f}" height="20" rx="4" fill="{colors[name]}" opacity="0.92"/>'
             )
@@ -124,8 +124,8 @@ def build_footprint_svg(footprint_data: dict[str, Any]) -> str:
             return
         max_tok = max(int(r["first_turn_input_tokens"]) for r in rows) or 1
         base_tok = next((int(r["first_turn_input_tokens"]) for r in rows if r["harness"] == "baekji"), 1)
-        bar_left = gx + 86
-        bar_max = gw - 196
+        bar_left = gx + 82
+        bar_max = gw - 210
         for i, r in enumerate(rows):
             tok = int(r["first_turn_input_tokens"])
             ry = gy + 16 + i * 36
@@ -235,12 +235,12 @@ def build_pareto_svg() -> str:
         ),
     ]
 
-    w, h = 980, 480
+    w, h = 980, 510
     lines = _svg_header(w, h, "Cost vs Solve-Rate Pareto Efficiency: baekji vs First-Party Harnesses")
     lines.append('  <text x="28" y="34" class="title">Cost vs. Solve-Rate Pareto Frontier: baekji vs. First-Party Official Harnesses</text>')
     lines.append(
         '  <text x="28" y="54" class="subtitle">'
-        "Upper-left is better (higher solve rate, lower USD/task). Arrows connect the same suite from official harness to baekji."
+        "Upper-left is better (higher solve rate, lower USD/task). Dashed lines connect the same suite from official harness to baekji."
         "</text>"
     )
 
@@ -257,19 +257,20 @@ def build_pareto_svg() -> str:
         x_ticks: list[float],
     ) -> None:
         lines.append(f'  <rect x="{px}" y="{py}" width="{pw}" height="{ph}" rx="8" fill="#ffffff" stroke="#e2e8f0"/>')
-        lines.append(f'  <text x="{px + 16}" y="{py + 25}" class="panel-title">{_esc(ptitle)}</text>')
+        lines.append(f'  <text x="{px + 16}" y="{py + 24}" class="panel-title">{_esc(ptitle)}</text>')
 
-        # Legend
-        lx = px + pw - 210
-        lines.append(f'  <circle cx="{lx}" cy="{py + 20}" r="5.5" fill="#2563eb"/>')
-        lines.append(f'  <text x="{lx + 10}" y="{py + 24}" class="muted">baekji</text>')
-        lines.append(f'  <rect x="{lx + 72}" y="{py + 14.5}" width="11" height="11" rx="2" fill="{opp_color}"/>')
-        lines.append(f'  <text x="{lx + 88}" y="{py + 24}" class="muted">{_esc(opp_name)}</text>')
+        # Legend on its own dedicated row below the title (zero title/legend overlap)
+        lx = px + 22
+        ly_leg = py + 43
+        lines.append(f'  <circle cx="{lx}" cy="{ly_leg - 4}" r="5.0" fill="#2563eb"/>')
+        lines.append(f'  <text x="{lx + 10}" y="{ly_leg}" class="muted">baekji</text>')
+        lines.append(f'  <rect x="{lx + 68}" y="{ly_leg - 9.5}" width="10" height="10" rx="2" fill="{opp_color}"/>')
+        lines.append(f'  <text x="{lx + 84}" y="{ly_leg}" class="muted">{_esc(opp_name)}</text>')
 
         plot_x0 = px + 54
-        plot_y0 = py + 48
+        plot_y0 = py + 72
         plot_w = pw - 78
-        plot_h = ph - 96
+        plot_h = ph - 122
 
         def sx(val: float) -> float:
             return plot_x0 + min(1.0, max(0.0, val / max_x)) * plot_w
@@ -286,28 +287,28 @@ def build_pareto_svg() -> str:
             gx = sx(xt)
             lines.append(f'  <line x1="{gx:.1f}" y1="{plot_y0}" x2="{gx:.1f}" y2="{plot_y0 + plot_h}" stroke="#e2e8f0" stroke-dasharray="3,3"/>')
             lbl = f"${xt:.2f}" if max_x >= 0.1 else f"${xt:.3f}"
-            lines.append(f'  <text x="{gx:.1f}" y="{plot_y0 + plot_h + 16}" text-anchor="middle" class="axis">{lbl}</text>')
+            lines.append(f'  <text x="{gx:.1f}" y="{plot_y0 + plot_h + 18}" text-anchor="middle" class="axis">{lbl}</text>')
 
         # Axes
         lines.append(f'  <line x1="{plot_x0}" y1="{plot_y0}" x2="{plot_x0}" y2="{plot_y0 + plot_h}" stroke="#94a3b8" stroke-width="1.2"/>')
         lines.append(f'  <line x1="{plot_x0}" y1="{plot_y0 + plot_h}" x2="{plot_x0 + plot_w}" y2="{plot_y0 + plot_h}" stroke="#94a3b8" stroke-width="1.2"/>')
         lines.append(
-            f'  <text x="{plot_x0 + plot_w / 2:.1f}" y="{plot_y0 + plot_h + 36}" text-anchor="middle" class="muted">'
+            f'  <text x="{plot_x0 + plot_w / 2:.1f}" y="{plot_y0 + plot_h + 38}" text-anchor="middle" class="muted">'
             "Mean Cost per Task (USD, lower is better)"
             "</text>"
         )
 
-        # Label offsets (dx, dy) to keep every suite callout non-overlapping
+        # Explicit label offsets (dx, dy) relative to midpoint x and min(ay, by_p) y — zero overlap with markers
         label_nudge = {
-            "TB-2.1 Hard-30": (16, 26),
+            "TB-2.1 Hard-30": (54, 16),
             "Hard-9": (0, -14),
-            "Fullstack 3-Layer": (28, -12),
-            "L1 Micro (6)": (-4, 24),
-            "L3 3-Turn": (14, 24),
-            "Senior SWE-25": (-6, -14),
-            "Live-12 (supp.)": (6, 26),
-            "TB-2.1 (89)": (8, -14),
-            "L1 k=3 (18)": (12, -12),
+            "Fullstack 3-Layer": (44, -12),
+            "L1 Micro (6)": (8, -12),
+            "L3 3-Turn": (4, 22),
+            "Senior SWE-25": (0, -14),
+            "Live-12 (supp.)": (-8, 42),
+            "TB-2.1 (89)": (14, -14),
+            "L1 k=3 (18)": (42, -12),
         }
 
         for label, pr_a, c_a, pr_b, c_b in pairs:
@@ -327,20 +328,22 @@ def build_pareto_svg() -> str:
             lines.append(
                 f'  <circle cx="{ax:.1f}" cy="{ay:.1f}" r="6.5" fill="#2563eb" stroke="#ffffff" stroke-width="1.5"/>'
             )
-            # Label placed cleanly near midpoint
+            # Label placed cleanly near midpoint with headroom above 100% line
             dx, dy = label_nudge.get(label, (0, -12))
-            lx_p = max(plot_x0 + 32, min(plot_x0 + plot_w - 44, (ax + bx_p) / 2.0 + dx))
-            ly_p = max(plot_y0 + 12, min(plot_y0 + plot_h - 8, min(ay, by_p) + dy))
+            if label == "L3 3-Turn" and opp_name.startswith("dsh"):
+                dx, dy = (42, 22)
+            lx_p = max(plot_x0 + 34, min(plot_x0 + plot_w - 46, (ax + bx_p) / 2.0 + dx))
+            ly_p = max(plot_y0 - 14, min(plot_y0 + plot_h - 8, min(ay, by_p) + dy))
             lines.append(f'  <text x="{lx_p:.1f}" y="{ly_p:.1f}" text-anchor="middle" class="badge" fill="#0f172a">{_esc(label)}</text>')
 
     _draw_scatter(
-        28, 76, 454, 376,
+        28, 76, 454, 406,
         "GPT-6.2 Sol #medium (baekji vs. Codex CLI)",
         "Codex CLI", "#0f766e",
         gpt_pairs, max_x=0.35, x_ticks=[0.0, 0.10, 0.20, 0.30],
     )
     _draw_scatter(
-        498, 76, 454, 376,
+        498, 76, 454, 406,
         "DeepSeek V4.1 Flash #high (baekji vs. Official dsh)",
         "dsh (official)", "#7c3aed",
         ds_pairs, max_x=0.15, x_ticks=[0.0, 0.05, 0.10, 0.15],
