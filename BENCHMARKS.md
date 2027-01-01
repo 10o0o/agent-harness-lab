@@ -1,6 +1,6 @@
 # Benchmark Scorecard
 
-Cumulative 1,934 controlled trials: 1,694 trials through the initial launch and single-binary full-split campaigns, 2 multimodal `read` ablation runs, 178 stock Harbor 0.32.0 Terminal-Bench 2.1 Verified Full-89 runs (`baekji` 0.0.6 vs built-in `deepseek-harness` 0.4.0-rc.2), and 60 stock Harbor 0.32.0 Terminal-Bench 2.1 Verified Hard-30 runs (`baekji` 0.0.6 vs built-in Codex CLI 0.180.0 on GPT-6.2 Sol medium).
+Cumulative 1,954 controlled trials: 1,694 trials through the initial launch and single-binary full-split campaigns, 2 multimodal `read` ablation runs, 178 stock Harbor 0.32.0 Terminal-Bench 2.1 Verified Full-89 runs (`baekji` 0.0.6 vs built-in `deepseek-harness` 0.4.0-rc.2), 60 stock Harbor 0.32.0 Terminal-Bench 2.1 Verified Hard-30 runs (`baekji` 0.0.6 vs built-in Codex CLI 0.180.0 on GPT-6.2 Sol medium), and 20 stock Harbor 0.32.0 Terminal-Bench 4.1 CPU-Only early prefix checkpoint runs (`baekji` 0.0.7 vs built-in Codex CLI 0.180.0 on GPT-6.3 Astra high).
 
 Product repository: [10o0o/baekji](https://github.com/10o0o/baekji) (historical ledger directories created before the rename keep the former `ah` prefix).
 Methodology and anti-cheat controls: [METHODOLOGY.md](METHODOLOGY.md).
@@ -100,6 +100,17 @@ All GPT-6.2 Sol stage-2 comparisons executed serially (`workers=1`, 0 quota 429s
 | Fullstack 3-Layer Offline (GPT-6.2 Sol, medium) | 4 (12) | 4/4 (GPT-6.2 Sol and Flash both 4/4) | 4/4 (GPT-6.2 Sol) | Time **-7.0%**, cost **-28.6%**, peak **-53.7%** | [fullstack-3layer](bench/results/exp22-p02-fullstack-v2/summary.md) |
 | GPT-6.3 Astra Hard-4 Rescue and Neutral xarray (medium, high) | 4 + 1 (18) | Medium 0/4 (exact subtest tie); neutral xarray high **18/18 PASS** | Medium 0/4; neutral xarray high **18/18 PASS** | Cost **-27.9% to -38.9%**, peak **-37.9% to -40.0%**, steps -19.3% to -32.7% | [astra-med](bench/results/exp24-gpt63-astra-rescue/summary.md), [astra-high](bench/results/exp24b-gpt63-astra-high-rescue/summary.md), [xarray-neutral](bench/results/exp24c-fb-xarray-neutral-high/summary.md) |
 | GPT-6.3 Astra Extreme Long-Horizon (max, 25m, 32k–35k reasoning tok) | 1 (2) | 0/1 (2/4), 1,544.3s, 65 st, peak **82,395**, **$5.0881** | 0/1 (2/4), 1,513.1s, 132 st, peak 182,355, $10.1280 | Exact 2/4 parity, cost **-49.8%**, peak **-54.8%**, steps **-50.8%** | [astra-max](bench/results/exp27-prefect-astra-max/summary.md) |
+
+### 5.1 Canary-10 Preview (In Progress): Terminal-Bench 4.1 CPU-Only (GPT-6.3 Astra high, 10/63 Pairs)
+
+Paused cleanly at task 10 (`data-anonymization`) within a single personal subscription's weekly quota budget (high per-pair reasoning token consumption on GPT-6.3 Astra high). Kept distinct from completed full-split headlines above; will resume from `state.json` once quota resets.
+
+| Scope | Tasks (Runs) | `baekji` 0.0.7 (`musl`) | Codex CLI 0.180.0 (`musl`) | Delta (`baekji` vs Codex CLI) | Ledger |
+| :--- | :---: | :--- | :--- | :--- | :--- |
+| Unfiltered Early Prefix Checkpoint (alphabetical tasks 1–9 + non-root canary `risk-scorer-replay`) | 10 (20) | 6/10 (60.0%), 21,008.3s, 296 st, peak **47,444**, **$14.4562** | 7/10 (70.0%), 20,714.7s, 468 st, peak 71,576, $24.0739 | `p = 1.000`, steps **-36.8%**, peak **-33.7%**, cost **-40.0%**, exec +1.4% (excl. 4.8h `ctr-optimization`: +7.8%) | [tb41-canary10](bench/results/exp39-harbor-tb41-cpu63-astra-high-baekji-vs-codex/summary.md) |
+| Excl. Upstream Sequence-Label Bug `atrx-vep-crispr` ([terminal-bench#1646](https://github.com/harbor-framework/terminal-bench/issues/1646), [PR #2852](https://github.com/harbor-framework/terminal-bench/pull/2852)) | 9 (18) | **6/9 (66.7%)**, 20,764.3s, 277 st, peak **49,116**, **$13.6936** | 6/9 (66.7%), 20,496.0s, 447 st, peak 73,479, $23.0706 | Exact 9/9 parity, steps **-38.0%**, peak **-33.2%**, cost **-40.6%** (shared PASS 6/6: steps **-38.3%**, cost **-44.3%**) | [Report 35](docs/research/35-exp39-harbor-tb41-astra-high-canary10-2027.md) |
+
+*Highlights from the 10-pair checkpoint: 0 infra/quota errors and 0 turn-1 safety refusals across all 20 runs; `ctr-optimization` (48h real-time simulator, 17,280s wall floor) passed in both arms (`baekji` 67 st / $2.88 vs Codex 104 st / $4.73, -39.2% cost); `cumulative-layout-shift` (`skills_dir`) passed in both arms (`baekji` 827.3s / 73 st / $4.22 vs Codex 956.1s / 133 st / $9.22, -54.2% cost); non-root `USER nobody` `risk-scorer-replay` passed in both arms (`baekji` setup 0.25s / $1.07 vs Codex setup 90.7s / $1.43).*
 
 ---
 

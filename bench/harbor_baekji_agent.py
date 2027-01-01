@@ -35,6 +35,7 @@ from pathlib import Path, PurePosixPath
 from typing import Any
 
 try:  # Prefer official Harbor >= 0.32 base classes when `harbor` is installed.
+    from harbor.agents.capabilities import AgentCapabilities
     from harbor.agents.installed.base import (
         ApiConnectionClosedError,
         ApiInternalServerError,
@@ -56,6 +57,12 @@ except ImportError:  # Standalone typed stubs for host unit tests outside Harbor
     ApiInternalServerError = None  # type: ignore[assignment]
     ApiConnectionClosedError = None  # type: ignore[assignment]
     NetworkConnectionError = None  # type: ignore[assignment]
+
+    @dataclass(frozen=True)
+    class AgentCapabilities:  # type: ignore[no-redef]
+        atif: bool = False
+        skills: bool = False
+        mcp_servers: bool = False
 
     class BaseEnvironment:  # type: ignore[no-redef]
         default_user: str | None = None
@@ -79,12 +86,16 @@ except ImportError:  # Standalone typed stubs for host unit tests outside Harbor
             logs_dir: Path,
             model_name: str | None = None,
             version: str | None = None,
+            mcp_servers: list[Any] | None = None,
+            skills_dir: str | None = None,
             *args: Any,
             **kwargs: Any,
         ) -> None:
             self.logs_dir = Path(logs_dir)
             self.model_name = model_name
             self._version = version
+            self.mcp_servers: list[Any] = list(mcp_servers or [])
+            self.skills_dir: str | None = skills_dir
 
         async def exec_as_root(
             self, environment: Any, command: str, **kwargs: Any
@@ -461,6 +472,11 @@ def _render_install_script(template_path: Path, version: str | None) -> str:
 class BaekjiAgent(_HarborBase):
     """Official Harbor `BaseInstalledAgent` adapter for `10o0o/baekji`."""
 
+    capabilities = AgentCapabilities(
+        atif=True,
+        skills=True,
+        mcp_servers=True,
+    )
     skip_model_parsing: bool = True
     if _HAS_HARBOR:
         ERROR_PATTERNS = [
@@ -551,7 +567,17 @@ class BaekjiAgent(_HarborBase):
         stderr_remote_path: str,
     ) -> str:
         model_spec = self.model_name or os.environ.get("BAEKJI_MODEL") or "opencode-go/deepseek-v4.1-flash#high"
-        max_steps = self._max_steps_arg or os.environ.get("BAEKJI_MAX_STEPS") or "200"
+        raw_max_steps = (
+            self._max_steps_arg
+            if self._max_steps_arg is not None
+            else os.environ.get("BAEKJI_MAX_STEPS")
+        )
+        max_steps_str = str(raw_max_steps).strip() if raw_max_steps is not None else ""
+        max_steps_flag = (
+            f"--max-steps {shlex.quote(max_steps_str)} "
+            if max_steps_str and max_steps_str != "0"
+            else ""
+        )
         return (
             'if [ -f ".baekji/hooks.yaml" ] || [ -f ".ah/hooks.yaml" ]; then '
             "echo 'baekji: refusing to execute untrusted workspace hooks.yaml during benchmark run' >&2; "
@@ -560,7 +586,7 @@ class BaekjiAgent(_HarborBase):
             "{ exec 4>&1; status=$(exec 3>&1; { "
             "baekji --mode json --approval full-auto --no-hooks "
             f"--model {shlex.quote(model_spec)} "
-            f"--max-steps {shlex.quote(str(max_steps))} "
+            f"{max_steps_flag}"
             '--prompt="$PROMPT_CONTENT" '
             f'2>{shlex.quote(stderr_remote_path)} 3>&- 4>&-; echo "$?" >&3; }} | '
             f"tee {shlex.quote(events_remote_path)} 3>&- >&4"
@@ -599,52 +625,150 @@ class BaekjiAgent(_HarborBase):
             command=f"chmod 0755 {shlex.quote(remote_script)} && bash {shlex.quote(remote_script)} && rm -f {shlex.quote(remote_script)}",
         )
 
+    def _format_effective_instruction(
+        self,
+        instruction: str,
+        *,
+        staged_skills_dir: str | None = None,
+    ) -> str:
+        """Append task skills / MCP endpoint summaries ONLY when present (0 extra tokens otherwise)."""
+        out = instruction
+        skills_dir = getattr(self, "skills_dir", None)
+        if skills_dir:
+            shown_path = staged_skills_dir or skills_dir
+            out += (
+                f"\n\nSkills:\nTask skills are available in `{shown_path}` "
+                f"(source: `{skills_dir}`). Read relevant skill files when needed."
+            )
+        mcp_servers = getattr(self, "mcp_servers", None) or []
+        if mcp_servers:
+            lines = ["\n\nMCP Servers:", "The following MCP servers are available for this task."]
+            for srv in mcp_servers:
+                if isinstance(srv, dict):
+                    name = str(srv.get("name") or "mcp")
+                    transport = str(srv.get("transport") or "http")
+                    command = str(srv.get("command") or "")
+                    args = srv.get("args") or []
+                    url = str(srv.get("url") or "")
+                else:
+                    name = str(getattr(srv, "name", None) or "mcp")
+                    transport = str(getattr(srv, "transport", None) or "http")
+                    command = str(getattr(srv, "command", None) or "")
+                    args = getattr(srv, "args", None) or []
+                    url = str(getattr(srv, "url", None) or "")
+                if transport == "stdio":
+                    args_str = " ".join(str(a) for a in args)
+                    cmd_str = f"{command} {args_str}".strip()
+                    lines.append(f"- {name}: stdio transport, command: {cmd_str}")
+                else:
+                    lines.append(f"- {name}: {transport} transport, url: {url}")
+            out += "\n".join(lines) + "\n"
+        return out
+
+    async def _probe_agent_identity(
+        self, environment: BaseEnvironment
+    ) -> tuple[str | None, str | None, bool]:
+        """Return `(uid:gid, home_dir, home_writable)` for the container's default agent user."""
+        probe_cmd = (
+            'uid=$(id -u 2>/dev/null || true); '
+            'gid=$(id -g 2>/dev/null || true); '
+            'h="${HOME:-}"; '
+            'if [ -n "$h" ] && [ -d "$h" ] && [ -w "$h" ]; then hw=1; else hw=0; fi; '
+            'printf "%s\\t%s\\t%s\\t%s\\n" "$uid" "$gid" "$h" "$hw"'
+        )
+        res = await self.exec_as_agent(environment, command=probe_cmd)
+        stdout = (getattr(res, "stdout", None) or "").strip()
+        if not stdout:
+            return None, None, False
+        line = stdout.splitlines()[-1]
+        parts = line.split("\t")
+        if len(parts) < 4:
+            return None, None, False
+        uid, gid, home_dir, hw = (p.strip() for p in parts[:4])
+        uid_gid = f"{uid}:{gid}" if uid.isdigit() and gid.isdigit() else None
+        return uid_gid, (home_dir or None), (hw == "1")
+
     async def run(
         self,
         instruction: str,
         environment: BaseEnvironment,
         context: AgentContext,
     ) -> None:
-        self._last_instruction = instruction
         run_dir = PurePosixPath(f"/tmp/harbor-baekji-{uuid.uuid4().hex[:12]}")
         xdg_config = (run_dir / "xdg").as_posix()
+        isolated_home = (run_dir / "home").as_posix()
         instruction_path = (run_dir / "instruction.txt").as_posix()
         logs_remote = getattr(self, "environment_logs_dir", PurePosixPath("/logs/agent"))
         events_path = (logs_remote / AGENT_LOG_FILENAME).as_posix()
         stderr_path = (logs_remote / AGENT_STDERR_FILENAME).as_posix()
 
-        await self.exec_as_agent(
-            environment,
-            command=(
-                f"mkdir -p -m 700 {shlex.quote(run_dir.as_posix())} {shlex.quote(xdg_config)} && "
-                f"mkdir -p {shlex.quote(logs_remote.as_posix())}"
-            ),
+        uid_gid, detected_home, home_writable = await self._probe_agent_identity(environment)
+        effective_home = detected_home if (home_writable and detected_home) else isolated_home
+
+        mkdir_targets = [run_dir.as_posix(), xdg_config]
+        if effective_home == isolated_home:
+            mkdir_targets.append(isolated_home)
+        setup_parts = [
+            "mkdir -p -m 700 " + " ".join(shlex.quote(p) for p in mkdir_targets),
+            f"mkdir -p {shlex.quote(logs_remote.as_posix())}",
+        ]
+
+        staged_skills_dir: str | None = None
+        skills_dir = getattr(self, "skills_dir", None)
+        if skills_dir:
+            staged_skills_dir = (PurePosixPath(effective_home) / ".agents" / "skills").as_posix()
+            setup_parts.append(
+                f"mkdir -p {shlex.quote(staged_skills_dir)} && "
+                f"(cp -r {shlex.quote(skills_dir)}/. {shlex.quote(staged_skills_dir)}/ 2>/dev/null || true)"
+            )
+
+        if uid_gid:
+            chown_targets = [run_dir.as_posix(), logs_remote.as_posix()]
+            if staged_skills_dir and not staged_skills_dir.startswith(run_dir.as_posix() + "/"):
+                chown_targets.append(staged_skills_dir)
+            setup_parts.append(
+                f"chown -R {shlex.quote(uid_gid)} " + " ".join(shlex.quote(p) for p in chown_targets)
+            )
+        await self.exec_as_root(environment, command=" && ".join(setup_parts))
+
+        effective_instruction = self._format_effective_instruction(
+            instruction,
+            staged_skills_dir=staged_skills_dir,
         )
+        self._last_instruction = effective_instruction
+
         if hasattr(self, "_upload_config_text"):
             await self._upload_config_text(
                 environment,
-                content=instruction,
+                content=effective_instruction,
                 remote_path=instruction_path,
                 filename="instruction.txt",
             )
+            if uid_gid:
+                await self.exec_as_root(
+                    environment,
+                    command=f"chown {shlex.quote(uid_gid)} {shlex.quote(instruction_path)}",
+                )
         else:
             await self.exec_as_agent(
                 environment,
-                command=f"printf '%s' {shlex.quote(instruction)} > {shlex.quote(instruction_path)}",
+                command=f"printf '%s' {shlex.quote(effective_instruction)} > {shlex.quote(instruction_path)}",
             )
 
         cmd = self.build_run_command(instruction_path, events_path, stderr_path)
         env = self._collect_forwarded_env()
         env["XDG_CONFIG_HOME"] = xdg_config
+        if effective_home == isolated_home:
+            env["HOME"] = isolated_home
 
         auth_path = self._resolve_auth_json_path()
         remote_auth_path = (run_dir / "auth.json").as_posix()
         if auth_path is not None:
             await environment.upload_file(auth_path, remote_auth_path)
-            await self.exec_as_root(
-                environment,
-                command=f"chmod 600 {shlex.quote(remote_auth_path)}",
-            )
+            auth_perm_cmd = f"chmod 600 {shlex.quote(remote_auth_path)}"
+            if uid_gid:
+                auth_perm_cmd = f"chown {shlex.quote(uid_gid)} {shlex.quote(remote_auth_path)} && " + auth_perm_cmd
+            await self.exec_as_root(environment, command=auth_perm_cmd)
             env["BAEKJI_AUTH_PATH"] = remote_auth_path
 
         try:

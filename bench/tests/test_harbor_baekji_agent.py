@@ -29,7 +29,8 @@ from harbor_baekji_agent import (
 class _FakeEnv:
     default_user = None
 
-    def __init__(self) -> None:
+    def __init__(self, *, probe_stdout: str = "0\t0\t/root\t1\n") -> None:
+        self.probe_stdout = probe_stdout
         self.uploads: list[tuple[Path, str]] = []
         self.execs: list[tuple[str, dict[str, str] | None]] = []
 
@@ -38,7 +39,8 @@ class _FakeEnv:
 
     async def exec(self, command: str, env: dict[str, str] | None = None, **kwargs: object) -> object:
         self.execs.append((command, env))
-        return type("Res", (), {"return_code": 0, "stdout": "baekji 0.0.1", "stderr": ""})()
+        out = self.probe_stdout if "id -u" in command else "baekji 0.0.7"
+        return type("Res", (), {"return_code": 0, "stdout": out, "stderr": ""})()
 
 
 class HarborBaekjiAgentTests(unittest.TestCase):
@@ -86,6 +88,18 @@ class HarborBaekjiAgentTests(unittest.TestCase):
             self.assertEqual((run_env or {}).get("OPENCODE_API_KEY"), "dummy-test-placeholder")
             self.assertIn("XDG_CONFIG_HOME", run_env or {})
 
+    def test_run_defaults_to_unlimited_steps_when_not_specified(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.dict(
+            os.environ, {"BAEKJI_MAX_STEPS": ""}, clear=False
+        ):
+            agent = BaekjiAgent(logs_dir=Path(tmp), model_name="openai-codex/gpt-6.3-astra#high")
+            cmd = agent.build_run_command("/tmp/inst.txt", "/logs/events.jsonl", "/logs/err.log")
+            self.assertNotIn("--max-steps", cmd)
+
+            agent_zero = BaekjiAgent(logs_dir=Path(tmp), model_name="openai-codex/gpt-6.3-astra#high", max_steps=0)
+            cmd_zero = agent_zero.build_run_command("/tmp/inst.txt", "/logs/events.jsonl", "/logs/err.log")
+            self.assertNotIn("--max-steps", cmd_zero)
+
     def test_run_uploads_and_cleans_up_auth_json_when_configured(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             fake_auth = Path(tmp) / "auth.json"
@@ -102,6 +116,50 @@ class HarborBaekjiAgentTests(unittest.TestCase):
                 run_calls = [(c, e) for c, e in env.execs if "baekji --mode json" in c]
                 self.assertEqual(len(run_calls), 1)
                 self.assertEqual((run_calls[0][1] or {}).get("BAEKJI_AUTH_PATH"), env.uploads[0][1])
+
+    def test_capabilities_declare_atif_skills_and_mcp_servers(self) -> None:
+        self.assertTrue(BaekjiAgent.capabilities.atif)
+        self.assertTrue(BaekjiAgent.capabilities.skills)
+        self.assertTrue(BaekjiAgent.capabilities.mcp_servers)
+
+    def test_run_nonroot_nobody_chowns_and_isolates_unwritable_home(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            fake_auth = Path(tmp) / "auth.json"
+            fake_auth.write_text('{"openai_codex": null}\n', encoding="utf-8")
+            with mock.patch.dict(os.environ, {"BAEKJI_AUTH_JSON_PATH": str(fake_auth)}, clear=False):
+                agent = BaekjiAgent(logs_dir=Path(tmp), model_name="openai-codex/gpt-6.3-astra#high")
+                env = _FakeEnv(probe_stdout="65534\t65534\t/nonexistent\t0\n")
+                ctx = AgentContext()
+                asyncio.run(agent.run("Solve replay task", env, ctx))  # type: ignore[arg-type]
+                self.assertTrue(any("chown -R 65534:65534" in c and "/logs/agent" in c for c, _ in env.execs))
+                self.assertTrue(any("chown 65534:65534" in c and "chmod 600" in c for c, _ in env.execs))
+                run_calls = [(c, e) for c, e in env.execs if "baekji --mode json" in c]
+                self.assertEqual(len(run_calls), 1)
+                run_env = run_calls[0][1] or {}
+                self.assertTrue(str(run_env.get("HOME", "")).endswith("/home"))
+                # Zero extra tokens when neither skills_dir nor mcp_servers is configured
+                self.assertEqual(agent._last_instruction, "Solve replay task")
+
+    def test_run_stages_skills_and_appends_mcp_only_when_configured(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            mcp = [
+                {"name": "claims", "transport": "streamable-http", "url": "http://mcp:8000/mcp"},
+                {"name": "local-tool", "transport": "stdio", "command": "uvx", "args": ["tool-mcp"]},
+            ]
+            agent = BaekjiAgent(
+                logs_dir=Path(tmp),
+                model_name="openai-codex/gpt-6.3-astra#high",
+                skills_dir="/task/skills",
+                mcp_servers=mcp,
+            )
+            env = _FakeEnv(probe_stdout="1000\t1000\t/home/agent\t1\n")
+            ctx = AgentContext()
+            asyncio.run(agent.run("Process claims", env, ctx))  # type: ignore[arg-type]
+            self.assertTrue(any("/home/agent/.agents/skills" in c and "/task/skills" in c for c, _ in env.execs))
+            self.assertIn("/home/agent/.agents/skills", agent._last_instruction or "")
+            self.assertIn("MCP Servers:", agent._last_instruction or "")
+            self.assertIn("claims: streamable-http transport, url: http://mcp:8000/mcp", agent._last_instruction or "")
+            self.assertIn("local-tool: stdio transport, command: uvx tool-mcp", agent._last_instruction or "")
 
     def test_populate_context_post_run_parses_jsonl(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

@@ -5,21 +5,21 @@
 
 **[English](README.md)** | **한국어**
 
-[`baekji`](https://github.com/10o0o/baekji)를 설계하기 위해 수행한 누적 1,934회 단일 변인 분해 실험(제외한 기능과 실패 실험 포함 34편) 연구 아카이브이자, 공식 Harbor 0.32.0 재현 어댑터와 원본 실행 증거 보관소입니다.
+[`baekji`](https://github.com/10o0o/baekji)를 설계하기 위해 수행한 누적 1,954회 단일 변인 분해 실험(제외한 기능과 실패 실험 포함 36편) 연구 아카이브이자, 공식 Harbor 0.32.0 재현 어댑터와 원본 실행 증거 보관소입니다.
 
 > **제품 저장소 분리:** 이 연구의 결과물인 초경량 Rust 코딩 에이전트 [`baekji`](https://github.com/10o0o/baekji)는 별도 오픈소스 저장소에서 관리합니다. 외부 L2 공개 평가는 순정 `harbor run`으로 표준화했고, 이 저장소에는 공식 Harbor 어댑터, 호스트 네이티브 기초 체급 측정기, 50초 `bwrap` L1 스모크, 전체 원본 원장을 보관합니다.
 
 **빠른 검증 안내**
 - 공식 Harbor 0.32.0 재현 (`Terminal-Bench 2.1 Verified`): `PYTHONPATH=. harbor run -d terminal-bench/terminal-bench-2-1 --agent bench.harbor_baekji_agent:BaekjiAgent --model opencode-go/deepseek-v4.1-flash#high`
-- 원본 실행 원장과 JSON 트레이스: [`bench/results/`](bench/results/README.md) (누적 1,934회)
+- 원본 실행 원장과 JSON 트레이스: [`bench/results/`](bench/results/README.md) (누적 1,954회)
 - 4종 하네스 기초 체급과 1턴 고정 비용 측정: [`bench/run_footprint_bench.py`](bench/run_footprint_bench.py)
 - 전체 성적표와 치팅 차단 규약: [`BENCHMARKS.md`](BENCHMARKS.md), [`METHODOLOGY.md`](METHODOLOGY.md)
 
-[핵심 결과](#핵심-실측-결과-누적-1934회) | [성적표](#주요-성적표-요약) | [5분 재현](#5분-빠른-재현) | [문서 지도](#문서와-저장소-지도) | [BENCHMARKS.md](BENCHMARKS.md) | [METHODOLOGY.md](METHODOLOGY.md)
+[핵심 결과](#핵심-실측-결과-누적-1954회) | [성적표](#주요-성적표-요약) | [5분 재현](#5분-빠른-재현) | [문서 지도](#문서와-저장소-지도) | [BENCHMARKS.md](BENCHMARKS.md) | [METHODOLOGY.md](METHODOLOGY.md)
 
 ---
 
-## 핵심 실측 결과 (누적 1,934회)
+## 핵심 실측 결과 (누적 1,954회)
 
 - **공식 Harbor 0.32.0 Terminal-Bench 2.1 Verified (Full-89, DeepSeek V4.1 Flash high, 178런):** 순정 `harbor run`으로 Harbor 공식 내장 `deepseek-harness`(`@deepseek-ai/dsh` 0.4.0-rc.2)와 100% OpenCode Go 동일 조건(인프라와 HTTP 429 미복구 오류 0건, 대칭 `max_tokens=65536`)에서 정면 비교했습니다. 정적 `musl` `baekji` 0.0.6은 **72/89 (80.9%) vs 70/89 (78.7%)** (Exact McNemar `p = 0.791`)를 기록하면서 순수 에이전트 실행 시간 **-16.8%**, 평균 피크 컨텍스트 **-31.3%**, 스텝 **-18.3%**, 총비용 **-32.6%** ($1.7292 vs $2.5644)를 줄였습니다.
 - **공식 Harbor 0.32.0 Terminal-Bench 2.1 Verified Hard-30 (GPT-6.2 Sol medium, 직렬 60런):** 공식 `difficulty = "hard"` 30문항 전수를 `-n 1` 과제 단위 교차 실행(쿼터와 인프라 오류 0건)으로 Harbor 내장 Codex CLI 0.180.0과 대조했습니다. 무편집 전수 **26/30 (86.7%) vs 25/30 (83.3%)** (`p = 1.000`)에서 평균 피크 **-39.1%**, API 환산 비용 **-7.0%** ($3.3880 vs $3.6427)를 줄였습니다(실행 시간은 Codex CLI의 `unified_exec`와 `code-mode` 체이닝이 빨라 `baekji` +30.9%). 대칭 2:2 1턴 안전 거절 4문항을 제외한 실수행 26쌍에서는 **24/26 (92.3%) vs 23/26 (88.5%)** (`p = 1.000`), 피크 **-40.6%**, 비용 **-11.5%** (공동 통과 23쌍 비용 **-20.8%**)를 기록했습니다.
@@ -48,6 +48,17 @@
 | L1 `k=3` 반복성 | 6개 자동 검사 x 3반복 (36런) | `baekji` vs 공식 `dsh` | **`pass^3` 100%** vs 16.7% | 피크 **-59.1%**, `dsh` HTTP 429 중단 5건 | [l1-k3](bench/results/exp31b-l1-k3-baekji-vs-dsh/summary.md) |
 
 *Harbor TB-2.1 셋업 안내: Batch 1(10문항)은 컨테이너 콜드 설치(`dsh` npm 설치 1,890.3s vs `baekji` 정적 바이너리 업로드 2.3s)를 그대로 측정했습니다. Batch 2–9(79문항)는 반복 npm 설치 시간만 제거하기 위해 공식 Harbor `--mounts`로 읽기 전용 동결 Node 24 + `dsh` 번들을 마운트(컨테이너 기본 PATH 오염 0%, 셋업 20.4s vs 20.1s)했으며, 순수 `agent_execution` 실행 시간과 토큰, 비용은 셋업과 분리 집계했습니다.*
+
+### Terminal-Bench 4.1 CPU-Only (GPT-6.3 Astra high): Early Prefix Checkpoint (10/63쌍, 진행 중)
+
+문항 쌍당 높은 GPT-6.3 Astra high 추론 토큰 소모로 인해, 개인 단일 구독의 주간 쿼터 한도 안에서 무편집 10쌍 체크포인트(알파벳순 앞 9문항 + 비루트 사전 카나리아 `risk-scorer-replay`, 순정 Harbor 0.32.0 직렬 20런, 인프라와 쿼터 오류 0건)를 우선 공개합니다. 나머지 문항은 쿼터 회복 시 `state.json` 체크포인트(10번 문항 `data-anonymization`)부터 이어서 완주할 예정입니다.
+
+| 범위 | `baekji` 0.0.7 (`musl`) | Codex CLI 0.180.0 (`musl`) | 격차 (`baekji` vs Codex CLI) | 보고서 |
+| :--- | :--- | :--- | :--- | :--- |
+| 무편집 선행 체크포인트 (10/63쌍, 20런) | 6/10 (60.0%), 296 st, 피크 **47,444**, **$14.46** | 7/10 (70.0%), 468 st, 피크 71,576, $24.07 | `p = 1.000`, 스텝 **-36.8%**, 피크 **-33.7%**, 비용 **-40.0%** | [리포트 35](docs/research/35-exp39-harbor-tb41-astra-high-canary10-2027.md) |
+| 업스트림 서열 라벨 버그 `atrx-vep-crispr` 제외 (9/9쌍, 18런) | **6/9 (66.7%)**, 277 st, 피크 **49,116**, **$13.69** | 6/9 (66.7%), 447 st, 피크 73,479, $23.07 | 9/9 전 문항 동률, 스텝 **-38.0%**, 피크 **-33.2%**, 비용 **-40.6%** (공동 통과 6/6 비용 **-44.3%**) | [tb41-canary10](bench/results/exp39-harbor-tb41-cpu63-astra-high-baekji-vs-codex/summary.md) |
+
+*업스트림 이슈: [harbor-framework/terminal-bench#1646](https://github.com/harbor-framework/terminal-bench/issues/1646), [PR #2852](https://github.com/harbor-framework/terminal-bench/pull/2852). 48시간 실시간 시뮬레이터 `ctr-optimization` (양군 PASS, $2.88 vs $4.73)과 `skills_dir` 문항 `cumulative-layout-shift` (양군 PASS, $4.22 vs $9.22, -54.2%)를 포함합니다.*
 
 ---
 
@@ -82,7 +93,7 @@ python3 -m unittest discover -s bench/tests -p 'test_*.py'
 - [BENCHMARKS.md](BENCHMARKS.md): 126개 DeepSeek 공개 과제와 TB-2.1 Hard-30 GPT-6.2/6.3 vs Codex CLI 통합 성적표, 차트, 단일 변인 판정표, 실패 원인 분석 (영문).
 - [METHODOLOGY.md](METHODOLOGY.md): Harbor-First 평가 구조, 호스트 `bwrap` 클린룸, 3중 치팅 차단, 통계와 과금 규약, 타당성 한계 (영문).
 - [CONTRIBUTING.md](CONTRIBUTING.md): 신규 하네스 어댑터, 데이터셋 어댑터, 벤치마크 결과 PR 제출 가이드 (영문).
-- [docs/README.md](docs/README.md): 34편 한국어 1차 리서치 아카이브 5단계 카탈로그, 표준 템플릿(`docs/templates/`), Rust 아키텍처([docs/architecture.md](docs/architecture.md)).
+- [docs/README.md](docs/README.md): 36편 한국어 1차 리서치 아카이브 5단계 카탈로그, 표준 템플릿(`docs/templates/`), Rust 아키텍처([docs/architecture.md](docs/architecture.md)).
 - [bench/README.md](bench/README.md)와 [bench/results/README.md](bench/results/README.md): Harbor-First 전면 도구, `bench/archive/` 과거 러너 보관소, 핵심 원본 원장 안내.
 - [prototypes/pi-lean/README.md](prototypes/pi-lean/README.md): 동결된 경량 Pi 확장 프로토타입.
 
@@ -94,21 +105,22 @@ python3 -m unittest discover -s bench/tests -p 'test_*.py'
 ├── CONTRIBUTING.md            # 재현 가능한 벤치마크 기여 가이드
 ├── configs/                   # 비시크릿 YAML 설정 (harness.yaml, profiles.yaml)
 ├── bench/
-│   ├── harbor_baekji_agent.py        # 공식 Harbor 0.32.0 BaseInstalledAgent 어댑터
-│   ├── run_harbor_tb21_full89.py     # TB-2.1 Verified Full-89 교차 배치 러너
+│   ├── harbor_baekji_agent.py          # 공식 Harbor 0.32.0 BaseInstalledAgent 어댑터
+│   ├── run_harbor_tb21_full89.py       # TB-2.1 Verified Full-89 교차 배치 러너
 │   ├── run_harbor_tb21_gpt62_hard30.py # 직렬 쿼터 안전 TB-2.1 Hard-30 GPT-6.2 러너
-│   ├── run_footprint_bench.py        # 호스트 네이티브 4종 체급과 1턴 고정 비용 측정기
-│   ├── run_l1_micro_eval.py          # 50초 오프라인 bwrap L1 행동 스모크 러너
-│   ├── ab.py                         # 환경 점검과 선언형 CLI
-│   ├── generate_oss_charts.py        # 순수 파이썬 SVG 차트 생성기
-│   ├── archive/                      # 과거 자체 L2/L3 러너 보관소 (감사 및 재현 보존)
-│   └── results/                      # 누적 1,934회 원본 원장과 JSON 트레이스
-├── prototypes/pi-lean/               # 동결된 경량 Pi 확장 프로토타입
+│   ├── run_harbor_tb41_cpu63_astra_high.py # 재개형 TB-4.1 CPU-Only Astra high 러너
+│   ├── run_footprint_bench.py          # 호스트 네이티브 4종 체급과 1턴 고정 비용 측정기
+│   ├── run_l1_micro_eval.py            # 50초 오프라인 bwrap L1 행동 스모크 러너
+│   ├── ab.py                           # 환경 점검과 선언형 CLI
+│   ├── generate_oss_charts.py          # 순수 파이썬 SVG 차트 생성기
+│   ├── archive/                        # 과거 자체 L2/L3 러너 보관소 (감사 및 재현 보존)
+│   └── results/                        # 누적 1,954회 원본 원장과 JSON 트레이스
+├── prototypes/pi-lean/                 # 동결된 경량 Pi 확장 프로토타입
 └── docs/
-    ├── README.md                     # 34편 연구 아카이브 5단계 카탈로그
-    ├── architecture.md               # Rust 4계층 자체 하네스 설계도
-    ├── templates/                    # 표준 템플릿 (EXPERIMENT_BRIEF.md, BENCHMARK_REPORT.md)
-    └── research/                     # 34편 한국어 1차 리서치 기록 (원본 보존)
+    ├── README.md                       # 36편 연구 아카이브 5단계 카탈로그
+    ├── architecture.md                 # Rust 4계층 자체 하네스 설계도
+    ├── templates/                      # 표준 템플릿 (EXPERIMENT_BRIEF.md, BENCHMARK_REPORT.md)
+    └── research/                       # 36편 한국어 1차 리서치 기록 (원본 보존)
 ```
 
 ---

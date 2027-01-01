@@ -5,21 +5,21 @@
 
 **English** | **[한국어](README.ko.md)**
 
-The 1,934-trial single-variable ablation research archive (34 primary reports, including excluded features) and official Harbor 0.32.0 reproducibility and evidence ledger behind [`baekji`](https://github.com/10o0o/baekji), comparing coding agent harnesses (`baekji`, Codex CLI, `@deepseek-ai/dsh`, OpenCode, and Pi).
+The 1,954-trial single-variable ablation research archive (36 primary reports, including excluded features) and official Harbor 0.32.0 reproducibility and evidence ledger behind [`baekji`](https://github.com/10o0o/baekji), comparing coding agent harnesses (`baekji`, Codex CLI, `@deepseek-ai/dsh`, OpenCode, and Pi).
 
 > **Product repository:** The resulting lightweight Rust coding agent, [`baekji`](https://github.com/10o0o/baekji), lives in its own repository. External L2 public benchmarks standardize on stock `harbor run`, while this repository keeps the official Harbor adapter, host-native binary footprint bench, 50s `bwrap` L1 smoke checks, and complete raw run ledgers.
 
 **Quick Navigation (for external reviewers)**
 - Reproduce on official Harbor 0.32.0 (`Terminal-Bench 2.1 Verified`): `PYTHONPATH=. harbor run -d terminal-bench/terminal-bench-2-1 --agent bench.harbor_baekji_agent:BaekjiAgent --model opencode-go/deepseek-v4.1-flash#high`
-- Inspect raw run ledgers and JSON traces: [`bench/results/`](bench/results/README.md) (1,934 controlled trials)
+- Inspect raw run ledgers and JSON traces: [`bench/results/`](bench/results/README.md) (1,954 controlled trials)
 - Run 4-harness host footprint and 1-turn overhead check: [`bench/run_footprint_bench.py`](bench/run_footprint_bench.py)
 - Read full scorecards and anti-cheat rules: [`BENCHMARKS.md`](BENCHMARKS.md) and [`METHODOLOGY.md`](METHODOLOGY.md)
 
-[Key Findings](#key-empirical-findings-1934-trials) | [Scorecard](#headline-scorecard) | [Reproduce](#5-minute-reproduction) | [Repo Map](#documentation-and-repository-map) | [BENCHMARKS.md](BENCHMARKS.md) | [METHODOLOGY.md](METHODOLOGY.md)
+[Key Findings](#key-empirical-findings-1954-trials) | [Scorecard](#headline-scorecard) | [Reproduce](#5-minute-reproduction) | [Repo Map](#documentation-and-repository-map) | [BENCHMARKS.md](BENCHMARKS.md) | [METHODOLOGY.md](METHODOLOGY.md)
 
 ---
 
-## Key Empirical Findings (1,934 Trials)
+## Key Empirical Findings (1,954 Trials)
 
 - **Official Harbor 0.32.0 Terminal-Bench 2.1 Verified (Full-89, DeepSeek V4.1 Flash high, 178 runs):** Running stock `harbor run` head-to-head against Harbor's built-in `deepseek-harness` (`@deepseek-ai/dsh` 0.4.0-rc.2) on 100% OpenCode Go (0 unrecovered infra or HTTP 429 errors, symmetric `max_tokens=65536`), frozen static `musl` `baekji` 0.0.6 solved **72/89 (80.9%) vs 70/89 (78.7%)** (Exact McNemar `p = 0.791`) while cutting pure agent execution time by **-16.8%**, average peak context by **-31.3%**, steps by **-18.3%**, and total cost by **-32.6%** ($1.7292 vs $2.5644).
 - **Official Harbor 0.32.0 Terminal-Bench 2.1 Verified Hard-30 (GPT-6.2 Sol medium, 60 serial runs):** Running stock `harbor run` task-by-task (`-n 1`, 0 quota or infra errors) against Harbor's built-in Codex CLI 0.180.0 across all 30 official `difficulty = "hard"` tasks, `baekji` 0.0.6 solved **26/30 (86.7%) vs 25/30 (83.3%)** (`p = 1.000`) with **-39.1%** average peak context and **-7.0%** API-equivalent cost ($3.3880 vs $3.6427; Codex CLI ran faster via `unified_exec` + `code-mode`, `baekji` exec +30.9%). Excluding the symmetric 2:2 turn-1 upstream safety refusals, executed engineering pairs (26/30) reached **24/26 (92.3%) vs 23/26 (88.5%)** (`p = 1.000`, peak **-40.6%**, cost **-11.5%**, shared-PASS cost **-20.8%**).
@@ -48,6 +48,17 @@ Full scorecards, source ledger links, Batch 1 cold vs Batch 2–9 prewarmed Harb
 | L1 `k=3` Repeatability | 6 checks x 3 repeats (36 runs) | `baekji` vs official `dsh` | **`pass^3` 100%** vs 16.7% | Peak **-59.1%**; `dsh` hit 5 HTTP 429 aborts | [l1-k3](bench/results/exp31b-l1-k3-baekji-vs-dsh/summary.md) |
 
 *Harbor TB-2.1 setup transparency: Batch 1 (10 tasks) measured cold container setup (`dsh` npm install 1,890.3s vs `baekji` static binary upload 2.3s). Batches 2–9 (79 tasks) mounted a read-only frozen Node 24 + `dsh` bundle via stock Harbor `--mounts` (0% container PATH pollution) to remove repeated npm install overhead (20.4s vs 20.1s). Pure `agent_execution` time, tokens, and cost exclude setup time.*
+
+### Terminal-Bench 4.1 CPU-Only (GPT-6.3 Astra high): Early Prefix Checkpoint (10/63 Pairs, In Progress)
+
+Due to high per-pair reasoning token consumption on GPT-6.3 Astra high, we publish an unedited 10-pair early checkpoint within a single personal subscription's weekly quota budget (alphabetical prefix tasks 1–9 plus the non-root preflight canary `risk-scorer-replay`, 20 stock Harbor 0.32.0 serial runs, 0 infra or quota errors). Remaining tasks will resume from task 10 (`data-anonymization`) via `state.json` once quota resets.
+
+| Scope | `baekji` 0.0.7 (`musl`) | Codex CLI 0.180.0 (`musl`) | Delta (`baekji` vs Codex CLI) | Report |
+| :--- | :--- | :--- | :--- | :--- |
+| Unfiltered Prefix Checkpoint (10/63 pairs, 20 runs) | 6/10 (60.0%), 296 st, peak **47,444**, **$14.46** | 7/10 (70.0%), 468 st, peak 71,576, $24.07 | `p = 1.000`, steps **-36.8%**, peak **-33.7%**, cost **-40.0%** | [Report 35](docs/research/35-exp39-harbor-tb41-astra-high-canary10-2027.md) |
+| Excl. Upstream Sequence-Label Bug `atrx-vep-crispr` (9/9 pairs, 18 runs) | **6/9 (66.7%)**, 277 st, peak **49,116**, **$13.69** | 6/9 (66.7%), 447 st, peak 73,479, $23.07 | Exact 9/9 parity, steps **-38.0%**, peak **-33.2%**, cost **-40.6%** (shared PASS 6/6 cost **-44.3%**) | [tb41-canary10](bench/results/exp39-harbor-tb41-cpu63-astra-high-baekji-vs-codex/summary.md) |
+
+*Upstream bug reference: [harbor-framework/terminal-bench#1646](https://github.com/harbor-framework/terminal-bench/issues/1646) and [PR #2852](https://github.com/harbor-framework/terminal-bench/pull/2852). Includes `ctr-optimization` (48h real-time simulator, both PASS, $2.88 vs $4.73) and `cumulative-layout-shift` (`skills_dir`, both PASS, $4.22 vs $9.22, -54.2%).*
 
 ---
 
@@ -82,7 +93,7 @@ python3 -m unittest discover -s bench/tests -p 'test_*.py'
 - [BENCHMARKS.md](BENCHMARKS.md): Standardized scorecards across all 126 DeepSeek tasks, TB-2.1 Hard-30 and GPT-6.2/6.3 vs Codex CLI, charts, single-variable ablation verdicts, and failure forensics.
 - [METHODOLOGY.md](METHODOLOGY.md): Harbor-First evaluation architecture, host `bwrap` cleanroom, 3-layer anti-cheat controls, statistical rules, and threats to validity.
 - [CONTRIBUTING.md](CONTRIBUTING.md): Submission guide for new harness adapters, dataset adapters, and reproducible benchmark reports.
-- [docs/README.md](docs/README.md): 5-phase catalog of all 34 Korean primary research reports (`docs/research/`), report templates (`docs/templates/`), and Rust architecture (`docs/architecture.md`).
+- [docs/README.md](docs/README.md): 5-phase catalog of all 36 Korean primary research reports (`docs/research/`), report templates (`docs/templates/`), and Rust architecture (`docs/architecture.md`).
 - [bench/README.md](bench/README.md) and [bench/results/README.md](bench/results/README.md): Harbor-First front-door tools, archived historical L2 runners (`bench/archive/`), and index of raw ledgers.
 - [prototypes/pi-lean/README.md](prototypes/pi-lean/README.md): Frozen minimal Pi extension prototype.
 
@@ -94,21 +105,22 @@ python3 -m unittest discover -s bench/tests -p 'test_*.py'
 ├── CONTRIBUTING.md            # Reproducible benchmark submission guide
 ├── configs/                   # Non-secret YAML configs (harness.yaml, profiles.yaml)
 ├── bench/
-│   ├── harbor_baekji_agent.py        # Official Harbor 0.32.0 BaseInstalledAgent adapter
-│   ├── run_harbor_tb21_full89.py     # Interleaved TB-2.1 Verified Full-89 Harbor runner
+│   ├── harbor_baekji_agent.py          # Official Harbor 0.32.0 BaseInstalledAgent adapter
+│   ├── run_harbor_tb21_full89.py       # Interleaved TB-2.1 Verified Full-89 Harbor runner
 │   ├── run_harbor_tb21_gpt62_hard30.py # Serial quota-safe TB-2.1 Hard-30 GPT-6.2 runner
-│   ├── run_footprint_bench.py        # Host-native 4-harness footprint and 1-turn overhead
-│   ├── run_l1_micro_eval.py          # 50s offline bwrap L1 behavioral smoke runner
-│   ├── ab.py                         # Environment doctor and declarative runner CLI
-│   ├── generate_oss_charts.py        # Pure-Python SVG chart generator
-│   ├── archive/                      # Archived legacy L2/L3 batch runners (preserved for audit)
-│   └── results/                      # 1,934-trial raw ledgers and JSON traces
-├── prototypes/pi-lean/               # Frozen minimal Pi extension prototype
+│   ├── run_harbor_tb41_cpu63_astra_high.py # Resumable TB-4.1 CPU-Only Astra high runner
+│   ├── run_footprint_bench.py          # Host-native 4-harness footprint and 1-turn overhead
+│   ├── run_l1_micro_eval.py            # 50s offline bwrap L1 behavioral smoke runner
+│   ├── ab.py                           # Environment doctor and declarative runner CLI
+│   ├── generate_oss_charts.py          # Pure-Python SVG chart generator
+│   ├── archive/                        # Archived legacy L2/L3 batch runners (preserved for audit)
+│   └── results/                        # 1,954-trial raw ledgers and JSON traces
+├── prototypes/pi-lean/                 # Frozen minimal Pi extension prototype
 └── docs/
-    ├── README.md                     # 5-phase catalog of 34 research reports
-    ├── architecture.md               # 4-layer Rust harness design
-    ├── templates/                    # EXPERIMENT_BRIEF.md and BENCHMARK_REPORT.md
-    └── research/                     # 34 Korean primary research reports (preserved verbatim)
+    ├── README.md                       # 5-phase catalog of 36 research reports
+    ├── architecture.md                 # 4-layer Rust harness design
+    ├── templates/                      # EXPERIMENT_BRIEF.md and BENCHMARK_REPORT.md
+    └── research/                       # 36 Korean primary research reports (preserved verbatim)
 ```
 
 ---
