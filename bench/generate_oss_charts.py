@@ -175,6 +175,7 @@ def build_pareto_svg() -> str:
     tb = _paired_metrics(BENCH_DIR / "results/exp37-harbor-tb21-full89-baekji-vs-dsh/results.json", "baekji", "dsh")
     ssb = _paired_metrics(BENCH_DIR / "results/exp34a-senior-swebench-full25-v004-vs-dsh/results.json", "baekji", "dsh")
     live = _paired_metrics(BENCH_DIR / "results/exp34b-swebench-live-core12-v004-vs-dsh/results.json", "baekji", "dsh")
+    tb_gpt = _paired_metrics(BENCH_DIR / "results/exp38-harbor-tb21-hard30-gpt62-baekji-vs-codex/results.json", "baekji", "codex")
     l1_gpt = _load_json(BENCH_DIR / "results/l1-gpt62-baekji-vs-codex/results.json")
     l1_k3 = _load_json(BENCH_DIR / "results/exp31b-l1-k3-baekji-vs-dsh/results.json")
     l3_baekji_ds = _load_json(BENCH_DIR / "results/l3-deepseek-ah-high/results.json")
@@ -194,6 +195,13 @@ def build_pareto_svg() -> str:
 
     # Panel A (Left): GPT-6.2 Sol #medium (baekji vs Codex CLI) — Cost/Task vs Solve Rate
     gpt_pairs = [
+        (
+            "TB-2.1 Hard-30",
+            tb_gpt["a"]["pass_rate"],
+            tb_gpt["a"]["cost_per_task"],
+            tb_gpt["b"]["pass_rate"],
+            tb_gpt["b"]["cost_per_task"],
+        ),
         (
             "Hard-9",
             *_sum_arm(exp19, "rust-async-shadow", {"tb-feal-diff", "feal-differential-cryptanalysis"}),
@@ -291,6 +299,7 @@ def build_pareto_svg() -> str:
 
         # Label offsets (dx, dy) to keep every suite callout non-overlapping
         label_nudge = {
+            "TB-2.1 Hard-30": (16, 26),
             "Hard-9": (0, -14),
             "Fullstack 3-Layer": (28, -12),
             "L1 Micro (6)": (-4, 24),

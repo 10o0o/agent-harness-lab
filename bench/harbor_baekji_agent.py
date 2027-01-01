@@ -521,6 +521,21 @@ class BaekjiAgent(_HarborBase):
             raise FileNotFoundError(f"Requested BAEKJI_LOCAL_BIN / local_bin not found: {p}")
         return None
 
+    def _resolve_auth_json_path(self) -> Path | None:
+        explicit = os.environ.get("BAEKJI_AUTH_JSON_PATH", "").strip()
+        if explicit:
+            p = Path(explicit).expanduser().resolve()
+            if p.is_file():
+                return p
+            raise FileNotFoundError(f"Requested BAEKJI_AUTH_JSON_PATH not found: {p}")
+        force = os.environ.get("BAEKJI_FORCE_AUTH_JSON", "").strip().lower()
+        if force in {"1", "true", "yes"}:
+            p = (Path.home() / ".config" / "baekji" / "auth.json").resolve()
+            if p.is_file():
+                return p
+            raise FileNotFoundError(f"BAEKJI_FORCE_AUTH_JSON enabled but not found: {p}")
+        return None
+
     def _collect_forwarded_env(self) -> dict[str, str]:
         env: dict[str, str] = {"NO_COLOR": "1", "TERM": "dumb"}
         for var in FORWARDED_API_ENV_VARS:
@@ -621,7 +636,27 @@ class BaekjiAgent(_HarborBase):
         cmd = self.build_run_command(instruction_path, events_path, stderr_path)
         env = self._collect_forwarded_env()
         env["XDG_CONFIG_HOME"] = xdg_config
-        await self.exec_as_agent(environment, command=cmd, env=env)
+
+        auth_path = self._resolve_auth_json_path()
+        remote_auth_path = (run_dir / "auth.json").as_posix()
+        if auth_path is not None:
+            await environment.upload_file(auth_path, remote_auth_path)
+            await self.exec_as_root(
+                environment,
+                command=f"chmod 600 {shlex.quote(remote_auth_path)}",
+            )
+            env["BAEKJI_AUTH_PATH"] = remote_auth_path
+
+        try:
+            await self.exec_as_agent(environment, command=cmd, env=env)
+        finally:
+            try:
+                await self.exec_as_root(
+                    environment,
+                    command=f"rm -rf {shlex.quote(run_dir.as_posix())}",
+                )
+            except Exception:
+                pass
         self.populate_context_post_run(context)
 
     def populate_context_post_run(self, context: AgentContext) -> None:

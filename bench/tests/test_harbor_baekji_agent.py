@@ -86,6 +86,23 @@ class HarborBaekjiAgentTests(unittest.TestCase):
             self.assertEqual((run_env or {}).get("OPENCODE_API_KEY"), "dummy-test-placeholder")
             self.assertIn("XDG_CONFIG_HOME", run_env or {})
 
+    def test_run_uploads_and_cleans_up_auth_json_when_configured(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            fake_auth = Path(tmp) / "auth.json"
+            fake_auth.write_text('{"openai_codex": null}\n', encoding="utf-8")
+            with mock.patch.dict(os.environ, {"BAEKJI_AUTH_JSON_PATH": str(fake_auth)}, clear=False):
+                agent = BaekjiAgent(logs_dir=Path(tmp), model_name="openai-codex/gpt-6.2-sol#medium")
+                env = _FakeEnv()
+                ctx = AgentContext()
+                asyncio.run(agent.run("Solve task", env, ctx))  # type: ignore[arg-type]
+                self.assertEqual(len(env.uploads), 1)
+                self.assertTrue(env.uploads[0][1].endswith("/auth.json"))
+                self.assertTrue(any("chmod 600" in c for c, _ in env.execs))
+                self.assertTrue(any("rm -rf /tmp/harbor-baekji-" in c for c, _ in env.execs))
+                run_calls = [(c, e) for c, e in env.execs if "baekji --mode json" in c]
+                self.assertEqual(len(run_calls), 1)
+                self.assertEqual((run_calls[0][1] or {}).get("BAEKJI_AUTH_PATH"), env.uploads[0][1])
+
     def test_populate_context_post_run_parses_jsonl(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             log_dir = Path(tmp)
